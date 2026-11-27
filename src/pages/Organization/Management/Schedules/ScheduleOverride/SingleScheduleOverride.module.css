@@ -1,0 +1,10 @@
+.page {min-width:0;display:grid;gap:16px;color:#1b2b4a}
+.header {display:flex;align-items:center;gap:12px;padding:8px 0;}
+.back {display:grid;place-items:center;width:38px;height:38px;background:#1e5079;color:#fff;border:0;border-radius:8px;cursor:pointer}
+.icon {display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#eaf2fa;color:#1e5079}
+.heading {min-width:0}.heading h2{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.heading p{margin:3px 0 0;color:#64748b;font-size:12px}
+.section {border:1px solid #dbe6f0;border-radius:9px;background:#fff;overflow:hidden}
+.section h3{margin:0;padding:12px 16px;background:#f7fafd;color:#253d5c;font-size:14px;border-bottom:1px solid #e2eaf2}
+.section dl{margin:0}.section dl>div{display:grid;grid-template-columns:minmax(105px,35%) minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid #edf1f5}
+.section dl>div:last-child{border-bottom:0}.section dt{color:#64748b;font-size:12px}.section dd{margin:0;color:#1b2b4a;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:520px){.header{gap:8px}.heading h2{font-size:16px}.section dl>div{grid-template-columns:1fr;gap:4px;padding:10px 12px}.back,.icon{width:34px;height:34px}}

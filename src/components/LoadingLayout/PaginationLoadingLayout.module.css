@@ -1,0 +1,25 @@
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; }
+.pageSize, .controls { display: flex; align-items: center; gap: 6px; }
+.controls { gap: 8px; }
+.shimmer { display: block; flex: none; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: paginationLoadingShimmer 1.5s ease-in-out infinite; }
+.label { width: 34px; height: 11px; border-radius: 4px; }
+.select, .button { display: grid; place-items: center; flex: none; box-sizing: border-box; border: 1px solid #dce5ee; border-radius: 6px; background: #fff; }
+.select { width: 58px; height: 30px; }
+.button { width: 30px; height: 30px; }
+.selectValue { width: 26px; height: 10px; border-radius: 4px; }
+.buttonMark { width: 12px; height: 12px; border-radius: 4px; }
+
+@media (max-width: 1023px) {
+  .pagination { gap: 7px; }
+  .controls { gap: 5px; }
+  .select, .button { height: 28px; }
+  .button { width: 28px; }
+}
+@media (max-width: 767px) {
+  .controls { gap: 3px; }
+  .select, .button { height: 26px; }
+  .button { width: 26px; }
+}
+@media (max-width: 639px) { .label { display: none; } }
+@keyframes paginationLoadingShimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e9eef4; } }

@@ -1,0 +1,209 @@
+
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #315d7d;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: #e8eff6;
+  color: #1e5079;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #527fa1;
+  outline-offset: -2px;
+}
+
+.compact {
+  width: 28px;
+  height: 28px;
+}
+
+.menu {
+  position: fixed;
+  z-index: 1500;
+  box-sizing: border-box;
+  width: 160px;
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #d2deea;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(12,32,56,.12);
+}
+
+.menu > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #24435f;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.menu > button:hover:not(:disabled),
+.menu > button:focus-visible {
+  background: #edf3f9;
+}
+
+.menu > button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.menu > button svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.menu > button:focus-visible {
+  outline: 2px solid #527fa1;
+  outline-offset: -2px;
+}
+
+@media (max-width: 1199px) {
+  .trigger {
+    width: 28px;
+    height: 28px;
+  }
+
+  .menu > button {
+    font-size: 11px;
+    min-height: 28px;
+    padding: 5px 8px;
+  }
+}
+
+
+/* STANDARD_MANAGEMENT_ROW_ACTIONS */
+
+.trigger,
+.trigger.compact {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+}
+
+.trigger svg {
+  width: 17px;
+  height: 17px;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid #527fa1;
+  outline-offset: -2px;
+}
+
+.menu {
+  box-sizing: border-box;
+  width: 176px;
+  padding: 5px;
+  gap: 2px;
+  border: 1px solid #cbdbea;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(12,32,56,.12);
+}
+
+.menu > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 33px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #24435f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.menu > button svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.menu > button:hover:not(:disabled) {
+  background: #edf3f9;
+}
+
+.menu > button:focus-visible {
+  outline: 2px solid #527fa1;
+  outline-offset: -2px;
+}
+
+.menu > button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+@media (max-width: 1199px) {
+  .menu > button {
+    min-height: 31px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .menu > button svg {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+}
+
+
+
+/* Shared row action popup tail */
+
+.menu {
+  overflow: visible !important;
+}
+
+.menu::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-top: 1px solid #cbdbea;
+  border-left: 1px solid #cbdbea;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+

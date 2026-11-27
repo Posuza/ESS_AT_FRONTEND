@@ -1,0 +1,470 @@
+.pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:16px 0; color:#66788e; font-size:12px; }
+.pageSize, .pageControls, .pageNumbers { display:flex; align-items:center; }
+.pageSize { gap:6px; }
+.pagination label.pageSize { display:inline-flex !important; flex-direction:row; align-items:center; flex-wrap:nowrap; width:max-content; min-width:max-content; white-space:nowrap; }
+.pageSize select, .pageSize .totalCount { flex:none; }
+.pageSize select { height:30px; padding:0 7px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#1b2b4a; font:inherit; cursor:pointer; }
+.pageControls { gap:8px; }
+.pageNumbers { gap:3px; }
+.pageControls button { display:grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#1e5079; font:inherit; font-size:12px; cursor:pointer; }
+.pageControls button:not(:disabled):hover { background:#eaf3fa; }
+.pageControls button.active, .pageControls button.active:hover { background:#1e5079; border-color:#1e5079; color:white; font-weight:800; }
+.pageControls button:disabled { opacity:.4; cursor:not-allowed; }
+.pageControls button:focus-visible, .pageSize select:focus-visible { outline:3px solid #4e8cb5; outline-offset:2px; }
+.ellipsis { padding:0 3px; color:#94a3b8; }
+@media(max-width:1023px) {
+  .pagination { gap:7px; }
+  .pageSize select { height:28px; padding:0 5px; font-size:11px; }
+  .pageControls { gap:5px; }
+  .pageControls button { width:28px; height:28px; font-size:11px; }
+  .pageControls button svg { width:14px; height:14px; }
+}
+@media(max-width:767px) {
+  .pageSize select { height:26px; padding:0 4px; }
+  .pageControls { gap:3px; }
+  .pageControls button { width:26px; height:26px; }
+  .pageControls button svg { width:13px; height:13px; }
+}
+@media(max-width:639px) { .pageSizeText { display:none; } }
+
+
+/* ESS PAGINATION TOTAL COUNT V1 */
+.totalCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #52627c;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totalCount svg {
+  flex: none;
+  color: #64748b;
+}
+
+@media (max-width: 767px) {
+  .totalCount {
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .totalCount svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+
+/* ESS PAGINATION TOTAL EMPHASIS V2 */
+.totalCount {
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.totalCount svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (max-width: 767px) {
+  .totalCount {
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .totalCount svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+
+/* ESS MATCH PAGE SIZE SELECTOR V1 */
+
+/* Match the inactive pagination buttons */
+.pageSize select {
+  background: #FFFFFF !important;
+  color: #1E5079 !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500;
+}
+
+/* Consistent hover appearance */
+.pageSize select:hover {
+  background: #EAF3FA !important;
+}
+
+/* Keep keyboard accessibility */
+.pageSize select:focus-visible {
+  outline: 2px solid #4E8CB5;
+  outline-offset: 2px;
+}
+
+
+/* ESS UNIFIED PAGINATION CONTROLS V3 */
+
+/* Shared selector and inactive page buttons */
+.pageSize select,
+.pageControls button {
+  box-sizing: border-box !important;
+  height: 38px !important;
+  border: 1px solid #DCE4ED !important;
+  border-radius: 7px !important;
+  background: #F8FAFC !important;
+  color: #24547A !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+}
+
+/* Compact selector, with room for dropdown arrow */
+.pageSize select {
+  min-width: 72px;
+  padding: 0 9px !important;
+  cursor: pointer;
+}
+
+/* Square pagination buttons */
+.pageControls button {
+  width: 38px !important;
+  padding: 0 !important;
+}
+
+/* Preserve active page */
+.pageControls button.active,
+.pageControls button.active:hover {
+  background: #1E5079 !important;
+  color: #FFFFFF !important;
+  border-color: #1E5079 !important;
+  font-weight: 700 !important;
+}
+
+/* Gentle hover */
+.pageSize select:hover,
+.pageControls button:not(.active):not(:disabled):hover {
+  background: #EDF3F8 !important;
+}
+
+/* Mobile: identical compact control height */
+@media (max-width: 767px) {
+  .pageSize select,
+  .pageControls button {
+    height: 32px !important;
+    font-size: 12px !important;
+  }
+
+  .pageSize select {
+    min-width: 65px;
+    padding: 0 6px !important;
+  }
+
+  .pageControls button {
+    width: 32px !important;
+  }
+}
+
+
+/* ESS COMPACT PAGE SIZE WIDTH V4 */
+.pageSize select {
+  width: 85px !important;
+  min-width: 0 !important;
+  max-width: 85px !important;
+  padding-left: 10px !important;
+  padding-right: 6px !important;
+}
+
+@media (max-width: 767px) {
+  .pageSize select {
+    width: 75px !important;
+    max-width: 75px !important;
+  }
+}
+
+
+/* ESS RESPONSIVE PAGINATION SIZES V5 START */
+
+/* Large desktop */
+.pageSize select,
+.pageControls button {
+  box-sizing: border-box !important;
+  height: 38px !important;
+  border-radius: 7px !important;
+  border: 1px solid #DCE4ED !important;
+  background: #F8FAFC !important;
+  color: #24547A !important;
+  font-size: 13px !important;
+}
+
+.pageSize select {
+  width: 85px !important;
+  min-width: 0 !important;
+  max-width: 85px !important;
+  padding: 0 8px !important;
+}
+
+.pageControls button {
+  width: 38px !important;
+  padding: 0 !important;
+}
+
+.pageControls button.active,
+.pageControls button.active:hover {
+  background: #1E5079 !important;
+  border-color: #1E5079 !important;
+  color: white !important;
+  font-weight: 700 !important;
+}
+
+/* Medium screens */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pageSize select,
+  .pageControls button {
+    height: 34px !important;
+    font-size: 12px !important;
+  }
+
+  .pageSize select {
+    width: 75px !important;
+    max-width: 75px !important;
+  }
+
+  .pageControls button {
+    width: 34px !important;
+  }
+}
+
+/* Small screens */
+@media (min-width: 421px) and (max-width: 767px) {
+  .pageSize select,
+  .pageControls button {
+    height: 30px !important;
+    font-size: 11px !important;
+  }
+
+  .pageSize select {
+    width: 66px !important;
+    max-width: 66px !important;
+    padding: 0 5px !important;
+  }
+
+  .pageControls button {
+    width: 30px !important;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 420px) {
+  .pageSize select,
+  .pageControls button {
+    height: 27px !important;
+    font-size: 11px !important;
+    border-radius: 6px !important;
+  }
+
+  .pageSize select {
+    width: 60px !important;
+    max-width: 60px !important;
+    padding: 0 4px !important;
+  }
+
+  .pageControls button {
+    width: 27px !important;
+  }
+
+  .pageControls {
+    gap: 3px;
+  }
+
+  .pageControls button svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* ESS RESPONSIVE PAGINATION SIZES V5 END */
+
+
+/* ESS PAGINATION COMPACT SIZES V6 */
+
+/* LG */
+.pageSize select,
+.pageControls button {
+  height: 34px !important;
+  font-size: 12px !important;
+}
+
+.pageSize select {
+  width: 75px !important;
+  min-width: 0 !important;
+  max-width: 75px !important;
+}
+
+.pageControls button {
+  width: 34px !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pageSize select,
+  .pageControls button {
+    height: 32px !important;
+    font-size: 12px !important;
+  }
+
+  .pageSize select {
+    width: 70px !important;
+    max-width: 70px !important;
+  }
+
+  .pageControls button {
+    width: 32px !important;
+  }
+}
+
+/* SM */
+@media (min-width: 421px) and (max-width: 767px) {
+  .pageSize select,
+  .pageControls button {
+    height: 30px !important;
+    font-size: 11px !important;
+  }
+
+  .pageSize select {
+    width: 66px !important;
+    max-width: 66px !important;
+  }
+
+  .pageControls button {
+    width: 30px !important;
+  }
+}
+
+/* XS */
+@media (max-width: 420px) {
+  .pageSize select,
+  .pageControls button {
+    height: 27px !important;
+    font-size: 11px !important;
+  }
+
+  .pageSize select {
+    width: 60px !important;
+    max-width: 60px !important;
+  }
+
+  .pageControls button {
+    width: 27px !important;
+  }
+}
+
+
+/* ESS CLEAN WHITE PAGINATION V7 */
+
+/* Selector and inactive pagination buttons */
+.pageSize select,
+.pageControls button:not(.active) {
+  background: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #24547A !important;
+}
+
+/* Subtle hover effect */
+.pageSize select:hover,
+.pageControls button:not(.active):not(:disabled):hover {
+  background: #F7FAFD !important;
+}
+
+/* Active page remains navy */
+.pageControls button.active,
+.pageControls button.active:hover {
+  background: #1E5079 !important;
+  border-color: #1E5079 !important;
+  color: #FFFFFF !important;
+}
+
+
+/* ESS COMPACT SELECTOR WIDTH V8 */
+
+/* LG desktop */
+.pageSize select {
+  box-sizing: border-box !important;
+  width: 68px !important;
+  min-width: 0 !important;
+  max-width: 68px !important;
+  padding-left: 7px !important;
+  padding-right: 3px !important;
+}
+
+/* MD tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pageSize select {
+    width: 62px !important;
+    max-width: 62px !important;
+    padding-left: 6px !important;
+  }
+}
+
+/* SM mobile */
+@media (min-width: 421px) and (max-width: 767px) {
+  .pageSize select {
+    width: 58px !important;
+    max-width: 58px !important;
+    padding-left: 5px !important;
+  }
+}
+
+/* XS small phone */
+@media (max-width: 420px) {
+  .pageSize select {
+    width: 54px !important;
+    max-width: 54px !important;
+    padding-left: 4px !important;
+  }
+}
+
+
+/* ESS EXTRA COMPACT SELECTOR V9 */
+
+/* Large screens */
+.pageSize select {
+  box-sizing: border-box !important;
+  width: 60px !important;
+  min-width: 0 !important;
+  max-width: 60px !important;
+  padding-left: 5px !important;
+  padding-right: 0 !important;
+}
+
+/* Medium screens */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pageSize select {
+    width: 56px !important;
+    max-width: 56px !important;
+    padding-left: 4px !important;
+  }
+}
+
+/* Small screens */
+@media (min-width: 421px) and (max-width: 767px) {
+  .pageSize select {
+    width: 52px !important;
+    max-width: 52px !important;
+    padding-left: 3px !important;
+  }
+}
+
+/* Extra-small phones */
+@media (max-width: 420px) {
+  .pageSize select {
+    width: 48px !important;
+    max-width: 48px !important;
+    padding-left: 2px !important;
+    font-size: 10px !important;
+  }
+}

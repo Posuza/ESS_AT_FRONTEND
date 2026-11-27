@@ -1,0 +1,228 @@
+.detail {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Match the actual Job Readiness timeline */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px 14px 24px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 14px;
+  width: 1px;
+  background: #8b98a8;
+}
+
+.event {
+  position: relative;
+  min-width: 0;
+  min-height: 28px;
+}
+
+.event::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #8b98a8;
+}
+
+.checkin::before {
+  background: #4f8fcb;
+}
+
+.checkout::before {
+  background: #d97a6c;
+}
+
+.eventLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-height: 22px;
+}
+
+.eventTime {
+  width: 112px;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.eventStatus {
+  width: 78px;
+  height: 23px;
+  border-radius: 10px;
+}
+
+/* Photo and information appear inside each punch */
+.punchEvidence {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 2px 0 4px;
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border: 1px solid #d4dde7;
+  border-radius: 7px;
+  background: #eef2f6;
+}
+
+.photoMark {
+  width: 24px;
+  height: 25px;
+  border-radius: 5px;
+}
+
+.punchDetails {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.punchTime {
+  width: 52px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.locationLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.punchLocation {
+  width: 124px;
+  max-width: 100%;
+  height: 11px;
+  border-radius: 4px;
+}
+
+/* Match existing remark panels */
+.remark {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin: 6px 0 0;
+  padding: 9px;
+  border: 1px solid #e1e7ed;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .58);
+}
+
+.remarkLine {
+  width: 72%;
+  height: 11px;
+  border-radius: 4px;
+}
+
+/* Subtle shimmer; no moving containers */
+.shimmer {
+  display: block;
+  max-width: 100%;
+  background: linear-gradient(
+    100deg,
+    #e9eef4 20%,
+    #f4f7fb 45%,
+    #e9eef4 70%
+  );
+  background-size: 220% 100%;
+  animation: detailShimmer 2s ease-in-out infinite;
+}
+
+@keyframes detailShimmer {
+  to {
+    background-position-x: -220%;
+  }
+}
+
+@media (max-width: 420px) {
+  .timeline {
+    padding-right: 8px;
+    padding-left: 21px;
+  }
+
+  .timeline::before {
+    left: 11px;
+  }
+
+  .eventTime {
+    width: 96px;
+  }
+
+  .eventStatus {
+    width: 67px;
+  }
+
+  .punchLocation {
+    width: 105px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background: #e9eef4;
+  }
+}
+
+
+/* ESS NEUTRAL LOADING TIMELINE DOTS V1 */
+
+/* All loading timeline dots use the same gray */
+.timeline .event::before,
+.timeline .event.checkin::before,
+.timeline .event.checkout::before {
+  background: #94A3B8 !important;
+}
+
+/* Loading vertical line */
+.timeline::before {
+  background: #CBD5E1 !important;
+}
+
+/* Keep skeleton status placeholders neutral */
+.timeline .eventStatus {
+  background-color: #E9EEF4;
+}

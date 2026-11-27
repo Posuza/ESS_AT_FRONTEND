@@ -1,0 +1,21 @@
+.individualMobile, .overviewMobile { display: none; }
+@media (max-width: 900px) {
+  .individualDesktop, .overviewDesktop { display: none; }
+  .individualMobile { display: grid; gap: 8px; margin-top: 16px; }
+  .overviewMobile { display: grid; gap: 10px; min-width: 0; }
+  .employeeCard { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 17px; align-items: center; gap: 10px; padding: 14px 12px; min-width: 0; border: 1px solid #d7e1ec; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px #1b2b4a08; }
+  .shimmer { display: block; border-radius: 4px; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: employeeLoadingShimmer 1.5s ease-in-out infinite; }
+  .employeeIcon { width: 27px; height: 29px; }
+  .employeeIdentity { display: grid; gap: 8px; min-width: 0; padding-block: 3px; }
+  .employeeName { width: 80%; max-width: 210px; height: 14px; }
+  .employeePosition { width: 90%; max-width: 250px; height: 11px; }
+  .employeeStats { display: grid; justify-items: end; gap: 8px; }
+  .employeeCount { width: 43px; height: 15px; }
+  .employeeDate { width: 58px; height: 10px; }
+  .employeeChevron { width: 7px; height: 12px; justify-self: center; }
+}
+@media (max-width: 380px) {
+  .employeeCard { grid-template-columns: 30px minmax(0, 1fr) auto 14px; gap: 7px; padding: 12px 9px; }
+}
+@keyframes employeeLoadingShimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e9eef4; } }

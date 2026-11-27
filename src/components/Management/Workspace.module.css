@@ -1,0 +1,317 @@
+.page{min-height:100dvh;background:#f3f7fb;padding:0 16px 32px;color:#1b2c48;font-size:14px}.hrWorkspace{width:100%}.shell{max-width:1150px;margin:0 auto}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:18px 0}.heading h1{font-size:25px;margin:0 0 5px}.heading p,.sectionHead p{color:#617187;margin:0}.back{background:#141414;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.tabs button{border:1px solid #cbdbea;border-radius:10px;background:#fff;color:#254566;display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}.tabs button[aria-current=page]{background:#21557e;border-color:#21557e;color:white}.panel{background:#fff;border:1px solid #d6e2ef;border-radius:17px;padding:20px;box-shadow:0 6px 20px #17364d0a}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px}.sectionHead h2{font-size:19px;margin:0 0 4px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}.filters label{display:grid;gap:6px;min-width:0;font-weight:650}.filters input,.filters select,.dayRow select{width:100%;min-width:0;height:39px;padding:7px 10px;border:1px solid #c7d7e6;background:#fff;color:#243751;border-radius:8px;font:inherit}.search{display:flex;align-items:center;border:1px solid #c7d7e6;border-radius:8px;padding-left:11px}.search input{border:0;outline:0}.tableScroll{overflow:auto;width:100%;border:1px solid #d7e3ed;border-radius:10px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{background:#24577e;color:white;font-weight:700;white-space:nowrap}td,th{padding:11px 13px;border-bottom:1px solid #e5edf4}tr:last-child td{border-bottom:0}tbody tr:hover{background:#f7fafc}.link{border:0;background:none;color:#075a92;text-decoration:underline;cursor:pointer;font-weight:700;font:inherit}.primary{display:inline-flex;justify-content:center;align-items:center;min-height:42px;border:0;border-radius:9px;background:#07567f;color:white;font-weight:750;padding:10px 22px;cursor:pointer}.primary:disabled{opacity:.4;cursor:not-allowed}.empty,.hint{color:#66788b;font-size:13px}.hint{margin-top:13px}.error,.success{padding:12px;border-radius:9px;margin:12px 0}.error{background:#fff1ee;color:#ad261f}.success{background:#e8f7eb;color:#166534}.panel h3{font-size:16px;margin:22px 0 10px}.days{display:grid;gap:7px;margin:10px 0}.dayRow{display:grid;grid-template-columns:100px repeat(3,minmax(0,1fr));align-items:center;gap:8px}.backdrop{position:fixed;inset:0;z-index:60;background:#152134a8;display:grid;place-items:center;padding:15px}.modal{width:min(660px,100%);max-height:92dvh;overflow:auto;background:white;border-radius:17px;padding:22px}.modalHead{display:flex;justify-content:space-between;gap:12px;align-items:center}.modalHead h2{font-size:19px}.modalHead button{border:0;background:#e9eff5;border-radius:8px;padding:8px 12px;cursor:pointer}@media(max-width:650px){.page{padding:0 10px 22px}.panel{padding:12px}.filters{grid-template-columns:1fr}.heading h1{font-size:21px}.back{padding:9px 12px}.dayRow{grid-template-columns:1fr 1fr}.tabs button{font-size:12px;padding:9px 10px}}
+
+/* Secondary tabs appear only inside their selected main-menu group. */
+.subTabs{display:flex;flex-wrap:wrap;gap:7px;padding:6px;margin:10px 0 16px;border:1px solid #d7e4ee;border-radius:12px;background:#eaf1f7}
+.subTab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 13px;border:0;border-radius:8px;background:transparent;color:#3e5871;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.subTab:hover{background:#fff;color:#1d537a}
+.subTabActive,.subTabActive:hover{background:#fff;color:#07567f;box-shadow:0 1px 5px rgba(22,52,76,.13)}
+.subTab:focus-visible{outline:3px solid #5794bf;outline-offset:2px}
+@media(max-width:650px){.subTab{flex:1 1 auto;padding:8px;font-size:12px}.heading{align-items:center;flex-wrap:wrap}.heading .back{white-space:nowrap}}
+
+
+/* Consistent centered return-to-menu button below the selected management section. */
+.backFooter {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 30px auto 10px;
+}
+.backFooter .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  min-height: 56px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+.backFooter .back:hover { background: #272727; }
+.backFooter .back:focus-visible {
+  outline: 3px solid #438dc0;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .backFooter { margin-top: 22px; }
+  .backFooter .back { width: 100%; min-height: 54px; font-size: 17px; }
+}
+
+.modal .filters textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 86px;
+  padding: 10px 12px;
+  border: 1px solid #c7d7e6;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.modal .filters textarea:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+.modal fieldset.filters { border: 0; padding: 0; min-width: 0; }
+.modal fieldset.filters:disabled input,.modal fieldset.filters:disabled select { color: #33465e; background: #f5f8fb; opacity: 1; }
+
+
+
+/* ESS_SCHEDULE_WORKSPACE_RESPONSIVE_V1 */
+.hrWorkspace .heading h1 { font-size:clamp(18px,2vw,22px); line-height:1.25; }
+.hrWorkspace .scheduleFlatPanel { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.hrWorkspace .scheduleFlatPanel .sectionHead { margin-bottom:12px; }
+.hrWorkspace .scheduleFlatPanel .sectionHead h2 { font-size:clamp(16px,1.8vw,19px); }
+.hrWorkspace .scheduleFlatPanel .tableScroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.hrWorkspace .scheduleFlatPanel .tableScroll table { min-width:780px; }
+@media(max-width:650px) { .hrWorkspace .scheduleFlatPanel .sectionHead { align-items:flex-start; gap:8px; flex-wrap:wrap; } .hrWorkspace .scheduleFlatPanel .sectionHead .primary { min-height:36px; padding:7px 12px; } }
+/* END_ESS_SCHEDULE_WORKSPACE_RESPONSIVE_V1 */
+
+/* ESS_SCHEDULE_DETAIL_ONLY_HEADER_START */
+/* A detail page owns its own Back button and heading. Hide parent scheduling chrome only there. */
+.hrWorkspace:has([data-schedule-detail="true"]) .heading,
+.hrWorkspace:has([data-schedule-detail="true"]) .subTabs {
+  display: none;
+}
+/* Do not wrap a full-page detail in the list's white card. */
+.hrWorkspace:has([data-schedule-detail="true"]) .scheduleFlatPanel,
+.hrWorkspace:has([data-schedule-detail="true"]) .panel:has([data-schedule-detail="true"]) {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* ESS_SCHEDULE_DETAIL_ONLY_HEADER_END */
+
+
+/* Compact scheduling navigation */
+
+.subTabs.scheduleTabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 4px !important;
+  padding: 5px !important;
+  margin: 8px 0 12px !important;
+  border-radius: 8px !important;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.scheduleTabs .subTab {
+  box-sizing: border-box;
+  flex: 1 0 auto !important;
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+  gap: 6px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+
+.scheduleTabs .subTab svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0;
+}
+
+.scheduleTabs .subTabActive {
+  box-shadow: 0 1px 3px #17364d12;
+}
+
+.scheduleTabs .subTab:focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .subTabs.scheduleTabs {
+    padding: 4px !important;
+    gap: 3px !important;
+  }
+
+  .scheduleTabs .subTab {
+    min-height: 34px !important;
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+  }
+
+  .scheduleTabs .subTab svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .subTabs.scheduleTabs {
+    padding: 4px !important;
+    gap: 3px !important;
+    margin: 6px 0 8px !important;
+    border-radius: 6px !important;
+  }
+
+  .scheduleTabs .subTab {
+    min-height: 32px !important;
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+    border-radius: 5px !important;
+  }
+
+  .scheduleTabs .subTab svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+}
+
+
+
+/* Compact scheduling heading spacing */
+
+.hrWorkspace .heading:has(+ .scheduleTabs) {
+  margin-bottom: 12px !important;
+}
+
+.hrWorkspace .heading:has(+ .scheduleTabs) h1 {
+  margin-bottom: 0 !important;
+}
+
+.hrWorkspace .subTabs.scheduleTabs {
+  margin-top: 0 !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .hrWorkspace .heading:has(+ .scheduleTabs) {
+    margin-bottom: 8px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .hrWorkspace .heading:has(+ .scheduleTabs) {
+    margin-bottom: 5px !important;
+  }
+}
+
+
+
+/* Compact Schedule Back Button */
+
+.backFooter.scheduleBackFooter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 20px auto 8px !important;
+  padding: 0 !important;
+}
+
+.backFooter.scheduleBackFooter > button {
+  box-sizing: border-box;
+  flex: 0 0 auto !important;
+  width: 260px !important;
+  max-width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,.12) !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .backFooter.scheduleBackFooter {
+    margin-top: 16px !important;
+  }
+
+  .backFooter.scheduleBackFooter > button {
+    width: 220px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .backFooter.scheduleBackFooter {
+    margin-top: 12px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .backFooter.scheduleBackFooter > button {
+    width: 180px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    font-size: 12px !important;
+  }
+}
+
+
+
+/* Match Attendance standard Back button */
+
+.backFooter.scheduleBackFooter {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 26px auto 0 !important;
+  padding: 0 !important;
+}
+
+.backFooter.scheduleBackFooter > button {
+  box-sizing: border-box !important;
+  width: min(390px, 100%) !important;
+  max-width: 100% !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 10px 16px !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  border: 0 !important;
+  border-radius: 30px !important;
+  background: #101010 !important;
+  color: #fff !important;
+  box-shadow: 0 10px 16px rgba(0,0,0,.18) !important;
+}
+
+@media (max-width: 360px) {
+  .backFooter.scheduleBackFooter > button {
+    height: 52px !important;
+    min-height: 52px !important;
+    font-size: 17px !important;
+  }
+}
+
+
+/* Hide schedule navigation during single-page editing */
+
+.hrWorkspace:has([data-schedule-detail="true"]) .subTabs {
+  display: none !important;
+}
+
+.hrWorkspace:has([data-schedule-detail="true"]) .scheduleTabs {
+  display: none !important;
+}
+
+
+/* Inactive scheduling tabs must not look selected on hover. */
+.scheduleTabs .subTab:not(.subTabActive):hover {background:transparent;color:#1d537a;box-shadow:none;}

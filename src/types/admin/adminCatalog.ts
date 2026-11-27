@@ -1,0 +1,93 @@
+export type AdminCatalogData = {
+  actor: string;
+  employees: {
+    employee_code: string;
+    first_name: string;
+    last_name: string;
+    email: string | null;
+    role_name: string | null;
+    field_name: string | null;
+    department_name: string | null;
+    division_name: string | null;
+    route_name: string | null;
+    is_active: boolean;
+  }[];
+  shifts: {
+    shift_id: number;
+    shift_name: string;
+    shift_code: string;
+    start_time: string;
+    end_time: string;
+    is_active: boolean;
+    effective_from: string;
+    effective_to: string | null;
+  }[];
+  policies: {
+    policy_id: number;
+    policy_code: string;
+    policy_name: string;
+    policy_level: string;
+    policy_category: string;
+    allowed_actions: string;
+    approval_route: string | null;
+    simulation_only: boolean;
+    version: number;
+    status: string;
+  }[];
+  assignments: {
+    assignment_id: string;
+    subject_type: string;
+    subject_id: string;
+    subject_name: string | null;
+    policy_id: number;
+    policy_code: string | null;
+    policy_name: string | null;
+    policy_category: string | null;
+    auth_id: string;
+    auth_name: string | null;
+    auth_scope: string | null;
+    scope_targets: string;
+    status: string;
+    effective_from: string;
+    effective_to: string | null;
+    assigned_by: string;
+    approved_by: string | null;
+  }[];
+  authorities: {
+    auth_id: string;
+    auth_name: string;
+    auth_scope: string;
+    scope_targets: string;
+    description: string | null;
+    active: boolean;
+  }[];
+  actionRegistry: {
+    action_id: string;
+    action_code: string;
+    action_name: string;
+    resource_type: string;
+    operation: string | null;
+    simulation_only: boolean;
+    sensitivity: string;
+    is_active: boolean;
+  }[];
+  actionLogs: {
+    event_id: string;
+    action_code: string;
+    event_type: string;
+    actor_employee_code: string;
+    target_employee_code: string | null;
+    actor_name: string | null;
+    target_name: string | null;
+    policy_id: number | null;
+    policy_name: string | null;
+    policy_assignment_id: string | null;
+    authority_id: string | null;
+    authority_name: string | null;
+    schedule_name: string | null;
+    shift_name: string | null;
+    simulation_only: boolean;
+    decision: string;
+    occurred_at: string;
+  }[];
+};

@@ -1,0 +1,96 @@
+.shell { width: min(390px, calc(100vw - 24px)); min-height: 100dvh; margin: 0 auto; display: flex; }
+.shell :global(.guts-home-card) { width: 100%; min-height: 100dvh; display: flex; flex-direction: column; }
+.title { margin: 14px 0 0; color: #18304f; font-size: 18px; line-height: 1.25; }
+.subtitle { margin: 1px 0 10px; color: #4f5e72; font-size: 12px; }
+.table { overflow: hidden; border: 1px solid #d7e0e9; border-radius: 4px; background: #fff; box-shadow: 0 3px 10px rgba(27, 55, 82, 0.06); }
+.tableHeader, .row { display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: stretch; }
+.tableHeader { color: #fff; background: #214f7d; font-size: 12px; font-weight: 800; text-align: center; }
+.tableHeader span { padding: 7px 6px; }
+.tableHeader span:first-child { border-right: 1px solid rgba(255, 255, 255, 0.45); }
+.row { min-height: 45px; border-top: 1px solid #e7edf3; }
+.locationName { min-width: 0; padding: 7px 9px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; color: #1f6594; }
+.locationIcon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #d7e5f3; border-radius: 50%; background: #f1f6fc; color: #285583; }
+.locationDetails { display: grid; gap: 2px; min-width: 0; }
+.locationLink { max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 12px; font-weight: 500; text-align: left; text-decoration: underline; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.locationLink:hover { color: #104a70; }
+.locationLink:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.locationDetails small { color: #718093; font-size: 10px; }
+.checkinButton, .checkoutButton { align-self: center; min-height: 35px; margin: 5px 7px; border: 0; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+.checkinButton { background: #45ae66; }
+.checkoutButton { background: #d92d27; }
+.checkinButton:disabled, .checkoutButton:disabled { background: #aab4c0; cursor: not-allowed; }
+.hint { margin: 12px 5px 0; padding: 6px 10px; color: #647286; font-size: 11px; line-height: 1.45; text-align: center; }
+.empty { padding: 20px 8px; color: #69778a; text-align: center; }
+.error { padding: 12px; border-radius: 10px; color: #a8251d; background: #fff0ee; }
+.bottom { margin-top: auto; padding: 22px 4px 8px; }
+.bottom .compactBack { height: 54px; border-radius: 30px; }
+@media (max-width: 360px) {
+  .title { font-size: 16px; }
+  .subtitle { font-size: 11px; }
+  .tableHeader { font-size: 11px; }
+  .tableHeader, .row { grid-template-columns: minmax(0, 1fr) 112px; }
+  .locationLink { font-size: 11px; }
+  .locationName { padding-inline: 7px; }
+  .locationIcon { width: 30px; height: 30px; }
+  .locationDetails small { font-size: 9px; }
+  .checkinButton, .checkoutButton { min-height: 34px; margin-inline: 5px; font-size: 11px; }
+  .hint { font-size: 11px; }
+  .bottom .compactBack { height: 50px; border-radius: 30px; }
+}
+
+/* Multi-punch location selection: choosing a location does not consume a punch. */
+
+.selectPunchButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: center;
+  width: 110px;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  margin: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #246596;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.selectPunchButton small { color: #e4f3ff; font-size: 9px; font-weight: 500; }
+.selectPunchButton:hover:not(:disabled) { background: #174c75; }
+.selectPunchButton:focus-visible { outline: 3px solid #e9b451; outline-offset: 2px; }
+.selectPunchButton:disabled { background: #aab4c0; cursor: not-allowed; }
+
+
+
+
+
+
+
+
+
+
+/* ATTENDANCE_ROW_COMPACT_START */
+.row {
+  min-height: 44px;
+  height: auto;
+  align-items: center;
+}
+
+.locationName {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 5px 9px;
+  box-sizing: border-box;
+}
+
+/* ATTENDANCE_ROW_COMPACT_END */

@@ -1,0 +1,25 @@
+.mapEditor { position: relative; box-sizing: border-box; width: 100%; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid #cbd8e7; border-radius: 6px; background: #e9eef4; }
+.viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+.viewport:active { cursor: grabbing; }
+.mapFrame { position: absolute; left: 0; display: block; width: 100%; border: 0; pointer-events: none; will-change: transform; }
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.placeHint { position: absolute; top: 12px; left: 50%; z-index: 3; max-width: calc(100% - 130px); padding: 6px 10px; transform: translateX(-50%); border-radius: 6px; background: #fff; color: #344b65; font-size: 12px; line-height: 1.3; text-align: center; box-shadow: 0 1px 7px #0002; pointer-events: none; }
+.mapToolbar { position: absolute; top: 10px; left: 10px; z-index: 4; display: flex; align-items: center; gap: 8px; }
+.zoomControls { display: flex; flex-direction: row; overflow: hidden; border-radius: 7px; background: #fff; box-shadow: 0 1px 7px #0002; }
+.zoomControls button { width: 36px; height: 34px; padding: 0; border: 0; background: #fff; color: #1e5079; font-size: 22px; font-weight: 600; cursor: pointer; }
+.zoomControls button + button { border-left: 1px solid #dbe4ef; }
+.zoomControls button:disabled { opacity: .4; cursor: not-allowed; }
+.pinToggle { position: relative; display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border: 0; border-radius: 7px; background: #fff; color: #1e5079; box-shadow: 0 1px 7px #0002; cursor: pointer; }
+.pinToggle[aria-pressed="true"] { background: #dcebf7; color: #174a73; }
+.pinToggle:disabled { opacity: .4; cursor: not-allowed; }
+.pinIcon { width: 22px; height: 22px; }
+.satelliteToggle { position: absolute; z-index: 4; bottom: 9px; left: 9px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.satelliteToggle:focus-visible, .zoomControls button:focus-visible, .pinToggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.placeholder { padding: 24px 12px; border: 1px solid #cbd8e7; border-radius: 6px; background: #f5f9fd; color: #718096; text-align: center; }
+@media (max-width: 520px) {
+  .mapEditor { border-radius: 5px; }
+  .mapToolbar { top: 7px; left: 7px; gap: 7px; }
+  .placeHint { top: 47px; max-width: calc(100% - 24px); font-size: 11px; }
+  .zoomControls button, .pinToggle { width: 32px; height: 32px; }
+  .satelliteToggle { bottom: 7px; left: 7px; }
+}

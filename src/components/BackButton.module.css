@@ -1,0 +1,91 @@
+.button {
+  width: 100%;
+  height: 54px;
+  border-radius: 30px;
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+  font-weight: 900;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.22);
+  transition: transform 0.08s ease, opacity 0.15s ease;
+}
+
+.button:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 360px) {
+  .button {
+    height: 50px;
+    font-size: 17px;
+  }
+}
+
+/* Consistent standard bottom/back button dimensions. */
+.button { box-sizing: border-box; min-height: 56px; height: 56px; border: 0; font-size: 19px; line-height: 1.2; }
+@media (max-width: 360px) { .button { min-height: 52px; height: 52px; font-size: 17px; } }
+
+
+/* GLOBAL_STANDARD_BACK_BUTTON */
+
+.button.button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box !important;
+  width: min(390px, 100%) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  height: 56px !important;
+  min-height: 56px !important;
+
+  margin-left: auto !important;
+  margin-right: auto !important;
+
+  flex: 0 0 auto !important;
+  padding: 10px 16px !important;
+
+  border: 0 !important;
+  border-radius: 30px !important;
+
+  background: #111111 !important;
+  color: #ffffff !important;
+
+  font-family: inherit;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+
+  box-shadow: 0 10px 16px rgba(0,0,0,.18) !important;
+}
+
+.button.button:focus-visible {
+  outline: 3px solid #527fa1;
+  outline-offset: 3px;
+}
+
+.button.button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 360px) {
+  .button.button {
+    height: 52px !important;
+    min-height: 52px !important;
+    font-size: 17px !important;
+  }
+}

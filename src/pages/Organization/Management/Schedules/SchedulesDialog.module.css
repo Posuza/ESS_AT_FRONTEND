@@ -1,0 +1,129 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 18px;
+  background: rgba(15, 23, 42, .65);
+  display: grid;
+  place-items: center;
+}
+.dialog {
+  width: min(720px, 100%);
+  max-height: min(92dvh, 940px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d6e2ef;
+  border-radius: 18px;
+  background: #fff;
+  color: #1b2c48;
+  box-shadow: 0 20px 64px rgba(7, 19, 37, .28);
+}
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: white;
+  border-bottom: 1px solid #e0e9f2;
+}
+.header h2 { margin: 0; font-size: 19px; line-height: 1.4; }
+.header button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: #edf3f8;
+  color: #203d58;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.header button:disabled { opacity: .4; cursor: not-allowed; }
+.body { padding: 18px 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.body :global(.hint) { font-size: 13px; }
+.headingButtons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.secondary {
+  border: 1px solid #b9cfe0;
+  border-radius: 9px;
+  min-height: 42px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #1c5278;
+  background: #fff;
+  cursor: pointer;
+}
+.secondary:hover { background: #f3f8fc; }
+.statusList { display: grid; gap: 12px; }
+.statusList > div { padding: 10px 12px; border: 1px solid #e1e9f1; border-radius: 9px; }
+.statusForm { display: grid; gap: 16px; }
+.statusSummary { display: grid; gap: 7px; padding: 16px; border: 1px solid #dce7f1; border-radius: 11px; background: #f7fafd; }
+.statusSummary strong { color: #1b2c48; font-size: 16px; }
+.statusSummary span { color: #526780; line-height: 1.5; }
+.statusForm label { display: grid; gap: 8px; color: #233950; font-weight: 700; }
+.statusForm label small { color: #66788b; font-weight: 500; }
+.statusForm textarea { box-sizing: border-box; display: block; width: 100%; min-height: 96px; padding: 11px 12px; border: 1px solid #c7d7e6; border-radius: 9px; font: inherit; line-height: 1.5; resize: vertical; }
+.statusForm textarea:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+.formHelp { margin: -9px 0 0; color: #617187; font-size: 12px; }
+.formActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+@media (max-width: 650px) {
+  .backdrop { padding: 10px; }
+  .dialog { max-height: 96dvh; border-radius: 14px; }
+  .header { padding: 12px 14px; }
+  .header h2 { font-size: 17px; }
+  .body { padding: 14px; }
+  .headingButtons { width: 100%; }
+}
+
+.rowActions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.rowActions button {border:1px solid #cbdceb;border-radius:7px;background:#fff;color:#14547f;padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap;}
+.rowActions button:disabled {opacity:.45;cursor:not-allowed;}
+.detailGrid {display:grid;gap:10px;}
+.detailGrid > div:not(.detailActions) {display:grid;grid-template-columns:minmax(120px,35%) 1fr;gap:12px;padding:9px 0;border-bottom:1px solid #e4edf6;overflow-wrap:anywhere;}
+.detailGrid strong {color:#53657c;}
+.detailActions {display:flex;justify-content:flex-end;margin-top:10px;}
+/* Distinguish data-entry forms from permission-controlled status changes. */
+.dialogHeading{min-width:0}.dialogHeading h2{margin:3px 0 0}.dialogKind{font-size:12px;font-weight:750;color:#56718e}
+.statusDialog{border-top:4px solid #ae793a}.statusDialog .dialogKind{color:#925d1e}
+.editDialog{border-top:4px solid #23628e}
+
+/* Per-row keyboard/touch action disclosure. No bulk edits. */
+.actionMenu {position:relative;display:inline-block;min-width:46px;}
+.actionMenu > summary {list-style:none;display:grid;place-items:center;min-width:38px;min-height:36px;padding:2px 10px;border:1px solid #b9cfe0;border-radius:9px;color:#174d76;background:white;font-size:24px;cursor:pointer;user-select:none;}
+.actionMenu > summary::-webkit-details-marker {display:none;}
+.actionMenu[open] > summary,.actionMenu > summary:focus-visible {outline:2px solid #3781b6;outline-offset:2px;background:#edf5fb;}
+.actionMenu > .rowActions {position:absolute;z-index:40;right:0;top:calc(100% + 5px);min-width:172px;display:grid;gap:3px;padding:7px;border:1px solid #cbdceb;border-radius:10px;background:#fff;box-shadow:0 12px 28px rgba(12,32,56,.18);}
+.actionMenu > .rowActions button {width:100%;text-align:left;min-height:35px;}
+.actionMenu > .rowActions button:disabled {opacity:.55;background:#f2f5f8;}
+
+/* Compact Lucide row action trigger: clean icon, no heavy outline or oversized column. */
+.actionMenu { min-width: 0; width: 32px; vertical-align: middle; }
+.actionMenu > summary {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 34px; min-width: 32px; min-height: 34px;
+  padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: #315d7d;
+  font-size: inherit; line-height: 1;
+}
+.actionMenu > summary:hover { background: #eaf1f7; color: #09466c; }
+.actionMenu[open] > summary { background: #eaf1f7; outline: 0; }
+.actionMenu > summary:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+/* Only tables with these row-action controls are affected. */
+:global(table:has(details[class*="actionMenu"]) th:last-child),
+:global(table:has(details[class*="actionMenu"]) td:last-child) {
+  width: 58px; min-width: 58px; max-width: 58px;
+  padding-left: 6px; padding-right: 6px; text-align: center;
+}
+
+/* Two-line audit cells are legible without separate person/time columns. */
+.auditMetaCell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 112px; line-height: 1.3; white-space: nowrap; }
+.auditMetaCell strong { font-weight: 600; font-size: 12px; color: #203b56; }
+.auditMetaCell small { font-weight: 400; font-size: 11px; color: #667a91; font-variant-numeric: tabular-nums; }
+
+
+@media (max-width: 700px) { .desktopTable { display: none !important; } }

@@ -1,0 +1,26 @@
+.filters { display: flex; align-items: end; gap: 12px; margin: 16px 0 20px; }
+.field { display: grid; flex: 1; min-width: 0; gap: 5px; color: #52647b; font-size: 12px; font-weight: 700; }
+.search { flex: 2; }
+.control { display: flex; align-items: center; box-sizing: border-box; height: 40px; padding: 11px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
+.shimmer { display: block; height: 12px; width: 65%; border-radius: 4px; background: linear-gradient(100deg, #e5ecf3 20%, #f4f7fa 45%, #e5ecf3 70%); background-size: 220% 100%; animation: shimmer 1.5s ease-in-out infinite; }
+.add { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 7px; }
+.cards { display: none; }
+@keyframes shimmer { to { background-position-x: -220%; } }
+@media (max-width: 767px) {
+  .filters { flex-wrap: wrap; gap: 10px; }
+  .field { flex: 1 1 calc(50% - 5px); }
+  .search { flex: 1 1 calc(100% - 50px); }
+  .control, .add { height: 36px; }
+  .desktop { display: none; }
+  .cards { display: grid; gap: 10px; }
+  .card { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(70px, 30%) 24px; align-items: center; gap: 10px; padding: 14px 12px; border: 1px solid #d7e1ec; border-radius: 12px; background: #fff; }
+  .icon { width: 40px; height: 40px; border-radius: 50%; }
+  .identity, .meta { display: grid; gap: 10px; }
+  .identity .shimmer { width: 95%; }
+  .identity .shimmer + .shimmer { width: 60%; height: 10px; }
+  .meta { justify-items: end; }
+  .meta .shimmer { width: 60px; height: 20px; border-radius: 999px; }
+  .meta .shimmer + .shimmer { width: 90%; height: 10px; }
+  .action { width: 20px; height: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e5ecf3; } }

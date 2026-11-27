@@ -1,0 +1,571 @@
+// src/pages/User/Attendance/CheckInOut/UserCheckInOut.tsx
+
+import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faPersonWalking,
+  faRightToBracket,
+  faRightFromBracket,
+} from "@fortawesome/free-solid-svg-icons";
+
+import Header from "@/layout/Header";
+import BackButton from "@/components/BackButton";
+import CheckInOutModal from "@/components/Attendance/Modal/CheckInOutModal";
+import TimingMessagePopUp from "@/components/Popup/TimingMessagePopUp";
+import { timeRecordService } from "@/services/timeRecord.service";
+import type { AttendanceEligibility } from "@/services/timeRecord.service";
+
+import styles from "./UserCheckInOut.module.css";
+
+export type CheckInOutMode = "attendance" | "checkpoint";
+
+export type PassedLocation = {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+};
+
+export type CheckInOutPayload = {
+  mode: CheckInOutMode;
+  assignmentId?: number | null;
+  unitName?: string | null;
+  passedLocation?: PassedLocation | null;
+
+  /**
+   * ข้อความจากหน้า Checkpoint เช่น
+   * ["ภาค 2", "เขต 2.1", "เส้นทางที่ 1"]
+   *
+   * แสดงบนหน้า CheckInOut โดยไม่ fix หัวข้อ
+   */
+  patrolAreaValues?: string[] | null;
+
+  /**
+   * ใช้เฉพาะกรณีมาจากหน้า Checkpoint
+   * - checkpoint: ต้องมี shiftId เพื่อบันทึกลง time_record.shift_id
+   * - attendance: ไม่ต้องส่ง shiftId / ส่งเป็น null
+   */
+  shiftId?: number | null;
+
+  sessionId?: number | null;
+  workDate?: string | null;
+};
+
+type Props = {
+  empCode: string;
+  displayName?: string;
+
+  /**
+   * ข้อมูลแนวสายตรวจจากหน้า Home ผ่าน App.tsx
+   * ใช้ใน mode attendance โดยแสดงข้อความจริง ไม่ fix คำว่า ภาค / เขต / เส้นทาง
+   */
+  fieldName?: string | null;
+  divisionName?: string | null;
+  routeName?: string | null;
+
+  /**
+   * attendance = ลงเวลาเข้า-ออกงานปกติจากหน้า Home
+   * checkpoint = ลงเวลาจากตารางงานสายตรวจ
+   */
+  mode?: CheckInOutMode;
+
+  /**
+   * ถ้า parent/backend ส่ง workDate มา จะใช้ค่านั้น
+   * ถ้าไม่ส่งมา จะใช้วันที่ปัจจุบัน
+   */
+  sessionId?: number | null;
+  workDate?: string | null; // YYYY-MM-DD
+
+  /**
+   * ใช้เฉพาะ mode checkpoint
+   */
+  assignmentId?: number | null;
+  unitName?: string | null;
+  passedLocation?: PassedLocation | null;
+
+  /**
+   * รับจาก App.tsx เมื่อเข้ามาจากหน้าตารางงานสายตรวจ
+   * เช่น ภาค 2 / เขต 2.1 / เส้นทางที่ 1
+   */
+  patrolAreaValues?: string[] | null;
+
+  shiftId?: number | null;
+
+  lastInAt?: string | null;
+  lastOutAt?: string | null;
+
+  onBack: () => void;
+  onCheckIn: (payload: CheckInOutPayload) => void;
+  onCheckOut: (payload: CheckInOutPayload) => void;
+};
+
+function fmtThaiDate(d: Date) {
+  return new Intl.DateTimeFormat("th-TH", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+}
+
+function fmtTimeHHMM(d: Date) {
+  return new Intl.DateTimeFormat("th-TH", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+function safeDate(iso?: string | null) {
+  if (!iso) return null;
+
+  const d = new Date(iso);
+
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function toLocalYmd(d: Date) {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function isSameLocalYmd(value: string | null | undefined, ymd: string) {
+  const d = safeDate(value);
+
+  if (!d) return false;
+
+  return toLocalYmd(d) === ymd;
+}
+
+function resolveWorkDate(params: {
+  now: Date;
+  workDate?: string | null;
+}) {
+  const { now, workDate } = params;
+
+  if (workDate) return workDate;
+
+  return toLocalYmd(now);
+}
+
+export default function UserCheckInOut({
+  empCode,
+  displayName,
+  fieldName = null,
+  divisionName = null,
+  routeName = null,
+  mode = "attendance",
+  workDate = null,
+  sessionId = null,
+  assignmentId = null,
+  unitName = null,
+  passedLocation = null,
+  patrolAreaValues = null,
+  shiftId = null,
+  lastInAt,
+  lastOutAt,
+  onBack,
+  onCheckIn,
+  onCheckOut,
+}: Props) {
+  const [now, setNow] = useState(() => new Date());
+  const [busy, setBusy] = useState(false);
+  const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
+  const [eligibilityError, setEligibilityError] = useState("");
+  const [eligibilityLoading, setEligibilityLoading] = useState(true);
+  const [checkInOutModalOpen, setCheckInOutModalOpen] = useState(false);
+  const [messageDialog, setMessageDialog] = useState<string | null>(null);
+
+  const showMessage = (message: string) => {
+    setMessageDialog(message.trim() || "กรุณาลองอีกครั้ง");
+  };
+  const isCheckpointMode = mode === "checkpoint";
+
+  /**
+   * แสดงข้อความแนวสายตรวจโดยไม่ fix คำว่า ภาค / เขต / เส้นทาง
+   * - mode attendance: ใช้ fieldName / divisionName / routeName จากหน้า Home
+   * - mode checkpoint: ใช้ patrolAreaValues ที่มาจากหน้า Checkpoint
+   * - ตัดข้อความว่างและข้อความซ้ำ
+   */
+  const visiblePatrolAreaValues = useMemo(() => {
+    const sourceValues = isCheckpointMode
+      ? patrolAreaValues
+      : [fieldName, divisionName, routeName];
+
+    if (!Array.isArray(sourceValues)) {
+      return [];
+    }
+
+    const uniqueValues = new Set<string>();
+
+    sourceValues.forEach((value) => {
+      if (typeof value !== "string") {
+        return;
+      }
+
+      const cleanValue = value.trim();
+
+      if (cleanValue) {
+        uniqueValues.add(cleanValue);
+      }
+    });
+
+    return Array.from(uniqueValues);
+  }, [
+    divisionName,
+    fieldName,
+    isCheckpointMode,
+    patrolAreaValues,
+    routeName,
+  ]);
+
+  /**
+   * ใช้ล็อกปุ่มย้อนกลับระหว่างระบบกำลังตรวจสอบ / กำลังทำงาน
+   */
+  const isNavigationLocked = busy;
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+
+    return () => clearInterval(t);
+  }, []);
+
+  const workDateForOpenRecord = useMemo(() => {
+    return resolveWorkDate({
+      now,
+      workDate,
+    });
+  }, [now, workDate]);
+
+  // Keep the original check-in and latest checkout visible after every event.
+  // The parent reloads today's main record (including completed records).
+  const visibleLastInAt = isCheckpointMode
+    ? lastInAt ?? null
+    : (isSameLocalYmd(lastInAt, workDateForOpenRecord) ? lastInAt : null);
+  const visibleLastOutAt = isCheckpointMode
+    ? lastOutAt ?? null
+    : (lastOutAt ?? null);
+
+  const lastIn = useMemo(() => safeDate(visibleLastInAt), [visibleLastInAt]);
+  const lastOut = useMemo(() => safeDate(visibleLastOutAt), [visibleLastOutAt]);
+
+  const hasCheckedIn = Boolean(lastIn);
+  const hasCheckedOut = Boolean(lastOut);
+
+  useEffect(() => {
+    if (isCheckpointMode) { setEligibilityLoading(false); return; }
+    let alive = true;
+    const load = async () => {
+      try {
+        const data = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
+        if (alive) { setEligibility(data); setEligibilityError(""); }
+      } catch {
+        if (alive) { setEligibility(null); setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง"); }
+      } finally { if (alive) setEligibilityLoading(false); }
+    };
+    setEligibilityLoading(true);
+    void load();
+    const timer = window.setInterval(() => void load(), 30000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [empCode, workDateForOpenRecord, isCheckpointMode, sessionId]);
+
+  const showUnavailableReason = (action: "checkin" | "checkout", current = eligibility) => {
+    const isIn = action === "checkin";
+    const title = isIn ? "ไม่สามารถลงเวลาเข้างานได้" : "ไม่สามารถลงเวลาออกงานได้";
+    if (eligibilityLoading && !current) {
+      showMessage("กำลังตรวจสอบสิทธิ์และกะงาน กรุณาลองอีกครั้ง");
+      return;
+    }
+    const reason = eligibilityError || (!current ? "ไม่สามารถตรวจสอบสิทธิ์ได้ กรุณาลองอีกครั้ง" : (
+      isIn ? current.checkin_reason : current.checkout_reason
+    ));
+    const windowInfo = isIn ? current?.checkin_window : current?.checkout_window;
+    const windowText = windowInfo && !reason.includes("ช่วงเวลาที่อนุญาต")
+      ? `\nช่วงเวลาที่อนุญาต: ${windowInfo.start.slice(11, 16)}–${windowInfo.end.slice(11, 16)} น.`
+      : "";
+    showMessage(`${reason || title}${windowText}`);
+  };
+
+  const canCheckIn = !busy && (isCheckpointMode ? !hasCheckedIn : (!eligibilityLoading && eligibility?.can_checkin === true));
+  const canCheckOut = !busy && (isCheckpointMode ? hasCheckedIn && !hasCheckedOut : (!eligibilityLoading && eligibility?.can_checkout === true));
+  const checkOutStatus = eligibilityError || eligibility?.checkout_reason || "ยังไม่สามารถออกงานได้";
+
+  const checkInOutPayload = useMemo<CheckInOutPayload>(
+    () => ({
+      mode,
+      assignmentId,
+      unitName,
+      passedLocation,
+      patrolAreaValues: isCheckpointMode ? visiblePatrolAreaValues : null,
+
+      /**
+       * สำคัญ:
+       * ถ้ามาจาก checkpoint ให้ส่ง shiftId ต่อไป
+       * ถ้ามาจาก attendance ปกติ ไม่ส่ง shiftId ไปบันทึก
+       */
+      shiftId: isCheckpointMode ? shiftId : null,
+
+      workDate: workDateForOpenRecord,
+      sessionId,
+    }),
+    [
+      mode,
+      assignmentId,
+      unitName,
+      passedLocation,
+      visiblePatrolAreaValues,
+      shiftId,
+      isCheckpointMode,
+      workDateForOpenRecord,
+      sessionId,
+    ],
+  );
+
+  const nowDate = fmtThaiDate(now);
+  const nowTime = fmtTimeHHMM(now);
+
+  function handleBackClick() {
+    if (isNavigationLocked) return;
+
+    onBack();
+  }
+
+  async function handleCheckInClick() {
+    if (busy) return;
+
+    if (!canCheckIn) {
+      if (isCheckpointMode && hasCheckedIn) setCheckInOutModalOpen(true);
+      else showUnavailableReason("checkin");
+      return;
+    }
+
+    if (isCheckpointMode && !assignmentId) {
+      showMessage("ไม่พบข้อมูลจุดงานสายตรวจ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    if (isCheckpointMode && !shiftId) {
+      showMessage("ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    if (isCheckpointMode && !passedLocation) {
+      showMessage("ไม่พบข้อมูลพิกัดที่ผ่านการตรวจสอบ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    setBusy(true);
+
+    try {
+      if (isCheckpointMode) {
+        onCheckIn(checkInOutPayload);
+        return;
+      }
+
+      const fresh = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
+      setEligibility(fresh);
+      if (!fresh.can_checkin) { showUnavailableReason("checkin", fresh); return; }
+      onCheckIn({...checkInOutPayload,sessionId:fresh.schedule_session_id ?? null});
+    } catch (error) {
+      console.error("handleCheckInClick error:", error);
+      showMessage(
+        error instanceof Error
+          ? error.message
+          : "ตรวจสอบข้อมูลการเข้างานไม่สำเร็จ กรุณาลองใหม่",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCheckOutClick() {
+    if (busy) return;
+
+    if (isCheckpointMode && !assignmentId) {
+      showMessage("ไม่พบข้อมูลจุดงานสายตรวจ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    if (isCheckpointMode && !shiftId) {
+      showMessage("ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    if (isCheckpointMode && !passedLocation) {
+      showMessage("ไม่พบข้อมูลพิกัดที่ผ่านการตรวจสอบ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
+      return;
+    }
+
+    if (!canCheckOut) {
+      if (isCheckpointMode && !hasCheckedIn) showMessage("ไม่พบข้อมูลเข้างาน กรุณาเข้างานก่อนออกงาน");
+      else if (isCheckpointMode && hasCheckedOut) showMessage("รายการนี้ออกงานแล้ว");
+      else showUnavailableReason("checkout");
+      return;
+    }
+
+    if (!isCheckpointMode) {
+      setBusy(true);
+      try {
+        const fresh = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
+        setEligibility(fresh);
+        if (!fresh.can_checkout) { showUnavailableReason("checkout", fresh); return; }
+        onCheckOut({...checkInOutPayload,sessionId:fresh.schedule_session_id ?? null});
+        return;
+      } catch { setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ออกงานได้"); showMessage("ไม่สามารถตรวจสอบสิทธิ์ออกงานได้ กรุณาลองอีกครั้ง"); return; }
+      finally { setBusy(false); }
+    }
+    onCheckOut(checkInOutPayload);
+  }
+
+  return (
+    <main className="guts-bg">
+      <div className={`guts-home ${styles.attendanceShell}`}>
+        <section className="guts-home-card" aria-label="CheckInOut">
+          <Header empCode={empCode} displayName={displayName} />
+
+          <h2 className={styles.attTitle}>หน้าจอ - ลงเวลาเข้า-ออกงาน</h2>
+
+          {visiblePatrolAreaValues.length > 0 ? (
+            <div
+              className={styles.patrolAreaInfo}
+              aria-label="ข้อมูลแนวสายตรวจ"
+            >
+              {visiblePatrolAreaValues.map((value, index) => (
+                <span
+                  className={styles.patrolAreaValue}
+                  key={`${value}-${index}`}
+                >
+                  {value}
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          {isCheckpointMode && unitName ? (
+            <div className={styles.unitNameText}>หน่วยงาน: {unitName}</div>
+          ) : null}
+
+          <div
+            className={styles.summaryCard}
+            role="status"
+            aria-label="สรุปเวลาเข้า-ออกงาน"
+          >
+            <div className={styles.col}>
+              <div className={styles.colHead}>
+                <FontAwesomeIcon
+                  icon={faPersonWalking}
+                  className={styles.walk}
+                />
+                <span>เข้างาน</span>
+              </div>
+
+              <div className={`${styles.time} ${styles.timeIn}`}>
+                {lastIn ? fmtTimeHHMM(lastIn) : "--:--"}
+              </div>
+
+              <div className={styles.date}>
+                {lastIn ? fmtThaiDate(lastIn) : "—"}
+              </div>
+            </div>
+
+            <div className={styles.divider} aria-hidden="true" />
+
+            <div className={styles.col}>
+              <div className={styles.colHead}>
+                <FontAwesomeIcon
+                  icon={faPersonWalking}
+                  className={styles.walk}
+                />
+                <span>ออกงาน</span>
+              </div>
+
+              <div className={`${styles.time} ${styles.timeOut}`}>{lastOut ? fmtTimeHHMM(lastOut) : "--:--"}</div>
+
+              <div className={styles.date}>
+                
+              </div>
+            </div>
+          </div>
+
+          
+
+          <div className={styles.actionCard} aria-label="ลงเวลา">
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnIn}`}
+              onClick={() => void handleCheckInClick()}
+              disabled={busy}
+              aria-disabled={!canCheckIn}
+              title={!canCheckIn ? "แตะเพื่อดูเหตุผลที่ไม่สามารถเข้างานได้" : "กดเข้างาน"}
+              style={!canCheckIn ? { opacity: 0.55, cursor: busy ? "wait" : "pointer" } : undefined}
+            >
+              <span className={styles.btnText}>
+                <span className={styles.btnSub}>
+                  {busy ? "รอระบบตรวจสอบ..." : "กดเข้างาน"}
+                </span>
+
+                <span className={styles.btnSmall} aria-hidden="true">
+                  <FontAwesomeIcon icon={faRightToBracket} />
+                </span>
+              </span>
+            </button>
+
+            
+
+            <div className={styles.nowBig}>
+              <div className={styles.nowDate}>{nowDate}</div>
+              <div className={styles.nowTime}>{nowTime} น.</div>
+            </div>
+
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnOut}`}
+              onClick={handleCheckOutClick}
+              disabled={busy}
+              aria-disabled={!canCheckOut}
+              style={!canCheckOut ? { opacity: 0.55, cursor: busy ? "wait" : "pointer" } : undefined}
+              title={
+                isCheckpointMode && !hasCheckedIn
+                  ? "กรุณาเข้างานก่อนออกงาน"
+                  : isCheckpointMode && hasCheckedOut
+                    ? "รายการนี้ออกงานแล้ว"
+                    : !canCheckOut ? "แตะเพื่อดูเหตุผลที่ไม่สามารถออกงานได้" : "กดออกงาน"
+              }
+            >
+              <span className={styles.btnText}>
+                <span className={styles.btnSub}>กดออกงาน</span>
+
+                <span className={styles.btnSmall} aria-hidden="true">
+                  <FontAwesomeIcon icon={faRightFromBracket} />
+                </span>
+              </span>
+            </button>
+
+            {!isCheckpointMode && !eligibilityLoading && !canCheckOut && !busy && (
+              <p className={styles.actionReason}>ออกงาน: {checkOutStatus}</p>
+            )}
+
+            <div className="guts-fv-bottom">
+              <BackButton
+                onClick={handleBackClick}
+                disabled={isNavigationLocked}
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <CheckInOutModal
+        open={checkInOutModalOpen}
+        onClose={() => setCheckInOutModalOpen(false)}
+      />
+      <TimingMessagePopUp
+        open={messageDialog !== null}
+        variant="warning"
+        message={messageDialog ?? ""}
+        onClose={() => setMessageDialog(null)}
+      />
+    </main>
+  );
+}

@@ -1,0 +1,132 @@
+.root{display:grid;gap:14px;min-width:0;color:#1b2b4a}.info,.detail{border:1px solid #d5e1ed;border-radius:8px;background:white}.identity{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-bottom:1px solid #e0e8f0}.identity h3{margin:0 0 5px;font-size:17px}.identity span,.meta dt,.note,.detail span,.detail small{color:#64748b;font-size:12px}.identity>strong{font-size:12px;color:#286446}.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px;margin:0}.meta dd{margin:5px 0 0;font-size:13px;font-weight:600}.heading{display:flex;gap:7px;align-items:center;margin:8px 0 0;font-size:15px}.note{margin:0;line-height:1.5}.anchor{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}.anchor input{border:1px solid #cbd8e7;border-radius:5px;padding:6px}.tabs,.nav{display:flex;align-items:center;gap:6px}.tabs button,.nav button{border:1px solid #d5e1ed;background:#f4f7fb;color:#1e5079;border-radius:6px;padding:8px;cursor:pointer}.tabs button{flex:1}.tabs button[aria-pressed=true]{background:#1e5079;color:white}.nav{justify-content:space-between}.nav button{display:grid;place-items:center}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:7px}.summary>div{display:grid;gap:4px;padding:10px;border-radius:6px;background:#f1f4f7}.summary span{font-size:11px}.summary strong{font-size:17px}.grid,.miniGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dayTitle{text-align:center;font-size:11px;color:#64748b;overflow-wrap:anywhere}.cell{display:grid;align-content:center;justify-items:center;gap:5px;min-height:65px;min-width:0;border:1px solid transparent;border-radius:6px;padding:6px 2px;cursor:pointer;color:#344b65;background:#f1f4f7}.cell strong{font-size:12px;overflow-wrap:anywhere}.cell small{font-size:10px;overflow-wrap:anywhere}.cell[aria-pressed=true]{border-color:#1e5079;box-shadow:inset 0 0 0 1px #1e5079}.root .summary>[data-kind=WORK]{background:#e5eff8;color:#1e5079}.root .summary>[data-kind=OFF]{background:#eef0f3;color:#64748b}.root .summary>[data-kind=HOLIDAY]{background:#fcebd6;color:#8d5d25}.root .summary>[data-kind=UNKNOWN]{background:#fff;border:1px dashed #cbd5e1;color:#64748b}.root .summary>[data-kind=OUTSIDE]{background:#f6f7f8;color:#8b95a3}.year{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.month{display:grid;gap:8px;text-align:left;min-width:0;padding:10px;border:1px solid #d5e1ed;border-radius:7px;background:white;color:#253d5c;cursor:pointer}.month small{font-size:11px}.miniGrid{gap:3px;grid-auto-rows:10px}.miniCell{border-radius:2px;min-width:0}.detail{display:flex;align-items:flex-start;gap:10px;padding:13px}.detail>svg{color:#1e5079;flex-shrink:0}.detail>div{display:grid;gap:5px;min-width:0}.detail>div:nth-child(2){flex:1}.time{text-align:right}.time strong{color:#1e5079}.root button:focus-visible{outline:2px solid #1e5079;outline-offset:2px}@media(max-width:600px){.meta{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.year{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:3px}.cell{min-height:52px}.cell strong,.cell small,.dayTitle{font-size:10px}.detail{flex-wrap:wrap}.time{text-align:left;width:100%;padding-left:32px}.summary strong{font-size:15px}}
+
+.slot{font-variant-numeric:tabular-nums;font-weight:600;line-height:1.35;text-align:center;overflow-wrap:anywhere}.daily .cell{width:100%;min-height:90px}
+
+.editor{border:1px solid #d5e1ed;border-radius:8px;background:white;min-width:0;} .tabs button{min-width:0;overflow-wrap:anywhere;} .identity h3{overflow-wrap:anywhere;} .identity>div{min-width:0;}
+
+/* Calendar period buttons. */
+/* Equal-width, compact period selector; respond to popup width as well as screen width. */
+.root .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:stretch;width:100%;max-width:560px;box-sizing:border-box;container:calendar-periods / inline-size}
+.root .tabs>button{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:6px 4px;font:inherit;font-size:13px;font-weight:600;line-height:1.25;color:#254b6c;background:#f1f5f9;border:1px solid #d5e1ed;border-radius:0;text-align:center;min-width:0;box-sizing:border-box}
+.root .tabs>button>span{white-space:nowrap;overflow-wrap:normal;min-width:0}
+.root .tabs>button>svg{flex:0 0 auto;width:18px;height:18px;color:#476781}
+@media(max-width:767px){
+ .root .tabs>button{min-height:36px;padding:4px 2px;gap:3px;font-size:11px}
+ .root .tabs>button>svg{width:14px;height:14px}
+}
+@container calendar-periods (max-width:539px){
+ .root .tabs>button{min-height:36px;padding:4px 2px;gap:3px;font-size:11px}
+ .root .tabs>button>svg{width:14px;height:14px}
+}
+@container calendar-periods (max-width:280px){
+ .root .tabs>button{gap:2px;padding-inline:1px;font-size:10px}
+ .root .tabs>button>svg{width:12px;height:12px}
+}
+.root .tabs>button:hover:not([aria-pressed=true]){background:#e5edf6;border-color:#a9c2d9}
+.root .tabs>button[aria-pressed=true]{background:#1e5079;border-color:#1e5079;color:white}
+.root .tabs>button[aria-pressed=true]>svg{color:inherit}
+
+
+/* One 24-hour background per real calendar date. */
+.year{gap:14px}
+.month{border-radius:10px;padding:12px}
+@container calendar-layout (max-width:900px){.year{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.month{gap:6px;border-color:#dce5ee;border-radius:7px;padding:9px}.month>strong{font-size:14px}.month small{font-size:10px}}
+@container calendar-layout (max-width:539px){.year{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.month{gap:5px;border-radius:6px;padding:6px}.month>strong{font-size:12px}.month small{font-size:9px}.miniGrid{gap:1px}.miniCell,.miniWeekday{font-size:9px}}
+
+.root .cell[data-kind],.root .miniCell[data-kind]{position:relative;isolation:isolate;overflow:hidden;background:transparent;border:1px solid #d5dfea;color:#253d5c}
+.root .cell[data-kind=OFF],.root .miniCell[data-kind=OFF]{border-style:dashed;color:#64748b}
+.root .cell[data-kind=HOLIDAY],.root .miniCell[data-kind=HOLIDAY]{color:#8d5d25}
+.root .cell[data-kind=UNKNOWN],.root .miniCell[data-kind=UNKNOWN]{border-style:dashed}
+.root .cell[data-kind=OUTSIDE],.root .miniCell[data-kind=OUTSIDE]{color:#8b95a3}
+.workShade{position:absolute;inset-block:0;background:#b3d0e4;z-index:-1;pointer-events:none}
+.cellText{position:relative;display:grid;justify-items:center;gap:4px;min-width:0;max-width:100%;text-align:center}
+.root .cell[aria-pressed=true]{border-color:#1e5079;box-shadow:inset 0 0 0 1px #1e5079}
+.miniGrid{grid-auto-rows:minmax(19px,auto);gap:2px}
+.miniCell{display:grid;place-items:center;font-size:10px;line-height:1.2}
+.miniWeekday{font-size:10px;text-align:center;color:#64748b;align-self:center}
+.timeline{border:1px solid #d5e1ed;border-radius:8px;overflow:hidden;background:#f1f4f8}
+.timelineDay{padding:12px;border-bottom:1px solid #d5e1ed;display:grid;gap:8px}
+.timelineDay>strong{font-size:12px;color:#344b65;text-align:center}
+.track{position:relative;height:15px;border-radius:4px;overflow:hidden;background:#dce4ed}
+.segment{position:absolute;top:0;bottom:0}
+.work{background:#1e5079}.rest{background:#f59e0b}.ot{background:#16a34a}
+.axis{display:flex;justify-content:space-between;font-size:10px;color:#64748b;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 12px;color:#344b65;font-size:12px}
+.legend>span{display:flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:2px}
+.timeline>.note{padding:0 12px 10px}
+@media(max-width:480px){.miniCell,.miniWeekday{font-size:9px}.miniGrid{grid-auto-rows:minmax(16px,auto)}.cellText{gap:2px}.root .cell{min-height:66px}}
+
+/* Match the Shift editor's compact duration legend. */
+.legend{gap:10px 22px;padding:12px;background:#e9eef3;line-height:1.5}
+.legend>span{gap:7px;flex-wrap:wrap}.legend i{width:12px;height:12px;flex:none}
+.legendHint{font-size:11px;color:#64748b;font-weight:400}
+
+/* Transparent calendar cells; non-working dates keep a dashed outline when selected. */
+.root .cell[data-kind=OFF][aria-pressed=true],.root .cell[data-kind=UNKNOWN][aria-pressed=true]{border-color:#1e5079;box-shadow:none}
+
+/* Final cell style: background is only the working-time overlay. */
+.root .grid > .cell[data-kind], .root .miniGrid > .miniCell[data-kind] {
+  background: transparent;
+  border: 1px solid #d5dfea;
+}
+.root .grid > .cell[data-kind=OFF], .root .miniGrid > .miniCell[data-kind=OFF],
+.root .grid > .cell[data-kind=UNKNOWN], .root .miniGrid > .miniCell[data-kind=UNKNOWN] {
+  border-style: dashed;
+}
+.root .grid > .cell[aria-pressed=true][data-kind] {
+  border-color: #1e5079;
+  box-shadow: none;
+}
+.root .grid > .cell[aria-pressed=true][data-kind]:not([data-kind=OFF]):not([data-kind=UNKNOWN])::after {
+  content: ""; position: absolute; inset: 0; border: 1px solid #1e5079;
+  border-radius: inherit; pointer-events: none; z-index: 1;
+}
+
+
+/* Match the SingleShift legend at narrow viewport and popup widths. */
+.timeline { container: calendar-timeline / inline-size; }
+.root .legend > span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.root .legend > span:nth-child(2) { flex-wrap: wrap; }
+.root .legendHint { white-space: normal; }
+@media (max-width: 767px) {
+  .root .legend { font-size: 10px; line-height: 1.4; gap: 4px 10px; padding: 6px 5px; }
+  .root .legend > span { gap: 4px; }
+  .root .legend i { width: 10px; height: 10px; flex: 0 0 10px; }
+  .root .legendHint { font-size: 9px; }
+}
+@container calendar-timeline (max-width: 539px) {
+  .root .legend { font-size: 10px; line-height: 1.4; gap: 4px 10px; padding: 6px 5px; }
+  .root .legend > span { gap: 4px; }
+  .root .legend i { width: 10px; height: 10px; flex: 0 0 10px; }
+  .root .legendHint { font-size: 9px; }
+}
+
+/* Compact summary; keep the calendar first on small screens and narrow dialogs. */
+.root { container: calendar-layout / inline-size; }
+.root > .summary > div { padding: 8px 10px; gap: 3px; }
+.root > .summary > div > span { font-size: 11px; }
+.root > .summary > div > strong { font-size: 15px; }
+@media (max-width: 767px) {
+  .root > .summary { order: 1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .root > .summary > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 6px; padding: 6px 8px; border-radius: 3px; min-width: 0; }
+  .root > .summary > div > span { font-size: 10px; line-height: 1.4; }
+  .root > .summary > div > strong { font-size: 12px; line-height: 1.4; white-space: nowrap; }
+  .root > .timeline { order: 2; }
+  .root > .editor { order: 3; }
+}
+@container calendar-layout (max-width: 539px) {
+  .root > .summary { order: 1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .root > .summary > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 6px; padding: 6px 8px; border-radius: 3px; min-width: 0; }
+  .root > .summary > div > span { font-size: 10px; line-height: 1.4; }
+  .root > .summary > div > strong { font-size: 12px; line-height: 1.4; white-space: nowrap; }
+  .root > .timeline { order: 2; }
+  .root > .editor { order: 3; }
+}

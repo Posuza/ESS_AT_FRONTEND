@@ -1,0 +1,1611 @@
+.page { min-height: 100dvh; padding: 0 16px 40px; background: #f3f7fb; color: #1b2b4a; }
+.content { width: min(1160px, 100%); margin: 0 auto; }
+.content h1 { margin: 18px 0 4px; font-size: 18px; font-weight: 900; line-height: 1.2; }
+.notice { margin: 0 0 16px; color: #66788e; font-size: 12px; }
+.content > h1 + .notice { margin: 4px 0 0; color: #52627c; font-size: 13px; }
+.noticeSkeleton { display: flex; align-items: center; gap: 7px; height: 20px; margin: 4px 0 0; }
+.noticeSkeleton span { display: block; width: min(270px, 42%); height: 10px; border-radius: 4px; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: noticeShimmer 1.5s ease-in-out infinite; }
+.noticeSkeleton span + span { width: min(190px, 28%); }
+@keyframes noticeShimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .noticeSkeleton span { animation: none; background: #e9eef4; } }
+.error { color: #b42318; }
+.searchForm { display: flex; align-items: stretch; min-height: 44px; margin: 12px 0; overflow: hidden; border: 1px solid #d3deea; border-radius: 12px; background: #fff; box-shadow: 0 4px 12px rgba(27, 43, 74, 0.04); }
+.searchForm:focus-within { border-color: #024b76; box-shadow: 0 0 0 3px rgba(2, 75, 118, 0.09); }
+.searchInput { flex: 1; min-width: 0; height: 42px; padding: 0 16px; border: 0; outline: 0; background: transparent; color: #1b2b4a; font: inherit; font-size: 13px; }
+.clearSearch { display: grid; place-items: center; align-self: center; flex: none; width: 30px; height: 30px; border: 0; background: transparent; color: #45637e; cursor: pointer; }
+.submitSearch { display: flex; align-items: center; justify-content: center; flex: none; min-width: 112px; border: 0; background: #1e5079; color: #fff; cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; }
+.submitSearch:hover { background: #143e64; }
+.submitSearch svg { display: none; }
+.submitSearch:focus-visible, .clearSearch:focus-visible, .pagination button:focus-visible, .back:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+.listMeta { display: flex; justify-content: flex-end; margin: 0 4px 12px; color: #77869b; font-size: 12px; font-weight: 400; }
+.scheduleDivider { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; margin: 8px 0; color: #475467; text-align: center; }
+.scheduleDividerLine { display: block; border-top: 1px solid #94a3b8; }
+.scheduleDividerLabel { display: grid; gap: 2px; max-width: min(240px, 70vw); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+.scheduleDividerLabel span { font-size: 11px; }
+.table tbody tr.scheduleDividerRow td { padding: 9px 16px; border-top: 0; background: #f3f7fb; white-space: normal; }
+.table .scheduleDividerRow .scheduleDivider { margin: 0; }
+.tableWrap { overflow-x: auto; border: 1px solid #d7e1ec; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(27, 43, 74, 0.08); }
+.table, .mobileTable { width: 100%; border-collapse: collapse; text-align: left; }
+.table { width: 1600px; min-width: 1600px; table-layout: fixed; }
+.table th, .table td { box-sizing: border-box; }
+.mobileTable { display: none; }
+.table th, .mobileTable th { padding: 10px 12px; background: #1e5079; color: #fff; white-space: nowrap; font-size: 12px; font-weight: 800; }
+.table td, .mobileTable td { padding: 7px 12px; border-top: 1px solid #e5ecf2; color: #1b2b4a; white-space: nowrap; font-size: 13px; }
+.mobileTable tbody tr:hover td { background: #f7fbff; }
+.table tbody td.weekdayCell { background: #edf4e8; }
+.table tbody td.saturdayCell { background: #fff4d8; }
+.mobileTable tbody tr.restDay td { background: #6e747b; color: #fff; }
+.table tbody tr.specialDay td, .mobileTable tbody tr.specialDay td { background: #fff9e9; }
+.latePunch, .earlyPunch { color: #c02b20; text-decoration: underline; text-underline-offset: 2px; }
+.missingPunchText { color: #c02b20; }
+.table tbody tr td.missingPunchCell { background: #b42318; color: #fff; }
+.table tbody td.missingPunchCell .missingPunchText { color: #fff; }
+.cardDetailRow .latePunch, .cardDetailRow .earlyPunch, .cardDetailRow .missingPunchText { color: #c02b20; }
+.punchCell { width: 100%; min-width: 0; }
+.punchInfo { min-width: 0; text-align: left; }
+.punchTimeRow { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.punchTimeButton { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.punchTimeButton:focus-visible { outline: 2px solid #4e8cb5; outline-offset: 2px; border-radius: 3px; }
+.punchLocationButton { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; max-width: 215px; padding: 0; border: 0; background: transparent; color: #5c6e83; font: inherit; font-size: 11px; line-height: 1.3; text-align: left; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; cursor: pointer; }
+.punchLocationButton svg { flex: none; }
+.punchLocationButton:focus-visible { outline: 2px solid #4e8cb5; outline-offset: 2px; }
+.table .punchLocationButton { max-width: 100%; }
+.punchIssue { width: fit-content; padding: 2px 7px; border: 1px solid #f1d0ca; border-radius: 999px; background: #fff2ef; color: #b44d3d; font-size: 11px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.punchNormal { width: fit-content; padding: 2px 7px; border: 1px solid #cae9d4; border-radius: 999px; background: #edf8f0; color: #398d5d; font-size: 11px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.table .punchLocationButton, .table .punchIssue { font-size: 10px; }
+.cardDetailRow .punchCell { width: min(230px, 100%); }
+.cardDetailRow .punchInfo, .cardDetailRow .punchLocationButton { text-align: right; }
+.cardDetailRow .punchTimeRow { justify-content: flex-end; }
+.cardDetailRow .punchLocationButton { margin-left: auto; justify-content: flex-end; }
+.secondaryText { display: block; margin-top: 2px; color: #66788e; font-size: 11px; }
+.detailButton { padding: 0; border: 0; background: transparent; color: #175b91; text-align: left; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.table td.noteCell { padding-inline: 6px; white-space: normal; font-size: 11px; line-height: 1.35; }
+.table td.resultCell { position: relative; padding-inline: 0; background: #fff; font-size: 12px; font-weight: 400; text-align: center; white-space: normal; }
+.resultValue { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; padding: 2px; border: 1px solid transparent; border-radius: 4px; line-height: 1.25; }
+.status { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: normal; }
+.statusGood { border: 1px solid #cae9d4; background: #edf8f0; color: #398d5d; }
+.statusWaiting { border: 1px solid #cbd5e1; background: #e9edf2; color: #64748b; }
+.statusReview { border: 1px solid #f1d9ae; background: #fff8e9; color: #9b651a; }
+.statusOpen { border: 1px solid #edc9b7; background: #fff5ef; color: #b65e34; }
+.statusAttention { border: 1px solid #e9aaa3; background: #fff0ee; color: #b42318; }
+.empty { padding: 24px !important; text-align: center; color: #66788e; }
+.pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 18px 0; color: #66788e; font-size: 12px; }
+.pageSize, .pageControls, .pageNumbers { display: flex; align-items: center; }
+.pageSize { gap: 6px; }
+.pageSize select { height: 30px; padding: 0 7px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1b2b4a; font: inherit; cursor: pointer; }
+.pageControls { gap: 8px; }
+.pageNumbers { gap: 3px; }
+.pagination .pageButton { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #1e5079; font: inherit; font-size: 12px; cursor: pointer; }
+.pagination .pageButton:hover { background: #eaf3fa; }
+.pagination .pageButtonActive, .pagination .pageButtonActive:hover { border-color: #1e5079; background: #1e5079; color: #fff; font-weight: 800; }
+.pageEllipsis { padding: 0 3px; color: #94a3b8; }
+.back { display: block; width: min(350px, 100%); margin: 26px auto 0; padding: 14px; border: 0; border-radius: 40px; background: #101010; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .content h1 { font-size: 19px; }
+  .table { display: none; }
+  .mobileTable { display: table; table-layout: fixed; }
+  .mobileTable th, .mobileTable td { padding: 9px 6px; font-size: 12px; font-weight: 400; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  .mobileTable th { font-weight: 600; }
+  .mobileTable th:first-child { width: 9%; }
+  .mobileTable th:nth-child(2) { width: 39%; }
+  .mobileTable th:nth-child(3) { width: 19%; }
+  .mobileTable th:last-child { width: 33%; }
+  .mobileTable td small { display: block; margin-top: 3px; color: #66788e; font-size: 11px; font-weight: 400; }
+  .mobileTable .status { padding: 3px 6px; font-size: 11px; font-weight: 400; }
+  .submitSearch { min-width: 44px; }
+  .submitSearch svg { display: block; }
+  .submitSearch span { display: none; }
+  .searchForm { flex-wrap: wrap; }
+}
+
+@media (max-width: 380px) {
+  .content h1 { font-size: 17px; }
+  .pagination { gap: 7px; }
+}
+
+/* Attendance photo evidence and responsive record cards */
+.photoButton { display: inline-flex; align-items: center; gap: 7px; padding: 2px; border: 0; border-radius: 9px; background: transparent; color: #1e5079; font: inherit; cursor: pointer; }
+.photoButton:hover { background: #edf5fb; }
+.photoButton:focus-visible, .viewDetail:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+.photoStack { display: flex; align-items: center; min-height: 42px; }
+.photoStack img { width: 44px; height: 44px; object-fit: cover; border: 2px solid white; border-radius: 9px; background: #e6edf3; box-shadow: 0 1px 5px #1b2b4a25; }
+.photoStack img + img { margin-left: -13px; }
+.photoPlaceholder { display: grid; place-items: center; width: 44px; height: 44px; background: #edf4fa; border-radius: 9px; }
+.photoCount { font-size: 12px; white-space: nowrap; font-weight: 700; }
+.noPhoto { color: #94a3b8; }
+.mobileCards { display: none; }
+.table td { vertical-align: middle; }
+.table th:nth-child(1) { width: 3%; }
+.table th:nth-child(2) { width: 5%; }
+.table th:nth-child(3) { width: 4.5%; }
+.table th:nth-child(4) { width: 3.75%; }
+.table th:nth-child(5) { width: 7%; }
+.table th:nth-child(6) { width: 6.5%; }
+.table th:nth-child(7) { width: 5.75%; white-space: normal; }
+.table th:nth-child(8) { width: 8%; white-space: normal; }
+.table th:nth-child(9), .table th:nth-child(11) { width: 4%; padding-inline: 2px; }
+.table th:nth-child(10), .table th:nth-child(12) { width: 9%; padding-inline: 4px; white-space: normal; }
+.table th:nth-child(13), .table th:nth-child(14) { width: 3.5%; padding-inline: 4px; font-size: 11px; line-height: 1.2; text-align: left; white-space: normal; }
+.table th:nth-child(15) { width: 4%; padding-inline: 4px; font-size: 11px; line-height: 1.2; text-align: left; white-space: normal; }
+.table th:nth-child(16) { width: 4.5%; padding-inline: 2px; text-align: center; }
+.table th:nth-child(17) { width: 15%; padding-inline: 6px; }
+.table td:nth-child(10), .table td:nth-child(12) { padding-inline: 4px; }
+.table td.otScheduleCell { font-size: 10px; white-space: nowrap; }
+.table th:nth-child(1), .table td:nth-child(1),
+.table td:nth-child(9), .table td:nth-child(11) { text-align: center; }
+.table tbody tr.restDay td,
+.table tbody tr.restDay:hover td { background: #6e747b; color: #fff; }
+.table tbody tr.restDay td:nth-child(-n+2),
+.table tbody tr.restDay:hover td:nth-child(-n+2) { background: #fff; color: #1b2b4a; }
+.table tbody tr.restDay td:nth-child(5) { font-size: 12px; }
+.table tbody td.resultCellGood { color: #245b37; }
+.table tbody td.resultCellGood .resultValue { border-color: #bedbc1; background: #d9edda; }
+.table tbody td.resultCellAttention { color: #a73b2e; }
+.table tbody td.resultCellAttention .resultValue { border-color: #edc9c0; background: #fbe2dc; }
+.table tbody td.resultCellPending { color: #8a5a10; }
+.table tbody td.resultCellPending .resultValue { border-color: #ecd9af; background: #f8ebcf; }
+.table tbody tr.restDay td.resultCellOff,
+.table tbody tr.restDay:hover td.resultCellOff { background: #6e747b; color: #fff; }
+.table tbody tr.restDay .secondaryText { color: #f0f1f2; }
+.table tbody tr.restDay .punchLocationButton { color: #f0f1f2; }
+
+@media (max-width: 900px) {
+  .tableWrap { display: none; }
+  .mobileCards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .recordCard { min-width: 0; padding: 15px; border: 1px solid #d7e1ec; border-radius: 16px; background: #fff; box-shadow: 0 3px 14px rgba(27,43,74,.05); }
+  .cardHeading, .cardFooter { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cardHeading { align-items: flex-start; }
+  .cardShift { margin: 10px 0; color: #66788e; font-size: 12px; overflow-wrap: anywhere; }
+  .cardTimes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 0; border-block: 1px solid #e5ecf2; }
+  .cardTimes > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .cardTimes span, .cardTimes small { color: #66788e; font-size: 11px; overflow-wrap: anywhere; }
+  .cardTimes strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .cardFooter { margin-top: 10px; }
+  .viewDetail { display: inline-flex; gap: 5px; align-items: center; border: 0; background: transparent; color: #175b91; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+}
+@media (max-width: 650px) {
+  .mobileCards { grid-template-columns: 1fr; }
+  .content h1 { font-size: 20px; }
+  .recordCard { padding: 12px; }
+  .searchForm { flex-wrap: wrap; }
+  .submitSearch { min-width: 44px; }
+  .submitSearch svg { display: block; }
+  .submitSearch span { display: none; }
+  .pagination { justify-content: space-between; }
+  .pageSizeText { display: none; }
+}
+
+/* Per-event evidence: the check-in photo follows check-in time; checkout photo follows checkout time. */
+.punchWithPhoto { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; min-width: 0; font-variant-numeric: tabular-nums; }
+.punchPhotoButton { position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #e2e8f0; color: #56708a; cursor: pointer; box-shadow: 0 0 0 1px #94a3b8; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+.punchPhotoIssue { box-shadow: 0 0 0 1px #c86b5c; }
+.punchPhotoButton img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.punchPhotoButton .brokenPhotoIcon { position: absolute; inset: 0; margin: auto; }
+.punchPhotoButton:hover { transform: scale(1.04); box-shadow: 0 0 0 2px #1d4a82; }
+.punchPhotoButton:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+.table td.photoCell { padding: 3px 2px; text-align: center; }
+.table td.photoCell .punchPhotoButton { display: grid; margin-inline: auto; }
+.remarkBackdrop { position: fixed; inset: 0; z-index: 1000; }
+.remarkPopover { position: fixed; top: 0; left: 0; box-sizing: border-box; width: min(340px, calc(100vw - 24px)); min-width: min(240px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid #aab8c8; border-radius: 6px; background: #f8fafc; color: #25344a; box-shadow: 0 6px 16px #10182824; outline: none; }
+.remarkPopover::before { content: ""; position: absolute; top: -7px; left: var(--remark-arrow-left, 50%); width: 12px; height: 12px; border-top: 1px solid #aab8c8; border-left: 1px solid #aab8c8; background: #f8fafc; transform: translateX(-50%) rotate(45deg); }
+.remarkPopover[data-placement="above"]::before { top: auto; bottom: -7px; transform: translateX(-50%) rotate(225deg); }
+.remarkPopover:focus-visible { outline: 2px solid #3d78a8; outline-offset: 2px; }
+.remarkContent { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 0; border-radius: inherit; background: transparent; }
+.remarkContent p { min-height: 3lh; max-height: min(160px, calc(100dvh - 58px)); margin: 0; overflow-y: auto; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; }
+.remarkPresent { border-color: #8db4d1; background: #f1f7fb; color: #1e5079; }
+.remarkPresent::before { border-color: #8db4d1; background: #f1f7fb; }
+.remarkMissing { display: flex; border-color: #cbd5e1; color: #7b8796; }
+.remarkMissing::before { border-color: #cbd5e1; }
+.remarkMissing .remarkContent { flex: 1; }
+.remarkMissing p { font-size: 11px; }
+.remarkIssue { border-color: #e2aa9e; background: #f1f3f6; color: #25344a; }
+.remarkIssue::before { border-color: #e2aa9e; background: #f1f3f6; }
+.remarkIssue p { color: #25344a; }
+.photoPreviewBackdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(12, 22, 38, 0.8); }
+.photoPreviewDialog { position: relative; display: grid; place-items: center; max-width: min(92vw, 900px); max-height: 92dvh; padding: 14px; border-radius: 10px; background: #fff; box-shadow: 0 20px 60px #0006; }
+.photoPreviewImage { display: block; max-width: 100%; max-height: calc(92dvh - 28px); object-fit: contain; }
+.photoPreviewClose { position: absolute; top: 6px; right: 6px; z-index: 1; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #fff; color: #1b2b4a; box-shadow: 0 1px 8px #0005; cursor: pointer; }
+.photoPreviewClose:focus-visible { outline: 3px solid #4e8cb5; }
+@media (max-width: 900px) { .cardDetailRow .punchPhotoButton { width: 42px; height: 42px; border-radius: 9px; } }
+@media (max-width: 380px) { .cardTimes strong { font-size: 17px; } .cardTimes { gap: 7px; } }
+
+@media (min-width: 1360px) {
+  .content { width: min(1900px, 100%); }
+  .table { width: 100%; min-width: 0; }
+  .table th, .table td { box-sizing: border-box; padding-inline: 4px; font-size: 11px; }
+  .table tbody tr.restDay td:nth-child(5) { font-size: 10px; }
+  .table td.resultCell { padding-inline: 0; font-size: 10px; }
+  .table th:nth-child(17), .table td.noteCell { padding-inline: 2px; }
+  .table th { white-space: normal; }
+  .table td.photoCell { padding-inline: 2px; }
+}
+
+.searchForm { --filter-control-height: 38px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 10px; min-height: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.searchForm:focus-within { border: 0; box-shadow: none; }
+.filterField { display: grid; gap: 5px; min-width: 0; color: #475569; font-size: 12px; font-weight: 700; }
+.dateControl, .filterSelect, .keywordControl, .submitSearch { box-sizing: border-box; height: var(--filter-control-height); }
+.datePickerWrap { position: relative; min-width: 0; }
+.dateControl { display: flex; align-items: center; gap: 9px; width: 100%; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #0f172a; font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px #0f172a0a; }
+.dateControl svg { flex: none; color: #475467; }
+.dateControl:focus-visible, .calendarNav:focus-visible, .calendarDay:focus-visible, .calendarToday:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+.datePopover { position: absolute; top: calc(100% + 6px); left: 0; z-index: 80; width: min(300px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; box-shadow: 0 16px 34px #0f172a2e; }
+.datePopoverEnd { left: auto; right: 0; }
+.calendarHeader { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 6px; margin-bottom: 7px; text-align: center; color: #0f172a; font-size: 14px; }
+.calendarNav { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: #f1f5f9; color: #0f172a; cursor: pointer; }
+.calendarWeekdays, .calendarGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.calendarWeekdays span { padding: 6px 0; color: #64748b; font-size: 11px; font-weight: 700; }
+.calendarDay { display: grid; place-items: center; width: 100%; height: 34px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: #0f172a; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.calendarDay:hover, .calendarNav:hover { background: #eaf1f8; }
+.calendarDayOutside { color: #94a3b8; }
+.calendarDaySelected, .calendarDaySelected:hover { background: #1d4a82; color: #fff; }
+.calendarToday { display: block; margin: 8px 0 0 auto; padding: 6px 10px; border: 0; border-radius: 7px; background: #eff6ff; color: #1d4a82; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.searchGroup { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: end; min-width: 0; }
+.searchGroup .filterField { min-width: 0; }
+.keywordControl { display: flex; align-items: center; min-width: 0; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.keywordControl { border-right: 0; border-radius: 7px 0 0 7px; }
+.filterSelect { width: 100%; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #0f172a; font: inherit; font-size: 13px; font-weight: 500; box-shadow: 0 1px 2px #0f172a0a; }
+.searchInput { box-sizing: border-box; height: 100%; padding: 0 12px; font-weight: 400; }
+.searchInput::placeholder { font-weight: 400; }
+.submitSearch { width: 82px; min-width: 0; gap: 5px; padding-inline: 5px; border-radius: 0 7px 7px 0; background: #1d4a82; }
+.submitSearch svg { display: block; }
+.mobileReportSection { display: none; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .searchForm { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .searchForm { --filter-control-height: 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dateControl, .filterSelect, .keywordControl, .submitSearch { font-size: 12px; }
+}
+
+@media (max-width: 900px) {
+  .mobileReportSection { display: block; margin-top: 0; }
+  .schedulePreview { display: grid; justify-items: center; box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 6px 12px 8px; border: 1px solid #d8dee7; border-radius: 9px; background: #f1f3f6; box-shadow: 0 1px 4px #0f172a0f; }
+  .schedulePreviewArrow { display: grid; place-items: center; width: 36px; height: 24px; color: #1b2b4a; }
+  .schedulePreviewBody { display: flex; align-items: center; justify-content: center; gap: 7px; box-sizing: border-box; max-width: 100%; padding: 2px 0 0; color: #66788e; font-size: 12px; text-align: center; }
+  .schedulePreviewBody svg { flex: none; }
+  .mobileCards { gap: 8px; }
+  .recordCard { width: 100%; min-width: 0; box-sizing: border-box; padding: 0; overflow: hidden; border: 1px solid #dbe8de; border-radius: 9px; box-shadow: 0 1px 4px #0f172a0f; }
+  .cardHeading { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto 16px; align-items: center; gap: 8px; width: 100%; min-height: 64px; padding: 9px 10px; border: 0; background: #fff; color: #0f172a; text-align: left; font: inherit; cursor: pointer; }
+  .restDay .cardHeading { padding: 11px 10px; background: #6e747b; color: #fff; }
+  .cardHeading[aria-expanded="true"] { min-height: 46px; padding-block: 6px 0; }
+  .restDay .cardIdentity, .restDay .cardChevron, .restDay .cardIcon { color: #fff; }
+  .specialDay .cardHeading { background: #fff9e9; }
+  .cardHeading:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.cardHeading:focus-visible {
+  outline: 2px solid #4e8cb5;
+  outline-offset: -2px;
+}
+  .cardIcon { position: relative; display: flex; align-items: center; box-sizing: border-box; width: 46px; height: 40px; padding-left: 2px; }
+  .cardBadge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #fff; }
+  .cardBadgeWaiting { border: 0; color: #607e9f; background: #fff; box-shadow: none; }
+  .cardBadgeUnfinished { color: #607e9f; }
+  .cardBadgeMissing { color: #1d2d50; }
+  .cardBadgeRecorded { color: #4f8c67; }
+  .cardBadgeOff { color: #fff; background: #6e747b; box-shadow: 0 0 0 1px #6e747b; }
+  .cardIdentity { display: grid; gap: 2px; min-width: 0; padding: 0; color: #0f172a; font-size: 13px; }
+  .cardIdentityTop { display: flex; align-items: baseline; gap: 6px; min-width: 0; white-space: nowrap; }
+  .cardNumber { flex: none; min-width: 14px; }
+  .cardIdentity strong { padding-left: 20px; overflow-wrap: anywhere; font-weight: 700; }
+  .cardEmployeeCode { font-size: 11px; font-weight: 700; }
+  .cardChevron { grid-column: 4; color: #0f172a; }
+  .cardDetail { margin: 0 7px 7px 45px; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 7px; background: #f7fbf8; }
+  .cardDetailRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 31px; padding: 6px 9px; border-bottom: 1px solid #d7e0e7; font-size: 12px; line-height: 1.3; }
+  .cardDetailRow > span { flex: none; color: #64748b; }
+  .cardDetailRow > strong { min-width: 0; color: #0f172a; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+  .cardDetailRow > strong.durationMissing { color: #94a3b8; font-weight: 400; }
+  .cardDetailRow > strong.recordedStatusText { color: #398d5d; font-weight: 600; }
+  .cardDetailRow > strong.pendingStatusText { color: #9b651a; font-weight: 600; }
+  .cardDetailRow > strong.openStatusText { color: #b65e34; font-weight: 600; }
+  .cardDetailRow .punchCell { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+  .cardDetailRow .punchInfo { flex: 1; }
+  .punchTimeMissing, .punchLocationMissing { color: #94a3b8; font-weight: 400; }
+  .punchLocationMissing { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 4px; font-size: 11px; text-align: right; }
+  .punchLocationMissing svg { flex: none; }
+  .punchPhotoMissing { display: grid; place-items: center; box-sizing: border-box; flex: none; width: 42px; height: 42px; border: 1px solid #d4dde7; border-radius: 9px; background: #eef2f6; color: #94a3b8; }
+  .cardDetailRow .punchIssue, .cardDetailRow .punchNormal { padding: 1px 5px; border-width: 1.25px; background: transparent; font-size: 10px; font-weight: 400; }
+  .cardDetailRow .punchIssue { border-color: #c97769; }
+  .cardDetailRow .punchNormal { border-color: #64a47b; }
+  .cardNoteRow > strong { font-size: 11px; }
+  .cardDetailRow .punchWithPhoto { justify-content: flex-end; }
+  .cardDetail .viewDetail { display: flex; justify-content: center; width: calc(100% - 16px); margin: 8px; }
+  .restDay.recordCard { background: #6e747b; }
+  .restDay .cardDetail { margin-right: 11px; margin-bottom: 11px; }
+}
+
+@media (max-width: 650px) {
+  .page { padding-inline: 8px; }
+  .content, .mobileReportSection, .mobileCards { width: 100%; min-width: 0; }
+  .searchForm { gap: 7px; margin: 10px 0; }
+  .filterField { gap: 3px; font-size: 11px; }
+  .dateControl { gap: 6px; padding-inline: 9px; }
+  .dateControl svg { width: 16px; height: 16px; }
+  .filterSelect { padding-inline: 8px; }
+  .searchInput { padding-inline: 8px; font-size: 12px; }
+  .searchGroup { grid-template-columns: minmax(0, 1fr) 42px; }
+  .submitSearch { width: 42px; padding-inline: 6px; }
+  .submitSearch svg { width: 16px; height: 16px; }
+  .submitSearch span { display: none; }
+  .recordCard { padding: 0; }
+  .cardHeading { gap: 3px; }
+}
+
+/* Consistent bottom navigation: same visual width as Home logout. */
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(390px, 100%);
+  min-height: 56px;
+  padding: 10px 16px;
+  margin: 26px auto 0;
+  border: 0;
+  border-radius: 30px;
+  background: #101010;
+  color: #fff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 16px rgba(0,0,0,.18);
+}
+.back:hover { opacity: .92; }
+.back:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 3px; }
+@media (max-width: 360px) { .back { min-height: 52px; font-size: 17px; } }
+
+.resultReveal { animation: attendanceResultReveal 180ms ease-out both; }
+@keyframes attendanceResultReveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .resultReveal { animation: none; } }
+
+/* ESS MOBILE WAITING GRAY START */
+
+@media (max-width: 900px) {
+
+  /* Waiting employee card */
+  .recordCard.waitingCard {
+    background: #f1f3f6;
+    border-color: #d8dee7;
+  }
+
+  /* Waiting card header */
+  .waitingCard .cardHeading {
+    background: #f1f3f6;
+  }
+
+  /* Waiting card expanded information */
+  .waitingCard .cardDetail {
+    background: #f6f7f9;
+    border-color: #d8dee7;
+  }
+
+  .waitingCard .cardDetailRow {
+    border-bottom-color: #e1e5eb;
+  }
+}
+
+/* ESS MOBILE WAITING GRAY END */
+
+/* ESS MISSING PUNCH GRAY DETAIL START */
+
+@media (max-width: 900px) {
+
+  /* Only the expanded inner details box of missing-punch cards */
+  .recordCard.missingCard .cardDetail {
+    background: #f1f3f6;
+    border-color: #d8dee7;
+  }
+
+  /* Consistent dividers inside the gray box */
+  .recordCard.missingCard .cardDetailRow {
+    background: transparent;
+    border-bottom-color: #d8dee7;
+  }
+}
+
+/* ESS MISSING PUNCH GRAY DETAIL END */
+
+/* ESS WAITING WHITE INNER START */
+
+@media (max-width: 900px) {
+
+  /* Keep outer Waiting card gray */
+  .recordCard.waitingCard {
+    background: #f1f3f6;
+    border-color: #d8dee7;
+  }
+
+  .waitingCard .cardHeading {
+    background: #f1f3f6;
+  }
+
+  /* Make inner details panel white */
+  .recordCard.waitingCard .cardDetail {
+    background: #ffffff;
+    border: 1px solid #d8dee7;
+    border-radius: 8px;
+  }
+
+  /* White rows and subtle dividers */
+  .recordCard.waitingCard .cardDetailRow {
+    background: #ffffff;
+    border-bottom-color: #e2e8f0;
+  }
+
+  .recordCard.waitingCard .cardDetailRow:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ESS WAITING WHITE INNER END */
+
+/* ESS OPEN GRAY INNER START */
+
+@media (max-width: 900px) {
+
+  /* OPEN: gray inner details only */
+  .recordCard.openCard .cardDetail {
+    background: #f1f3f6;
+    border-color: #d8dee7;
+  }
+
+  .recordCard.openCard .cardDetailRow {
+    background: transparent;
+    border-bottom-color: #d8dee7;
+  }
+
+  .checkoutPendingRow .punchTimeMissing,
+  .checkoutPendingRow .punchLocationMissing { color: #b65e34; }
+
+  .checkoutPendingRow .punchPhotoMissing {
+    border-color: #d9a38a;
+    background: transparent;
+    color: #b65e34;
+  }
+
+  /* Keep outer card and header white */
+  .recordCard.openCard {
+    background: #ffffff;
+  }
+
+  .recordCard.openCard .cardHeading {
+    background: #ffffff;
+  }
+}
+
+/* ESS OPEN GRAY INNER END */
+
+/* ESS COMPACT MOBILE CARD TEXT START */
+
+@media (max-width: 900px) {
+
+  /* Move date and name closer to calendar icon */
+  .cardHeading {
+    column-gap: 5px;
+  }
+
+  .cardIdentity {
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  /* Serial number and date */
+  .cardIdentityTop {
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .cardNumber {
+    min-width: 12px;
+    font-weight: 500;
+  }
+
+  /* Employee identity: slight emphasis, no left indentation */
+  .cardIdentity strong {
+    display: block;
+    padding-left: 0;
+    margin-left: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 650px) {
+
+  .cardHeading {
+    column-gap: 4px;
+  }
+
+  .cardIdentityTop {
+    font-size: 12px;
+  }
+
+  .cardIdentity strong {
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+/* ESS COMPACT MOBILE CARD TEXT END */
+
+/* ESS COMPACT ICON TEXT GAP V1 START */
+
+@media (max-width: 900px) {
+  .cardHeading {
+    grid-template-columns: 38px minmax(0, 1fr) auto 16px;
+    column-gap: 2px;
+  }
+
+  .cardIcon {
+    width: 38px;
+    padding-left: 0;
+  }
+
+  .cardIdentity {
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* ESS COMPACT ICON TEXT GAP V1 END */
+
+/* ESS NAME UNDER DATE START */
+
+@media (max-width: 900px) {
+  .cardIdentity {
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .cardIdentityTop {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+
+  /* Align employee identity under the date, after the serial number */
+  .cardIdentity strong {
+    box-sizing: border-box;
+    padding-left: 19px;
+    margin-left: 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+  }
+}
+
+/* ESS NAME UNDER DATE END */
+
+/* ESS ICON GAP FINE TUNE START */
+
+@media (max-width: 900px) {
+  .cardHeading {
+    grid-template-columns: 34px minmax(0, 1fr) auto 16px;
+    column-gap: 2px;
+  }
+
+  .cardIcon {
+    width: 34px;
+    padding-left: 0;
+  }
+}
+
+/* ESS ICON GAP FINE TUNE END */
+
+/* ESS MOBILE CARD BORDER FIX START */
+
+@media (max-width: 900px) {
+  .mobileCards {
+    gap: 12px;
+  }
+
+  .recordCard {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(15,23,42,.08);
+  }
+}
+
+/* ESS MOBILE CARD BORDER FIX END */
+
+/* ESS DIVIDER FINAL ONE LINE START */
+
+/* Schedule divider: one horizontal line of text */
+.scheduleDivider {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    max-content
+    minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 5px 0;
+  padding: 0;
+  color: #52627c;
+  text-align: center;
+}
+
+/* Left and right horizontal rules */
+.scheduleDividerLine {
+  display: block;
+  height: 0;
+  min-width: 0;
+  border-top: 1px solid #94a3b8;
+}
+
+/* One label, no stacking */
+.scheduleDividerLabel {
+  display: block;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: normal;
+}
+
+/* Keep date and schedule name together */
+.scheduleDividerLabel time {
+  display: inline;
+  white-space: nowrap;
+  font: inherit;
+}
+
+/* Compact spacing between divider and cards */
+@media (max-width: 900px) {
+  .scheduleDivider {
+    gap: 8px;
+    margin: 2px 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .scheduleDivider {
+    gap: 5px;
+  }
+
+  .scheduleDividerLabel {
+    font-size: 11px;
+  }
+}
+
+/* ESS DIVIDER FINAL ONE LINE END */
+
+/* ESS DIVIDER COMPACT V4 START */
+
+.scheduleDivider {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 6px;
+  min-height: 0;
+}
+
+.scheduleDividerLabel {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 400 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.scheduleDividerLabel time {
+  font-size: inherit;
+  font-weight: 400 !important;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .scheduleDivider {
+    margin: 0 !important;
+    padding-block: 0 !important;
+  }
+
+  .mobileCards {
+    row-gap: 5px;
+  }
+}
+
+/* ESS DIVIDER COMPACT V4 END */
+
+/* ESS DIVIDER BALANCED SPACING START */
+
+@media (max-width: 900px) {
+
+  .mobileCards {
+    row-gap: 6px;
+  }
+
+  .mobileCards > .scheduleDivider {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2;
+  }
+
+  .scheduleDividerLabel {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+}
+
+/* ESS DIVIDER BALANCED SPACING END */
+
+/* ESS DESKTOP EARLIER SCHEDULE NOTICE START */
+
+.scheduleNoEarlierLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  color: #52627c;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.scheduleNoEarlierLabel svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+
+.table .scheduleDividerRow td {
+  padding: 5px 10px;
+}
+
+.table .scheduleDividerRow .scheduleDivider {
+  margin: 0;
+  gap: 8px;
+}
+
+/* ESS DESKTOP EARLIER SCHEDULE NOTICE END */
+
+/* ESS MOBILE EARLIER SCHEDULE DIVIDER V1 START */
+
+@media (max-width: 900px) {
+  .schedulePreview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    gap: 8px;
+    min-height: 0;
+    margin: 0 0 6px;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .schedulePreviewBody {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: max-content;
+    max-width: none;
+    padding: 0;
+    color: #52627c;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .schedulePreviewBody svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .schedulePreview > .scheduleDividerLine {
+    display: block;
+    min-width: 0;
+    border-top: 1px solid #94a3b8;
+  }
+}
+
+@media (max-width: 380px) {
+  .schedulePreview {
+    gap: 5px;
+  }
+
+  .schedulePreviewBody {
+    font-size: 10px;
+  }
+}
+
+/* ESS MOBILE EARLIER SCHEDULE DIVIDER V1 END */
+@media (max-width: 767px) {
+  .cardDetailRow.cardReasonRow { align-items: flex-start; }
+  .cardReasonValue { display: grid; justify-items: end; gap: 6px; min-width: 0; max-width: 75%; }
+  .cardReasonText { padding: 0; border: 0; background: transparent; color: #1b2b4a; font-size: 11px; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; text-align: right; }
+  .cardReasonDuration { padding: 0; border: 0; background: transparent; color: #66788e; font-size: 10px; font-weight: 400; }
+}
+
+
+/* ESS REMARK TOP LEFT FINAL */
+.table tbody td.noteCell {
+  text-align: left !important;
+  vertical-align: top !important;
+  padding: 8px 8px !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+
+/* ESS ATTENDANCE DESKTOP ROW COLORS V1 */
+.table tbody tr:not(.upcomingRow):not(.restDay):not(.specialDay):nth-child(odd)
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #FFFFFF;
+}
+
+.table tbody tr:not(.upcomingRow):not(.restDay):not(.specialDay):nth-child(even)
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #F7F9FC;
+}
+
+.table tbody tr.upcomingRow
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #EFF2F6;
+}
+
+.table tbody tr.upcomingRow:hover
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #E7ECF2;
+}
+
+
+/* ESS WHITE PAST GRAY UPCOMING V2 */
+
+/* All normal workdays use white */
+.table tbody tr:not(.upcomingRow):not(.restDay):not(.specialDay)
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #FFFFFF !important;
+}
+
+/* Upcoming workdays use soft gray */
+.table tbody tr.upcomingRow
+  > td:not(.weekdayCell):not(.saturdayCell):not(.resultCell) {
+  background-color: #EFF2F6 !important;
+}
+
+/* Preserve the existing weekday column colors */
+.table tbody td.weekdayCell {
+  background-color: #EDF4E8 !important;
+}
+
+.table tbody td.saturdayCell {
+  background-color: #FFF4D8 !important;
+}
+
+
+/* ESS UNIFIED OFF DAY ROWS V1 */
+.table tbody tr.restDay > td,
+.table tbody tr.restDay:hover > td,
+.table tbody tr.restDay > td.weekdayCell,
+.table tbody tr.restDay > td.saturdayCell,
+.table tbody tr.restDay > td:nth-child(-n+2) {
+  background: #F1F3F6 !important;
+  color: #52627C !important;
+}
+
+.table tbody tr.restDay > td {
+  border-top-color: #DFE5EC;
+}
+
+.table tbody tr.restDay .secondaryText {
+  color: #64748B !important;
+}
+
+
+/* ESS OFF DAY WEEKDAY SOFT ORANGE V1 */
+/* Keep OFF rows neutral, but make weekend/day-name cell soft orange */
+.table tbody tr.restDay > td.weekdayCell,
+.table tbody tr.restDay > td.saturdayCell {
+  background: #FFF1DB !important;
+  color: #7A5A2E !important;
+}
+
+/* Keep the rest of the OFF row soft neutral */
+.table tbody tr.restDay > td:not(.weekdayCell):not(.saturdayCell) {
+  background: #F5F6F8 !important;
+  color: #52627C !important;
+}
+
+
+/* ESS OFF WEEKEND NAVY TEXT V3 */
+.table tbody tr.restDay > td.weekdayCell,
+.table tbody tr.restDay > td.saturdayCell,
+.table tbody tr.restDay:hover > td.weekdayCell,
+.table tbody tr.restDay:hover > td.saturdayCell {
+  background-color: #FFF1DB !important;
+  color: #1B2B4A !important;
+}
+
+
+/* ESS UNIFIED WEEKEND CELLS V4 */
+
+/* All Saturday and Sunday cells */
+.table tbody tr > td.saturdayCell,
+.table tbody tr > td.weekdayCell:has(+ td),
+.table tbody tr.restDay > td.saturdayCell,
+.table tbody tr.restDay > td.weekdayCell {
+  color: #24364F;
+}
+
+/* Saturday */
+.table tbody tr > td.saturdayCell,
+.table tbody tr.restDay > td.saturdayCell {
+  background-color: #FFF1DB !important;
+  color: #24364F !important;
+  font-weight: 600;
+}
+
+/* Sunday OFF days */
+.table tbody tr.restDay > td.weekdayCell {
+  background-color: #FFF1DB !important;
+  color: #24364F !important;
+  font-weight: 600;
+}
+
+
+/* ESS CONSISTENT WEEKDAY FONT V5 */
+.table tbody td.weekdayCell,
+.table tbody td.saturdayCell,
+.table tbody tr.restDay td.weekdayCell,
+.table tbody tr.restDay td.saturdayCell {
+  font-weight: 500 !important;
+}
+
+
+/* ESS_MERGED_OFF_DAY_ROW_V2 */
+.table tbody tr.restDay > td.offDayMerged,
+.table tbody tr.restDay:hover > td.offDayMerged {
+  background: #F5F6F8 !important;
+  color: #52627C !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 12px 16px !important;
+}
+
+
+/* ESS COMPACT MERGED OFF ROW V3 */
+
+/* Reduce OFF-day row height */
+.table tbody tr.restDay > td,
+.table tbody tr.restDay:hover > td {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  line-height: 1.25 !important;
+  height: auto !important;
+}
+
+/* Keep merged OFF message centered */
+.table tbody tr.restDay > td.offDayMerged,
+.table tbody tr.restDay:hover > td.offDayMerged {
+  padding: 4px 10px !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  font-size: 11px;
+  font-weight: 500;
+  background: #F5F6F8 !important;
+  color: #52627C !important;
+}
+
+/* Preserve compact weekend labels */
+.table tbody tr.restDay > td.saturdayCell,
+.table tbody tr.restDay > td.weekdayCell {
+  background: #FFF1DB !important;
+  color: #24364F !important;
+}
+
+
+/* ESS OFF ROW HEIGHT V4 */
+.table tbody tr.restDay > td,
+.table tbody tr.restDay:hover > td {
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  line-height: 1.3 !important;
+  height: auto !important;
+}
+
+.table tbody tr.restDay > td.offDayMerged,
+.table tbody tr.restDay:hover > td.offDayMerged {
+  padding: 7px 10px !important;
+  vertical-align: middle !important;
+  text-align: center !important;
+}
+
+
+/* ESS SOFT TABLE BORDERS V1 */
+.tableWrap {
+  border-color: #E1E8F0;
+}
+
+.table tbody td {
+  border-top: 1px solid #E8EDF2 !important;
+}
+
+.table tbody tr.restDay > td {
+  border-top-color: #E8EDF2 !important;
+}
+
+.table tbody td.offDayMerged {
+  border-top-color: #E8EDF2 !important;
+}
+
+/* ESS COMPACT TABLE CORNERS V1 */
+.tableWrap {
+  border-radius: 5px !important;
+}
+
+
+/* ESS FUTURE STATUS SOFT GRAY V1 */
+
+/* Future workday status only */
+.table tbody tr.upcomingRow td.resultCell .resultValue {
+  background: #E8EDF3 !important;
+  color: #64748B !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+
+/* Keep the cell background consistent with future rows */
+.table tbody tr.upcomingRow td.resultCell {
+  background: #EFF2F6 !important;
+}
+
+
+/* ESS FUTURE STATUS CONTRAST V2 */
+.table tbody tr.upcomingRow td.resultCell .resultValue {
+  background: #D6DEE9 !important;
+  color: #475569 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+
+.table tbody tr.upcomingRow td.resultCell {
+  background: #EFF2F6 !important;
+}
+
+
+/* ESS DISTINCT OFF DAY BACKGROUND V1 */
+
+/* OFF-day row, excluding orange weekend cells */
+.table tbody tr.restDay > td:not(.weekdayCell):not(.saturdayCell),
+.table tbody tr.restDay:hover > td:not(.weekdayCell):not(.saturdayCell) {
+  background-color: #E2E8F0 !important;
+  color: #52627C !important;
+}
+
+/* Preserve orange Saturday/Sunday cells */
+.table tbody tr.restDay > td.weekdayCell,
+.table tbody tr.restDay > td.saturdayCell {
+  background-color: #FFF1DB !important;
+  color: #24364F !important;
+}
+
+/* Merged weekly OFF label */
+.table tbody tr.restDay > td.offDayMerged {
+  background-color: #E2E8F0 !important;
+  color: #475569 !important;
+}
+
+
+/* ESS UNIFIED RESULT STATUS V1 */
+
+/* All desktop attendance result statuses */
+.table tbody td.resultCell .resultValue {
+  border: none !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
+
+/* Upcoming status: same corners as every other result */
+.table tbody tr.upcomingRow td.resultCell .resultValue {
+  border: none !important;
+  border-radius: 5px !important;
+}
+
+/* Keep the colors of all existing status types */
+
+
+/* ESS OFF LABEL LEFT SHIFT V1 */
+.table tbody tr.restDay > td.offDayMerged,
+.table tbody tr.restDay:hover > td.offDayMerged {
+  text-align: center !important;
+  padding-right: 80px !important;
+  padding-left: 10px !important;
+}
+
+
+/* ESS MOBILE TABLE COLOR MATCH V1 */
+@media (max-width: 900px) {
+
+  /* Past and normal workdays */
+  .mobileCards .recordCard:not(.restDay):not(.futureCard),
+  .mobileCards .recordCard:not(.restDay):not(.futureCard) > .cardHeading {
+    background: #FFFFFF !important;
+  }
+
+  /* Today awaiting attendance stays white */
+  .mobileCards .recordCard.waitingCard:not(.futureCard),
+  .mobileCards .recordCard.waitingCard:not(.futureCard) > .cardHeading {
+    background: #FFFFFF !important;
+  }
+
+  /* Future scheduled workdays */
+  .mobileCards .recordCard.futureCard,
+  .mobileCards .recordCard.futureCard > .cardHeading {
+    background: #EFF2F6 !important;
+  }
+
+  /* Weekly OFF days */
+  .mobileCards .recordCard.restDay,
+  .mobileCards .recordCard.restDay > .cardHeading {
+    background: #E2E8F0 !important;
+    border-color: #CBD5E1 !important;
+  }
+
+  .mobileCards .recordCard.restDay .cardIdentity,
+  .mobileCards .recordCard.restDay .cardChevron,
+  .mobileCards .recordCard.restDay .cardIcon,
+  .mobileCards .recordCard.restDay .cardHeading {
+    color: #24364F !important;
+  }
+
+  .mobileCards .recordCard.restDay .cardBadgeOff {
+    background: #E2E8F0 !important;
+    color: #64748B !important;
+    box-shadow: none !important;
+  }
+
+  /* Uniform status shape: same as desktop */
+  .mobileCards .recordCard .status {
+    border: 0 !important;
+    border-radius: 5px !important;
+    box-shadow: none !important;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.3;
+  }
+
+  /* Missing or abnormal attendance */
+  .mobileCards .recordCard .statusAttention {
+    background: #FBE2DC !important;
+    color: #A73B2E !important;
+  }
+
+  /* Completed normal attendance */
+  .mobileCards .recordCard .statusGood {
+    background: #D9EDDA !important;
+    color: #245B37 !important;
+  }
+
+  /* Today: waiting to record attendance */
+  .mobileCards .recordCard.waitingCard:not(.futureCard) .statusWaiting {
+    background: #F8EBCF !important;
+    color: #8A5A10 !important;
+  }
+
+  /* Future: upcoming day */
+  .mobileCards .recordCard.futureCard .statusWaiting {
+    background: #D6DEE9 !important;
+    color: #475569 !important;
+  }
+
+  /* Other pending statuses */
+  .mobileCards .recordCard .statusReview {
+    background: #F8EBCF !important;
+    color: #8A5A10 !important;
+  }
+
+  .mobileCards .recordCard .statusOpen {
+    background: #FFF0E5 !important;
+    color: #B65E34 !important;
+  }
+}
+
+
+/* ESS TODAY GRAY MOBILE CARD V1 */
+@media (max-width: 900px) {
+  .mobileCards .recordCard.todayCard,
+  .mobileCards .recordCard.todayCard > .cardHeading {
+    background: #EFF2F6 !important;
+  }
+
+  .mobileCards .recordCard.todayCard {
+    border-color: #D6DEE9 !important;
+  }
+
+  /* Keep expanded details white and easy to read */
+  .mobileCards .recordCard.todayCard .cardDetail {
+    background: #FFFFFF !important;
+  }
+}
+
+
+/* ESS MISSING PHOTO DASHED BORDER V1 */
+@media (max-width: 900px) {
+  .punchPhotoMissing {
+    border: 1px dashed #CBD5E1 !important;
+    border-radius: 9px !important;
+    background: #F1F5F9 !important;
+    color: #94A3B8 !important;
+  }
+}
+
+
+/* ESS SOFT INNER DETAIL PANEL V1 */
+@media (max-width: 900px) {
+  .mobileCards .recordCard .cardDetail,
+  .mobileCards .recordCard.todayCard .cardDetail,
+  .mobileCards .recordCard.waitingCard .cardDetail,
+  .mobileCards .recordCard.missingCard .cardDetail,
+  .mobileCards .recordCard.openCard .cardDetail {
+    background: #F3F6FA !important;
+    border-color: #D5DFEA !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow {
+    background: transparent !important;
+    border-bottom-color: #D9E2EC !important;
+  }
+}
+
+
+/* ESS FUTURE INNER DETAIL LIGHT V2 */
+@media (max-width: 900px) {
+  .mobileCards .recordCard.futureCard .cardDetail {
+    background: #FAFBFD !important;
+    border-color: #DCE4ED !important;
+  }
+
+  .mobileCards .recordCard.futureCard .cardDetailRow {
+    background: transparent !important;
+    border-bottom-color: #E2E8F0 !important;
+  }
+}
+
+
+/* ESS MOBILE RECORD STATUS TEXT V1 */
+@media (max-width: 900px) {
+  /* Default expanded record status */
+  .mobileCards .cardDetailRow > strong.recordedStatusText,
+  .mobileCards .cardDetailRow > strong.pendingStatusText,
+  .mobileCards .cardDetailRow > strong.openStatusText {
+    font-weight: 600 !important;
+  }
+
+  /* Completed / normal */
+  .mobileCards .cardDetailRow > strong.recordedStatusText {
+    color: #398D5D !important;
+  }
+
+  /* Waiting */
+  .mobileCards .cardDetailRow > strong.pendingStatusText {
+    color: #9A651A !important;
+  }
+
+  /* Attention / incomplete */
+  .mobileCards .cardDetailRow > strong.openStatusText {
+    color: #B42318 !important;
+  }
+
+  /* Upcoming: muted gray, but legible */
+  .mobileCards .recordCard.futureCard .cardDetailRow > strong {
+    font-weight: 600;
+  }
+
+  .mobileCards .recordCard.futureCard .cardDetailRow > strong.pendingStatusText {
+    color: #64748B !important;
+  }
+}
+
+
+/* ESS MOBILE RIGHT VALUES FONT FIX V2 */
+@media (max-width: 900px) {
+
+  /* All expanded details: normal weight */
+  .mobileCards .recordCard .cardDetailRow > strong {
+    font-weight: 400 !important;
+  }
+
+  /* Only the final record-status value of future cards */
+  .mobileCards .recordCard.futureCard
+  .cardDetailRow:last-child > strong {
+    font-weight: 600 !important;
+    color: #64748B !important;
+  }
+}
+
+
+/* ESS TODAY WAITING STATUS TEXT V3 */
+@media (max-width: 900px) {
+
+  /* Today: waiting to record attendance */
+  .mobileCards .recordCard.todayCard
+  .cardDetailRow:last-child > strong {
+    color: #9A651A !important;
+    font-weight: 600 !important;
+  }
+
+  /* Future day: upcoming */
+  .mobileCards .recordCard.futureCard
+  .cardDetailRow:last-child > strong {
+    color: #64748B !important;
+    font-weight: 600 !important;
+  }
+}
+
+
+/* ESS EXACT MOBILE STATUS COLORS V4 */
+@media (max-width: 900px) {
+  /* Today: waiting for attendance */
+  .mobileCards .recordCard .cardDetailRow > strong.pendingStatusText {
+    color: #9A651A !important;
+    font-weight: 600 !important;
+  }
+
+  /* Future workday */
+  .mobileCards .recordCard .cardDetailRow > strong.upcomingStatusText {
+    color: #64748B !important;
+    font-weight: 600 !important;
+  }
+}
+
+
+/* ESS ATTENDANCE DISTINCT STATUS COLORS V1 */
+
+/* Desktop: abnormal = orange */
+.table tbody td.resultCellAbnormal .resultValue {
+  background: #FFF0DC !important;
+  color: #A65A16 !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+}
+
+/* Desktop: missing attendance = red */
+.table tbody td.resultCellAttention .resultValue {
+  background: #FBE2DC !important;
+  color: #B42318 !important;
+  border: 0 !important;
+}
+
+/* Today waiting = yellow; future-day gray rules remain active */
+.table tbody tr:not(.upcomingRow)
+td.resultCellPending .resultValue {
+  background: #F8EBCF !important;
+  color: #8A5A10 !important;
+  border: 0 !important;
+}
+
+/* Mobile: all badges keep the compact borderless design */
+@media (max-width: 900px) {
+  .mobileCards .recordCard .statusAbnormal {
+    background: #FFF0DC !important;
+    color: #A65A16 !important;
+    border: 0 !important;
+  }
+
+  .mobileCards .recordCard .statusAttention {
+    background: #FBE2DC !important;
+    color: #B42318 !important;
+    border: 0 !important;
+  }
+
+  .mobileCards .recordCard.todayCard .statusWaiting {
+    background: #F8EBCF !important;
+    color: #8A5A10 !important;
+    border: 0 !important;
+  }
+
+  .mobileCards .recordCard.futureCard .statusWaiting {
+    background: #D6DEE9 !important;
+    color: #475569 !important;
+    border: 0 !important;
+  }
+}
+
+
+/* ESS ORANGE YELLOW STATUS CONTRAST V2 */
+
+/* Desktop: abnormal = stronger orange */
+.table tbody td.resultCellAbnormal .resultValue {
+  background: #FFD8AE !important;
+  color: #A94708 !important;
+  border: 0 !important;
+}
+
+/* Desktop: today waiting = soft yellow */
+.table tbody tr:not(.upcomingRow)
+td.resultCellPending .resultValue {
+  background: #FFF4D6 !important;
+  color: #967018 !important;
+  border: 0 !important;
+}
+
+/* Mobile attendance statuses */
+@media (max-width: 900px) {
+  .mobileCards .recordCard .statusAbnormal {
+    background: #FFD8AE !important;
+    color: #A94708 !important;
+    border: 0 !important;
+  }
+
+  .mobileCards .recordCard.todayCard .statusWaiting {
+    background: #FFF4D6 !important;
+    color: #967018 !important;
+    border: 0 !important;
+  }
+
+  /* Keep the inner status text coordinated */
+  .mobileCards .recordCard .cardDetailRow
+  > strong.pendingStatusText {
+    color: #967018 !important;
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard.futureCard .cardDetailRow
+  > strong.upcomingStatusText {
+    color: #64748B !important;
+  }
+}
+
+
+/* ESS FINAL MOBILE STATUS COLORS V6 START */
+@media (max-width: 900px) {
+  .mobileCards .recordCard .cardDetailRow > strong.mobileStatusText {
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow > strong.abnormalStatusText {
+    color: #A94708 !important;
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow > strong.missingStatusText {
+    color: #B42318 !important;
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow > strong.pendingStatusText {
+    color: #967018 !important;
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow > strong.upcomingStatusText {
+    color: #64748B !important;
+    font-weight: 600 !important;
+  }
+
+  .mobileCards .recordCard .cardDetailRow > strong.recordedStatusText {
+    color: #398D5D !important;
+    font-weight: 600 !important;
+  }
+}
+/* ESS FINAL MOBILE STATUS COLORS V6 END */
+
+/* ESS LATE CHECKIN ORANGE START */
+
+/* Late check-in time: desktop and mobile */
+.table .latePunch,
+.mobileCards .latePunch,
+.cardDetailRow .latePunch {
+  color: #B45309 !important;
+  text-decoration-color: #B45309 !important;
+}
+
+/* Late check-in badge */
+.punchTimeRow:has(.latePunch) .punchIssue {
+  color: #B45309 !important;
+  border-color: #E9A56C !important;
+  background: #FFF1E3 !important;
+}
+
+/* Late check-in photo outline */
+.punchPhotoButton.punchPhotoIssue {
+  box-shadow: 0 0 0 1px #D97736 !important;
+}
+
+/* ESS LATE CHECKIN ORANGE END */
+
+/* ESS OUTLINED PUNCH BADGE V2 */
+
+/* Desktop and mobile: outlined badges, no fill */
+.punchIssue,
+.table .punchIssue,
+.mobileCards .punchIssue,
+.cardDetailRow .punchIssue,
+.punchTimeRow:has(.latePunch) .punchIssue {
+  border: 1px solid #E9A56C !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #B45309 !important;
+}
+
+/* ESS SOFT ABNORMAL STATUS V3 START */
+
+/* Desktop table */
+.table tbody td.resultCellAbnormal .resultValue {
+  background-color: #FFE3C4 !important;
+  color: #A94708 !important;
+}
+
+/* Mobile cards */
+@media (max-width: 900px) {
+  .mobileCards .recordCard .statusAbnormal {
+    background-color: #FFE3C4 !important;
+    color: #A94708 !important;
+  }
+}
+
+/* ESS SOFT ABNORMAL STATUS V3 END */
+
+
+/* ESS SOFT WEEKEND CALENDAR V1 */
+@media (max-width: 900px) {
+  .mobileCards .recordCard.restDay .cardIcon {
+    color: #52627C !important;
+  }
+
+  .mobileCards .recordCard.restDay .cardBadgeOff {
+    color: #64748B !important;
+    background: #E2E8F0 !important;
+  }
+}
+
+
+/* ESS OFF DAY CALENDAR LIGHTER V2 */
+@media (max-width: 900px) {
+  .mobileCards .recordCard.restDay .cardIcon {
+    --calendar-bg: #344B6B;
+  }
+
+  .mobileCards .recordCard.restDay .cardIcon svg {
+    color: #344B6B;
+  }
+}

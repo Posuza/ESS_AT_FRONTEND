@@ -1,0 +1,255 @@
+@import url("https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800;900&display=swap");
+
+:root {
+  --cardTop: #f6f6f8;
+  --cardBottom: #f3f4f7;
+  --textDark: #1b2b4a;
+  --blueText: #163a6a;
+  --blue: #1b4c7e;
+  --blueDeep: #163f6a;
+  --brand: #024b76;
+  --brandDark: #013a5a;
+  --red: #c00000;
+  --inputBg: #5d6470;
+  --inputBg2: #535a66;
+  --shadow: rgba(0, 0, 0, 0.25);
+  --shadow2: rgba(0, 0, 0, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Sarabun", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--textDark);
+}
+
+/* Keep the icon close control consistent in dialogs across the app. */
+:is([role="dialog"], [aria-modal="true"]) button:is([aria-label^="ปิด"], [aria-label="Close"]) {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #eef5fa !important;
+  color: #344b66 !important;
+  box-shadow: none !important;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+
+:is([role="dialog"], [aria-modal="true"]) button:is([aria-label^="ปิด"], [aria-label="Close"]):hover:not(:disabled) {
+  background: #e0edf6 !important;
+}
+
+:is([role="dialog"], [aria-modal="true"]) button:is([aria-label^="ปิด"], [aria-label="Close"]):focus-visible {
+  outline: 2px solid #2879bd !important;
+  outline-offset: 2px;
+}
+
+:is([role="dialog"], [aria-modal="true"]) button:is([aria-label^="ปิด"], [aria-label="Close"]) svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.guts-home {
+  width: min(520px, 92vw);
+  margin: 0 auto;
+}
+
+/* Shared face verification styles used by User check-in/out flows. */
+.guts-fv-primary.guts-fv-primary--green {
+  background: linear-gradient(90deg, #1fbf5b, #149a44);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.guts-fv-primary.guts-fv-primary--green:hover {
+  filter: brightness(1.05);
+}
+
+.guts-fv-primary.guts-fv-primary--green:disabled {
+  opacity: 0.6;
+}
+
+/* ===== Face Verify (Flow 2.1 / 2.2) ===== */
+
+.guts-fv-card{
+  margin-top: 10px;
+  border-radius: 22px;
+  border: 2px solid rgba(2,75,118,0.18);
+  background: rgba(255,255,255,0.78);
+  box-shadow: 0 14px 26px rgba(0,0,0,0.10);
+  padding: 14px;
+}
+
+/* frame กล้อง */
+.guts-fv-frame{
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #2b2b2b;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+
+/* video/img ให้เต็มกรอบ */
+.guts-fv-video,
+.guts-fv-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ไอคอนบนกรอบ */
+.guts-fv-topIcons{
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 5;
+  color: rgba(255,255,255,0.85);
+}
+.guts-fv-ico{
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+}
+
+/* วงกลมไกด์ */
+.guts-fv-circle{
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 62%;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  border: 8px solid rgba(255,255,255,0.35);
+  z-index: 4;
+}
+
+/* corner brackets */
+.guts-fv-corner{
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border: 4px solid rgba(255,255,255,0.65);
+  border-radius: 16px;
+  z-index: 4;
+}
+.guts-fv-corner.tl{ top: 18px; left: 18px; border-right: 0; border-bottom: 0; }
+.guts-fv-corner.tr{ top: 18px; right: 18px; border-left: 0; border-bottom: 0; }
+.guts-fv-corner.bl{ bottom: 18px; left: 18px; border-right: 0; border-top: 0; }
+.guts-fv-corner.br{ bottom: 18px; right: 18px; border-left: 0; border-top: 0; }
+
+/* ซ่อน input และ canvas */
+.guts-fv-file{ position:absolute; inset:0; opacity:0; pointer-events:none; }
+.guts-fv-canvas{ display:none; }
+
+.guts-fv-text{
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 900;
+  color: rgba(27,43,74,0.85);
+  font-size: 17px;
+}
+
+.guts-fv-error{
+  margin-top: 10px;
+  font-weight: 800;
+  color: #b80000;
+  background: rgba(192,0,0,0.08);
+  border: 1px solid rgba(192,0,0,0.18);
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+/* ปุ่มหลักแบบในภาพ (น้ำเงิน) */
+.guts-fv-primary{
+  margin-top: 12px;
+  width: 100%;
+  height: clamp(56px, 6.6vw, 62px);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+
+  color: #fff;
+  font-weight: 900;
+  font-size: 19px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+  box-shadow: 0 16px 26px rgba(0,0,0,0.12);
+}
+
+.guts-fv-primary:disabled{ opacity: 0.7; cursor: not-allowed; }
+.guts-fv-primaryIcon{ font-size: 19px; }
+
+/* ปุ่มรอง (ถ่ายใหม่) */
+.guts-fv-secondary{
+  margin-top: 10px;
+  width: 100%;
+  height: clamp(56px, 6.6vw, 62px);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff;
+  font-weight: 900;
+  font-size: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+  box-shadow: 0 16px 26px rgba(0,0,0,0.12);
+}
+
+/* ลิงก์ล่าง */
+.guts-fv-bottom{
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid rgba(2,75,118,0.18);
+  padding-top: 12px;
+}
+
+.guts-fv-link{
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 900;
+  color: rgba(2,75,118,0.85);
+  text-decoration: underline;
+  text-align: left;
+  padding: 6px 2px;
+}
+
+.guts-fv-link.ghost{
+  opacity: 0.8;
+  text-decoration: underline;
+}

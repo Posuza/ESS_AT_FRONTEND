@@ -1,0 +1,309 @@
+.page {min-width:0;display:grid;gap:16px;color:#1b2b4a}
+.header {display:flex;align-items:center;gap:12px;padding:8px 0;}
+.back {display:grid;place-items:center;width:38px;height:38px;background:#1e5079;color:#fff;border:0;border-radius:8px;cursor:pointer}
+.icon {display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#eaf2fa;color:#1e5079}
+.heading {min-width:0}.heading h2{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.heading p{margin:3px 0 0;color:#64748b;font-size:12px}
+.section {border:1px solid #dbe6f0;border-radius:9px;background:#fff;overflow:hidden}
+.section h3{margin:0;padding:12px 16px;background:#f7fafd;color:#253d5c;font-size:14px;border-bottom:1px solid #e2eaf2}
+.section dl{margin:0}.section dl>div{display:grid;grid-template-columns:minmax(105px,35%) minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid #edf1f5}
+.section dl>div:last-child{border-bottom:0}.section dt{color:#64748b;font-size:12px}.section dd{margin:0;color:#1b2b4a;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:520px){.header{gap:8px}.heading h2{font-size:16px}.section dl>div{grid-template-columns:1fr;gap:4px;padding:10px 12px}.back,.icon{width:34px;height:34px}}
+
+
+/* ESS_SINGLE_LOCATION_HEADER_MATCH_START */
+
+.page .header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  min-width: 0;
+  margin-bottom: 8px !important;
+}
+
+/* Same back button as Workplace Location */
+.page .header .back {
+  display: grid !important;
+  place-items: center !important;
+  flex: none !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #1e5079 !important;
+  color: #ffffff !important;
+  border: 1px solid #1e5079 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.page .header .back svg {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.page .header .back svg path {
+  stroke-width: 54;
+}
+
+.page .header .back:hover:not(:disabled) {
+  background: #143e64 !important;
+  border-color: #143e64 !important;
+}
+
+.page .header .back:focus-visible {
+  outline: 3px solid #7cb0d8;
+  outline-offset: 2px;
+}
+
+.page .header .back:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Hide redundant secondary header icon */
+.page .header .icon {
+  display: none !important;
+}
+
+/* Match Workplace Location typography */
+.page .header .heading {
+  min-width: 0;
+}
+
+.page .header .heading h2 {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+}
+
+.page .header .heading p {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #63758c !important;
+  line-height: 1.25 !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page .header {
+    gap: 10px !important;
+  }
+
+  .page .header .back {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .page .header .back svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .page .header .heading p {
+    font-size: 12px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .page .header {
+    gap: 7px !important;
+    margin-bottom: 5px !important;
+  }
+
+  .page .header .back {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 9px !important;
+  }
+
+  .page .header .back svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .page .header .heading h2 {
+    font-size: 16px !important;
+  }
+
+  .page .header .heading p {
+    font-size: 11px !important;
+  }
+}
+
+/* ESS_SINGLE_LOCATION_HEADER_MATCH_END */
+
+
+/* ESS_INLINE_SCHEDULE_STATUS */
+
+.statusEditor {
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d5e1ed;
+  border-radius: 8px;
+}
+
+.statusSectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f5f8fb;
+  border-bottom: 1px solid #d5e1ed;
+  color: #253d5c;
+  font-size: 14px;
+}
+
+.statusSectionHeading span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.statusEditorBody {
+  padding: 16px;
+}
+
+.statusControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dbe5ef;
+  font-size: 13px;
+}
+
+.statusControl .statusToggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.statusToggle input {
+  position: absolute;
+  opacity: 0;
+  right: 0;
+  width: 42px;
+  height: 24px;
+}
+
+.statusToggle i {
+  position: relative;
+  display: block;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #b6c2cf;
+  transition: background .15s ease;
+}
+
+.statusToggle i::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .15s ease;
+}
+
+.statusToggle input:checked + i {
+  background: #1e5079;
+}
+
+.statusToggle input:checked + i::before {
+  transform: translateX(18px);
+}
+
+.statusToggle input:focus-visible + i {
+  outline: 2px solid #527fa1;
+  outline-offset: 3px;
+}
+
+.statusToggle input:disabled + i {
+  opacity: .5;
+}
+
+@media (max-width: 767px) {
+  .statusEditor {
+    border-radius: 6px;
+  }
+
+  .statusEditorBody {
+    padding: 10px;
+  }
+
+  .statusSectionHeading {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .statusControl {
+    font-size: 12px;
+    padding: 10px 0;
+  }
+}
+
+
+/* Single schedule editor: responsive detail sections */
+.formGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px}
+.formGrid label {display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.formGrid input,.formGrid select,.editDay select {width:100%;min-width:0;box-sizing:border-box;border:1px solid #cbd9e6;border-radius:7px;background:#fff;color:#1b2b4a;padding:10px;font:inherit}
+.pattern {max-height:440px;overflow:auto;padding:0 16px}
+.patternRow,.editDay {display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e8eef4;font-size:13px}
+.editDay {grid-template-columns:minmax(70px,.7fr) repeat(3,minmax(0,1fr))}
+.patternRow:last-child,.editDay:last-child {border-bottom:0}
+.review {display:grid;gap:8px;padding:16px;margin:0;font-size:13px;color:#34516c;overflow-wrap:anywhere}
+.actions {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:8px 0}
+.actions button {min-height:40px;border-radius:7px;padding:10px 20px;cursor:pointer}
+.actions button:first-child {background:white;border:1px solid #cbd9e6;color:#1e5079}
+.actions button:disabled {opacity:.55;cursor:not-allowed}
+@media(max-width:767px){.formGrid,.patternRow {grid-template-columns:1fr}.editDay{grid-template-columns:1fr 1fr}.formGrid{padding:12px;gap:12px}.pattern{padding:0 12px}.actions button{flex:1}}
+@media(min-width:1200px){.formGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.calendarWrap{padding:16px;min-width:0;}
+@media(max-width:767px){.calendarWrap{padding:8px;}}
+
+/* Grouped schedule form: use content width, not viewport width. */
+.page {container-type:inline-size;}
+.page .formGrid {grid-template-columns:minmax(0,1fr);}
+.page .dateGrid {padding-top:0;}
+.unitOutput {display:flex;align-items:center;min-height:40px;box-sizing:border-box;padding:10px;border:1px solid #dbe6f0;border-radius:7px;background:#f3f6fa;color:#34516c;}
+@container (min-width: 480px) {
+ .page .formGrid {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .page .identityGrid {grid-template-columns:minmax(0,1fr) minmax(0,2fr);}
+ .page .recurrenceGrid > label:first-child {grid-column:1/-1;}
+}
+@container (min-width: 720px) {
+ .page .configurationGrid,.page .formGrid:not(.identityGrid):not(.dateGrid):not(.recurrenceGrid) {grid-template-columns:repeat(3,minmax(0,1fr));}
+ .page .recurrenceGrid {grid-template-columns:repeat(4,minmax(0,1fr));}
+ .page .recurrenceGrid > label:first-child {grid-column:span 2;}
+}
+
+/* Single outer card, matching the Shift editor section hierarchy. */
+.formCard { min-width:0; background:#fff; border:1px solid #dbe3ec; border-radius:10px; overflow:hidden; }
+.formCard > .section, .formCard > .statusEditor { border:0; border-radius:0; background:transparent; overflow:visible; }
+.formCard > * + * { border-top:1px solid #e0e7ef; }
+.formCard > .section + .section, .formCard > .statusEditor { border-top:1px solid #e0e7ef; }
+.formCard > .section > h3, .formCard > .statusEditor > .statusSectionHeading { background:transparent; border:0; padding:20px 22px 0; font-size:15px; font-weight:700; color:#253d5c; }
+.formCard .formGrid { padding:16px 22px 22px; }
+.formCard .dateGrid { padding-top:0; }
+.formCard .calendarWrap, .formCard > .statusEditor > .statusEditorBody, .formCard > .section > .review { padding:16px 22px 22px; }
+.formCard > .actions { padding:14px 22px; }
+.formCard > :not(.section):not(.statusEditor):not(.actions) { padding:20px 22px; min-width:0; }
+@media(max-width:767px) {
+ .formCard > .section > h3, .formCard > .statusEditor > .statusSectionHeading { padding:14px 12px 0; font-size:14px; }
+ .formCard .formGrid, .formCard .calendarWrap, .formCard > .statusEditor > .statusEditorBody, .formCard > .section > .review { padding:12px; }
+ .formCard .dateGrid { padding-top:0; }
+ .formCard > .actions, .formCard > :not(.section):not(.statusEditor):not(.actions) { padding:12px; }
+}

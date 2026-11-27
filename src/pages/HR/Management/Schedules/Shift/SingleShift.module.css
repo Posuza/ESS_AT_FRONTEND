@@ -1,0 +1,3654 @@
+.page {min-width:0;display:grid;gap:16px;color:#1b2b4a}
+.header {display:flex;align-items:center;gap:12px;padding:8px 0;}
+.back {display:grid;place-items:center;width:38px;height:38px;background:#1e5079;color:#fff;border:0;border-radius:8px;cursor:pointer}
+.icon {display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:#eaf2fa;color:#1e5079}
+.heading {min-width:0}.heading h2{margin:0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}.heading p{margin:3px 0 0;color:#64748b;font-size:12px}
+.section {border:1px solid #dbe6f0;border-radius:9px;background:#fff;overflow:hidden}
+.section h3{margin:0;padding:12px 16px;background:#f7fafd;color:#253d5c;font-size:14px;border-bottom:1px solid #e2eaf2}
+.section dl{margin:0}.section dl>div{display:grid;grid-template-columns:minmax(105px,35%) minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid #edf1f5}
+.section dl>div:last-child{border-bottom:0}.section dt{color:#64748b;font-size:12px}.section dd{margin:0;color:#1b2b4a;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:520px){.header{gap:8px}.heading h2{font-size:16px}.section dl>div{grid-template-columns:1fr;gap:4px;padding:10px 12px}.back,.icon{width:34px;height:34px}}
+
+/* SingleShift owns its top Back button. */
+:global(body:has([data-schedule-detail="true"]) [class*="backFooter"]) {
+  display: none !important;
+}
+
+.error {
+  padding: 10px;
+  background: #fff0ee;
+  color: #a8261d;
+  border-radius: 8px;
+}
+
+/* SINGLE_SHIFT_FRIENDLY_UI_START */
+
+/* Page and heading, inspired by SingleWorkPlaceLocation */
+.page {
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+  margin: 12px auto 36px;
+  gap: 12px;
+  color: #1b2b4a;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+
+.back {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background: #1e5079;
+  color: white;
+  border: 1px solid #1e5079;
+  border-radius: 9px;
+}
+
+.back:hover {
+  background: #143e64;
+}
+
+.back:focus-visible {
+  outline: 3px solid #7cb0d8;
+  outline-offset: 2px;
+}
+
+.icon {
+  display: none;
+}
+
+.heading h2 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.heading p {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #63758c;
+}
+
+/* Only the inline editor on SingleShift */
+.page :global(form) {
+  width: 100%;
+  max-height: none !important;
+  min-width: 0;
+  background: white;
+  border-radius: 10px;
+}
+
+/* Form section container */
+.page :global(form > div:first-child) {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+/* Clean sections instead of oversized modal cards */
+.page :global(form section) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 20px 22px !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5ebf2 !important;
+  border-radius: 0 !important;
+}
+
+/* Section titles */
+.page :global(form section h3) {
+  margin: 0 0 16px !important;
+  color: #253d5c !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  line-height: 1.35;
+}
+
+/* Consistent two-column field grid */
+.page :global(form section > div) {
+  min-width: 0;
+}
+
+.page :global(form section > div[style*="grid"]) {
+  gap: 12px 16px !important;
+  margin-bottom: 12px !important;
+}
+
+/* Field labels */
+.page :global(form label) {
+  color: #344b65 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+}
+
+/* Inputs like Workplace Location */
+.page :global(form input:not([type="checkbox"])),
+.page :global(form select),
+.page :global(form textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 40px !important;
+  min-height: 40px;
+  padding: 0 11px !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  font: inherit;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+.page :global(form textarea) {
+  height: auto !important;
+  min-height: 80px;
+  padding: 10px 11px !important;
+}
+
+.page :global(form input:focus),
+.page :global(form select:focus),
+.page :global(form textarea:focus) {
+  outline: 0;
+  border-color: #3e779f !important;
+  box-shadow: 0 0 0 3px #dcebf7 !important;
+}
+
+.page :global(form input:disabled) {
+  background: #f5f7fa !important;
+  color: #64748b !important;
+}
+
+/* Compact bottom actions */
+.page :global(form > div:last-child) {
+  display: flex;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+  padding: 16px 22px !important;
+  background: #fff;
+  border-top: 0 !important;
+}
+
+/* Save / Reset / Cancel */
+.page :global(form > div:last-child button) {
+  width: auto;
+  min-width: 96px;
+  height: 40px !important;
+  min-height: 40px;
+  padding: 0 16px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.page :global(form > div:last-child button:first-child) {
+  background: #1e5079 !important;
+  border-color: #1e5079 !important;
+  color: #fff !important;
+}
+
+.page :global(form > div:last-child button:nth-child(2)) {
+  background: #fff !important;
+  border-color: #cbd5e1 !important;
+  color: #344054 !important;
+}
+
+.page :global(form > div:last-child button:last-child) {
+  background: #fff !important;
+  border-color: #cbd5e1 !important;
+  color: #344054 !important;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .page {
+    margin-top: 8px;
+  }
+
+  .page :global(form section) {
+    padding: 16px !important;
+  }
+
+  .page :global(form section h3) {
+    font-size: 14px !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+/* Phone */
+@media (max-width: 520px) {
+  .page {
+    margin-top: 4px;
+    gap: 8px;
+  }
+
+  .header {
+    gap: 8px;
+  }
+
+  .back {
+    width: 36px;
+    height: 36px;
+  }
+
+  .heading h2 {
+    font-size: 16px;
+  }
+
+  .heading p {
+    font-size: 11px;
+  }
+
+  .page :global(form section) {
+    padding: 12px 10px !important;
+  }
+
+  .page :global(form section h3) {
+    margin-bottom: 10px !important;
+    font-size: 13px !important;
+  }
+
+  /* Compact 2-column fields on mobile */
+  .page :global(form section > div[style*="grid"]) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 8px !important;
+  }
+
+  .page :global(form label) {
+    font-size: 11px !important;
+  }
+
+  .page :global(form input:not([type="checkbox"])),
+  .page :global(form select),
+  .page :global(form textarea) {
+    height: 36px !important;
+    min-height: 36px;
+    font-size: 12px !important;
+    padding-inline: 8px !important;
+  }
+
+  .page :global(form textarea) {
+    height: auto !important;
+    min-height: 70px;
+  }
+
+  .page :global(form > div:last-child) {
+    display: grid;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    padding: 12px 10px !important;
+    gap: 7px !important;
+  }
+
+  .page :global(form > div:last-child button) {
+    width: 100%;
+    min-width: 0;
+    height: 38px !important;
+    min-height: 38px;
+    padding: 0 5px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* SINGLE_SHIFT_FRIENDLY_UI_END */
+
+/* SINGLE_SHIFT_ACTION_GRID_V2_START */
+
+/* Large desktop: four form fields per row */
+@media (min-width: 1200px) {
+  .page :global(form section > div[style*="grid-template-columns"]) {
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Medium: three columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section > div[style*="grid-template-columns"]) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small: two columns */
+@media (max-width: 767px) {
+  .page :global(form section > div[style*="grid-template-columns"]) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Save and Cancel: always on one row */
+.page :global(form > div:last-child) {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  padding: 15px 18px !important;
+}
+
+/* Compact, consistent action buttons */
+.page :global(form > div:last-child button) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 100px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+/* Save button */
+.page :global(form > div:last-child button[type="submit"]) {
+  background: #1e5079 !important;
+  border: 1px solid #1e5079 !important;
+  color: #ffffff !important;
+}
+
+/* Cancel button */
+.page :global(form > div:last-child button[type="button"]:last-child) {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #344054 !important;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .page :global(form > div:last-child) {
+    display: grid !important;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 12px 10px !important;
+  }
+
+  .page :global(form > div:last-child button) {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* SINGLE_SHIFT_ACTION_GRID_V2_END */
+
+/* SHIFT_USAGE_GRID_FINAL_START */
+
+/* Start date / End date / Shift status */
+.page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+  display: grid !important;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 14px 16px !important;
+  margin-bottom: 0 !important;
+}
+
+/* Keep labels aligned */
+.page :global(.shift-usage-grid > div) {
+  min-width: 0;
+  align-self: start;
+}
+
+/* Compact toggle, aligned as a normal form field */
+.page :global(.shift-usage-status-control) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.page :global(.shift-usage-status-value) {
+  color: #526983;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Tablet: same three fields */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Mobile: date fields side by side, status immediately below */
+@media (max-width: 767px) {
+  .page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+
+  .page :global(.shift-usage-status) {
+    grid-column: 1 / -1;
+  }
+
+  .page :global(.shift-usage-status-control) {
+    min-height: 36px;
+  }
+}
+
+/* SHIFT_USAGE_GRID_FINAL_END */
+
+/* COMPACT_SHIFT_STATUS_TOGGLE_START */
+
+/* Match compact Workplace Location toggle proportions */
+.page :global(.shift-usage-status-control) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-height: 40px;
+}
+
+/* Prevent generic form-label styling enlarging the toggle */
+.page :global(.shift-usage-status-control > label) {
+  position: relative !important;
+  display: inline-flex !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+}
+
+/* Switch track */
+.page :global(.shift-usage-status-control > label > span) {
+  position: absolute !important;
+  inset: 0 !important;
+  box-sizing: border-box;
+  width: 40px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+}
+
+/* White moving circle */
+.page :global(.shift-usage-status-control > label > span > span) {
+  position: absolute !important;
+  top: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  transform: none !important;
+}
+
+/* Checked / unchecked knob position */
+.page :global(.shift-usage-status-control > label:has(input:checked) > span > span) {
+  left: 21px !important;
+}
+
+.page :global(.shift-usage-status-control > label:has(input:not(:checked)) > span > span) {
+  left: 3px !important;
+}
+
+/* Keep the checkbox accessible but visually hidden */
+.page :global(.shift-usage-status-control input[type="checkbox"]) {
+  position: absolute !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.page :global(.shift-usage-status-control > label:focus-within) {
+  outline: 2px solid #3e779f;
+  outline-offset: 3px;
+}
+
+/* Compact status text */
+.page :global(.shift-usage-status-value) {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap;
+}
+
+/* COMPACT_SHIFT_STATUS_TOGGLE_END */
+
+
+/* SHIFT_STATUS_MATCH_LOCATION_COLOR */
+
+/* Active background */
+.page :global(
+  .shift-usage-status-control
+  > label:has(input:checked)
+  > span
+) {
+  background: #1e5079 !important;
+}
+
+/* Inactive background */
+.page :global(
+  .shift-usage-status-control
+  > label:has(input:not(:checked))
+  > span
+) {
+  background: #cbd5e1 !important;
+}
+
+/* White circular knob */
+.page :global(
+  .shift-usage-status-control
+  > label > span > span
+) {
+  background: #ffffff !important;
+}
+
+/* COMPACT_SHIFT_ACTIONS_START */
+
+/* Compact Save / Cancel, aligned to the right */
+.page :global(form > div:last-child) {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 9px !important;
+  padding: 14px 18px !important;
+}
+
+.page :global(form > div:last-child button) {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 92px !important;
+  max-width: none !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 15px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  white-space: nowrap;
+  gap: 7px !important;
+}
+
+.page :global(form > div:last-child button svg) {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Small screens: keep both buttons compact */
+@media (max-width: 520px) {
+  .page :global(form > div:last-child) {
+    display: flex !important;
+    grid-template-columns: none !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    padding: 12px 10px !important;
+  }
+
+  .page :global(form > div:last-child button) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 76px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+
+  .page :global(form > div:last-child button svg) {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* COMPACT_SHIFT_ACTIONS_END */
+
+
+/* SHIFT_ACTION_ORDER_FIX */
+
+/* Cancel first (left) */
+.page :global(form > div:last-child button[type="button"]) {
+  order: 1 !important;
+}
+
+/* Save last (right) */
+.page :global(form > div:last-child button[type="submit"]) {
+  order: 2 !important;
+}
+
+/* SHIFT_MOBILE_FULL_WIDTH_ACTIONS_START */
+
+@media (max-width: 520px) {
+  /* Two equal-width buttons */
+  .page :global(form > div:last-child) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    gap: 10px !important;
+    padding: 12px 10px !important;
+  }
+
+  /* Both buttons fill their grid cells */
+  .page :global(form > div:last-child button) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    justify-content: center !important;
+    box-sizing: border-box;
+  }
+
+  /* Cancel left */
+  .page :global(form > div:last-child button[type="button"]) {
+    order: 1 !important;
+  }
+
+  /* Save right */
+  .page :global(form > div:last-child button[type="submit"]) {
+    order: 2 !important;
+  }
+}
+
+/* SHIFT_MOBILE_FULL_WIDTH_ACTIONS_END */
+
+/* SHIFT_FILTER_DATE_STYLE_START */
+
+/* Match the date inputs in HR ShiftPage filters. */
+.page :global(.shift-usage-grid input[type="date"]) {
+  box-sizing: border-box !important;
+  display: block;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 11px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  color: #17243b !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: normal !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+
+.page :global(.shift-usage-grid input[type="date"]:focus) {
+  outline: none !important;
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+.page :global(.shift-usage-grid input[type="date"]::-webkit-calendar-picker-indicator) {
+  cursor: pointer;
+  opacity: .85;
+}
+
+/* Same compact mobile height as ShiftPage filters. */
+@media (max-width: 767px) {
+  .page :global(.shift-usage-grid input[type="date"]) {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* SHIFT_FILTER_DATE_STYLE_END */
+
+/* SHIFT_USAGE_FIXED_COLUMNS_START */
+
+/* Large: 4 columns, leave fourth empty */
+@media (min-width: 1200px) {
+  .page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+    display: grid !important;
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px 16px !important;
+  }
+}
+
+/* Medium: 3 columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+    display: grid !important;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+/* Small: 2 columns */
+@media (max-width: 767px) {
+  .page :global(form section > div.shift-usage-grid.shift-usage-grid) {
+    display: grid !important;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+
+  .page :global(.shift-usage-status) {
+    grid-column: auto !important;
+  }
+}
+
+/* SHIFT_USAGE_FIXED_COLUMNS_END */
+
+/* SINGLE_SHIFT_ONE_CONTAINER_START */
+
+/* One outer form border and rounded corners */
+.page :global(form) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d4e0ec !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(24,55,87,.05);
+  overflow: visible !important;
+}
+
+/* Keep form content inside the outer border */
+.page :global(form > div:first-child) {
+  border: 0 !important;
+  border-radius: 12px 12px 0 0;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+/* No individual section boxes */
+.page :global(form section) {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Keep subtle separators between sections */
+.page :global(form section + section) {
+  border-top: 1px solid #e5ebf2 !important;
+}
+
+/* Remove extra section backgrounds */
+.page :global(form section > div) {
+  box-shadow: none;
+}
+
+/* Footer belongs to the same container */
+.page :global(form > div:last-child) {
+  border: 0 !important;
+  border-top: 1px solid #e5ebf2 !important;
+  border-radius: 0 0 12px 12px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .page :global(form) {
+    border-radius: 9px !important;
+  }
+
+  .page :global(form > div:first-child) {
+    border-radius: 9px 9px 0 0;
+  }
+
+  .page :global(form > div:last-child) {
+    border-radius: 0 0 9px 9px;
+  }
+}
+
+/* SINGLE_SHIFT_ONE_CONTAINER_END */
+
+/* SINGLE_SHIFT_BORDERLESS_START */
+
+/* Remove outer form border and shadow */
+.page :global(form) {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+
+/* Remove outer wrapper decoration */
+.page :global(form > div:first-child) {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep sections flat */
+.page :global(form section) {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+
+/* Keep subtle dividers between sections */
+.page :global(form section + section) {
+  border-top: 1px solid #e5ebf2 !important;
+}
+
+/* Footer stays flat */
+.page :global(form > div:last-child) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* SINGLE_SHIFT_BORDERLESS_END */
+
+/* SINGLE_SHIFT_ROUNDED_CONTAINER_START */
+
+/* Rounded container like SingleWorkPlaceLocation */
+.page :global(form) {
+  border: none !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Round the first section's top corners */
+.page :global(form section:first-of-type) {
+  border-radius: 10px 10px 0 0 !important;
+}
+
+/* Round the footer's bottom corners */
+.page :global(form > div:last-child) {
+  border-radius: 0 0 10px 10px !important;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .page :global(form) {
+    border-radius: 8px !important;
+  }
+
+  .page :global(form section:first-of-type) {
+    border-radius: 8px 8px 0 0 !important;
+  }
+
+  .page :global(form > div:last-child) {
+    border-radius: 0 0 8px 8px !important;
+  }
+}
+
+/* SINGLE_SHIFT_ROUNDED_CONTAINER_END */
+
+/* SINGLE_SHIFT_OT_GRID_START */
+
+/* Identify only the OT section using its unique option. */
+.page :global(form section:has(select option[value="ADDITIONAL"])) {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px 16px !important;
+  align-items: start !important;
+}
+
+/* OT heading spans all columns. */
+.page :global(form section:has(select option[value="ADDITIONAL"]) > h3) {
+  grid-column: 1 / -1 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Dropdown occupies only the first column. */
+.page :global(form section:has(select option[value="ADDITIONAL"]) > div:has(> select)) {
+  grid-column: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+/* Put the conditional Start/End fields into the parent grid. */
+.page :global(form section:has(select option[value="ADDITIONAL"]) > div:has(input[placeholder="เช่น 17:00"])) {
+  display: contents !important;
+}
+
+/* Start and End occupy one column each. */
+.page :global(form section:has(select option[value="ADDITIONAL"]) > div > div) {
+  min-width: 0 !important;
+}
+
+/* Medium: 3 equal columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section:has(select option[value="ADDITIONAL"])) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small: 2 equal columns */
+@media (max-width: 767px) {
+  .page :global(form section:has(select option[value="ADDITIONAL"])) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+}
+
+/* SINGLE_SHIFT_OT_GRID_END */
+
+
+/* SHIFT_OT_COMBINED_FINAL */
+.page :global(.shift-ot-end-combined select),
+.page :global(.shift-ot-end-combined input) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+
+.page :global(.shift-ot-end-combined select) {
+  border-right: 1px solid #cbd8e7 !important;
+}
+
+.page :global(.shift-ot-end-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8;
+}
+
+/* OT_CONNECTED_BORDER_FIX_START */
+
+/* One outer border, no spacing between controls */
+.page :global(.shift-ot-end-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Remove BOTH inner borders and corner rounding */
+.page :global(.shift-ot-end-combined select),
+.page :global(.shift-ot-end-combined input) {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Left: mode selector */
+.page :global(.shift-ot-end-combined select) {
+  flex: 0 0 38% !important;
+  width: 38% !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  border-right: 1px solid #cbd8e7 !important;
+}
+
+/* Right: time input */
+.page :global(.shift-ot-end-combined input) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+}
+
+/* Disabled automatic field */
+.page :global(.shift-ot-end-combined input:disabled) {
+  background: #f5f7fa !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Focus only on the OUTER border */
+.page :global(.shift-ot-end-combined select:focus),
+.page :global(.shift-ot-end-combined input:focus),
+.page :global(.shift-ot-end-combined select:focus-visible),
+.page :global(.shift-ot-end-combined input:focus-visible) {
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.page :global(.shift-ot-end-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* OT_CONNECTED_BORDER_FIX_END */
+
+/* OT_LAYOUT_AND_BORDER_REPAIR_START */
+
+/* One connected Fix / Not Fix + Time control */
+.page :global(form .shift-ot-end-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  background: #fff !important;
+}
+
+/* Override the generic SingleShift input styling */
+.page :global(form .shift-ot-end-combined select),
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-image: none;
+}
+
+/* Override focus and disabled input styling */
+.page :global(form .shift-ot-end-combined input:focus),
+.page :global(form .shift-ot-end-combined input:focus-visible),
+.page :global(form .shift-ot-end-combined input:disabled),
+.page :global(form .shift-ot-end-combined select:focus) {
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Only one vertical divider */
+.page :global(form .shift-ot-end-combined select) {
+  flex: 0 0 38% !important;
+  width: 38% !important;
+  min-width: 0 !important;
+  border-right: 1px solid #cbd8e7 !important;
+  border-radius: 0 !important;
+}
+
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+
+/* Focus on outer field only */
+.page :global(form .shift-ot-end-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* OT layout */
+.page :global(form section:has(select option[value="ADDITIONAL"])) {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 14px 16px !important;
+}
+
+.page :global(form section:has(select option[value="ADDITIONAL"]) > h3) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Unwrap the nested OT time-fields grid */
+.page :global(
+  form section:has(select option[value="ADDITIONAL"])
+  > div:has(> div):has(.shift-ot-end-combined)
+) {
+  display: contents !important;
+}
+
+/* Ensure each field can shrink inside its column */
+.page :global(
+  form section:has(select option[value="ADDITIONAL"]) > div
+) {
+  min-width: 0 !important;
+}
+
+/* Medium */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section:has(select option[value="ADDITIONAL"])) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small */
+@media (max-width: 767px) {
+  .page :global(form section:has(select option[value="ADDITIONAL"])) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+}
+
+/* OT_LAYOUT_AND_BORDER_REPAIR_END */
+
+/* OT_35_65_FINAL_START */
+
+/* One outer border and fixed 35 / 65 split */
+.page :global(form .shift-ot-end-combined) {
+  position: relative !important;
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+
+/* Divider independent from input focus borders */
+.page :global(form .shift-ot-end-combined)::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 35%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #cbd8e7;
+  pointer-events: none;
+}
+
+/* Remove all nested borders */
+.page :global(form .shift-ot-end-combined select),
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 13px !important;
+}
+
+/* Left selector: 35% */
+.page :global(form .shift-ot-end-combined select) {
+  flex: 0 0 35% !important;
+  width: 35% !important;
+  max-width: 35% !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  background-color: transparent !important;
+}
+
+/* Right time field: 65% */
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  flex: 0 0 65% !important;
+  width: 65% !important;
+  max-width: 65% !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Never show an inner focus border */
+.page :global(form .shift-ot-end-combined select:focus),
+.page :global(form .shift-ot-end-combined input:focus),
+.page :global(form .shift-ot-end-combined select:focus-visible),
+.page :global(form .shift-ot-end-combined input:focus-visible) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Outer focus only */
+.page :global(form .shift-ot-end-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .page :global(form .shift-ot-end-combined select),
+  .page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+    font-size: 12px !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+}
+
+/* OT_35_65_FINAL_END */
+
+/* OT_FIELD_HEIGHT_AND_READONLY_START */
+
+/* Automatic Start OT: grey, read-only appearance */
+.page :global(
+  form section:has(select option[value="ADDITIONAL"])
+  input[readonly]
+) {
+  background: #f3f5f8 !important;
+  color: #52647b !important;
+  cursor: default !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+/* Combined End OT: same height as other fields */
+.page :global(form .shift-ot-end-combined) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+}
+
+/* Both internal controls fill the available height */
+.page :global(form .shift-ot-end-combined select),
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep the 35% / 65% proportions */
+.page :global(form .shift-ot-end-combined select) {
+  flex: 0 0 35% !important;
+  width: 35% !important;
+  border-right: 1px solid #cbd8e7 !important;
+}
+
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+}
+
+/* Focus belongs only to the outer container */
+.page :global(form .shift-ot-end-combined input:focus),
+.page :global(form .shift-ot-end-combined select:focus) {
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.page :global(form .shift-ot-end-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* Mobile heights */
+@media (max-width: 767px) {
+  .page :global(form .shift-ot-end-combined) {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+}
+
+/* OT_FIELD_HEIGHT_AND_READONLY_END */
+
+/* OT_ALL_MODES_GRID_FIX_START */
+
+/* All OT modes use the same field grid */
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+) {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  column-gap: 16px !important;
+  row-gap: 14px !important;
+}
+
+/* Section heading uses the full row */
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+  > h3
+) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Flatten the nested Start/End OT container.
+   This applies to NONE, FIXED and ADDITIONAL. */
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+  > div:has(> div:nth-child(2))
+) {
+  display: contents !important;
+}
+
+/* Each OT field occupies exactly one grid cell */
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+  > div
+),
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+  > div > div
+) {
+  grid-column: auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Preserve disabled appearance */
+.page :global(
+  form section:has(> div > select option[value="ADDITIONAL"])
+  input:disabled
+) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Do not grey out the whole combined OT control */
+.page :global(
+  form .shift-ot-end-combined input:disabled
+) {
+  background: transparent !important;
+}
+
+/* Medium: three equal columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(
+    form section:has(> div > select option[value="ADDITIONAL"])
+  ) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small: two equal columns */
+@media (max-width: 767px) {
+  .page :global(
+    form section:has(> div > select option[value="ADDITIONAL"])
+  ) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 10px !important;
+    row-gap: 12px !important;
+  }
+}
+
+/* OT_ALL_MODES_GRID_FIX_END */
+
+/* SHIFT_TIMING_TWO_GROUPS_START */
+
+/* Two independent field groups */
+.page :global(.shift-timing-group) {
+  min-width: 0;
+  width: 100%;
+  margin: 0 0 18px;
+}
+
+.page :global(.shift-timing-group:last-child) {
+  margin-bottom: 0;
+}
+
+.page :global(.shift-timing-group-title) {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #526983;
+}
+
+/* Large: four fixed columns, fourth stays empty */
+.page :global(.shift-timing-fields) {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px 16px !important;
+  align-items: start;
+}
+
+.page :global(.shift-timing-fields > div) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  grid-column: auto !important;
+}
+
+/* Medium: three columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(.shift-timing-fields) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small: two columns */
+@media (max-width: 767px) {
+  .page :global(.shift-timing-fields) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+
+  .page :global(.shift-timing-group) {
+    margin-bottom: 16px;
+  }
+}
+
+/* SHIFT_TIMING_TWO_GROUPS_END */
+
+/* SHIFT_TIMING_WINDOW_CONTROL_START */
+
+.page :global(form .shift-timing-window-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: #fff !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+}
+
+/* 35% mode / 65% minutes */
+.page :global(form .shift-timing-window-combined select) {
+  box-sizing: border-box !important;
+  flex: 0 0 35% !important;
+  width: 35% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 7px !important;
+  border: 0 !important;
+  border-right: 1px solid #cbd8e7 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+}
+
+.page :global(form .shift-timing-window-combined input[type="number"]) {
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Unspecified: no extra minutes */
+.page :global(
+  form .shift-timing-window-combined input:disabled
+) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Highlight the outer field, not inner controls */
+.page :global(
+  form .shift-timing-window-combined:focus-within
+) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+.page :global(
+  form .shift-timing-window-combined select:focus
+),
+.page :global(
+  form .shift-timing-window-combined input:focus
+) {
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Small */
+@media (max-width: 767px) {
+  .page :global(form .shift-timing-window-combined) {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .page :global(form .shift-timing-window-combined select),
+  .page :global(form .shift-timing-window-combined input) {
+    font-size: 11px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+}
+
+/* SHIFT_TIMING_WINDOW_CONTROL_END */
+
+/* TIMING_COMBINED_EQUAL_HEIGHT_START */
+
+/* Combined Timing fields match regular inputs */
+.page :global(form .shift-timing-window-combined) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+
+/* Remove conflicting inner input dimensions */
+.page :global(form .shift-timing-window-combined select),
+.page :global(form .shift-timing-window-combined input[type="number"]) {
+  box-sizing: border-box !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Left selector: 35% with one divider */
+.page :global(form .shift-timing-window-combined select) {
+  flex: 0 0 35% !important;
+  width: 35% !important;
+  min-width: 0 !important;
+  border-left: 0 !important;
+  border-right: 1px solid #cbd8e7 !important;
+}
+
+/* Right number input: remaining 65% */
+.page :global(form .shift-timing-window-combined input[type="number"]) {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+
+/* Focus only on outer field */
+.page :global(form .shift-timing-window-combined select:focus),
+.page :global(form .shift-timing-window-combined input:focus) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.page :global(form .shift-timing-window-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* Small screens */
+@media (max-width: 767px) {
+  .page :global(form .shift-timing-window-combined) {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+}
+
+/* TIMING_COMBINED_EQUAL_HEIGHT_END */
+
+/* SHIFT_SM_FULL_ROW_FIELDS_START */
+
+@media (max-width: 767px) {
+
+  /* OT format: span both columns */
+  .page :global(
+    form section:has(select option[value="ADDITIONAL"])
+    > div:has(> select option[value="ADDITIONAL"])
+  ) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* First field in each Timing group is Allowance */
+  .page :global(
+    .shift-timing-fields > div:first-child
+  ) {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Other Timing fields remain two columns */
+  .page :global(.shift-timing-fields) {
+    display: grid !important;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+
+  .page :global(.shift-timing-fields > div:not(:first-child)) {
+    grid-column: auto !important;
+    min-width: 0 !important;
+  }
+}
+
+/* SHIFT_SM_FULL_ROW_FIELDS_END */
+
+/* SHIFT_COMBINED_40_60_START */
+
+/* Shared combined control layout */
+.page :global(form .shift-ot-end-combined),
+.page :global(form .shift-timing-window-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+}
+
+/* Left selector: 40% */
+.page :global(form .shift-ot-end-combined select),
+.page :global(form .shift-timing-window-combined select) {
+  box-sizing: border-box !important;
+  flex: 0 0 40% !important;
+  width: 40% !important;
+  max-width: 40% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-right: 1px solid #cbd8e7 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 12px !important;
+}
+
+/* Right input: 60% */
+.page :global(form .shift-ot-end-combined input:not([type="checkbox"])),
+.page :global(form .shift-timing-window-combined input:not([type="checkbox"])) {
+  box-sizing: border-box !important;
+  flex: 0 0 60% !important;
+  width: 60% !important;
+  max-width: 60% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 12px !important;
+}
+
+/* Disable the old 35% divider */
+.page :global(form .shift-ot-end-combined)::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Remove inner focus decoration */
+.page :global(form .shift-ot-end-combined select:focus),
+.page :global(form .shift-ot-end-combined input:focus),
+.page :global(form .shift-timing-window-combined select:focus),
+.page :global(form .shift-timing-window-combined input:focus) {
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* One focus ring around the complete field */
+.page :global(form .shift-ot-end-combined:focus-within),
+.page :global(form .shift-timing-window-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+/* Mobile: preserve 40/60 proportions */
+@media (max-width: 767px) {
+  .page :global(form .shift-ot-end-combined select),
+  .page :global(form .shift-timing-window-combined select) {
+    flex-basis: 40% !important;
+    width: 40% !important;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+  }
+
+  .page :global(form .shift-ot-end-combined input:not([type="checkbox"])),
+  .page :global(form .shift-timing-window-combined input:not([type="checkbox"])) {
+    flex-basis: 60% !important;
+    width: 60% !important;
+    padding: 0 7px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* SHIFT_COMBINED_40_60_END */
+
+/* SHIFT_OVERNIGHT_PREVIEW_START */
+
+.page :global(.shift-overnight-area) {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 18px;
+}
+
+/* Compact switch beside its label */
+.page :global(.shift-overnight-control) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  gap: 12px !important;
+  min-height: 32px;
+}
+
+/* Lightweight timeline preview */
+.page :global(.shift-overnight-preview) {
+  display: grid;
+  gap: 9px;
+  padding: 12px 14px;
+  border: 1px solid #e4ebf3;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.page :global(.shift-overnight-times) {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+}
+
+.page :global(.shift-overnight-times > span) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.page :global(.shift-overnight-times > span:last-child) {
+  text-align: right;
+}
+
+.page :global(.shift-overnight-times small),
+.page :global(.shift-overnight-note) {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.page :global(.shift-overnight-times strong) {
+  color: #1b2b4a;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.shift-overnight-duration) {
+  font-size: 12px;
+  color: #1e5079;
+  font-weight: 600;
+  text-align: center;
+}
+
+.page :global(.shift-overnight-track) {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e1eaf2;
+}
+
+.page :global(.shift-overnight-fill) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #1e5079;
+}
+
+@media (max-width: 767px) {
+  .page :global(.shift-overnight-area) {
+    gap: 10px;
+  }
+
+  .page :global(.shift-overnight-preview) {
+    padding: 10px;
+  }
+
+  .page :global(.shift-overnight-times strong) {
+    font-size: 13px;
+  }
+
+  .page :global(.shift-overnight-times small) {
+    font-size: 10px;
+  }
+}
+
+/* SHIFT_OVERNIGHT_PREVIEW_END */
+
+/* SHIFT_OVERNIGHT_COMPACT_TOGGLE_START */
+
+/* Same field-label typography as Start Time */
+.page :global(form .shift-overnight-control) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: fit-content !important;
+  max-width: 100%;
+  min-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Overnight label */
+.page :global(form .shift-overnight-control > span) {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: #344b65 !important;
+}
+
+/* Switch outer control */
+.page :global(form .shift-overnight-control > label) {
+  position: relative !important;
+  display: inline-block !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+}
+
+/* Slider background */
+.page :global(form .shift-overnight-control > label > span) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 40px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+}
+
+/* White slider circle */
+.page :global(form .shift-overnight-control > label > span > span) {
+  position: absolute !important;
+  top: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  transform: none !important;
+}
+
+/* On */
+.page :global(
+  form .shift-overnight-control
+  > label:has(input:checked) > span
+) {
+  background: #1e5079 !important;
+}
+
+.page :global(
+  form .shift-overnight-control
+  > label:has(input:checked) > span > span
+) {
+  left: 21px !important;
+}
+
+/* Off */
+.page :global(
+  form .shift-overnight-control
+  > label:has(input:not(:checked)) > span
+) {
+  background: #cbd5e1 !important;
+}
+
+.page :global(
+  form .shift-overnight-control
+  > label:has(input:not(:checked)) > span > span
+) {
+  left: 3px !important;
+}
+
+/* Accessible invisible checkbox */
+.page :global(
+  form .shift-overnight-control input[type="checkbox"]
+) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.page :global(
+  form .shift-overnight-control > label:focus-within
+) {
+  outline: 2px solid #527fa1 !important;
+  outline-offset: 3px;
+}
+
+/* Mobile label size */
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-control > span) {
+    font-size: 11px !important;
+  }
+}
+
+/* SHIFT_OVERNIGHT_COMPACT_TOGGLE_END */
+
+
+/* SHIFT_RULE_TIME_BUTTONS_START */
+/* Hide the old six-field rules section only on the SingleShift editor. */
+.page :global(form section.shift-rule-original-section) { display: none !important; }
+
+/* 70% editable time + 30% rules button, single connected field */
+.page :global(form .shift-rule-time-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+.page :global(form .shift-rule-time-combined > input:not([type="checkbox"])) {
+  flex: 0 0 70% !important;
+  box-sizing: border-box !important;
+  width: 70% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.page :global(form .shift-rule-time-combined > button.shift-rule-open) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 0 0 30% !important;
+  box-sizing: border-box !important;
+  width: 30% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  border-left: 1px solid #cbd8e7 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #f3f5f8 !important;
+  color: #8795a5 !important;
+  cursor: pointer;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+.page :global(form .shift-rule-time-combined > button.shift-rule-open-active) {
+  background: #e6f1fc !important;
+  color: #1e5079 !important;
+}
+.page :global(form .shift-rule-time-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+.page :global(form .shift-rule-time-combined > input:focus),
+.page :global(form .shift-rule-time-combined > button:focus) {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+@media (max-width: 767px) {
+  .page :global(form .shift-rule-time-combined) { height: 36px !important; min-height: 36px !important; }
+  .page :global(form .shift-rule-time-combined > button.shift-rule-open span) { display: none; }
+  .page :global(form .shift-rule-time-combined > button.shift-rule-open svg) { width: 17px; height: 17px; }
+}
+/* SHIFT_RULE_TIME_BUTTONS_END */
+
+/* SHIFT_RULE_FIXED_ICON_WIDTH_START */
+
+/* Connected time input + fixed icon button */
+.page :global(form .shift-rule-time-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+/* Time input fills all remaining space */
+.page :global(
+  form .shift-rule-time-combined > input:not([type="checkbox"])
+) {
+  flex: 1 1 auto !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* Rules icon: fixed width, not 30% */
+.page :global(
+  form .shift-rule-time-combined > button.shift-rule-open
+) {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 100% !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+/* Center the icon */
+.page :global(
+  form .shift-rule-time-combined > button.shift-rule-open svg
+) {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0;
+}
+
+/* Icon-only button */
+.page :global(
+  form .shift-rule-time-combined > button.shift-rule-open span
+) {
+  display: none !important;
+}
+
+/* Mobile: slightly narrower icon button */
+@media (max-width: 767px) {
+  .page :global(
+    form .shift-rule-time-combined > button.shift-rule-open
+  ) {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+  }
+}
+
+/* SHIFT_RULE_FIXED_ICON_WIDTH_END */
+
+/* SHIFT_BREAK_COMBINED_START */
+
+.page :global(form .shift-break-combined) {
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+
+.page :global(form .shift-break-combined select) {
+  box-sizing: border-box !important;
+  flex: 0 0 40% !important;
+  width: 40% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid #cbd8e7 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 13px !important;
+}
+
+.page :global(form .shift-break-combined input[type="number"]) {
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.page :global(
+  form .shift-break-combined input::-webkit-inner-spin-button
+),
+.page :global(
+  form .shift-break-combined input::-webkit-outer-spin-button
+) {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.page :global(form .shift-break-combined input:disabled) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+.page :global(form .shift-break-combined input:focus),
+.page :global(form .shift-break-combined select:focus) {
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.page :global(form .shift-break-combined:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-break-combined) {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .page :global(form .shift-break-combined select),
+  .page :global(form .shift-break-combined input) {
+    font-size: 12px !important;
+  }
+}
+
+/* SHIFT_BREAK_COMBINED_END */
+
+/* SHIFT_BREAK_TIME_PAIR_V2_START */
+
+.page :global(form .shift-break-time-field) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.page :global(form .shift-break-time-pair) {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 1px solid #cbd8e7 !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+  background: #fff !important;
+}
+
+.page :global(form .shift-break-time-pair > input) {
+  flex: 0 0 50% !important;
+  width: 50% !important;
+  max-width: 50% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.page :global(
+  form .shift-break-time-pair > input:first-child
+) {
+  border-right: 1px solid #cbd8e7 !important;
+}
+
+.page :global(form .shift-break-time-pair > input:focus) {
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.page :global(form .shift-break-time-pair:focus-within) {
+  border-color: #527fa1 !important;
+  box-shadow: 0 0 0 2px #dcecf8 !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-break-time-pair) {
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .page :global(form .shift-break-time-pair > input) {
+    font-size: 12px !important;
+    padding: 0 7px !important;
+  }
+}
+
+/* SHIFT_BREAK_TIME_PAIR_V2_END */
+
+/* SHIFT_BREAK_PAIR_GRID_WIDTH_START */
+
+/* Match one column of the standard Working hours grid */
+.page :global(form .shift-break-time-field) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  grid-column: 1 !important;
+}
+
+/* Large: one quarter of the grid */
+@media (min-width: 1200px) {
+  .page :global(form .shift-break-time-field) {
+    width: calc((100% - 48px) / 4) !important;
+    max-width: calc((100% - 48px) / 4) !important;
+  }
+}
+
+/* Medium: one third */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form .shift-break-time-field) {
+    width: calc((100% - 32px) / 3) !important;
+    max-width: calc((100% - 32px) / 3) !important;
+  }
+}
+
+/* Small: one half */
+@media (max-width: 767px) {
+  .page :global(form .shift-break-time-field) {
+    width: calc((100% - 10px) / 2) !important;
+    max-width: calc((100% - 10px) / 2) !important;
+  }
+}
+
+/* Keep both inner time inputs at 50% */
+.page :global(form .shift-break-time-pair) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.page :global(form .shift-break-time-pair > input) {
+  flex: 0 0 50% !important;
+  width: 50% !important;
+  max-width: 50% !important;
+  min-width: 0 !important;
+}
+
+/* SHIFT_BREAK_PAIR_GRID_WIDTH_END */
+
+/* SHIFT_WORKING_UNIFIED_GRID_START */
+
+/* Working hours: one responsive grid for all four fields */
+.page :global(form section:has(.shift-break-combined)) {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  column-gap: 16px !important;
+  row-gap: 14px !important;
+  align-items: start !important;
+}
+
+/* Heading remains full width */
+.page :global(
+  form section:has(.shift-break-combined) > h3
+) {
+  grid-column: 1 / -1 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Flatten original two-field rows into one parent grid */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div[style*="grid"]
+) {
+  display: contents !important;
+}
+
+/* Flatten a wrapper around the paired break times if present */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div:has(> .shift-break-time-field)
+) {
+  display: contents !important;
+}
+
+/* Every field occupies exactly one grid column */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div[style*="grid"] > div
+),
+.page :global(
+  form section:has(.shift-break-combined)
+  .shift-break-time-field
+) {
+  box-sizing: border-box !important;
+  grid-column: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Preserve the connected break-time field */
+.page :global(form .shift-break-time-pair) {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Start and End of break: equal halves */
+.page :global(form .shift-break-time-pair > input) {
+  box-sizing: border-box !important;
+  flex: 0 0 50% !important;
+  width: 50% !important;
+  min-width: 0 !important;
+  max-width: 50% !important;
+}
+
+/* Overnight switch and timeline occupy a full row */
+.page :global(
+  form section:has(.shift-break-combined)
+  > .shift-overnight-area
+) {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Medium: three columns */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section:has(.shift-break-combined)) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Small: two columns */
+@media (max-width: 767px) {
+  .page :global(form section:has(.shift-break-combined)) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 10px !important;
+    row-gap: 12px !important;
+  }
+}
+
+/* SHIFT_WORKING_UNIFIED_GRID_END */
+
+/* SHIFT_WORK_FIELD_ORDER_START */
+
+/* Existing unified Working hours grid */
+.page :global(form section:has(.shift-break-combined)) {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px 16px !important;
+  align-items: start !important;
+}
+
+/* Keep the section title across the grid */
+.page :global(form section:has(.shift-break-combined) > h3) {
+  order: -1 !important;
+  grid-column: 1 / -1 !important;
+}
+
+/* Flatten the original time-field row */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div[style*="grid"]:has(.shift-rule-time-combined)
+) {
+  display: contents !important;
+}
+
+/* Start work: first */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div:has(.shift-rule-time-combined)
+  > div:first-child
+) {
+  order: 1 !important;
+}
+
+/* Break minutes: second */
+.page :global(
+  form section:has(.shift-break-combined)
+  div:has(> .shift-break-combined)
+) {
+  order: 3 !important;
+}
+
+/* Break start / end: third */
+.page :global(
+  form section:has(.shift-break-combined)
+  .shift-break-time-field
+) {
+  order: 4 !important;
+  grid-column: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* End work: fourth */
+.page :global(
+  form section:has(.shift-break-combined)
+  > div:has(.shift-rule-time-combined)
+  > div:nth-child(2)
+) {
+  order: 2 !important;
+}
+
+/* Overnight always below the time fields */
+.page :global(
+  form section:has(.shift-break-combined)
+  > .shift-overnight-area
+) {
+  order: 10 !important;
+  grid-column: 1 / -1 !important;
+}
+
+/* LG: 4 fields */
+@media (min-width: 1200px) {
+  .page :global(form section:has(.shift-break-combined)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* MD: 3 fields */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form section:has(.shift-break-combined)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* SM: 2 fields */
+@media (max-width: 767px) {
+  .page :global(form section:has(.shift-break-combined)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 10px !important;
+  }
+}
+
+/* SHIFT_WORK_FIELD_ORDER_END */
+
+/* SHIFT_BREAK_ALWAYS_VISIBLE_START */
+
+.page :global(
+  form .shift-break-time-pair > input:disabled
+) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+
+.page :global(
+  form .shift-break-time-pair > input:not(:disabled)
+) {
+  background: #ffffff !important;
+  color: #1b2b4a !important;
+  cursor: text !important;
+}
+
+/* SHIFT_BREAK_ALWAYS_VISIBLE_END */
+
+/* BREAK_PLACEHOLDER_CENTER_START */
+
+/* Center placeholders in both break-time inputs */
+.page :global(
+  form .shift-break-time-pair > input::placeholder
+) {
+  text-align: center !important;
+  color: #8491a3 !important;
+  opacity: 1 !important;
+}
+
+/* Disabled appearance */
+.page :global(
+  form .shift-break-time-pair > input:disabled
+) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+
+/* Editable scheduled break times */
+.page :global(
+  form .shift-break-time-pair > input:not(:disabled)
+) {
+  background: #ffffff !important;
+}
+
+/* BREAK_PLACEHOLDER_CENTER_END */
+
+/* SHIFT_OVERNIGHT_ABOVE_TIMES_START */
+
+/* Place Overnight above all Working hours fields */
+.page :global(
+  form section:has(.shift-break-combined)
+  > .shift-overnight-area
+) {
+  order: 0 !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  margin: 0 0 6px !important;
+}
+
+/* Keep Working hours heading first */
+.page :global(
+  form section:has(.shift-break-combined) > h3
+) {
+  order: -1 !important;
+  grid-column: 1 / -1 !important;
+}
+
+/* Remove the large visual timeline */
+.page :global(form .shift-overnight-preview) {
+  display: none !important;
+}
+
+/* Keep the Overnight toggle compact */
+.page :global(form .shift-overnight-control) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+/* SHIFT_OVERNIGHT_ABOVE_TIMES_END */
+
+/* SHIFT_OVERNIGHT_TIMELINE_RESTORE_START */
+
+/* Keep Overnight switch above time fields */
+.page :global(
+  form section:has(.shift-break-combined)
+  .shift-overnight-control
+) {
+  order: 0 !important;
+}
+
+/* Restore timeline preview */
+.page :global(form .shift-overnight-preview) {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  margin-top: 12px !important;
+}
+
+/* Overnight area needs to participate in the parent grid */
+.page :global(
+  form section:has(.shift-break-combined)
+  > .shift-overnight-area
+) {
+  display: contents !important;
+}
+
+/* Keep the timeline after all time and break fields */
+.page :global(
+  form section:has(.shift-break-combined)
+  .shift-overnight-preview
+) {
+  order: 20 !important;
+  grid-column: 1 / -1 !important;
+}
+
+/* SHIFT_OVERNIGHT_TIMELINE_RESTORE_END */
+
+/* SHIFT_TIMELINE_BELOW_OVERNIGHT_START */
+
+/* Overnight switch first */
+.page :global(form section:has(.shift-break-combined) .shift-overnight-control) {
+  order: 0 !important;
+  grid-column: 1 / -1 !important;
+}
+
+/* Timeline immediately below Overnight */
+.page :global(form section:has(.shift-break-combined) .shift-overnight-preview) {
+  display: grid !important;
+  order: 1 !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  margin: 0 0 8px !important;
+}
+
+/* Start work */
+.page :global(form section:has(.shift-break-combined) > div:has(.shift-rule-time-combined) > div:first-child) {
+  order: 2 !important;
+}
+
+/* End work */
+.page :global(form section:has(.shift-break-combined) > div:has(.shift-rule-time-combined) > div:nth-child(2)) {
+  order: 3 !important;
+}
+
+/* Break duration */
+.page :global(form section:has(.shift-break-combined) div:has(> .shift-break-combined)) {
+  order: 4 !important;
+}
+
+/* Break start/end */
+.page :global(form section:has(.shift-break-combined) .shift-break-time-field) {
+  order: 5 !important;
+}
+
+/* SHIFT_TIMELINE_BELOW_OVERNIGHT_END */
+
+/* SHIFT_DAY_TIMELINE_V3_START */
+
+/* Timeline card: restore even if an old rule hid it */
+.page :global(form .shift-overnight-preview) {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 14px !important;
+  padding: 13px 15px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid #e1eaf3 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+}
+
+/* Separate calendar days */
+.page :global(.shift-day-row) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.page :global(.shift-day-row + .shift-day-row) {
+  padding-top: 13px;
+  border-top: 1px solid #e3eaf2;
+}
+
+.page :global(.shift-day-heading) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #344b65;
+  font-size: 12px;
+}
+
+.page :global(.shift-day-heading strong) {
+  font-weight: 700;
+}
+
+.page :global(.shift-day-heading span) {
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each bar is exactly one 24-hour day */
+.page :global(.shift-day-track) {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #dfe6ed;
+}
+
+.page :global(.shift-day-active) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  border-radius: 0;
+  background: #1e5079;
+}
+
+.page :global(.shift-day-axis) {
+  display: flex;
+  justify-content: space-between;
+  color: #64748b;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page :global(.shift-day-total) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 11px;
+  border-top: 1px solid #e3eaf2;
+  color: #526983;
+  font-size: 12px;
+}
+
+.page :global(.shift-day-total strong) {
+  color: #1e5079;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.page :global(.shift-day-hint) {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    padding: 11px 12px !important;
+    gap: 12px !important;
+  }
+
+  .page :global(.shift-day-heading),
+  .page :global(.shift-day-total) {
+    font-size: 11px;
+  }
+
+  .page :global(.shift-day-track) {
+    height: 8px;
+  }
+}
+
+/* SHIFT_DAY_TIMELINE_V3_END */
+
+
+/* Timeline rendering fix */
+:global(.shift-day-row) {
+  display: grid !important;
+  gap: 8px;
+}
+
+:global(.shift-day-heading),
+:global(.shift-day-axis),
+:global(.shift-day-total) {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+:global(.shift-day-track) {
+  position: relative !important;
+  display: block !important;
+  width: 100%;
+  height: 10px !important;
+  background: #dfe6ed;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+:global(.shift-day-active) {
+  position: absolute !important;
+  display: block !important;
+  top: 0;
+  bottom: 0;
+  background: #1e5079;
+}
+
+:global(.shift-day-total) {
+  padding-top: 10px;
+  border-top: 1px solid #e3eaf2;
+}
+
+
+/* 24-hour timeline markers */
+:global(.shift-day-axis) {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 !important;
+  font-size: 11px !important;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+:global(.shift-day-axis > span) {
+  text-align: center;
+}
+
+:global(.shift-day-axis > span:first-child) {
+  text-align: left;
+}
+
+:global(.shift-day-axis > span:last-child) {
+  text-align: right;
+}
+
+:global(.shift-day-row + .shift-day-row) {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #dbe5ef;
+}
+
+:global(.shift-day-active) {
+  border-radius: 3px;
+}
+
+
+/* Overnight timeline connected edges */
+
+/* Today: square right edge at 24:00 */
+:global(.shift-day-row:has(+ .shift-day-row) .shift-day-track) {
+  border-radius: 999px 0 0 999px !important;
+}
+
+:global(.shift-day-row:has(+ .shift-day-row) .shift-day-active) {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+/* Next day: square left edge at 00:00 */
+:global(.shift-day-row + .shift-day-row .shift-day-track) {
+  border-radius: 0 999px 999px 0 !important;
+}
+
+:global(.shift-day-row + .shift-day-row .shift-day-active) {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+
+/* Force extended time onto a separate line */
+:global(.shift-day-axis .shift-day-tick) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+:global(.shift-day-tick > span),
+:global(.shift-day-tick > small.shift-day-extended) {
+  display: block !important;
+  white-space: nowrap !important;
+  line-height: 1.4 !important;
+}
+
+:global(.shift-day-tick > small.shift-day-extended) {
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  color: #8491a3 !important;
+}
+
+:global(.shift-day-axis .shift-day-tick:first-child) {
+  align-items: flex-start !important;
+}
+
+:global(.shift-day-axis .shift-day-tick:last-child) {
+  align-items: flex-end !important;
+}
+
+
+/* Compact timeline labels */
+:global(.shift-day-axis .shift-day-tick) {
+  gap: 0 !important;
+}
+
+:global(.shift-day-tick > span),
+:global(.shift-day-tick > small.shift-day-extended) {
+  line-height: 1.1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* Compact timeline padding on SM */
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+}
+
+
+/* Responsive compact timeline */
+
+:global(.shift-overnight-preview) {
+  border-radius: 8px !important;
+}
+
+:global(.shift-day-heading) {
+  font-size: 13px !important;
+}
+
+:global(.shift-day-axis) {
+  font-size: 12px !important;
+}
+
+:global(.shift-day-total strong) {
+  font-size: 13px !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  :global(.shift-overnight-preview) {
+    border-radius: 6px !important;
+  }
+
+  :global(.shift-day-heading),
+  :global(.shift-day-total strong) {
+    font-size: 12px !important;
+  }
+
+  :global(.shift-day-axis) {
+    font-size: 11px !important;
+  }
+
+  :global(.shift-day-track) {
+    height: 9px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    border-radius: 5px !important;
+    padding: 8px 6px !important;
+    gap: 8px !important;
+  }
+
+  :global(.shift-day-heading),
+  :global(.shift-day-total),
+  :global(.shift-day-total strong) {
+    font-size: 11px !important;
+  }
+
+  :global(.shift-day-axis),
+  :global(.shift-day-tick > span) {
+    font-size: 10px !important;
+  }
+
+  :global(.shift-day-tick > small.shift-day-extended) {
+    font-size: 9px !important;
+  }
+
+  :global(.shift-day-track) {
+    height: 7px !important;
+  }
+
+  :global(.shift-day-row) {
+    gap: 6px !important;
+  }
+
+  :global(.shift-day-row + .shift-day-row) {
+    margin-top: 4px !important;
+    padding-top: 8px !important;
+  }
+
+  :global(.shift-day-total) {
+    padding-top: 8px !important;
+    gap: 4px !important;
+  }
+}
+
+
+/* Clean timeline headings and day spacing */
+
+.page :global(.shift-day-heading > span) {
+  display: none !important;
+}
+
+/* Remove divider between today and next day */
+.page :global(.shift-day-row + .shift-day-row) {
+  border-top: none !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+
+/* Today bottom spacing */
+.page :global(.shift-day-row:has(+ .shift-day-row)) {
+  margin-bottom: 4px !important;
+}
+
+/* Responsive spacing on SM */
+@media (max-width: 767px) {
+  .page :global(.shift-day-row + .shift-day-row) {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+  }
+
+  .page :global(.shift-day-row:has(+ .shift-day-row)) {
+    margin-bottom: 3px !important;
+  }
+}
+
+
+/* Keep horizontal divider with balanced spacing */
+.page :global(.shift-day-row + .shift-day-row) {
+  border-top: 1px solid #dbe5ef !important;
+  margin-top: 8px !important;
+  padding-top: 12px !important;
+}
+
+.page :global(.shift-day-row:has(+ .shift-day-row)) {
+  margin-bottom: 4px !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(.shift-day-row + .shift-day-row) {
+    margin-top: 6px !important;
+    padding-top: 10px !important;
+  }
+}
+
+
+
+/* SHIFT_TIMELINE_COLOR_LEGEND_START */
+
+.page :global(form .shift-overnight-preview) {
+  padding: 0 !important;
+  overflow: hidden !important;
+  gap: 10px !important;
+}
+
+.page :global(form .shift-day-row) {
+  margin-left: 12px !important;
+  margin-right: 12px !important;
+}
+
+.page :global(form .shift-day-row:first-child) {
+  margin-top: 12px !important;
+}
+
+.page :global(form .shift-day-heading > span) {
+  display: none !important;
+}
+
+.page :global(form .shift-day-active) {
+  background: #1e5079 !important;
+}
+
+.page :global(form .shift-day-active.shift-day-rest) {
+  background: #f59e0b !important;
+  z-index: 2;
+}
+
+.page :global(form .shift-day-active.shift-day-ot) {
+  background: #16a34a !important;
+  z-index: 1;
+}
+
+/* Full-width legend footer */
+.page :global(form .shift-day-legend) {
+  order: 100;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 0;
+  border-top: 1px solid #dbe5ef;
+  background: #edf1f5;
+}
+
+.page :global(form .shift-legend-item) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #344b65;
+  white-space: nowrap;
+}
+
+.page :global(form .shift-legend-item > i) {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+:global(.shift-legend-work) {
+  background: #1e5079;
+}
+
+:global(.shift-legend-rest) {
+  background: #f59e0b;
+}
+
+:global(.shift-legend-ot) {
+  background: #16a34a;
+}
+
+.page :global(form .shift-day-hint) {
+  padding: 0 12px;
+}
+
+/* SM responsive */
+@media (max-width: 767px) {
+  .page :global(form .shift-day-row) {
+    margin-left: 6px !important;
+    margin-right: 6px !important;
+  }
+
+  .page :global(form .shift-day-row:first-child) {
+    margin-top: 8px !important;
+  }
+
+  .page :global(form .shift-day-legend) {
+    padding: 8px 6px !important;
+    gap: 8px 14px;
+  }
+
+  .page :global(form .shift-legend-item) {
+    font-size: 10px !important;
+  }
+
+  .page :global(form .shift-legend-item > i) {
+    width: 10px;
+    height: 8px;
+  }
+}
+
+/* SHIFT_TIMELINE_COLOR_LEGEND_END */
+
+/* Equal square legend color boxes */
+.page :global(form .shift-legend-item > i) {
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 2px !important;
+}
+
+/* SM screens */
+@media (max-width: 767px) {
+  .page :global(form .shift-legend-item > i) {
+    width: 10px !important;
+    height: 10px !important;
+    flex-basis: 10px !important;
+  }
+}
+
+
+/* Equal square legend color boxes */
+.page :global(form .shift-legend-item > i) {
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 2px !important;
+}
+
+/* SM screens */
+@media (max-width: 767px) {
+  .page :global(form .shift-legend-item > i) {
+    width: 10px !important;
+    height: 10px !important;
+    flex-basis: 10px !important;
+  }
+}
+
+
+
+/* Final square legend correction */
+.page :global(form .shift-legend-item > i) {
+  width: 12px !important;
+  height: 12px !important;
+  flex: 0 0 12px !important;
+  aspect-ratio: 1 / 1;
+  border-radius: 2px !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-legend-item > i) {
+    width: 10px !important;
+    height: 10px !important;
+    flex-basis: 10px !important;
+  }
+}
+
+
+/* Compact timeline border radius - LG and MD */
+
+@media (min-width: 1200px) {
+  .page :global(form .shift-overnight-preview) {
+    border-radius: 6px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page :global(form .shift-overnight-preview) {
+    border-radius: 5px !important;
+  }
+}
+
+
+/* Hide empty-time timeline hint */
+.page :global(form .shift-day-hint) {
+  display: none !important;
+}
+
+
+/* Continuous day/night background for both days */
+
+.page :global(form .shift-overnight-preview) {
+  --timeline-padding: 12px;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+.page :global(form .shift-day-row) {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 12px var(--timeline-padding) !important;
+
+  background: linear-gradient(
+    to right,
+    #e1e6ec 0%,
+    #e1e6ec calc(25% + var(--timeline-padding) / 2),
+    #f5f8fb calc(25% + var(--timeline-padding) / 2),
+    #f5f8fb calc(75% - var(--timeline-padding) / 2),
+    #e1e6ec calc(75% - var(--timeline-padding) / 2),
+    #e1e6ec 100%
+  ) !important;
+}
+
+.page :global(form .shift-day-row) + :global(.shift-day-row) {
+  border-top: 1px solid #cbd5e1 !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    --timeline-padding: 6px;
+  }
+
+  .page :global(form .shift-day-row) {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+}
+
+
+/* DAY NIGHT CONTRAST AND ALIGNMENT */
+
+.page :global(form .shift-overnight-preview) {
+  --timeline-padding: 12px;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+.page :global(form .shift-day-row),
+.page :global(form .shift-day-row):first-child {
+  margin: 0 !important;
+  padding: 12px var(--timeline-padding) !important;
+  background: linear-gradient(
+    to right,
+    #dce3ec 0%,
+    #dce3ec calc(25% + var(--timeline-padding) / 2),
+    #f4f7fa calc(25% + var(--timeline-padding) / 2),
+    #f4f7fa calc(75% - var(--timeline-padding) / 2),
+    #dce3ec calc(75% - var(--timeline-padding) / 2),
+    #dce3ec 100%
+  ) !important;
+}
+
+/* Clearly visible timeline bar */
+.page :global(form .shift-day-track) {
+  background: #b9c6d5 !important;
+  box-shadow: inset 0 0 0 1px #afbdcd;
+}
+
+/* Correct 6-hour marker alignment */
+.page :global(form .shift-day-axis) {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+
+.page :global(form .shift-day-axis) > span {
+  width: 0 !important;
+  flex: 0 0 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  white-space: nowrap;
+}
+
+.page :global(form .shift-day-axis) > span:first-child {
+  align-items: flex-start !important;
+}
+
+.page :global(form .shift-day-axis) > span:last-child {
+  align-items: flex-end !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    --timeline-padding: 6px;
+  }
+
+  .page :global(form .shift-day-row),
+  .page :global(form .shift-day-row):first-child {
+    padding: 10px 6px !important;
+  }
+}
+
+
+/* DAY NIGHT CONTRAST AND ALIGNMENT */
+
+.page :global(form .shift-overnight-preview) {
+  --timeline-padding: 12px;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+
+.page :global(form .shift-day-row),
+.page :global(form .shift-day-row):first-child {
+  margin: 0 !important;
+  padding: 12px var(--timeline-padding) !important;
+  background: linear-gradient(
+    to right,
+    #dce3ec 0%,
+    #dce3ec calc(25% + var(--timeline-padding) / 2),
+    #f4f7fa calc(25% + var(--timeline-padding) / 2),
+    #f4f7fa calc(75% - var(--timeline-padding) / 2),
+    #dce3ec calc(75% - var(--timeline-padding) / 2),
+    #dce3ec 100%
+  ) !important;
+}
+
+/* Clearly visible timeline bar */
+.page :global(form .shift-day-track) {
+  background: #b9c6d5 !important;
+  box-shadow: inset 0 0 0 1px #afbdcd;
+}
+
+/* Correct 6-hour marker alignment */
+.page :global(form .shift-day-axis) {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+
+.page :global(form .shift-day-axis) > span {
+  width: 0 !important;
+  flex: 0 0 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  white-space: nowrap;
+}
+
+.page :global(form .shift-day-axis) > span:first-child {
+  align-items: flex-start !important;
+}
+
+.page :global(form .shift-day-axis) > span:last-child {
+  align-items: flex-end !important;
+}
+
+@media (max-width: 767px) {
+  .page :global(form .shift-overnight-preview) {
+    --timeline-padding: 6px;
+  }
+
+  .page :global(form .shift-day-row),
+  .page :global(form .shift-day-row):first-child {
+    padding: 10px 6px !important;
+  }
+}
+
+
+/* FINAL: No white gap between calendar days */
+
+.page :global(form .shift-overnight-preview.shift-overnight-preview) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  row-gap: 0 !important;
+  padding: 0 !important;
+}
+
+.page :global(form .shift-overnight-preview > .shift-day-row) {
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.page :global(form .shift-overnight-preview > .shift-day-row:has(+ .shift-day-row)) {
+  margin-bottom: 0 !important;
+}
+
+.page :global(form .shift-overnight-preview > .shift-day-row + .shift-day-row) {
+  margin-top: 0 !important;
+  border-top: 1px solid #bfcbd9 !important;
+}
+
+
+/* ESS_SINGLE_LOCATION_HEADER_MATCH_START */
+
+.page .header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  min-width: 0;
+  margin-bottom: 8px !important;
+}
+
+/* Same back button as Workplace Location */
+.page .header .back {
+  display: grid !important;
+  place-items: center !important;
+  flex: none !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #1e5079 !important;
+  color: #ffffff !important;
+  border: 1px solid #1e5079 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.page .header .back svg {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.page .header .back svg path {
+  stroke-width: 54;
+}
+
+.page .header .back:hover:not(:disabled) {
+  background: #143e64 !important;
+  border-color: #143e64 !important;
+}
+
+.page .header .back:focus-visible {
+  outline: 3px solid #7cb0d8;
+  outline-offset: 2px;
+}
+
+.page .header .back:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Hide redundant secondary header icon */
+.page .header .icon {
+  display: none !important;
+}
+
+/* Match Workplace Location typography */
+.page .header .heading {
+  min-width: 0;
+}
+
+.page .header .heading h2 {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+}
+
+.page .header .heading p {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: #63758c !important;
+  line-height: 1.25 !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page .header {
+    gap: 10px !important;
+  }
+
+  .page .header .back {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .page .header .back svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .page .header .heading p {
+    font-size: 12px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  .page .header {
+    gap: 7px !important;
+    margin-bottom: 5px !important;
+  }
+
+  .page .header .back {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 9px !important;
+  }
+
+  .page .header .back svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .page .header .heading h2 {
+    font-size: 16px !important;
+  }
+
+  .page .header .heading p {
+    font-size: 11px !important;
+  }
+}
+
+/* ESS_SINGLE_LOCATION_HEADER_MATCH_END */

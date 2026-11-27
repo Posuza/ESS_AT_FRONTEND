@@ -1,0 +1,125 @@
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  padding: 18px;
+  background: rgba(8, 20, 34, 0.62);
+  display: grid;
+  place-items: center;
+}
+
+.modal {
+  position: relative;
+  width: min(510px, 100%);
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 18px;
+  background: #fff;
+  color: #142443;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.modal .title { margin: 0 42px 10px 0; color: #024b76; font-size: 18px; font-weight: 900; line-height: 1.25; }
+.modal .unitName { margin: 0 0 2px; color: #142443; font-size: 14px; font-weight: 700; }
+.modal .description { margin: 0 0 12px; color: #536176; font-size: 12px; line-height: 1.5; }
+.close { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef6fb; color: #42536a; cursor: pointer; }
+.close:hover { background: #dceef8; }
+.close:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.infoBox { margin-bottom: 6px; padding: 12px; border: 1px solid #d2e6f1; border-radius: 6px; background: #f0f7fb; }
+.infoBox p { margin: 0; color: #075985; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.infoBox p + p { margin-top: 4px; }
+.infoBox strong { color: #024b76; font-weight: 700; }
+.noMap { min-height: 150px; border-radius: 12px; background: #eef3f7; display: grid; place-items: center; text-align: center; color: #687588; }
+
+/* Google Maps iframe with visual radius overlay; no Maps API key needed. */
+.mapViewport {
+  position: relative; width: 100%; height: clamp(320px, 52vh, 440px);
+  overflow: hidden; border-radius: 6px; border: 1px solid #d5dfeb;
+  background: #e9eef4; box-sizing: border-box; touch-action: none; cursor: grab;
+}
+.mapFrame { position: absolute; left: 0; display: block; width: 100%; border: 0; pointer-events: none; will-change: transform; }
+.officeRadius { position: absolute; z-index: 1; transform: translate(-50%, -50%); border: 2px solid rgba(22, 163, 74, .65); border-radius: 50%; background: rgba(34, 197, 94, .18); pointer-events: none; }
+.officePin { position: absolute; z-index: 2; transform: translate(-50%, -100%); overflow: visible; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.radiusOverlay { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.radiusPill {
+  position: absolute; top: 12px; left: 12px; padding: 6px 10px;
+  background: rgba(255,255,255,.95); color: #166534; border: 1px solid #b7e4c7;
+  border-radius: 999px; font-size: 12px; font-weight: 700;
+  box-shadow: 0 2px 9px rgba(0,0,0,.08); pointer-events: none;
+}
+.zoomControls {
+  position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column;
+  border-radius: 10px; background: white; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.16);
+}
+.zoomControls button {
+  width: 40px; height: 40px; border: 0; background: white;
+  color: #243b53; cursor: pointer; font-size: 24px; line-height: 1;
+}
+.zoomControls button + button { border-top: 1px solid #dbe4ef; }
+.zoomControls button:disabled { color: #a8b1bf; cursor: not-allowed; }
+.zoomControls button:not(:disabled):hover { background: #f0f6fb; }
+.mapFooter { display: grid; gap: 8px; margin-top: 7px; }
+.distanceCard {
+  padding: 9px 12px; border: 1px solid #c9def5;
+  border-radius: 6px; background: #eef6ff; color: #34465c;
+  font-size: 12px; line-height: 1.5;
+}
+.distanceCardOutside { border-color: #fecaca; background: #fff1f2; }
+.distanceLabel { font-weight: 400; }
+.distanceValue { color: #1769ca; font-weight: 400; white-space: nowrap; }
+.distanceValue.distanceOutside { color: #dc2626; }
+.distanceUnit { margin-left: 5px; color: #34465c; }
+.distanceState { margin-top: 5px; color: #1769ca; font-weight: 700; }
+.distanceCardOutside .distanceState { color: #dc2626; }
+.mapLink { box-sizing: border-box; margin-top: 3px; padding: 10px 14px; border-radius: 10px; background: #1769ca; color: #fff; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+.mapLink:hover { background: #1056a9; }
+.mapLink:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .modalBackdrop { padding: 12px; }
+  .modal { padding: 16px; }
+  .mapViewport { height: clamp(290px, 46vh, 355px); }
+}
+
+@media (max-width: 360px) {
+  .modal .title { font-size: 16px; }
+}
+
+/* Custom Google overlays no longer show a duplicate map type switch or radius pill. */
+.mapViewport:active { cursor: grabbing; }
+
+
+
+/* Joined horizontal zoom controls at the upper-left of the map. */
+.zoomControls {
+  top: 12px; left: 12px; right: auto; bottom: auto;
+  z-index: 4; gap: 0; flex-direction: row;
+  border: 0; border-radius: 8px; background: white;
+  box-shadow: 0 1px 7px rgba(0,0,0,.12); overflow: hidden;
+  touch-action: manipulation;
+}
+.zoomControls button {
+  width: 34px; height: 34px; border: 0; border-radius: 0;
+  background: rgba(255, 255, 255, .88);
+  color: #18344c; font-size: 21px; font-weight: 700;
+  box-shadow: none;
+  cursor: pointer;
+}
+.zoomControls button + button { border: 0; border-left: 1px solid #dbe4ef; }
+.zoomControls button:not(:disabled):hover { background: #fff; }
+.zoomControls button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.satelliteToggle {
+  position: absolute; left: 10px; bottom: 10px; z-index: 4;
+  box-sizing: border-box; width: 42px; height: 42px;
+  background: transparent;
+  font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.satelliteToggle:hover { border-color: #137a45; }
+.satelliteToggle[aria-pressed="true"] { border: 2px solid #137a45; }
+.satelliteToggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+@media (max-width: 480px) {
+  .zoomControls { top: 9px; left: 9px; }
+  .zoomControls button { width: 32px; height: 32px; font-size: 20px; }
+  .satelliteToggle { left: 9px; }
+}

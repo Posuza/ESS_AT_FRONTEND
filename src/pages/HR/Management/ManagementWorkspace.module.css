@@ -1,0 +1,63 @@
+.page{min-height:100dvh;background:#f3f7fb;padding:0 16px 32px;color:#1b2c48;font-size:14px}.shell{max-width:1150px;margin:0 auto}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:18px 0}.heading h1{font-size:25px;margin:0 0 5px}.heading p,.sectionHead p{color:#617187;margin:0}.back{background:#141414;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.tabs button{border:1px solid #cbdbea;border-radius:10px;background:#fff;color:#254566;display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}.tabs button[aria-current=page]{background:#21557e;border-color:#21557e;color:white}.panel{background:#fff;border:1px solid #d6e2ef;border-radius:17px;padding:20px;box-shadow:0 6px 20px #17364d0a}.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px}.sectionHead h2{font-size:19px;margin:0 0 4px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}.filters label{display:grid;gap:6px;min-width:0;font-weight:650}.filters input,.filters select,.dayRow select{width:100%;min-width:0;height:39px;padding:7px 10px;border:1px solid #c7d7e6;background:#fff;color:#243751;border-radius:8px;font:inherit}.search{display:flex;align-items:center;border:1px solid #c7d7e6;border-radius:8px;padding-left:11px}.search input{border:0;outline:0}.tableScroll{overflow:auto;width:100%;border:1px solid #d7e3ed;border-radius:10px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{background:#24577e;color:white;font-weight:700;white-space:nowrap}td,th{padding:11px 13px;border-bottom:1px solid #e5edf4}tr:last-child td{border-bottom:0}tbody tr:hover{background:#f7fafc}.link{border:0;background:none;color:#075a92;text-decoration:underline;cursor:pointer;font-weight:700;font:inherit}.primary{display:inline-flex;justify-content:center;align-items:center;min-height:42px;border:0;border-radius:9px;background:#07567f;color:white;font-weight:750;padding:10px 22px;cursor:pointer}.primary:disabled{opacity:.4;cursor:not-allowed}.empty,.hint{color:#66788b;font-size:13px}.hint{margin-top:13px}.error,.success{padding:12px;border-radius:9px;margin:12px 0}.error{background:#fff1ee;color:#ad261f}.success{background:#e8f7eb;color:#166534}.panel h3{font-size:16px;margin:22px 0 10px}.days{display:grid;gap:7px;margin:10px 0}.dayRow{display:grid;grid-template-columns:100px repeat(3,minmax(0,1fr));align-items:center;gap:8px}.backdrop{position:fixed;inset:0;z-index:60;background:#152134a8;display:grid;place-items:center;padding:15px}.modal{width:min(660px,100%);max-height:92dvh;overflow:auto;background:white;border-radius:17px;padding:22px}.modalHead{display:flex;justify-content:space-between;gap:12px;align-items:center}.modalHead h2{font-size:19px}.modalHead button{border:0;background:#e9eff5;border-radius:8px;padding:8px 12px;cursor:pointer}@media(max-width:650px){.page{padding:0 10px 22px}.panel{padding:12px}.filters{grid-template-columns:1fr}.heading h1{font-size:21px}.back{padding:9px 12px}.dayRow{grid-template-columns:1fr 1fr}.tabs button{font-size:12px;padding:9px 10px}}
+
+/* Secondary tabs appear only inside their selected main-menu group. */
+.subTabs{display:flex;flex-wrap:wrap;gap:7px;padding:6px;margin:10px 0 16px;border:1px solid #d7e4ee;border-radius:12px;background:#eaf1f7}
+.subTab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 13px;border:0;border-radius:8px;background:transparent;color:#3e5871;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.subTab:hover{background:#fff;color:#1d537a}
+.subTabActive,.subTabActive:hover{background:#fff;color:#07567f;box-shadow:0 1px 5px rgba(22,52,76,.13)}
+.subTab:focus-visible{outline:3px solid #5794bf;outline-offset:2px}
+@media(max-width:650px){.subTab{flex:1 1 auto;padding:8px;font-size:12px}.heading{align-items:center;flex-wrap:wrap}.heading .back{white-space:nowrap}}
+
+
+/* Consistent centered return-to-menu button below the selected management section. */
+.backFooter {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 30px auto 10px;
+}
+.backFooter .back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  min-height: 56px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+.backFooter .back:hover { background: #272727; }
+.backFooter .back:focus-visible {
+  outline: 3px solid #438dc0;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .backFooter { margin-top: 22px; }
+  .backFooter .back { width: 100%; min-height: 54px; font-size: 17px; }
+}
+
+.modal .filters textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 86px;
+  padding: 10px 12px;
+  border: 1px solid #c7d7e6;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.modal .filters textarea:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+.modal fieldset.filters { border: 0; padding: 0; min-width: 0; }
+.modal fieldset.filters:disabled input,.modal fieldset.filters:disabled select { color: #33465e; background: #f5f8fb; opacity: 1; }
+

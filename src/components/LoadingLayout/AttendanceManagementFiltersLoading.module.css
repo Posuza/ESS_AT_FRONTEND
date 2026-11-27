@@ -1,0 +1,29 @@
+.panel { margin: 12px 0 14px; }
+.advancedFields, .primaryRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; row-gap: 10px; }
+.advancedFields { margin-bottom: 12px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.label { min-height: 18px; color: #52647b; font-size: 12px; font-weight: 700; line-height: 18px; }
+.control, .searchControl { display: flex; align-items: center; box-sizing: border-box; min-width: 0; height: 40px; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; box-shadow: 0 1px 2px #0f172a0a; }
+.control { padding: 0 12px; }
+.shimmer { display: block; max-width: 100%; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: filterShimmer 1.5s ease-in-out infinite; }
+.value { width: 58%; height: 12px; border-radius: 4px; }
+.dateValue { width: 48%; height: 12px; border-radius: 4px; }
+.searchField { grid-column: span 2; }
+.searchControl { justify-content: space-between; }
+.searchValue { width: 42%; height: 12px; margin-left: 12px; border-radius: 4px; }
+.searchButton { align-self: stretch; flex: 0 0 46px; background: #d6e3f0; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .advancedFields, .primaryRow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .searchField { grid-column: 1 / -1; }
+  .control, .searchControl { height: 38px; }
+}
+@media (max-width: 767px) {
+  .advancedFields, .primaryRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .field { gap: 4px; }
+  .label { font-size: 11px; line-height: 1.35; }
+  .searchField { grid-column: 1 / -1; }
+  .control, .searchControl { height: 36px; }
+  .searchButton { flex-basis: 42px; }
+}
+@keyframes filterShimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e9eef4; } }

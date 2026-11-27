@@ -1,0 +1,403 @@
+
+
+/* Shared schedule overview. */
+.overview {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: #1b2b4a;
+}
+
+/* General information */
+
+.general {
+  border: 1px solid #d5e1ed;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 16px;
+  border-bottom: 1px solid #e0e8f0;
+}
+
+.identityText {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.identityText h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.identityText > span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.published {
+  background: #e5f3e9;
+  color: #286446;
+}
+
+.neutral {
+  background: #edf1f5;
+  color: #526983;
+}
+
+/* Responsive metadata grid */
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px;
+  margin: 0;
+}
+
+.metaField {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.metaField dt {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.metaField dd {
+  margin: 0;
+  color: #253d5c;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Work pattern section */
+
+.scheduleSection {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 11px 0 2px;
+  color: #253d5c;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Work / off summary */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.summaryCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dce6ef;
+  border-radius: 7px;
+  background: #eef4fa;
+  color: #1e5079;
+}
+
+.summaryCard > svg {
+  flex-shrink: 0;
+}
+
+.summaryCard > div {
+  display: grid;
+  gap: 4px;
+}
+
+.summaryCard span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.summaryCard strong {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.offSummary {
+  background: #f4f6f8;
+  color: #64748b;
+}
+
+/* Seven-day overview */
+
+.weekGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dayCell {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  min-height: 82px;
+  padding: 9px 3px;
+  gap: 7px;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.dayCell strong {
+  font-size: 13px;
+}
+
+.dayCell small {
+  font-size: 10px;
+  text-align: center;
+}
+
+.workDay {
+  background: #e7f0f8;
+  color: #1e5079;
+}
+
+.offDay {
+  background: #f0f2f5;
+  color: #718096;
+}
+
+/* Grouped shift information */
+
+.shiftList {
+  border: 1px solid #d5e1ed;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.shiftRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-bottom: 1px solid #e0e8f0;
+}
+
+.shiftRow:last-child {
+  border-bottom: 0;
+}
+
+.shiftIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 7px;
+}
+
+.shiftInfo {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+
+.shiftInfo strong {
+  color: #253d5c;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.shiftInfo > span,
+.shiftInfo > small {
+  color: #64748b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.shiftTime {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+
+.shiftTime strong {
+  font-size: 14px;
+  color: #1e5079;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.shiftTime > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.offLabel {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* MD */
+
+@media (max-width: 767px) {
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .identityText h3 {
+    font-size: 15px;
+  }
+}
+
+/* SM */
+
+@media (max-width: 520px) {
+  .overview {
+    gap: 12px;
+  }
+
+  .identity {
+    padding: 12px;
+  }
+
+  .metaGrid {
+    padding: 12px;
+    gap: 12px 8px;
+  }
+
+  .metaField dt {
+    font-size: 11px;
+  }
+
+  .metaField dd {
+    font-size: 12px;
+  }
+
+  .summaryCard {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .summaryCard strong {
+    font-size: 18px;
+  }
+
+  .weekGrid {
+    gap: 3px;
+  }
+
+  .dayCell {
+    min-height: 65px;
+    padding: 7px 2px;
+    gap: 5px;
+  }
+
+  .dayCell strong {
+    font-size: 11px;
+  }
+
+  .dayCell small {
+    font-size: 9px;
+  }
+
+  .dayCell svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .shiftRow {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .shiftIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .shiftTime {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .shiftTime strong {
+    font-size: 13px;
+  }
+
+  .offLabel {
+    grid-column: 2;
+  }
+}
+
+
+
+/* ESS_CUSTOM_SCHEDULE_OVERVIEW */
+
+.summaryGrid[data-conditional="true"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.conditional {
+  background: #fff5e5;
+  color: #94621e;
+  border-color: #eddfc6;
+}
+
+.conditional span {
+  color: #94621e;
+}
+
+@media (max-width: 520px) {
+  .summaryGrid[data-conditional="true"] {
+    gap: 5px;
+  }
+
+  .summaryGrid[data-conditional="true"] .summaryCard {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .summaryGrid[data-conditional="true"] .summaryCard span {
+    font-size: 10px;
+  }
+}
+

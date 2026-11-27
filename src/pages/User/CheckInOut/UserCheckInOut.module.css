@@ -1,0 +1,867 @@
+
+/* src/pages/User/Attendance/CheckInOut/UserCheckInOut.module.css */
+
+:root {
+  --checkinout-title-size: 20px;
+  --checkinout-unit-size: 14px;
+  --checkinout-patrol-area-size: 13px;
+
+  --checkinout-summary-head-size: 18px;
+  --checkinout-walk-size: 19px;
+  --checkinout-time-size: 42px;
+  --checkinout-date-size: 15px;
+
+  --checkinout-now-date-size: 45px;
+  --checkinout-now-time-size: 39px;
+
+  --checkinout-btn-text-size: 19px;
+  --checkinout-btn-icon-size: 16px;
+  --checkinout-history-size: 12px;
+}
+
+.attTitle {
+  width: 100%;
+  align-self: stretch;
+  margin: 12px 0 6px;
+  font-weight: 900;
+  color: rgba(27, 43, 74, 0.92);
+  font-size: var(--checkinout-title-size);
+  letter-spacing: 0.2px;
+  text-align: left;
+}
+
+/* Area information */
+.patrolAreaInfo {
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 9px;
+  margin: 0 0 4px;
+  padding: 0;
+  color: #0f172a;
+  font-size: var(--checkinout-patrol-area-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.patrolAreaValue {
+  font-size: var(--checkinout-patrol-area-size);
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Unit name */
+.unitNameText {
+  width: 100%;
+  align-self: stretch;
+  margin: 0 0 10px;
+  color: #0f172a;
+  font-size: var(--checkinout-unit-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Check-in / Check-out summary */
+.summaryCard {
+  border-radius: 20px;
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  padding: 13px 12px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.col {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 5px 3px;
+  text-align: center;
+}
+
+.colHead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: var(--checkinout-summary-head-size);
+  color: rgba(27, 43, 74, 0.9);
+}
+
+.walk {
+  font-size: var(--checkinout-walk-size);
+  flex-shrink: 0;
+}
+
+.divider {
+  width: 2px;
+  height: 100%;
+  justify-self: center;
+  background: rgba(2, 75, 118, 0.16);
+  border-radius: 999px;
+}
+
+.time {
+  font-weight: 900;
+  font-size: var(--checkinout-time-size);
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeIn {
+  color: var(--brand);
+}
+
+.timeOut {
+  color: var(--red);
+}
+
+.date {
+  font-weight: 800;
+  font-size: var(--checkinout-date-size);
+  color: rgba(27, 43, 74, 0.75);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Action card */
+.actionCard {
+  margin-top: 12px;
+  border-radius: 20px;
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  padding: 14px 12px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nowBig {
+  text-align: center;
+  margin: 12px 0;
+}
+
+.actionReason {
+  margin: 7px 12px 0;
+  color: #52657d;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.nowDate {
+  font-weight: 900;
+  font-size: var(--checkinout-now-date-size);
+  color: rgba(27, 43, 74, 0.92);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.nowTime {
+  font-weight: 900;
+  font-size: var(--checkinout-now-time-size);
+  color: rgba(27, 43, 74, 0.92);
+  margin-top: 5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Action buttons */
+.btn {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 900;
+  color: #fff;
+  padding: 10px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 10px;
+  box-sizing: border-box;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.history:focus-visible {
+  outline: 3px solid rgba(2, 75, 118, 0.5);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
+.btnIn:disabled,
+.btnOut:disabled {
+  background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+}
+
+.btn:disabled .btnText,
+.btn:disabled .btnSmall {
+  color: #fff;
+}
+
+.btnIn {
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+}
+
+.btnOut {
+  background: linear-gradient(90deg, #b80000, var(--red));
+}
+
+.btnText {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: var(--checkinout-btn-text-size);
+  letter-spacing: 0.2px;
+}
+
+.btnSub {
+  display: inline-block;
+}
+
+.btnSmall {
+  opacity: 0.95;
+  font-size: var(--checkinout-btn-icon-size);
+}
+
+/* Attendance history */
+.history {
+  margin-top: 12px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 900;
+  color: rgba(2, 75, 118, 0.85);
+  text-decoration: underline;
+  padding: 10px 6px 4px;
+  font-size: var(--checkinout-history-size);
+}
+
+/* Tablet and smaller screens */
+@media (max-width: 768px) {
+  .attTitle {
+    font-size: 19px;
+    margin-top: 10px;
+  }
+
+  .summaryCard {
+    padding: 12px 10px;
+    border-radius: 18px;
+  }
+
+  .actionCard {
+    padding: 12px 10px;
+    border-radius: 18px;
+  }
+
+  .time {
+    font-size: 39px;
+  }
+
+  .nowDate {
+    font-size: 40px;
+  }
+
+  .nowTime {
+    font-size: 36px;
+  }
+
+  .btn {
+    min-height: 54px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+  .attTitle {
+    font-size: 18px;
+  }
+
+  .patrolAreaInfo,
+  .patrolAreaValue {
+    font-size: 12px;
+  }
+
+  .summaryCard {
+    padding: 11px 8px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+
+  .col {
+    gap: 4px;
+    padding: 4px 1px;
+  }
+
+  .colHead {
+    font-size: 16px;
+    gap: 6px;
+  }
+
+  .walk {
+    font-size: 17px;
+  }
+
+  .time {
+    font-size: 36px;
+  }
+
+  .date {
+    font-size: 13px;
+  }
+
+  .actionCard {
+    padding: 11px 9px;
+    border-radius: 16px;
+  }
+
+  .nowDate {
+    font-size: 38px;
+  }
+
+  .nowTime {
+    font-size: 34px;
+  }
+
+  .btn {
+    min-height: 52px;
+    padding: 9px 12px;
+  }
+
+  .btnText {
+    font-size: 18px;
+    gap: 7px;
+  }
+
+  .btnSmall {
+    font-size: 15px;
+  }
+}
+
+/* Very narrow mobile screens */
+@media (max-width: 320px) {
+  .summaryCard {
+    padding: 10px 6px;
+    gap: 4px;
+  }
+
+  .colHead {
+    font-size: 14px;
+    gap: 4px;
+  }
+
+  .time {
+    font-size: 31px;
+  }
+
+  .nowDate {
+    font-size: 33px;
+  }
+
+  .nowTime {
+    font-size: 30px;
+  }
+
+  .btnText {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+/* src/pages/User/Attendance/CheckInOut/UserCheckInOut.module.css */
+
+:root {
+  --checkinout-title-size: 20px;
+  --checkinout-unit-size: 14px;
+  --checkinout-patrol-area-size: 13px;
+
+  --checkinout-summary-head-size: 18px;
+  --checkinout-walk-size: 19px;
+  --checkinout-time-size: 42px;
+  --checkinout-date-size: 15px;
+
+  --checkinout-now-date-size: 45px;
+  --checkinout-now-time-size: 39px;
+
+  --checkinout-btn-text-size: 19px;
+  --checkinout-btn-icon-size: 16px;
+  --checkinout-history-size: 12px;
+}
+
+.attTitle {
+  width: 100%;
+  align-self: stretch;
+  margin: 12px 0 6px;
+  font-weight: 900;
+  color: rgba(27, 43, 74, 0.92);
+  font-size: var(--checkinout-title-size);
+  letter-spacing: 0.2px;
+  text-align: left;
+}
+
+/* Area information */
+.patrolAreaInfo {
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 9px;
+  margin: 0 0 4px;
+  padding: 0;
+  color: #0f172a;
+  font-size: var(--checkinout-patrol-area-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.patrolAreaValue {
+  font-size: var(--checkinout-patrol-area-size);
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Unit name */
+.unitNameText {
+  width: 100%;
+  align-self: stretch;
+  margin: 0 0 10px;
+  color: #0f172a;
+  font-size: var(--checkinout-unit-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Check-in / Check-out summary */
+.summaryCard {
+  border-radius: 20px;
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  padding: 13px 12px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.col {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 5px 3px;
+  text-align: center;
+}
+
+.colHead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: var(--checkinout-summary-head-size);
+  color: rgba(27, 43, 74, 0.9);
+}
+
+.walk {
+  font-size: var(--checkinout-walk-size);
+  flex-shrink: 0;
+}
+
+.divider {
+  width: 2px;
+  height: 100%;
+  justify-self: center;
+  background: rgba(2, 75, 118, 0.16);
+  border-radius: 999px;
+}
+
+.time {
+  font-weight: 900;
+  font-size: var(--checkinout-time-size);
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeIn {
+  color: var(--brand);
+}
+
+.timeOut {
+  color: var(--red);
+}
+
+.date {
+  font-weight: 800;
+  font-size: var(--checkinout-date-size);
+  color: rgba(27, 43, 74, 0.75);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Action card */
+.actionCard {
+  margin-top: 12px;
+  border-radius: 20px;
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+  padding: 14px 12px 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.nowBig {
+  text-align: center;
+  margin: 12px 0;
+}
+
+.nowDate {
+  font-weight: 900;
+  font-size: var(--checkinout-now-date-size);
+  color: rgba(27, 43, 74, 0.92);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.nowTime {
+  font-weight: 900;
+  font-size: var(--checkinout-now-time-size);
+  color: rgba(27, 43, 74, 0.92);
+  margin-top: 5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Action buttons */
+.btn {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 900;
+  color: #fff;
+  padding: 10px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 10px;
+  box-sizing: border-box;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.history:focus-visible {
+  outline: 3px solid rgba(2, 75, 118, 0.5);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
+.btnIn:disabled,
+.btnOut:disabled {
+  background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+}
+
+.btn:disabled .btnText,
+.btn:disabled .btnSmall {
+  color: #fff;
+}
+
+.btnIn {
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+}
+
+.btnOut {
+  background: linear-gradient(90deg, #b80000, var(--red));
+}
+
+.btnText {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: var(--checkinout-btn-text-size);
+  letter-spacing: 0.2px;
+}
+
+.btnSub {
+  display: inline-block;
+}
+
+.btnSmall {
+  opacity: 0.95;
+  font-size: var(--checkinout-btn-icon-size);
+}
+
+/* Attendance history */
+.history {
+  margin-top: 12px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: 900;
+  color: rgba(2, 75, 118, 0.85);
+  text-decoration: underline;
+  padding: 10px 6px 4px;
+  font-size: var(--checkinout-history-size);
+}
+
+/* Tablet and smaller screens */
+@media (max-width: 768px) {
+  .attTitle {
+    font-size: 19px;
+    margin-top: 10px;
+  }
+
+  .summaryCard {
+    padding: 12px 10px;
+    border-radius: 18px;
+  }
+
+  .actionCard {
+    padding: 12px 10px;
+    border-radius: 18px;
+  }
+
+  .time {
+    font-size: 39px;
+  }
+
+  .nowDate {
+    font-size: 40px;
+  }
+
+  .nowTime {
+    font-size: 36px;
+  }
+
+  .btn {
+    min-height: 54px;
+  }
+}
+
+/* Small mobile screens */
+@media (max-width: 380px) {
+  .attTitle {
+    font-size: 18px;
+  }
+
+  .patrolAreaInfo,
+  .patrolAreaValue {
+    font-size: 12px;
+  }
+
+  .summaryCard {
+    padding: 11px 8px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+
+  .col {
+    gap: 4px;
+    padding: 4px 1px;
+  }
+
+  .colHead {
+    font-size: 16px;
+    gap: 6px;
+  }
+
+  .walk {
+    font-size: 17px;
+  }
+
+  .time {
+    font-size: 36px;
+  }
+
+  .date {
+    font-size: 13px;
+  }
+
+  .actionCard {
+    padding: 11px 9px;
+    border-radius: 16px;
+  }
+
+  .nowDate {
+    font-size: 38px;
+  }
+
+  .nowTime {
+    font-size: 34px;
+  }
+
+  .btn {
+    min-height: 52px;
+    padding: 9px 12px;
+  }
+
+  .btnText {
+    font-size: 18px;
+    gap: 7px;
+  }
+
+  .btnSmall {
+    font-size: 15px;
+  }
+}
+
+/* Very narrow mobile screens */
+@media (max-width: 320px) {
+  .summaryCard {
+    padding: 10px 6px;
+    gap: 4px;
+  }
+
+  .colHead {
+    font-size: 14px;
+    gap: 4px;
+  }
+
+  .time {
+    font-size: 31px;
+  }
+
+  .nowDate {
+    font-size: 33px;
+  }
+
+  .nowTime {
+    font-size: 30px;
+  }
+
+  .btnText {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+/* Use the same content width as attendance photo capture.
+   Scoped class avoids changing other pages that use .guts-home. */
+.attendanceShell {
+  width: min(480px, calc(100vw - 24px));
+  max-width: 480px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.attendanceShell :global(.guts-home-card) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.attendanceShell .summaryCard,
+.attendanceShell .actionCard {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .attendanceShell {
+    width: calc(100vw - 24px);
+    max-width: 100%;
+  }
+}
+
+/* CHECKOUT_EVENT_HISTORY_V1 */
+.checkoutLog {
+  margin-top: 12px;
+  border: 1px solid #d7e0e9;
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 14px;
+  color: #263c55;
+  font-size: 13px;
+}
+.checkoutLog ol { margin: 8px 0 0; padding-left: 22px; }
+.checkoutLog li { padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; }
+.checkoutLog time { font-variant-numeric: tabular-nums; }

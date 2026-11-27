@@ -1,0 +1,28 @@
+.shimmer { display: block; max-width: 100%; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: locationShimmer 1.5s ease-in-out infinite; }
+.siteList { display: grid; gap: 4px; }
+.siteRow { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 12px; min-height: 66px; padding: 10px; border: 1px solid #dce5ee; background: #f8fafc; }
+.siteIcon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #d7e5f3; border-radius: 50%; background: #fff; }
+.iconMark { width: 16px; height: 16px; border-radius: 50%; }
+.siteText { display: grid; gap: 7px; min-width: 0; }
+.siteName { width: 65%; height: 14px; border-radius: 4px; }
+.radius { width: 34%; height: 11px; border-radius: 4px; }
+.selectionList { overflow: hidden; }
+.selectionRow { display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; min-height: 58px; border-top: 1px solid #dce5ee; background: #f8fafc; }
+.selectionDetails { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; padding: 7px 9px; }
+.selectionIcon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #d7e5f3; border-radius: 50%; background: #fff; }
+.selectionIconMark { width: 16px; height: 16px; border-radius: 50%; }
+.selectionText { display: grid; gap: 6px; min-width: 0; }
+.selectionName { width: 67%; height: 12px; border-radius: 4px; }
+.selectionRadius { width: 43%; height: 10px; border-radius: 4px; }
+.action { display: grid; place-items: center; min-height: 38px; margin: 7px; border: 1px solid #dce5ee; border-radius: 8px; background: #fff; }
+.actionMark { width: 65%; height: 10px; border-radius: 4px; }
+@media (max-width: 360px) {
+  .siteRow { grid-template-columns: 36px minmax(0, 1fr); column-gap: 8px; min-height: 60px; }
+  .siteIcon { width: 36px; height: 36px; }
+  .selectionRow { grid-template-columns: minmax(0, 1fr) 112px; }
+  .selectionDetails { grid-template-columns: 30px minmax(0, 1fr); gap: 6px; padding-inline: 7px; }
+  .selectionIcon { width: 30px; height: 30px; }
+  .action { min-height: 36px; margin-inline: 5px; }
+}
+@keyframes locationShimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e9eef4; } }

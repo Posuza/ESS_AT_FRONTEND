@@ -1,0 +1,47 @@
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
+import { createAuthSlice } from "./Slice/auth";
+import type { AuthSlice } from "./Slice/auth";
+import { createEmployeesSlice } from "./Slice/employees";
+import type { EmployeesSlice } from "./Slice/employees";
+import { createPoliciesSlice } from "./Slice/policies";
+import type { PoliciesSlice } from "./Slice/policies";
+import { createAssignmentsSlice } from "./Slice/assignments";
+import type { AssignmentsSlice } from "./Slice/assignments";
+import { createAuthoritiesSlice } from "./Slice/authorities";
+import type { AuthoritiesSlice } from "./Slice/authorities";
+import { createActionRegistrySlice } from "./Slice/actionRegistry";
+import type { ActionRegistrySlice } from "./Slice/actionRegistry";
+import { createActionLogsSlice } from "./Slice/actionLogs";
+import type { ActionLogsSlice } from "./Slice/actionLogs";
+import { createAttendanceSlice } from "./Slice/attendance";
+import type { AttendanceSlice } from "./Slice/attendance";
+import { createManagementAccessSlice } from "./Slice/managementAccess";
+import type { ManagementAccessSlice } from "./Slice/managementAccess";
+import { createTeamEmployeesSlice } from "./Slice/teamEmployees";
+import type { TeamEmployeesSlice } from "./Slice/teamEmployees";
+import { createVisiblePoliciesSlice } from "./Slice/visiblePolicies";
+import type { VisiblePoliciesSlice } from "./Slice/visiblePolicies";
+
+// Centralize all exports for components to import from a single entry point
+
+export type { AuthEmployee } from "./Slice/auth";
+
+export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice;
+
+// set up connect all slice to store
+export const useStore = create<StoreState>()(
+  devtools((...a) => ({
+    ...createAuthSlice(...a),
+    ...createEmployeesSlice(...a),
+    ...createPoliciesSlice(...a),
+    ...createAssignmentsSlice(...a),
+    ...createAuthoritiesSlice(...a),
+    ...createActionRegistrySlice(...a),
+    ...createActionLogsSlice(...a),
+    ...createAttendanceSlice(...a),
+    ...createManagementAccessSlice(...a),
+    ...createTeamEmployeesSlice(...a),
+    ...createVisiblePoliciesSlice(...a),
+  })),
+);

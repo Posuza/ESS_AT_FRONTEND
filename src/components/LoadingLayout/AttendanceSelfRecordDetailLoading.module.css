@@ -1,0 +1,13 @@
+.shimmer { display: block; border-radius: 4px; background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%); background-size: 220% 100%; animation: shimmer 1.5s ease-in-out infinite; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 31px; padding: 6px 9px; border-bottom: 1px solid #d7e0e7; }
+.label { flex: none; width: 64px; height: 11px; }
+.value { width: min(132px, 42%); height: 12px; }
+.short { width: min(65px, 25%); }
+.medium { width: min(95px, 35%); }
+.photoGroup { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 55%; }
+.photoGroup .value { width: min(90px, 60%); }
+.photo { flex: none; width: 42px; height: 42px; border-radius: 9px; }
+.footer { display: grid; place-items: center; min-height: 40px; }
+.footerLine { width: 100px; height: 12px; }
+@keyframes shimmer { to { background-position-x: -220%; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; background: #e9eef4; } }

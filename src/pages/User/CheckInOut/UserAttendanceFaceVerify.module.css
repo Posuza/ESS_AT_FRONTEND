@@ -1,0 +1,357 @@
+/* src/pages/User/Attendance/CheckInOut/UserAttendanceFaceVerify.module.css */
+
+:root {
+  --faceverify-title-size: 22px;
+  --faceverify-unit-size: 15px;
+
+  /* ===== ภาค / เขต / เส้นทาง ===== */
+  --faceverify-route-info-size: 14px;
+  --faceverify-route-info-weight: 400;
+  --faceverify-route-info-color: #000;
+  --faceverify-route-info-line-height: 1.35;
+
+  --faceverify-route-info-gap-row: 4px;
+  --faceverify-route-info-gap-column: 14px;
+  --faceverify-route-info-margin-bottom: 4px;
+
+  --faceverify-card-title-size: 17px;
+  --faceverify-text-size: 17px;
+  --faceverify-error-size: 13px;
+  --faceverify-location-hint-size: 13px;
+
+  --faceverify-button-size: 19px;
+  --faceverify-button-icon-size: 19px;
+  --faceverify-back-button-size: clamp(15px, 2.1vw, 17px);
+
+  --faceverify-empty-icon-size: 33px;
+  --faceverify-empty-text-size: 17px;
+}
+
+.attTitle {
+  width: 100%;
+  align-self: stretch;
+  margin: 14px 0 4px;
+  font-weight: 900;
+  color: rgba(27, 43, 74, 0.92);
+  font-size: var(--faceverify-title-size);
+  letter-spacing: 0.2px;
+  text-align: left;
+}
+
+/* ข้อมูลที่รับมาจาก Home ผ่าน App.tsx */
+.routeInfo {
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+
+  color: #000;
+  font-size: var(--faceverify-unit-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.routeInfo span {
+  white-space: nowrap;
+}
+
+.unitNameText {
+  width: 100%;
+  align-self: stretch;
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: var(--faceverify-unit-size);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  word-break: break-word;
+}
+
+.fvCard {
+  margin-top: 8px;
+  border-radius: 22px;
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.1);
+  padding: 14px;
+}
+
+.fvTitle {
+  font-weight: 900;
+  font-size: var(--faceverify-card-title-size);
+  color: rgba(27, 43, 74, 0.92);
+  margin-bottom: 10px;
+}
+
+.fvFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2b2b2b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.fvVideo,
+.fvImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ซ่อน input file */
+.fvFile {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fvCanvas {
+  display: none;
+}
+
+.fvText {
+  margin-top: 12px;
+  text-align: center;
+  font-weight: 900;
+  color: rgba(27, 43, 74, 0.85);
+  font-size: var(--faceverify-text-size);
+}
+
+.fvError {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: var(--faceverify-error-size);
+  color: #b80000;
+  background: rgba(192, 0, 0, 0.08);
+  border: 1px solid rgba(192, 0, 0, 0.18);
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.35;
+}
+
+.fvLocHint {
+  margin-top: 10px;
+  font-weight: 800;
+  font-size: var(--faceverify-location-hint-size);
+  color: rgba(27, 43, 74, 0.82);
+  background: rgba(2, 75, 118, 0.06);
+  border: 1px solid rgba(2, 75, 118, 0.14);
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.35;
+}
+
+.fvPrimary {
+  margin-top: 12px;
+  width: 100%;
+  height: clamp(56px, 6.6vw, 62px);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+
+  color: #fff;
+  font-weight: 900;
+  font-size: var(--faceverify-button-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.12);
+}
+
+.fvPrimary:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.fvPrimary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* สี disabled ให้ตรงกับ CheckInOut.module.css */
+.fvPrimary:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #ffffff;
+  background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  pointer-events: none;
+}
+
+.fvPrimaryIcon {
+  font-size: var(--faceverify-button-icon-size);
+}
+
+.fvSecondary {
+  margin-top: 10px;
+  width: 100%;
+  height: clamp(56px, 6.6vw, 62px);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+
+  color: #fff;
+  font-weight: 900;
+  font-size: var(--faceverify-button-size);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: linear-gradient(90deg, var(--brand), var(--brandDark));
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.12);
+}
+
+.fvSecondary:hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+
+.fvSecondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.fvSecondary:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #ffffff;
+  background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  pointer-events: none;
+}
+
+.fvBottom {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid rgba(2, 75, 118, 0.18);
+  padding-top: 12px;
+}
+
+.fvBackBtn {
+  width: 100%;
+  height: 54px;
+  border-radius: 30px;
+  border: 2px solid #000;
+  background: #000;
+  color: #fff;
+  font-weight: 900;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s ease,
+    filter 0.15s ease;
+}
+
+.fvBackBtn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+@media (max-width: 360px) {
+  .fvBackBtn { height: 50px; font-size: 17px; }
+}
+
+.fvBackBtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* ปุ่มย้อนกลับตอน disabled ให้เป็นสีเทาแบบเดียวกับปุ่มเข้างาน/ออกงาน */
+.fvBackBtn:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(90deg, #cbd5e1, #94a3b8);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  pointer-events: none;
+}
+
+.fvEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 248, 252, 0.95),
+    rgba(235, 240, 246, 0.95)
+  );
+}
+
+.fvEmptyIcon {
+  width: 86px;
+  height: 86px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 75, 118, 0.1);
+  border: 2px solid rgba(2, 75, 118, 0.18);
+  color: rgba(2, 75, 118, 0.75);
+  font-size: var(--faceverify-empty-icon-size);
+  margin-bottom: 10px;
+}
+
+.fvEmptyText {
+  font-weight: 900;
+  font-size: var(--faceverify-empty-text-size);
+  color: rgba(27, 43, 74, 0.72);
+}
+
+/* Match check-in/out screen width; camera preview stays inside the card. */
+.attendanceShell {
+  width: min(480px, calc(100vw - 24px));
+  max-width: 480px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.attendanceShell :global(.guts-home-card) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.attendanceShell .fvCard,
+.attendanceShell .fvFrame {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .attendanceShell {
+    width: calc(100vw - 24px);
+    max-width: 100%;
+  }
+}
+.reasonPanel { display: grid; gap: 10px; margin-top: 12px; }
+ .reasonSection { display: grid; gap: 7px; min-width: 0; }
+.reasonHeading { margin: 0; color: #334155; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.reasonText, .reasonEmpty { box-sizing: border-box; width: 100%; min-height: 86px; margin: 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #1b2b4a; font: inherit; font-size: 13px; line-height: 1.5; }
+.reasonText { white-space: pre-wrap; overflow-wrap: anywhere; }
+.reasonEmpty { display: grid; place-items: center; background: #f1f3f6; cursor: pointer; }
+.reasonAdd { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 2px 10px; border: 1px solid #b9cbdc; border-radius: 6px; background: #fff; color: #1e5079; }
+.reasonEdit { justify-self: end; padding: 6px 12px; border: 1px solid #b9cbdc; border-radius: 7px; background: #fff; color: #1e5079; font: inherit; font-size: 12px; cursor: pointer; }
+.reasonEmpty:hover:not(:disabled) { background: #e9edf2; }
+.reasonSection button:focus-visible { outline: 2px solid #4e8cb5; outline-offset: 2px; }
+.reasonSection button:disabled { opacity: .6; cursor: default; }

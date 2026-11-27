@@ -1,0 +1,77 @@
+import { useEffect, useState } from "react";
+import BackButton from "@/components/BackButton";
+import Header from "@/layout/Header";
+import { siteLocationService } from "@/services/siteLocation.service";
+import type { SiteLocation } from "@/types/admin/siteLocation";
+import type { ManagementRole } from "@/utils/adminAccess";
+import HRWorkPlaceLocation, { type HRLocation } from "@/pages/HR/Management/WorkPlaceLocation/WorkPlaceLocation";
+import SingleWorkPlaceLocation from "./SingleWorkPlaceLocation";
+import styles from "./WorkPlaceLocation.module.css";
+
+type Props = { empCode: string; displayName: string; onBack: () => void; role?: ManagementRole };
+
+function toLocation(site: SiteLocation): HRLocation {
+  return {
+    id: site.location_id ?? site.site_location_id ?? 0,
+    contract_code: "",
+    name: site.location_name,
+    latitude: Number(site.latitude),
+    longitude: Number(site.longitude),
+    radius_meter: site.radius_meter,
+    grace_meter: site.grace_meter,
+    location_detail: site.location_detail ?? null,
+    remark: site.remark ?? site.location_detail ?? null,
+    radius_status: site.radius_status ?? null,
+    radius_status_color: site.radius_status_color ?? null,
+    is_active: site.is_active,
+    created_by: site.created_by ?? undefined,
+    updated_by: site.updated_by,
+    created_at: site.created_at,
+    updated_at: site.updated_at,
+  };
+}
+
+export default function WorkPlaceLocation({ empCode, displayName, onBack, role }: Props) {
+  const [locations, setLocations] = useState<HRLocation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [editor, setEditor] = useState<HRLocation | "new" | null>(null);
+
+  const reload = async (minimumLoadingMs = 0) => {
+    const startedAt = performance.now();
+    if (minimumLoadingMs > 0) setLoading(true);
+    try {
+      const sites = await siteLocationService.getSiteLocations({ limit: 1000 });
+      setLocations(sites.map(toLocation));
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "โหลดข้อมูลสถานที่ไม่สำเร็จ");
+      throw reason;
+    } finally {
+      const remaining = minimumLoadingMs - (performance.now() - startedAt);
+      if (remaining > 0) await new Promise(resolve => window.setTimeout(resolve, remaining));
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { void reload(800).catch(() => {}); }, []);
+  const canEditAll = role === "hr" || role === "admin" || role === "super_admin";
+
+  return <main className={styles.page}>
+    <div className={styles.shell}>
+      <Header empCode={empCode} displayName={displayName} centerUserCard />
+      {editor ? <SingleWorkPlaceLocation
+        key={editor === "new" ? "new" : editor.id}
+        location={editor === "new" ? undefined : editor}
+        onBack={() => setEditor(null)}
+        onSaved={async () => { await reload().catch(() => {}); setEditor(null); setSuccess("บันทึกสถานที่แล้ว"); }}
+      /> : <>
+        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {success && <p role="status" className={styles.success}>{success}</p>}
+        <HRWorkPlaceLocation locations={locations} loading={loading} onCreate={() => { setSuccess(""); setEditor("new"); }} onEdit={(location) => { setSuccess(""); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
+        <div className={styles.back}><BackButton onClick={onBack} /></div>
+      </>}
+    </div>
+  </main>;
+}

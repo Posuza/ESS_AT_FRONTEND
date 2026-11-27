@@ -1,0 +1,95 @@
+.shell {
+  width: min(390px, calc(100vw - 24px));
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+}
+
+.shell :global(.guts-home-card) {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin: 14px 0 10px;
+  color: #18304f;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.locationList {
+  width: 100%;
+  background: transparent;
+}
+
+.listHeader {
+  margin: 0;
+  padding: 9px 10px;
+  color: #fff;
+  background: #214f7d;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.locationItems {
+  display: grid;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.locationRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: 1px solid #e6ebf1;
+  color: #15304d;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.locationRow:hover { background: #eef7fc; }
+.locationRow:focus-visible { outline: 2px solid #2b5b8e; outline-offset: -3px; }
+
+.locationText {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.locationName { font-weight: 650; overflow-wrap: anywhere; }
+.locationRow:hover .locationName { text-decoration: underline; }
+.locationText small { color: #64758b; font-size: 11px; }
+.locationIcon {
+  width: 36px;
+  height: 36px;
+  margin-right: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #d7e5f3;
+  border-radius: 50%;
+  color: #285583;
+  background: #f1f6fc;
+}
+.locationRow:hover .locationIcon { background: #e1effd; }
+.empty { padding: 28px 10px; text-align: center; color: #617084; }
+.error { padding: 12px; border-radius: 10px; color: #a8261d; background: #fff0ee; }
+.bottom { margin-top: auto; padding: 22px 4px 8px; }
+
+@media (max-width: 360px) {
+  .title { font-size: 16px; }
+  .listHeader, .locationText { font-size: 11px; }
+  .locationText small { font-size: 10px; }
+  .locationIcon { width: 32px; height: 32px; margin-right: 8px; }
+}
+

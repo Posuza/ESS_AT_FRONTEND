@@ -1,0 +1,248 @@
+.panel { margin: 12px 0 14px; padding: 14px 16px 10px; border: 1px solid #d5e1ed; border-radius: 12px; background: #fff; box-shadow: 0 2px 9px rgba(28,48,73,.035); color: #1b2b4a; font-size: 13px; }
+.headingRow { display: flex; gap: 14px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.viewHeading { display: grid; gap: 2px; }
+.viewHeading strong { font-size: 15px; line-height: 1.35; }
+.viewHeading span { color: #65748a; font-size: 12px; font-weight: 400; }
+.primaryRow { display: flex; align-items: start; gap: 12px; }
+.dateFields { display: flex; flex: 0 1 320px; min-width: 170px; gap: 10px; }
+.dateFields > * { flex: 1 1 0; min-width: 0; }
+.searchWrap { position: relative; flex: 1; min-width: 220px; display: grid; gap: 4px; }
+.searchWrap label, .field span { color: #52647b; font-size: 12px; font-weight: 700; }
+.searchWrap small { color: #8490a1; font-size: 11px; }
+.searchBox { display: flex; min-width: 0; height: 38px; border: 1px solid #cddbea; border-radius: 7px; background: #fff; overflow: hidden; }
+.searchBox:focus-within { border-color: #527fa1; box-shadow: 0 0 0 2px #dcecf8; }
+.searchBox input { flex: 1; min-width: 0; border: 0; padding: 0 10px; outline: none; color: #172b46; background:  transparent; font-size: 13px; }
+.searchSubmit { flex: none; padding: 0 11px; border: 0; background: #1e5079; color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.suggestions { position: absolute; z-index: 80; top: 62px; left: 0; right: 0; max-height: 240px; overflow-y: auto; background: white; border: 1px solid #cbdbea; border-radius: 8px; box-shadow: 0 12px 25px #112b4426; }
+.suggestions button { display: flex; width: 100%; gap: 12px; align-items: center; padding: 10px 12px; border: 0; border-bottom: 1px solid #e9eff5; background: white; color: #1b2b4a; text-align: left; cursor: pointer; font-size: 13px; }
+.suggestions button:hover, .suggestions button:focus-visible { background: #eaf3fa; }
+.suggestions button span { color: #52647b; }
+.advancedHeader { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.advancedToggle, .resetFilters { border: 0; background: transparent; padding: 5px 0; color: #24557e; font-size: 12px; cursor: pointer; font-weight: 700; }
+.resetFilters { color: #9b4c3d; font-weight: 500; }
+.advancedFields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 9px 0 3px; padding-top: 12px; border-top: 1px solid #e7edf3; }
+.field { min-width: 0; display: grid; gap: 5px; }
+.field select { box-sizing: border-box; width: 100%; height: 38px; border: 1px solid #cddbea; border-radius: 7px; padding: 0 10px; background: #fff; color: #1b2b4a; font-size: 13px; }
+@media (max-width: 850px) { .advancedFields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 590px) { .panel { padding: 12px; } .primaryRow { flex-direction: column; gap: 10px; } .dateFields,.searchWrap { flex: none; width: 100%; min-width: 0; } .advancedFields { grid-template-columns: 1fr; gap: 10px; } .suggestions { top: 62px; } }
+
+/* Extra filters are optional and stay compact on desktop and phones. */
+.field small { color: #718096; font-size: 10px; line-height: 1.35; }
+.advancedFields { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 850px) { .advancedFields { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 590px) { .advancedFields { grid-template-columns: 1fr; } }
+
+/* Correct section order: filters first; date/search second. */
+.panel { display: flex; flex-direction: column; gap: 0; }
+.advancedFields { order: 0; margin: 0 0 16px; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid #e7edf3; }
+.headingRow { order: 1; margin-bottom: 12px; }
+.primaryRow { order: 2; }
+.headingActions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+.advancedHeader { margin: 0; }
+.advancedToggle { display: inline-flex; align-items: center; gap: 7px; padding: 5px 0; white-space: nowrap; }
+.advancedToggle:focus-visible { outline: 2px solid #3b82f6; outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 590px) {
+  .headingActions { margin-left: 0; width: 100%; justify-content: flex-end; }
+}
+
+/* Date-range report: both dates remain independently selectable. */
+.primaryRow { align-items: start; }
+.dateFields { flex: 0 1 520px; min-width: 300px; gap: 12px; }
+.dateFields > * { min-width: 0; }
+@media (max-width: 760px) {
+  .primaryRow { flex-direction: column; }
+  .dateFields, .searchWrap { flex: none; width: 100%; min-width: 0; }
+}
+@media (max-width: 380px) { .dateFields { flex-wrap: wrap; } .dateFields > * { flex-basis: 100%; } }
+
+/* Keep the existing filter layout, but align every primary control to one size. */
+.panel {
+  padding: 12px 14px 10px;
+}
+
+.advancedFields {
+  gap: 10px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+}
+
+.field,
+.searchWrap,
+.dateFields > div {
+  gap: 4px;
+}
+
+.field span,
+.searchWrap label,
+.dateFields > div > span {
+  min-height: 16px;
+  color: #52647b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.field select,
+.searchBox,
+.dateFields > div > div > button {
+  box-sizing: border-box;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 7px;
+}
+
+.headingRow {
+  margin-bottom: 10px;
+}
+
+.primaryRow {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dateFields {
+  align-items: flex-start;
+}
+
+.searchBox {
+  align-items: center;
+  border-radius: 7px;
+}
+
+.searchBox input {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding-block: 0;
+  line-height: 1.2;
+}
+
+.searchSubmit {
+  align-self: stretch;
+  min-width: 82px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #17456b;
+  background: #1e5079;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.searchSubmit:hover { background: #143e64; }
+.searchSubmit:focus-visible { outline: 3px solid #4e8cb5; outline-offset: -3px; }
+
+@media (max-width: 590px) {
+  .panel { padding: 10px; }
+  .field select,
+  .searchBox,
+  .dateFields > div > div > button {
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
+/* Use the same open filter layout as the readiness list. */
+.panel {
+  margin: 12px 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.advancedFields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.field select {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px #0f172a0a;
+}
+@media (max-width: 900px) {
+  .advancedFields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .field select { height: 36px; min-height: 36px; padding-inline: 8px; font-size: 12px; }
+}
+
+/* Dates and employee search share one evenly spaced row. */
+.primaryRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.dateFields { display: contents; }
+.dateFields > *, .searchWrap { min-width: 0; width: 100%; }
+.searchWrap { grid-column: span 2; }
+@media (max-width: 900px) {
+  .primaryRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .searchWrap { grid-column: 1 / -1; }
+}
+
+/* Match the readiness employee search control. */
+.searchBox { height: 38px; border-color: #cbd5e1; box-shadow: 0 1px 2px #0f172a0a; }
+.searchBox input { height: 100%; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 400; }
+.searchBox input::-webkit-search-cancel-button { display: none; }
+.clearSearch { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-right: 8px; padding: 0; border: 0; border-radius: 50%; background: #e5e7eb; color: #475569; cursor: pointer; }
+.clearSearch:hover { background: #d1d5db; }
+.clearSearch:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+.searchSubmit { display: grid; place-items: center; flex: 0 0 46px; min-width: 46px; padding: 0; background: #1d4a82; }
+@media (max-width: 900px) {
+  .searchBox { height: 38px; }
+  .searchSubmit { flex-basis: 42px; min-width: 42px; }
+}
+
+/* Department-only controls retain their six original filters. */
+.field small { font-size: 10px; line-height: 1.3; color: #718096; }
+.advancedFields { row-gap: 12px; }
+@media (max-width: 760px) { .advancedFields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .advancedFields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.advancedFields { align-items: start; }
+.field { gap: 6px; }
+.field span { min-height: 18px; line-height: 18px; }
+.field small { display: block; margin-top: 1px; line-height: 1.4; }
+.field select:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .advancedFields { gap: 7px; }
+  .field { gap: 4px; }
+  .field span { min-height: 0; font-size: 11px; line-height: 1.35; }
+  .field select { height: 36px; min-height: 36px; padding-inline: 8px; font-size: 12px; }
+}
+
+.advancedFields,
+.primaryRow { column-gap: 12px; row-gap: 10px; }
+.field select,
+.searchBox,
+.dateFields > div > div > button { height: 40px; min-height: 40px; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .advancedFields,
+  .primaryRow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .searchWrap { grid-column: 1 / -1; }
+  .field select,
+  .searchBox,
+  .dateFields > div > div > button { height: 38px; min-height: 38px; }
+}
+
+@media (max-width: 767px) {
+  .advancedFields,
+  .primaryRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .searchWrap { grid-column: 1 / -1; }
+  .field select,
+  .searchBox,
+  .dateFields > div > div > button { height: 36px; min-height: 36px; }
+}

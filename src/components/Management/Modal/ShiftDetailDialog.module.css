@@ -1,0 +1,78 @@
+.dialog { width: min(920px, 100%); }
+.content { container: shift-detail / inline-size; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.section { padding: 16px 20px; border-bottom: 1px solid #e0e8f2; min-width: 0; }
+.section:last-child { border-bottom: 0; }
+.section h3 { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: #253d5c; }
+.identity { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.identity > div { min-width: 0; }
+.identityStatus { flex: none; align-self: flex-start; }
+.identity h3 { font-size: 19px; margin: 0; overflow-wrap: anywhere; }
+.identity p { margin: 0 0 2px; font-size: 13px; color: #66788e; overflow-wrap: anywhere; }
+.grid2, .responsiveGrid, .timeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; }
+.field { min-width: 0; }
+.field dt { overflow-wrap: anywhere; line-height: 1.4; font-size: 12px; color: #66788e; margin-bottom: 5px; }
+.field dd { margin: 0; color: #1b2b4a; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.timeline { border: 1px solid #dce6f0; border-radius: 5px; background: #f1f5f9; overflow: hidden; margin-bottom: 14px; }
+.day { padding: 10px 5px 8px; background: linear-gradient(to right, #dae1eb 0% 25%, #f1f5f9 25% 75%, #dae1eb 75% 100%); }
+.day + .day { border-top: 1px solid #d5e1ed; }
+.day strong { display: block; font-size: 12px; margin-bottom: 6px; color: #344b65; }
+.track { height: 9px; position: relative; overflow: hidden; border-radius: 4px; background: #b7c5d6; }
+/* Keep the midnight seam square on multi-day timelines. */
+.day:has(+ .day) .track { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.day + .day .track { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.segment { position: absolute; top: 0; height: 100%; }
+.work { background: #1e5079; } .rest { background: #f59e0b; } .ot { background: #16a34a; }
+.axis { display: flex; justify-content: space-between; font-size: 10px; color: #52677e; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 8px 18px; flex-wrap: wrap; padding: 10px 5px; font-size: 12px; color: #344b65; background: #eaf0f5; }
+.legend > span { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; max-width: 100%; }
+.legend > span > span { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; align-self: flex-start; margin-top: 0.22em; }
+.note { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #52677e; }
+.note svg { flex: none; margin-top: 2px; }
+.timeline .note { padding: 0 5px 10px; }
+/* Use the available popup width: SM = 2, MD = 3, LG = 4. */
+@media (max-width: 450px) {
+  .section { padding: 12px; }
+  .grid2, .responsiveGrid, .timeGrid { gap: 10px; }
+  .identity h3 { font-size: 16px; }
+}
+/* Fallback for older browsers without container query support. */
+@supports not (container-type: inline-size) {
+  @media (min-width: 600px) { .responsiveGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 800px) { .responsiveGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+}
+@container shift-detail (min-width: 540px) {
+  .responsiveGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container shift-detail (min-width: 740px) {
+  .responsiveGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container shift-detail (max-width: 410px) {
+  .section { padding: 12px; }
+  .grid2, .responsiveGrid, .timeGrid { gap: 10px; }
+  .identity h3 { font-size: 16px; }
+}
+
+/* Match the SingleShift compact legend on small screens. */
+@media (max-width: 767px) {
+  .legend { font-size: 10px; line-height: 1.4; gap: 4px 10px; padding: 6px 5px; }
+  .legend > span { gap: 4px; }
+  .legend i { width: 10px; height: 10px; }
+}
+@container shift-detail (max-width: 539px) {
+  .legend { font-size: 10px; line-height: 1.4; gap: 4px 10px; padding: 6px 5px; }
+  .legend > span { gap: 4px; }
+  .legend i { width: 10px; height: 10px; }
+}
+
+/* Keep the identity block compact without affecting other sections. */
+.section.identitySection { padding-bottom: 8px; }
+
+/* Working time, break and OT belong to the same section. */
+.inlineLabel { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; max-width: 100%; }
+@container shift-detail (min-width: 540px) {
+  .timeGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 600px) { .timeGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+}

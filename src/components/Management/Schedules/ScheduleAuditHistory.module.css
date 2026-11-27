@@ -1,0 +1,311 @@
+
+/* Shared audit timeline. */
+.history {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 12px 14px 32px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #d5e1ed;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.history > li {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.history > li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: -19px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.history > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 10px;
+  width: 1px;
+  height: calc(100% + 12px);
+  background: #cbd5e1;
+}
+
+.history > li.updated::before {
+  background: #4f8fcb;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.event time {
+  font-size: 12px;
+  color: #718096;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.created .badge {
+  background: #e4f2e8;
+  color: #286446;
+}
+
+.updated .badge {
+  background: #e4effb;
+  color: #245c94;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1e5079;
+  min-width: 0;
+}
+
+.person svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.person strong {
+  color: #1b2b4a;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .history {
+    gap: 10px;
+    padding: 10px 8px 12px 28px;
+  }
+
+  .history > li:not(:last-child)::after {
+    height: calc(100% + 10px);
+  }
+
+  .event time {
+    font-size: 11px;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+
+  .person strong {
+    font-size: 12px;
+  }
+
+  .person svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+
+/* Match mobile card audit history */
+
+.history.history {
+  border: 0 !important;
+  border-top: 1px solid #d5e1ed !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  background: transparent !important;
+  padding: 12px 12px 14px 32px;
+  gap: 10px;
+}
+
+.history .event {
+  gap: 5px 8px;
+}
+
+.history .person {
+  gap: 6px;
+}
+
+.history .person svg {
+  color: #1e5079;
+}
+
+.history > li:not(:last-child)::after {
+  height: calc(100% + 10px);
+}
+
+@media (max-width: 767px) {
+  .history.history {
+    padding: 10px 8px 12px 28px;
+    gap: 10px;
+  }
+}
+
+
+
+/* Match Workplace Location modal history */
+
+:global([data-schedule-audit="true"]) {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid #d5e1ed !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+:global([data-schedule-audit="true"] > h3) {
+  margin: 0 !important;
+  padding: 14px 20px !important;
+  background: #f4f7fb !important;
+  border-bottom: 1px solid #d5e1ed !important;
+  color: #253d5c !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.history.history {
+  border: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  padding: 14px 20px 20px 42px !important;
+  gap: 10px !important;
+}
+
+.history > li {
+  gap: 5px;
+}
+
+.history .event time {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.history .person strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history .person svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 1199px) {
+  :global([data-schedule-audit="true"] > h3) {
+    padding: 12px 16px !important;
+    font-size: 13px !important;
+  }
+
+  .history.history {
+    padding: 12px 16px 16px 36px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :global([data-schedule-audit="true"] > h3) {
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .history.history {
+    padding: 10px 12px 14px 30px !important;
+    gap: 8px !important;
+  }
+
+  .history .event time {
+    font-size: 11px;
+  }
+
+  .history .person strong {
+    font-size: 12px;
+  }
+
+  .history .person svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+
+
+/* Full-width modal history section */
+
+:global([data-schedule-audit="true"]) {
+  --audit-inset: 24px;
+
+  width: calc(100% + 2 * var(--audit-inset)) !important;
+  max-width: none !important;
+  margin-left: calc(-1 * var(--audit-inset)) !important;
+  margin-right: calc(-1 * var(--audit-inset)) !important;
+  margin-top: 16px !important;
+
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+}
+
+:global([data-schedule-audit="true"] > h3) {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 14px 24px !important;
+  border-radius: 0 !important;
+}
+
+.history.history {
+  width: 100% !important;
+  padding: 14px 24px 20px 42px !important;
+}
+
+/* MD */
+@media (min-width: 768px) and (max-width: 1199px) {
+  :global([data-schedule-audit="true"]) {
+    --audit-inset: 16px;
+    margin-top: 12px !important;
+  }
+}
+
+/* SM */
+@media (max-width: 767px) {
+  :global([data-schedule-audit="true"]) {
+    --audit-inset: 12px;
+    margin-top: 10px !important;
+  }
+
+  :global([data-schedule-audit="true"] > h3) {
+    padding: 10px 12px !important;
+  }
+
+  .history.history {
+    padding: 10px 12px 14px 30px !important;
+  }
+}
+

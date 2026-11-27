@@ -1,0 +1,100 @@
+.root {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: #24547c;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 50px;
+  height: 28px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 160ms ease;
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 5px #0002;
+  transition: transform 160ms ease;
+}
+
+.input:checked + .track {
+  background: #1e5079;
+}
+
+.input:checked + .track::after {
+  transform: translateX(22px);
+}
+
+.input:focus-visible + .track {
+  outline: 3px solid #7cb0d8;
+  outline-offset: 3px;
+}
+
+.disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.small {
+  font-size: 11px;
+  gap: 6px;
+}
+
+.small .track {
+  width: 44px;
+  height: 25px;
+}
+
+.small .track::after {
+  width: 19px;
+  height: 19px;
+}
+
+.small .input:checked + .track::after {
+  transform: translateX(19px);
+}
+
+
+/* ESS_COMPACT_MOBILE_TOGGLE */
+@media (max-width: 520px) {
+  .small .track {
+    width: 38px;
+    height: 22px;
+  }
+
+  .small .track::after {
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .small .input:checked + .track::after {
+    transform: translateX(16px);
+  }
+}

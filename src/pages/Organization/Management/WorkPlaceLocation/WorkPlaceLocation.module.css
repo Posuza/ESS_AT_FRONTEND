@@ -1,0 +1,5 @@
+.page { min-height: 100dvh; padding: 0 12px 24px; background: #f3f7fb; color: #1b2b4a; }
+.shell { width: min(1200px, 100%); margin: 0 auto; }
+.error { color: #b42318; }
+.success { color: #236746; }
+.back { width: min(430px, 100%); margin: 24px auto; }

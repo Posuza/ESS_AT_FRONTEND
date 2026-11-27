@@ -1,0 +1,1594 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 28px auto 48px;
+  color: #1b2b4a;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #cbdced;
+  border-radius: 10px;
+  background: #fff;
+  color: #24547c;
+  cursor: pointer;
+}
+.back:hover:not(:disabled) { border-color: #9ebbd3; background: #eef5fb; }
+.back svg path { stroke-width: 54; }
+.back:disabled { opacity: .5; cursor: not-allowed; }
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.headingText { min-width: 0; }
+.headingText h1 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.2; }
+.headingText p {
+  margin: 2px 0 0;
+  color: #63758c;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  overflow: hidden;
+  border: 1px solid #d4e0ec;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(24, 55, 87, .07);
+}
+.formSection {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 30px;
+  border-bottom: 1px solid #e5ebf2;
+}
+.sectionHeading h2 { margin: 0; color: #253d5c; font-size: 16px; line-height: 1.4; }
+.sectionHeading p { margin: 6px 0 0; color: #718096; font-size: 12px; line-height: 1.5; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; min-width: 0; }
+.fields label { display: grid; align-content: start; gap: 7px; min-width: 0; color: #344b65; font-size: 13px; font-weight: 700; }
+.fields .wide { grid-column: 1 / -1; }
+.required { color: #a33e39; }
+.optional { color: #7b8ba0; font-size: 12px; font-weight: 400; }
+.fields input, .fields select, .fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  color: #1b2b4a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+.fields input::placeholder, .fields textarea::placeholder { color: #91a0b2; opacity: 1; }
+.fields input, .fields select { height: 40px; min-height: 40px; padding: 0 11px; border-radius: 7px; }
+.fields textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+.fields input:focus, .fields select:focus, .fields textarea:focus { border-color: #3e779f; box-shadow: 0 0 0 3px #dcebf7; }
+.fields input:disabled, .fields select:disabled, .fields textarea:disabled { background: #f5f7fa; }
+.statusField { grid-column: 1; }
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 22px 30px 0;
+  padding: 11px 13px;
+  border: 1px solid #dce8f2;
+  border-radius: 9px;
+  background: #f5f9fd;
+  color: #526983;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.hint svg { flex: none; margin-top: 1px; color: #2b628e; }
+.error { margin: 22px 30px 0; padding: 11px 13px; border-radius: 8px; background: #fff0ee; color: #a8261d; }
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 22px 30px 26px; }
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button:disabled { opacity: .55; cursor: not-allowed; }
+.cancel { border: 1px solid #bdcedf; background: #fff; color: #24547c; }
+.cancel:hover:not(:disabled) { background: #f2f6fa; }
+.save { border: 1px solid #1e5079; background: #1e5079; color: #fff; }
+.save:hover:not(:disabled) { background: #143e64; }
+.back:focus-visible, .actions button:focus-visible { outline: 3px solid #7cb0d8; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .form { border-radius: 8px; }
+  .heading { gap: 10px; }
+  .headingText h1 { font-size: 18px; }
+  .headingText p { font-size: 12px; }
+  .back { position: relative; width: 38px; height: 38px; border: 0; background: transparent; }
+  .back::before { content: ""; position: absolute; inset: 2px; border: 1px solid #cbdced; border-radius: 9px; background: #fff; }
+  .back svg { position: relative; width: 20px; height: 20px; }
+  .back:hover:not(:disabled) { border-color: transparent; background: transparent; }
+  .back:hover:not(:disabled)::before { border-color: #9ebbd3; background: #eef5fb; }
+  .formSection { grid-template-columns: 1fr; gap: 14px; padding: 18px; }
+  .sectionHeading h2 { font-size: 14px; }
+  .sectionHeading p { margin-top: 3px; font-size: 11px; }
+  .fields label { font-size: 12px; }
+  .optional { font-size: 11px; }
+  .fields input, .fields select, .fields textarea { padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+  .hint { font-size: 11px; }
+  .hint { margin: 16px 18px 0; }
+  .error { margin: 16px 18px 0; }
+  .actions { padding: 18px; }
+}
+
+@media (max-width: 520px) {
+  .page { margin: 18px auto 28px; }
+  .heading { gap: 6px; margin-bottom: 10px; }
+  .headingText h1 { font-size: 16px; }
+  .back { width: 34px; height: 34px; }
+  .back::before { inset: 1px; }
+  .back svg { width: 18px; height: 18px; }
+  .form { border-radius: 6px; }
+  .formSection { padding: 14px 12px; }
+  .sectionHeading { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+  .sectionHeading h2 { font-size: 13px; }
+  .sectionHeading h2 { flex: none; white-space: nowrap; }
+  .sectionHeading p { min-width: 0; margin: 0; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .fields label { gap: 5px; font-size: 11px; font-weight: 600; }
+  .optional { font-size: 10px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .statusField { grid-column: 1; }
+  .fields input, .fields select, .fields textarea { min-height: 44px; padding: 7px 9px; border-radius: 5px; font-size: 13px; }
+  .hint { margin: 14px 12px 0; }
+  .error { margin: 14px 12px 0; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 16px 12px max(16px, env(safe-area-inset-bottom)); }
+  .actions button { width: 100%; min-height: 48px; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .back { width: 40px; height: 40px; }
+  .back svg { width: 22px; height: 22px; }
+  .formSection { gap: 12px; padding-left: 22px; padding-right: 22px; }
+  .hint, .error { margin-left: 22px; margin-right: 22px; }
+  .actions { padding-left: 22px; padding-right: 22px; }
+  .fields input, .fields select { height: 38px; min-height: 38px; }
+}
+
+@media (max-width: 767px) {
+  .fields input, .fields select { height: 36px; min-height: 36px; padding: 0 8px; font-size: 12px; }
+  .fields textarea { min-height: 78px; font-size: 12px; }
+}
+
+@media (min-width: 761px) and (max-width: 767px) {
+  .back { width: 38px; height: 38px; }
+  .back svg { width: 20px; height: 20px; }
+}
+
+
+/* ESS_LOCATION_MOBILE_LAYOUT_V3 */
+@media (max-width: 520px) {
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .fields > label {
+    min-width: 0;
+    grid-column: auto;
+  }
+
+  .fields > label.wide {
+    grid-column: 1 / -1;
+  }
+
+  .fields > label.statusField {
+    grid-column: auto;
+  }
+
+  .fields input,
+  .fields select,
+  .fields textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+  }
+}
+
+
+/* Compact mobile action buttons */
+@media (max-width: 520px) {
+  .actions {
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .actions button {
+    min-height: 40px;
+    height: 40px;
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+    border-radius: 8px;
+  }
+
+  .actions button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+
+/* ESS_COMPACT_MOBILE_WARNING */
+@media (max-width: 520px) {
+  .hint {
+    margin: 8px 12px 4px;
+    padding: 8px 10px;
+    gap: 6px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 1.4;
+    align-items: flex-start;
+  }
+
+  .hint svg {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    margin-top: 0;
+  }
+}
+
+
+/* ESS_LOCATION_REUSABLE_TOGGLE */
+.statusToggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  grid-column: auto;
+}
+
+.statusTitle {
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Protect the switch from form-wide label/input styles */
+.fields .statusToggle label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.fields .statusToggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+@media (max-width: 520px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fields .wide {
+    grid-column: 1 / -1;
+  }
+
+  .fields .statusToggle {
+    grid-column: auto;
+    gap: 6px;
+  }
+
+  .statusTitle {
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+
+/* ESS_LOCATION_STATUS_VALUE */
+.statusRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 9px;
+}
+
+.statusValue {
+  color: #526983;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .statusRow {
+    gap: 6px;
+  }
+
+  .statusValue {
+    font-size: 11px;
+  }
+}
+
+
+/* Normal weight for Active / Inactive text */
+.statusValue {
+  font-weight: 400;
+}
+
+
+/* ESS_STATUS_TEXT_COLORS */
+.statusValue {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.statusActive {
+  color: #15803d;
+}
+
+.statusInactive {
+  color: #dc2626;
+}
+
+@media (max-width: 520px) {
+  .statusValue {
+    font-size: 10px;
+    font-weight: 400;
+  }
+}
+
+
+/* ESS_NEUTRAL_STATUS_COLORS */
+.statusValue {
+  color: #344b65;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.statusActive {
+  color: #344b65;
+}
+
+.statusInactive {
+  color: #94a3b8;
+}
+
+@media (max-width: 520px) {
+  .statusValue {
+    font-size: 10px;
+    font-weight: 400;
+  }
+}
+
+
+/* ESS_COMPACT_PAGE_HEADING */
+.headingText h1 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+.headingText p {
+  margin: 0;
+  line-height: 1.25;
+}
+
+@media (max-width: 520px) {
+  .headingText h1 {
+    line-height: 1.1;
+  }
+
+  .headingText p {
+    margin-top: 0;
+    line-height: 1.2;
+  }
+}
+
+
+/* ESS_COMPACT_SECTION_HEADINGS_START */
+@media (max-width: 520px) {
+  .formSection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 10px;
+  }
+
+  .sectionHeading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .sectionHeading h2 {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+
+  .sectionHeading p {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fields {
+    row-gap: 10px;
+    column-gap: 10px;
+  }
+
+  .fields label {
+    gap: 4px;
+  }
+}
+/* ESS_COMPACT_SECTION_HEADINGS_END */
+
+
+/* ESS_INLINE_STATUS_EDITOR */
+.statusEditor {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.fields .statusEditor input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.statusEditor button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  border-radius: 7px;
+}
+
+@media (max-width: 520px) {
+  .statusEditor {
+    gap: 4px;
+  }
+
+  .fields .statusEditor input {
+    height: 32px;
+    min-height: 32px;
+    font-size: 11px;
+    padding: 0 6px;
+  }
+
+  .statusEditor button {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+}
+
+
+/* ESS_STATUS_ICON_BUTTONS */
+.statusEditor button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #24547c;
+  cursor: pointer;
+}
+
+.statusEditor button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .statusEditor button {
+    width: 30px;
+    height: 32px;
+    min-width: 30px;
+    min-height: 32px;
+    padding: 0;
+  }
+
+  .statusEditor button svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+
+/* ESS_STATUS_VERTICAL_LAYOUT_START */
+
+/* Add a little space above both fields */
+.remarkStatusField,
+.statusToggle {
+  margin-top: 8px;
+}
+
+/* Keep two columns on larger screens */
+.remarkStatusField,
+.statusToggle {
+  min-width: 0;
+  grid-column: auto;
+}
+
+@media (max-width: 520px) {
+  /* Status note and toggle each occupy a full row */
+  .fields .remarkStatusField,
+  .fields .statusToggle {
+    grid-column: 1 / -1;
+  }
+
+  .remarkStatusField {
+    margin-top: 6px;
+  }
+
+  .statusToggle {
+    margin-top: 4px;
+  }
+
+  /* Preserve the compact toggle */
+  .statusRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* ESS_STATUS_VERTICAL_LAYOUT_END */
+
+
+/* ESS_BALANCED_STATUS_SPACING_START */
+
+/* Notes label to textarea */
+.fields > label.wide {
+  gap: 8px;
+}
+
+/* Notes textarea to Status Note */
+.fields .remarkStatusField {
+  margin-top: 10px;
+  gap: 10px;
+}
+
+/* Status Note input to Status toggle */
+.fields .statusToggle {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .fields {
+    row-gap: 10px;
+  }
+
+  .fields > label.wide {
+    gap: 8px;
+  }
+
+  .fields .remarkStatusField {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .fields .statusToggle {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    gap: 8px;
+  }
+}
+
+/* ESS_BALANCED_STATUS_SPACING_END */
+
+
+/* ESS_STATUS_SPACING_CORRECTION */
+@media (max-width: 520px) {
+  .fields .remarkStatusField,
+  .fields .statusToggle {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .fields .remarkStatusField {
+    gap: 6px;
+  }
+
+  .fields .statusToggle {
+    gap: 6px;
+  }
+
+  .fields:has(> .remarkStatusField) {
+    row-gap: 12px;
+  }
+}
+/* END_STATUS_SPACING_CORRECTION */
+
+
+/* ESS_UNIFIED_STATUS_LABELS_START */
+
+/* Make both field titles identical */
+.fields .remarkStatusLabel,
+.fields .statusTitle {
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Consistent distance from label to control */
+.fields .remarkStatusField,
+.fields .statusToggle {
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .fields .remarkStatusLabel,
+  .fields .statusTitle {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .fields .remarkStatusField,
+  .fields .statusToggle {
+    gap: 10px;
+  }
+}
+
+/* ESS_UNIFIED_STATUS_LABELS_END */
+
+
+/* ESS_SELECTOR_TOP_SPACING_START */
+
+/* Space below Status Note label */
+.fields .remarkStatusControls,
+.fields .statusEditor {
+  margin-top: 8px;
+}
+
+/* Small screens */
+@media (max-width: 520px) {
+  .fields .remarkStatusControls,
+  .fields .statusEditor {
+    margin-top: 8px;
+  }
+}
+
+/* ESS_SELECTOR_TOP_SPACING_END */
+
+
+/* ESS_CUSTOM_COLOR_SELECT_START */
+
+.remarkStatusField {
+  position: relative;
+  display: grid;
+  align-content: start;
+}
+
+.remarkStatusControls {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.fields .colorSelectTrigger {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  color: #1b2b4a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.colorSelectTrigger:focus-visible {
+  outline: 2px solid #3e779f;
+  outline-offset: 2px;
+}
+
+.colorSelectTrigger:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.colorSelectValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.colorSelectValue > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.colorSwatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 5px;
+}
+
+.colorChevron {
+  color: #526983;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.colorSelectMenu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid #cbd8e7;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(20, 44, 74, .14);
+}
+
+.fields .colorSelectOption {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #253d5c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fields .colorSelectOption:hover,
+.fields .colorSelectOption:focus-visible {
+  background: #f0f5fa;
+}
+
+.colorOptionText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.colorMenuDivider {
+  height: 1px;
+  margin: 5px 4px;
+  background: #e5ebf2;
+}
+
+.colorAddIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (max-width: 520px) {
+  .fields .colorSelectTrigger {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .fields .colorSelectOption {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .colorSwatch {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+    border-radius: 4px;
+  }
+}
+
+/* ESS_CUSTOM_COLOR_SELECT_END */
+
+
+/* ESS_ORIGINAL_DROPDOWN_APPEARANCE */
+.colorSwatch {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border-radius: 4px;
+}
+
+.fields .colorSelectTrigger {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #1b2b4a;
+  font-weight: 400;
+}
+
+.fields .colorSelectOption {
+  border-radius: 6px;
+  background: transparent;
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .colorSwatch {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+    border-radius: 4px;
+  }
+}
+
+
+/* ESS_COMPACT_COLOR_MENU_FINAL */
+
+.fields .colorSelectTrigger {
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.colorSelectMenu {
+  top: calc(100% + 3px);
+  max-height: 230px;
+  padding: 4px;
+  border-radius: 8px;
+  overflow-y: auto;
+  box-shadow: 0 5px 16px rgba(20, 44, 74, .12);
+}
+
+.fields .colorSelectOption {
+  min-height: 34px;
+  height: 34px;
+  padding: 5px 9px;
+  gap: 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.colorSwatch {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border-radius: 4px;
+}
+
+.colorMenuDivider {
+  margin: 3px 4px;
+}
+
+@media (max-width: 520px) {
+  .fields .colorSelectTrigger {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .fields .colorSelectOption {
+    height: 32px;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .colorSwatch {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+    border-radius: 4px;
+  }
+}
+
+
+/* ESS_BLUE_BACK_BUTTON */
+.back {
+  background: #1e5079;
+  color: #ffffff;
+  border: 1px solid #1e5079;
+}
+
+.back:hover:not(:disabled) {
+  background: #143e64;
+  border-color: #143e64;
+}
+
+@media (max-width: 760px) {
+  .back {
+    background: #1e5079;
+    color: #ffffff;
+  }
+
+  .back::before {
+    background: #1e5079;
+    border-color: #1e5079;
+  }
+
+  .back:hover:not(:disabled)::before {
+    background: #143e64;
+    border-color: #143e64;
+  }
+}
+
+
+/* ESS_DROPDOWN_OVERFLOW_FIX */
+
+/* Prevent the parent form from clipping the menu */
+.form {
+  overflow: visible;
+}
+
+/* Preserve section positioning */
+.formSection {
+  position: relative;
+  overflow: visible;
+}
+
+/* Keep the open dropdown above the following section */
+.formSection:has(.colorSelectMenu) {
+  z-index: 20;
+}
+
+.remarkStatusField,
+.remarkStatusControls {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* Original compact selector appearance */
+.fields .colorSelectTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.colorChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #526983;
+}
+
+/* Compact floating menu */
+.colorSelectMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 240px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #cbd8e7;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(20, 44, 74, .12);
+}
+
+/* Compact menu items */
+.fields .colorSelectOption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  height: 34px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.fields .colorSelectOption:hover,
+.fields .colorSelectOption:focus-visible {
+  background: #eef4fa;
+}
+
+/* One small rounded color rectangle */
+.colorSwatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+  .fields .colorSelectTrigger {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .fields .colorSelectOption {
+    min-height: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .colorSwatch {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+}
+
+/* ESS_WORKPLACE_MAP_BUTTON_START */
+.workplaceMapAction { grid-column: 1 / -1; display: flex; justify-content: flex-start; }
+.workplaceMapButton { border: 1px solid #1e5079; border-radius: 8px; background: #fff;
+  color: #1e5079; font: inherit; font-size: 13px; font-weight: 600;
+  padding: 8px 13px; min-height: 38px; cursor: pointer; }
+.workplaceMapButton:hover:not(:disabled) { background: #eef5fb; }
+.workplaceMapButton:focus-visible { outline: 2px solid #3e779f; outline-offset: 2px; }
+.workplaceMapButton:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 520px) {
+  .workplaceMapButton { font-size: 11px; min-height: 34px; padding: 6px 10px; }
+}
+/* ESS_WORKPLACE_MAP_BUTTON_END */
+
+
+/* ESS_MAP_BOTTOM_SPACING_FIX */
+
+.coordinatesSection .fields .mapWrapper > div { min-height: 440px; }
+
+@media (min-width: 521px) and (max-width: 1199px) {
+  .coordinatesSection .fields .mapWrapper > div { min-height: 380px; }
+}
+
+@media (max-width: 520px) {
+  .coordinatesSection .fields .mapWrapper > div { min-height: 320px; }
+}
+
+/* Remove unnecessary space around the inline map */
+.fields > .wide:has(iframe) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  align-self: start;
+}
+
+/* Reduce space after the map section */
+.formSection:has(iframe) {
+  padding-bottom: 12px;
+}
+
+/* Keep the map flush within its wrapper */
+.fields > .wide:has(iframe) > div {
+  margin-bottom: 0;
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+  .formSection:has(iframe) {
+    padding-bottom: 8px;
+  }
+}
+
+
+/* ESS_RADIUS_STATUS_SECTION_LAYOUT_START */
+.fields > .remarkStatusField {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .fields > .remarkStatusField {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+}
+/* ESS_RADIUS_STATUS_SECTION_LAYOUT_END */
+
+
+/* ESS_RADIUS_STATUS_INPUT_STYLE */
+
+/* Match the normal form input appearance */
+.fields .colorSelectTrigger {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #cbd8e7;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1b2b4a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Match form input focus styling */
+.fields .colorSelectTrigger:focus-visible {
+  border-color: #3e779f;
+  outline: none;
+  box-shadow: 0 0 0 3px #dcebf7;
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .fields .colorSelectTrigger {
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .fields .colorSelectTrigger {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 5px;
+    font-size: 12px;
+  }
+}
+
+
+
+/* ESS_RESPONSIVE_COORDINATES_START */
+
+/* Desktop: restore heading on the left */
+.coordinatesSection {
+  display: grid;
+  grid-template-columns: 178px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+/* Coordinate inputs on the right */
+.coordinatesSection .fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+  align-items: start;
+}
+
+/* Match the width of the coordinate inputs. */
+.coordinatesSection .fields .remarkStatusField {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+/* MapEditor always full width */
+.coordinatesSection .fields > .wide,
+.coordinatesSection .fields > div:has(iframe) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Medium: three input columns, heading still on left */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .coordinatesSection {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .coordinatesSection .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+}
+
+/* Mobile: heading above fields, two input columns */
+@media (max-width: 767px) {
+  .coordinatesSection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .coordinatesSection .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .coordinatesSection .fields .remarkStatusField {
+    grid-column: 1 / -1;
+  }
+}
+
+.coordinatesSection .fields .statusEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px 40px;
+  align-items: center;
+  gap: 7px;
+}
+
+.coordinatesSection .fields .statusEditor button {
+  width: 40px;
+  min-width: 40px;
+}
+
+.statusEntry {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  min-width: 0;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.statusEntry:focus-within {
+  border-color: #3e779f;
+  box-shadow: 0 0 0 3px #dcebf7;
+}
+
+.fields .statusEditor .statusColorPicker {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-right: 1px solid #cbd8e7;
+  border-radius: 0;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.statusColorPicker span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.fields .statusEditor .statusColorPicker input {
+  flex: none;
+  width: 27px;
+  min-width: 27px;
+  height: 27px;
+  min-height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.statusColorPicker input::-webkit-color-swatch-wrapper { padding: 0; }
+.statusColorPicker input::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.statusColorPicker input::-moz-color-swatch { border: 0; border-radius: 5px; }
+
+.fields .statusEditor .statusEntry > input {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .statusEntry { height: 38px; }
+  .coordinatesSection .fields .statusEditor { grid-template-columns: minmax(0, 1fr) 38px 38px; }
+  .coordinatesSection .fields .statusEditor button { width: 38px; min-width: 38px; }
+}
+
+@media (max-width: 767px) {
+  .coordinatesSection .fields .statusEditor {
+    grid-template-columns: minmax(0, 1fr) 36px 36px;
+    gap: 6px;
+  }
+  .coordinatesSection .fields .statusEditor button { width: 36px; min-width: 36px; }
+  .fields .statusEditor .statusColorPicker { padding-left: 4px; padding-right: 4px; }
+  .statusEntry { height: 36px; }
+}
+
+@media (max-width: 520px) {
+  .statusColorPicker span { font-size: 10px; }
+}
+
+/* ESS_RESPONSIVE_COORDINATES_END */
+
+
+
+/* ESS_RADIUS_STATUS_ALIGNMENT_FIX */
+
+/* Align radius status with the coordinate fields */
+.coordinatesSection .fields > label,
+.coordinatesSection .fields > .remarkStatusField {
+  align-self: start;
+  margin-top: 0;
+}
+
+/* Match label-to-input spacing */
+.coordinatesSection .fields .remarkStatusField {
+  gap: 7px;
+}
+
+/* Remove extra spacing above the dropdown */
+.coordinatesSection .fields .remarkStatusControls,
+.coordinatesSection .fields .statusEditor {
+  margin-top: 0;
+}
+
+/* Consistent labels */
+.coordinatesSection .fields .remarkStatusLabel,
+.coordinatesSection .fields > label > span:first-child {
+  line-height: 1.4;
+}
+
+/* Consistent input heights */
+.coordinatesSection .fields .colorSelectTrigger {
+  height: 40px;
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .coordinatesSection .fields .colorSelectTrigger {
+    height: 36px;
+    min-height: 36px;
+  }
+}
+
+
+/* ESS_EXACT_RADIUS_FIELD_ALIGNMENT_START */
+
+/* Match both field labels */
+.coordinatesSection .fields > label,
+.coordinatesSection .fields > .remarkStatusField {
+  align-self: start;
+  margin-top: 0;
+  margin-bottom: 0;
+  gap: 7px;
+}
+
+/* Use consistent label typography */
+.coordinatesSection .fields > label > span:first-child,
+.coordinatesSection .fields .remarkStatusLabel {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Remove accumulated margin from previous CSS patches */
+.coordinatesSection .fields .remarkStatusControls,
+.coordinatesSection .fields .statusEditor {
+  margin: 0 !important;
+  padding-top: 0;
+  align-self: stretch;
+}
+
+/* Same height and border as normal inputs */
+.coordinatesSection .fields .colorSelectTrigger {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Match custom-status input and icon buttons */
+.coordinatesSection .fields .statusEditor input,
+.coordinatesSection .fields .statusEditor button {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .coordinatesSection .fields .colorSelectTrigger,
+  .coordinatesSection .fields .statusEditor input,
+  .coordinatesSection .fields .statusEditor button {
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .coordinatesSection .fields > label,
+  .coordinatesSection .fields > .remarkStatusField {
+    gap: 5px;
+  }
+
+  .coordinatesSection .fields > label > span:first-child,
+  .coordinatesSection .fields .remarkStatusLabel {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  .coordinatesSection .fields .colorSelectTrigger,
+  .coordinatesSection .fields .statusEditor input,
+  .coordinatesSection .fields .statusEditor button {
+    height: 36px;
+    min-height: 36px;
+  }
+}
+
+.coordinatesSection .fields .statusEditor .statusColorPicker input {
+  width: 27px;
+  min-width: 27px;
+  height: 27px;
+  min-height: 27px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.coordinatesSection .fields .statusEditor .statusEntry > input {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.coordinatesSection .fields .colorSelectTrigger { padding: 0; gap: 0; }
+.coordinatesSection .fields .colorSelectValue {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  gap: 0;
+  min-width: 0;
+}
+.colorChoiceColor {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+  padding: 0 8px;
+  border-right: 1px solid #cbd8e7;
+}
+.colorChoiceColor .colorSwatch {
+  width: 27px;
+  height: 27px;
+  flex-basis: 27px;
+  border-radius: 5px;
+}
+.colorChoiceHex { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.colorChoiceName { min-width: 0; margin-left: 11px; }
+.coordinatesSection .fields .colorChevron { margin: 0 11px 0 6px; }
+.colorOptionColor {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  border-right: 1px solid #cbd8e7;
+}
+
+@media (max-width: 767px) {
+  .colorChoiceColor { padding: 0 4px; }
+  .colorChoiceHex { font-size: 10px; }
+  .colorChoiceName { margin-left: 8px; }
+  .coordinatesSection .fields .colorChevron { margin-right: 8px; }
+}
+
+/* ESS_EXACT_RADIUS_FIELD_ALIGNMENT_END */

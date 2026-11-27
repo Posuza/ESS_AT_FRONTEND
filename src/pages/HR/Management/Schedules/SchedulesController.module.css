@@ -1,0 +1,1317 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: 18px;
+  background: rgba(15, 23, 42, .65);
+  display: grid;
+  place-items: center;
+}
+.dialog {
+  width: min(720px, 100%);
+  max-height: min(92dvh, 940px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d6e2ef;
+  border-radius: 18px;
+  background: #fff;
+  color: #1b2c48;
+  box-shadow: 0 20px 64px rgba(7, 19, 37, .28);
+}
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: white;
+  border-bottom: 1px solid #e0e9f2;
+}
+.header h2 { margin: 0; font-size: 19px; line-height: 1.4; }
+.header button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: #edf3f8;
+  color: #203d58;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.header button:disabled { opacity: .4; cursor: not-allowed; }
+.body { padding: 18px 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.body :global(.hint) { font-size: 13px; }
+.headingButtons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.secondary {
+  border: 1px solid #b9cfe0;
+  border-radius: 9px;
+  min-height: 42px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: #1c5278;
+  background: #fff;
+  cursor: pointer;
+}
+.secondary:hover { background: #f3f8fc; }
+.statusList { display: grid; gap: 12px; }
+.statusList > div { padding: 10px 12px; border: 1px solid #e1e9f1; border-radius: 9px; }
+.statusForm { display: grid; gap: 16px; }
+.statusSummary { display: grid; gap: 7px; padding: 16px; border: 1px solid #dce7f1; border-radius: 11px; background: #f7fafd; }
+.statusSummary strong { color: #1b2c48; font-size: 16px; }
+.statusSummary span { color: #526780; line-height: 1.5; }
+.statusForm label { display: grid; gap: 8px; color: #233950; font-weight: 700; }
+.statusForm label small { color: #66788b; font-weight: 500; }
+.statusForm textarea { box-sizing: border-box; display: block; width: 100%; min-height: 96px; padding: 11px 12px; border: 1px solid #c7d7e6; border-radius: 9px; font: inherit; line-height: 1.5; resize: vertical; }
+.statusForm textarea:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+.formHelp { margin: -9px 0 0; color: #617187; font-size: 12px; }
+.formActions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+@media (max-width: 650px) {
+  .backdrop { padding: 10px; }
+  .dialog { max-height: 96dvh; border-radius: 14px; }
+  .header { padding: 12px 14px; }
+  .header h2 { font-size: 17px; }
+  .body { padding: 14px; }
+  .headingButtons { width: 100%; }
+}
+
+.rowActions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.rowActions button {border:1px solid #cbdceb;border-radius:7px;background:#fff;color:#14547f;padding:5px 10px;font:inherit;cursor:pointer;white-space:nowrap;}
+.rowActions button:disabled {opacity:.45;cursor:not-allowed;}
+.detailGrid {display:grid;gap:10px;}
+.detailGrid > div:not(.detailActions) {display:grid;grid-template-columns:minmax(120px,35%) 1fr;gap:12px;padding:9px 0;border-bottom:1px solid #e4edf6;overflow-wrap:anywhere;}
+.detailGrid strong {color:#53657c;}
+.detailActions {display:flex;justify-content:flex-end;margin-top:10px;}
+/* Distinguish data-entry forms from permission-controlled status changes. */
+.dialogHeading{min-width:0}.dialogHeading h2{margin:3px 0 0}.dialogKind{font-size:12px;font-weight:750;color:#56718e}
+.statusDialog{border-top:4px solid #ae793a}.statusDialog .dialogKind{color:#925d1e}
+.editDialog{border-top:4px solid #23628e}
+
+/* Per-row keyboard/touch action disclosure. No bulk edits. */
+.actionMenu {position:relative;display:inline-block;min-width:46px;}
+.actionMenu > summary {list-style:none;display:grid;place-items:center;min-width:38px;min-height:36px;padding:2px 10px;border:1px solid #b9cfe0;border-radius:9px;color:#174d76;background:white;font-size:24px;cursor:pointer;user-select:none;}
+.actionMenu > summary::-webkit-details-marker {display:none;}
+.actionMenu[open] > summary,.actionMenu > summary:focus-visible {outline:2px solid #3781b6;outline-offset:2px;background:#edf5fb;}
+.actionMenu > .rowActions {position:absolute;z-index:40;right:0;top:calc(100% + 5px);min-width:172px;display:grid;gap:3px;padding:7px;border:1px solid #cbdceb;border-radius:10px;background:#fff;box-shadow:0 12px 28px rgba(12,32,56,.18);}
+.actionMenu > .rowActions button {width:100%;text-align:left;min-height:35px;}
+.actionMenu > .rowActions button:disabled {opacity:.55;background:#f2f5f8;}
+
+/* Compact Lucide row action trigger: clean icon, no heavy outline or oversized column. */
+.actionMenu { min-width: 0; width: 32px; vertical-align: middle; }
+.actionMenu > summary {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 34px; min-width: 32px; min-height: 34px;
+  padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: #315d7d;
+  font-size: inherit; line-height: 1;
+}
+.actionMenu > summary:hover { background: #eaf1f7; color: #09466c; }
+.actionMenu[open] > summary { background: #eaf1f7; outline: 0; }
+.actionMenu > summary:focus-visible { outline: 2px solid #3781b6; outline-offset: 2px; }
+/* Only tables with these row-action controls are affected. */
+:global(table:has(details[class*="actionMenu"]) th:last-child),
+:global(table:has(details[class*="actionMenu"]) td:last-child) {
+  width: 58px; min-width: 58px; max-width: 58px;
+  padding-left: 6px; padding-right: 6px; text-align: center;
+}
+
+/* Two-line audit cells are legible without separate person/time columns. */
+.auditMetaCell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 112px; line-height: 1.3; white-space: nowrap; }
+.auditMetaCell strong { font-weight: 600; font-size: 12px; color: #203b56; }
+.auditMetaCell small { font-weight: 400; font-size: 11px; color: #667a91; font-variant-numeric: tabular-nums; }
+
+
+@media (max-width: 700px) { .desktopTable { display: none !important; } }
+
+/* Match the Job Readiness filter grid and full-width search row. */
+.tableFilters, .tableFilters.withDates { box-sizing: border-box; display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; gap: 10px 12px; margin: 14px 0 12px; }
+.tableFilters.withDates { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); }
+.tableFilters label { display: grid; gap: 5px; min-width: 0; color: #475569; font-size: 12px; font-weight: 700; }
+.tableFilters input, .tableFilters select { box-sizing: border-box; width: 100%; min-width: 0; height: 40px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #17243b; padding: 0 11px; font: inherit; font-size: 13px; font-weight: 500; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.searchGroup { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: end; gap: 10px; min-width: 0; }
+.searchBox { display: flex; min-width: 0; width: 100%; height: 40px; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; }
+.searchBox input { flex: 1; height: 100%; min-height: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; }
+.searchBox:focus-within { outline: 2px solid #4e8cb5; outline-offset: 2px; }
+.searchIcon { display: grid; place-items: center; flex: none; width: 42px; height: 100%; background: #1d4a82; color: #fff; }
+.createAction { display: flex; align-items: end; }
+.createButton { display: grid; place-items: center; width: 42px; height: 40px; padding: 0; border: 0; border-radius: 7px; background: #1d4a82; color: #fff; font: inherit; font-size: 25px; cursor: pointer; }
+.createButton:hover { background: #163c68; }
+.createButton:focus-visible { outline: 2px solid #4e8cb5; outline-offset: 2px; }
+.createButton:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 900px) {
+  .tableFilters, .tableFilters.withDates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .searchGroup { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .tableFilters, .tableFilters.withDates { gap: 8px; }
+  .tableFilters input, .tableFilters select, .searchBox, .createButton { height: 36px; }
+  .tableFilters label { font-size: 11px; }
+  .searchIcon { width: 38px; }
+  .searchGroup { grid-template-columns: minmax(0, 1fr) 38px; gap: 8px; }
+  .createButton { width: 38px; }
+}
+
+
+/* SCHEDULE_CREATED_DATE_FILTERS_START */
+
+.tableFilters.withDates.createdDateFilters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px 12px;
+  margin: 8px 0 12px;
+}
+
+.createdDateFilters .searchGroup {
+  grid-column: 1 / -1;
+}
+
+.createdDateField {
+  width: 100%;
+  min-width: 0;
+}
+
+.createdDateField > div {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.createdDateField > div > div > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* MD: three equal columns */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .tableFilters.withDates.createdDateFilters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .createdDateFilters input,
+  .createdDateFilters select,
+  .createdDateFilters .searchBox,
+  .createdDateFilters .createButton,
+  .createdDateField > div > div > button {
+    height: 38px;
+    min-height: 38px;
+  }
+}
+
+/* SM: two equal columns */
+
+@media (max-width: 767px) {
+  .tableFilters.withDates.createdDateFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .createdDateField > div {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .createdDateField > div > div > button {
+    height: 36px;
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  .createdDateFilters .searchGroup {
+    grid-column: 1 / -1;
+  }
+}
+
+/* SCHEDULE_CREATED_DATE_FILTERS_END */
+
+
+/* ESS_INLINE_EDITOR_ROUTING */
+
+.inlineSchedulePage {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.inlineScheduleHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.inlineScheduleHeader h2 {
+  margin: 0;
+  color: #1b2b4a;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.inlineScheduleHeader p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.inlineScheduleBack {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #1e5079;
+  color: white;
+  cursor: pointer;
+}
+
+.inlineScheduleBack:focus-visible {
+  outline: 3px solid #7cb0d8;
+  outline-offset: 2px;
+}
+
+.inlineScheduleBack:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.inlineScheduleBody {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  background: white;
+  border-radius: 8px;
+}
+
+.inlineScheduleError {
+  padding: 10px;
+  border-radius: 5px;
+  background: #fff0ee;
+  color: #a8261d;
+  font-size: 13px;
+}
+
+@media (max-width: 1199px) {
+  .inlineScheduleBody {
+    padding: 14px;
+  }
+
+  .inlineScheduleBack {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .inlineScheduleBody {
+    padding: 10px;
+    border-radius: 6px;
+  }
+
+  .inlineScheduleHeader {
+    gap: 7px;
+  }
+
+  .inlineScheduleHeader h2 {
+    font-size: 16px;
+  }
+
+  .inlineScheduleHeader p {
+    font-size: 11px;
+  }
+
+  .inlineScheduleBack {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+
+/* ESS_SINGLE_EDITOR_DESIGN_V2 */
+
+.inlineSchedulePage {
+  --editor-field-height: 40px;
+  --editor-field-font: 13px;
+  --editor-padding: 16px;
+  --editor-gap: 12px;
+
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+  margin: 12px auto 32px;
+  box-sizing: border-box;
+  color: #1b2b4a;
+}
+
+/* Header — same visual language as SingleShift */
+
+.inlineScheduleHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 0 10px;
+}
+
+.inlineScheduleHeader h2 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.inlineScheduleHeader p {
+  color: #63758c;
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+
+.inlineScheduleBack {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  background: #1e5079;
+  border-radius: 8px;
+}
+
+/* White form container */
+
+.inlineScheduleBody {
+  width: 100%;
+  min-width: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid #d5e1ed;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.singleFormSection {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.singleFormHeading {
+  margin: 0;
+  padding: 12px var(--editor-padding);
+  background: #f5f8fb;
+  border-bottom: 1px solid #d5e1ed;
+  color: #253d5c;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.singleFormFields {
+  padding: var(--editor-padding);
+  min-width: 0;
+}
+
+/* Existing field grids */
+
+.inlineSchedulePage :global([class*="filters"]) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--editor-gap) 16px;
+  margin: 0 0 16px;
+}
+
+.inlineSchedulePage label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #344b65;
+  font-size: var(--editor-field-font);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Standard input, select and textarea */
+
+.inlineSchedulePage input:not([type="checkbox"]):not([type="radio"]),
+.inlineSchedulePage select,
+.inlineSchedulePage textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: var(--editor-field-height);
+  padding: 0 11px;
+  background: #ffffff;
+  color: #1b2b4a;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: var(--editor-field-font);
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.inlineSchedulePage textarea {
+  height: auto;
+  min-height: 80px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+.inlineSchedulePage input:focus,
+.inlineSchedulePage select:focus,
+.inlineSchedulePage textarea:focus {
+  outline: none;
+  border-color: #3e779f;
+  box-shadow: 0 0 0 3px #dcebf7;
+}
+
+.inlineSchedulePage input:disabled,
+.inlineSchedulePage select:disabled,
+.inlineSchedulePage textarea:disabled {
+  background: #f4f7fa;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* Weekly schedule rows */
+
+.inlineSchedulePage :global([class*="days"]) {
+  display: grid;
+  gap: 8px;
+}
+
+.inlineSchedulePage :global([class*="dayRow"]) {
+  display: grid;
+  grid-template-columns:
+    minmax(80px,.7fr)
+    repeat(3,minmax(0,1fr));
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: #f8fafc;
+  border: 1px solid #e0e8f0;
+  border-radius: 6px;
+}
+
+.inlineSchedulePage :global([class*="dayRow"]) strong {
+  font-size: 13px;
+  color: #344b65;
+}
+
+/* Save and Cancel footer */
+
+.singleFormActions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  padding: 16px var(--editor-padding);
+  border-top: 1px solid #dbe5ef;
+  background: white;
+}
+
+.singleSaveButton,
+.singleCancelButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.singleSaveButton {
+  background: #1e5079;
+  color: #ffffff;
+  border: 1px solid #1e5079;
+}
+
+.singleSaveButton:not(:disabled):hover {
+  background: #143e64;
+}
+
+.singleCancelButton {
+  background: #ffffff;
+  color: #344b65;
+  border: 1px solid #cbd5e1;
+}
+
+.singleCancelButton:not(:disabled):hover {
+  background: #f4f7fa;
+}
+
+.singleSaveButton:disabled,
+.singleCancelButton:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.inlineScheduleError {
+  margin: 12px var(--editor-padding);
+}
+
+/* MD */
+
+@media (min-width:768px) and (max-width:1199px) {
+  .inlineSchedulePage {
+    --editor-padding: 14px;
+    --editor-field-height: 38px;
+    --editor-gap: 10px;
+    margin-top: 8px;
+  }
+
+  .inlineScheduleHeader h2 {
+    font-size: 17px;
+  }
+
+  .inlineScheduleBack {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+
+/* SM */
+
+@media (max-width:767px) {
+  .inlineSchedulePage {
+    --editor-padding: 10px;
+    --editor-field-height: 36px;
+    --editor-field-font: 12px;
+    --editor-gap: 8px;
+
+    gap: 8px;
+    margin: 4px auto 20px;
+  }
+
+  .inlineScheduleHeader {
+    gap: 8px;
+    padding: 2px 0 6px;
+  }
+
+  .inlineScheduleHeader h2 {
+    font-size: 16px;
+  }
+
+  .inlineScheduleHeader p {
+    font-size: 11px;
+  }
+
+  .inlineScheduleBack {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 6px;
+  }
+
+  .inlineScheduleBody {
+    border-radius: 6px;
+  }
+
+  .singleFormHeading {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .inlineSchedulePage :global([class*="filters"]) {
+    gap: 10px 8px;
+  }
+
+  .inlineSchedulePage :global([class*="dayRow"]) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .inlineSchedulePage :global([class*="dayRow"]) strong {
+    font-size: 12px;
+  }
+
+  .singleFormActions {
+    gap: 8px;
+    padding: 12px 10px;
+  }
+
+  .singleSaveButton,
+  .singleCancelButton {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
+
+
+/* ESS_SINGLE_EDITOR_DESIGN_V3 */
+
+/* Keep the editor full width like SingleShift. */
+
+.inlineSchedulePage {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* General information grid */
+
+.singleFormFields :global([class*="filters"]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.singleFormFields label {
+  gap: 5px;
+  min-width: 0;
+}
+
+.singleFormFields label > span {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Separate weekly schedule section */
+
+.singleFormFields :global([class*="days"]) {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #d5e1ed;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.singleFormFields :global([class*="days"])::before {
+  content: "รูปแบบวันและกะงาน";
+  display: block;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #253d5c;
+  background: #f4f7fb;
+  border-bottom: 1px solid #d5e1ed;
+}
+
+/* One consistent group for each weekday */
+
+.singleFormFields :global([class*="dayRow"]) {
+  display: grid;
+  grid-template-columns:
+    minmax(65px, .5fr)
+    repeat(3, minmax(0, 1fr));
+
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid #e0e8f0;
+  border-radius: 0;
+}
+
+.singleFormFields :global([class*="dayRow"]):last-child {
+  border-bottom: 0;
+}
+
+.singleFormFields :global([class*="dayRow"]) strong {
+  font-weight: 700;
+  color: #253d5c;
+}
+
+/* Save and Cancel — stacked like SingleShift */
+
+.singleFormActions {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+.singleSaveButton,
+.singleCancelButton {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  max-width: 390px;
+  min-height: 46px;
+  margin: 0 !important;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* MD */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .singleFormFields :global([class*="dayRow"]) {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .singleSaveButton,
+  .singleCancelButton {
+    min-height: 44px;
+  }
+}
+
+/* SM */
+
+@media (max-width: 767px) {
+  .singleFormFields :global([class*="filters"]) {
+    gap: 10px 8px;
+  }
+
+  .singleFormFields label > span {
+    font-size: 12px;
+  }
+
+  .singleFormFields :global([class*="days"])::before {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .singleFormFields :global([class*="dayRow"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .singleFormFields :global([class*="dayRow"]) strong {
+    font-size: 12px;
+  }
+
+  .singleFormActions {
+    padding: 14px 10px;
+    gap: 8px;
+  }
+
+  .singleSaveButton,
+  .singleCancelButton {
+    min-height: 42px;
+    font-size: 13px;
+  }
+}
+
+
+
+/* ESS_SINGLE_SHIFT_ACTION_ALIGNMENT */
+
+/* Match SingleShift action footer */
+
+.inlineSchedulePage .singleFormActions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+
+  gap: 10px !important;
+  padding: 15px 18px !important;
+  margin: 0 !important;
+
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 0 !important;
+  background: #ffffff;
+}
+
+/* Compact action buttons */
+
+.inlineSchedulePage .singleSaveButton,
+.inlineSchedulePage .singleCancelButton {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 100px !important;
+  max-width: none !important;
+
+  height: 40px !important;
+  min-height: 40px !important;
+
+  padding: 0 18px !important;
+  margin: 0 !important;
+
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+.inlineSchedulePage .singleSaveButton {
+  background: #1e5079 !important;
+  border: 1px solid #1e5079 !important;
+  color: #ffffff !important;
+}
+
+.inlineSchedulePage .singleCancelButton {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #344054 !important;
+}
+
+.inlineSchedulePage .singleSaveButton:disabled,
+.inlineSchedulePage .singleCancelButton:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Mobile — equal-width horizontal buttons */
+
+@media (max-width: 520px) {
+  .inlineSchedulePage .singleFormActions {
+    display: grid !important;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+
+    gap: 8px !important;
+    padding: 12px 10px !important;
+  }
+
+  .inlineSchedulePage .singleSaveButton,
+  .inlineSchedulePage .singleCancelButton {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+}
+
+
+
+/* ESS_SINGLE_SHIFT_SECTION_STYLE_V5 */
+
+.inlineSchedulePage {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0 0 24px !important;
+  gap: 18px;
+}
+
+.inlineSchedulePage .inlineScheduleHeader {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.inlineSchedulePage .inlineScheduleBody {
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #ffffff;
+  border: 1px solid #dbe5ef;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* White sections with thin separators */
+
+.inlineSchedulePage .singleFormSection {
+  display: block !important;
+  padding: 22px 24px !important;
+  margin: 0 !important;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e0e8f0 !important;
+  border-radius: 0 !important;
+}
+
+/* Clean section titles */
+
+.inlineSchedulePage .singleFormSection .singleFormHeading {
+  display: block !important;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #253d5c;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* LG: four-column grid, like SingleShift */
+
+.inlineSchedulePage .singleFormFields {
+  display: grid !important;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr)) !important;
+
+  align-items: start;
+  gap: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* Prevent old popup grid from forcing full-width labels */
+
+.inlineSchedulePage .singleFormFields
+  :global([class*="filters"]) {
+  display: contents !important;
+}
+
+.inlineSchedulePage .singleFormFields > label {
+  display: grid !important;
+  grid-column: auto !important;
+  align-content: start;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
+}
+
+.inlineSchedulePage .singleFormFields label > span {
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Standard fields */
+
+.inlineSchedulePage .singleFormFields
+  input:not([type="checkbox"]):not([type="radio"]),
+.inlineSchedulePage .singleFormFields select {
+  height: 40px !important;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* Wide content and notes */
+
+.inlineSchedulePage .singleFormFields > p,
+.inlineSchedulePage .singleFormFields > div {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.inlineSchedulePage .singleFormFields
+  > label:has(textarea) {
+  grid-column: 1 / -1 !important;
+}
+
+.inlineSchedulePage
+  .singleFormFields[data-field-group="หมายเหตุและเหตุผล"],
+.inlineSchedulePage
+  .singleFormFields[data-field-group="ข้อมูลเพิ่มเติม"],
+.inlineSchedulePage
+  .singleFormFields[data-field-group="รูปแบบวันและกะงาน"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Compact informational text */
+
+.inlineSchedulePage .singleFormFields > p {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+/* Footer: Cancel first, Save last */
+
+.inlineSchedulePage .singleFormActions {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 14px 24px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: #ffffff;
+}
+
+.inlineSchedulePage .singleCancelButton {
+  order: 0;
+}
+
+.inlineSchedulePage .singleSaveButton {
+  order: 1;
+}
+
+.inlineSchedulePage .singleSaveButton,
+.inlineSchedulePage .singleCancelButton {
+  width: auto !important;
+  min-width: 94px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+}
+
+/* MD: two-column grid */
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .inlineSchedulePage .singleFormSection {
+    padding: 18px !important;
+  }
+
+  .inlineSchedulePage .singleFormFields {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .inlineSchedulePage .singleFormActions {
+    padding: 14px 18px !important;
+  }
+}
+
+/* SM: compact two-column grid */
+
+@media (max-width: 767px) {
+  .inlineSchedulePage {
+    gap: 10px;
+  }
+
+  .inlineSchedulePage .singleFormSection {
+    padding: 12px !important;
+  }
+
+  .inlineSchedulePage .singleFormSection .singleFormHeading {
+    font-size: 14px;
+    margin-bottom: 12px !important;
+  }
+
+  .inlineSchedulePage .singleFormFields {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .inlineSchedulePage .singleFormFields label > span {
+    font-size: 12px;
+  }
+
+  .inlineSchedulePage .singleFormFields
+    input:not([type="checkbox"]):not([type="radio"]),
+  .inlineSchedulePage .singleFormFields select {
+    height: 36px !important;
+    font-size: 12px;
+  }
+
+  .inlineSchedulePage .singleFormActions {
+    padding: 12px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .inlineSchedulePage .singleFormActions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important;
+  }
+
+  .inlineSchedulePage .singleSaveButton,
+  .inlineSchedulePage .singleCancelButton {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .inlineSchedulePage .singleFormFields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
+
+/* ESS_ACTUAL_SINGLE_PAGE_STYLE */
+
+:global([data-ess-single-editor="true"]) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+:global([data-ess-single-editor="true"]) label {
+  min-width: 0;
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:global([data-ess-single-editor="true"])
+input:not([type="checkbox"]):not([type="radio"]),
+:global([data-ess-single-editor="true"]) select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+:global([data-ess-single-editor="true"]) textarea {
+  width: 100%;
+  min-height: 80px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+/* Match SingleShift's white section headings */
+
+:global([data-ess-single-editor="true"])
+:global([class*="statusSectionHeading"]) {
+  background: #ffffff !important;
+  border: 0 !important;
+  padding: 22px 24px 8px !important;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+:global([data-ess-single-editor="true"])
+:global([class*="statusEditorBody"]) {
+  padding: 12px 24px 24px !important;
+}
+
+@media (max-width: 1199px) {
+  :global([data-ess-single-editor="true"])
+  :global([class*="statusSectionHeading"]) {
+    padding: 18px 18px 8px !important;
+  }
+
+  :global([data-ess-single-editor="true"])
+  :global([class*="statusEditorBody"]) {
+    padding: 10px 18px 18px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :global([data-ess-single-editor="true"]) label {
+    font-size: 12px;
+  }
+
+  :global([data-ess-single-editor="true"])
+  input:not([type="checkbox"]):not([type="radio"]),
+  :global([data-ess-single-editor="true"]) select {
+    height: 36px;
+    font-size: 12px;
+  }
+
+  :global([data-ess-single-editor="true"])
+  :global([class*="statusSectionHeading"]) {
+    padding: 12px 12px 6px !important;
+    font-size: 14px;
+  }
+
+  :global([data-ess-single-editor="true"])
+  :global([class*="statusEditorBody"]) {
+    padding: 8px 12px 12px !important;
+  }
+}
+
+
+
+/* Keep search and Add controls aligned; SVGs do not depend on font baselines. */
+.tableFilters .searchGroup {
+  --schedule-action-size: 40px;
+  grid-template-columns: minmax(0, 1fr) var(--schedule-action-size);
+  align-items: end;
+}
+.tableFilters .searchGroup .searchField {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tableFilters .searchGroup .searchBox,
+.tableFilters .searchGroup .createButton {
+  box-sizing: border-box;
+  height: var(--schedule-action-size);
+  min-height: var(--schedule-action-size);
+}
+.tableFilters .searchGroup .searchBox {
+  align-items: center;
+}
+.tableFilters .searchGroup .searchBox input {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+.tableFilters .searchGroup .createAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.tableFilters .searchGroup .createButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--schedule-action-size);
+  min-width: var(--schedule-action-size);
+  padding: 0;
+  line-height: 1;
+}
+.tableFilters .searchGroup .searchIcon {
+  width: var(--schedule-action-size);
+}
+.tableFilters .searchGroup .createButton svg,
+.tableFilters .searchGroup .searchIcon svg {
+  display: block;
+  flex: none;
+  margin: 0;
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .tableFilters .searchGroup { --schedule-action-size: 38px; }
+}
+@media (max-width: 767px) {
+  .tableFilters .searchGroup { --schedule-action-size: 36px; }
+}

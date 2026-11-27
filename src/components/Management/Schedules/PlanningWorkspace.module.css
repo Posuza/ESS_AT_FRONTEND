@@ -1,0 +1,70 @@
+/* Shared planning list and controls. */
+.root{container-type:inline-size;min-width:0;color:#1b2b4a;font-size:13px}.root:not([data-planning-list]) button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 10px;border:1px solid #c8d7e7;border-radius:7px;background:white;color:#1e5079;cursor:pointer}.root:not([data-planning-list]) button:disabled{opacity:.55;cursor:not-allowed}.root:not([data-planning-list]) button.primary{background:#1e5079;color:white;border-color:#1e5079}.root:not([data-planning-list]) input:not([type=checkbox]),.root:not([data-planning-list]) select{box-sizing:border-box;min-width:0;width:100%;border:1px solid #c8d7e7;border-radius:7px;padding:9px;background:white;color:#1b2b4a;font:inherit;min-height:39px}.root:not([data-planning-list]) label{display:grid;gap:6px;color:#344b65;font-weight:600;min-width:0}.toolbar,.head,.nav,.bulk,.actions,.shiftSelect{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar input{flex:1 1 180px}.head,.nav{justify-content:space-between}.tableWrap{overflow:auto;background:white;border:1px solid #dbe4ee;border-radius:8px}.tableWrap table{border-collapse:collapse;width:100%;white-space:nowrap}.tableWrap th,.tableWrap td{text-align:left;padding:12px;border-bottom:1px solid #e0e8f1}.tableWrap th{background:#245579;color:#fff}.badge{background:#eaf1f8;color:#1e5079;border-radius:20px;padding:4px 8px}.empty{padding:14px;color:#64748b}.editor{display:grid;gap:0;border:1px solid #dbe4ee;border-radius:9px;background:white;overflow:hidden}.section{padding:16px;border-bottom:1px solid #dbe4ee;display:grid;gap:14px;min-width:0}.section h3{margin:0;color:#253d5c;font-size:15px}.section p{margin:0;color:#64748b}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calendar>span{text-align:center;color:#64748b;font-weight:600}.calendar>button{min-width:0;min-height:58px;padding:5px 1px;display:flex;flex-direction:column;gap:2px;overflow:hidden}.calendar small{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar [data-kind=WORK]{background:#e3edf6}.calendar [data-kind=OFF]{background:#eff2f6;color:#64748b}.calendar [data-kind=HOLIDAY]{background:#fcebd6;color:#85551f}.calendar [data-kind=UNKNOWN]{border-style:dashed}.calendar [aria-pressed=true]{border:2px solid #1e5079}.day{display:grid;gap:12px;border:1px solid #d5e1ed;border-radius:7px;padding:12px}.bulk label{flex:1 1 170px}.shiftSelect{flex-wrap:nowrap}.shiftSelect select{flex:1}.actions{justify-content:flex-end;padding:14px}.root .check{display:flex;align-items:center;gap:8px}.error{color:#9b2727;background:#fcecec;padding:10px;border-radius:6px}.modal{position:fixed;inset:0;z-index:2000;background:#17283c99;display:grid;place-items:center;padding:12px}.modalBody{background:#fff;max-height:94vh;overflow:auto;width:min(100%,900px);border-radius:12px;padding:12px}.modalBody fieldset{border:0;min-width:0;margin:0;padding:0}@container(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@container(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@container(max-width:400px){.section{padding:10px}.grid{gap:8px}.calendar>button{min-height:48px}.calendar small{font-size:9px}}
+
+/* Compact management lists: reuse ESS menu, status and pagination components. */
+.list{display:grid;gap:8px;min-width:0}
+.listControls{--control-height:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;min-width:0}
+.listControls>.statusFilter,.listControls>.listStatus,.listControls>.listToolbar{min-width:0;grid-column:1/-1}
+.statusFilter{display:grid;gap:4px;min-width:0}.statusFilter>span{font-size:12px;font-weight:600;color:#344b65}
+@container(max-width:1000px){.listControls{--control-height:38px}}
+@container(max-width:700px){.listControls{--control-height:36px}}
+@container(min-width:700px){.listControls{grid-template-columns:max-content repeat(2,minmax(0,1fr));gap:10px}.listControls>.statusFilter,.listControls>.listStatus{grid-column:span 1}.listControls>.listToolbar{grid-column:span 2}}
+@container(min-width:1050px){.listControls{grid-template-columns:max-content repeat(3,minmax(0,1fr))}.listControls>.listToolbar{grid-column:span 3}}
+@container(max-width:1049px){.listControls .rosterFilters button{padding-inline:7px}}
+.listToolbar{display:grid;gap:4px;min-width:0}
+.listToolbar>label{font-size:12px;font-weight:600;color:#344b65}
+.searchRow,.searchGroup{display:flex;align-items:center;min-width:0}
+.searchRow{gap:8px;--control-height:40px}
+.searchGroup{flex:1;border:1px solid #c8d7e7;border-radius:6px;overflow:hidden;background:#fff;height:var(--control-height);box-sizing:border-box}
+.searchGroup input{min-width:0;flex:1;width:100%;height:100%;border:0;background:white;color:#1b2b4a;font:inherit;padding:0 10px;box-sizing:border-box}
+.searchGroup:focus-within{outline:2px solid #5794bf;outline-offset:1px}
+.searchButton,.addButton{display:grid;place-items:center;flex:none;background:#1e477a;color:white;border:0;cursor:pointer;padding:0;margin:0}
+.searchButton{width:var(--control-height);height:100%}
+.addButton{width:var(--control-height);height:var(--control-height);border-radius:6px}
+.searchButton:hover,.addButton:hover{background:#153c69}
+.searchButton:focus-visible,.addButton:focus-visible{outline:2px solid #5794bf;outline-offset:2px}
+.listTableWrap{width:100%;min-width:0;overflow-x:auto;background:white}
+.listTable{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.listTable th{background:#245579;color:#fff;font-weight:700;white-space:nowrap;padding:10px 12px}
+.listTable td{padding:9px 12px;border-bottom:1px solid #dce5ef;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere}
+.listTable tbody tr:hover{background:#eff5fb}
+.listTable th:first-child,.listTable td:first-child,.listTable th:last-child,.listTable td:last-child{width:1%;white-space:nowrap}
+.listTable td:last-child{text-align:center}
+.code{min-width:70px;max-width:210px}.name{min-width:100px;max-width:300px}
+.cellStack{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.cellStack small,.secondary,.mobileFields small{color:#64748b;font-size:11px}
+.dateRange{font-variant-numeric:tabular-nums;white-space:normal;min-width:0}
+.mobileList{display:none}
+.mobileCard{border:1px solid #d5e1ed;border-radius:8px;padding:10px;background:white;min-width:0;display:grid;gap:8px}
+.mobileHead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
+.mobileFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #e1e8f0;padding-top:8px}
+.mobileFields>div{display:grid;gap:3px;min-width:0;align-content:start;overflow-wrap:anywhere}
+.list .empty{margin:0;padding:12px;text-align:center}
+@container(max-width:1000px){.searchRow{--control-height:38px}.listTable th,.listTable td{padding:8px;font-size:12px}}
+@container(max-width:700px){.searchRow{--control-height:36px}.listTableWrap{display:none}.mobileList{display:grid;gap:8px}.mobileFields{font-size:12px}.mobileHead{font-size:12px}}
+@container(max-width:390px){.mobileFields{grid-template-columns:1fr}}
+/* Operational form uses a compact 2/3/4 grid and retains all necessary fields. */
+.editor .section{padding:12px 16px;gap:10px}
+.editor .grid{gap:10px 12px}
+.root .editor input:not([type=checkbox]),.root .editor select{min-height:36px;padding:7px 9px}
+.root .editor label{gap:4px;font-size:12px}
+.root .editor button{min-height:34px;padding:6px 9px}
+.editor .day{padding:10px;gap:10px}
+.editor .bulk{gap:6px}
+.editor .actions{padding:10px 16px}
+@container(max-width:479px){.editor .section{padding:10px;gap:8px}.editor .grid{gap:8px}.editor .actions{padding:10px}.editor .day{padding:8px}}
+.root:not([data-planning-list]) button.editorBack{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;background:#1e5079;color:#fff;border:1px solid #1e5079;border-radius:10px}.editorBack svg{width:24px;height:24px;stroke-width:2}.editorBack svg path{stroke-width:2}
+@media(max-width:520px){.root:not([data-planning-list]) button.editorBack{width:36px;height:36px}}
+
+/* Match the existing ESS status switch; override the generic editor label grid. */
+.statusRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
+.root .editor .statusSwitch{display:inline-flex;align-items:center;gap:6px;position:relative;width:auto;flex:none}
+/* Connected status filter: one outer pill, shared internal dividers. */
+.rosterFilters{display:inline-flex;justify-self:start;align-items:stretch;gap:0;max-width:100%;height:var(--control-height);border:1px solid #c8d7e7;border-radius:999px;background:#fff;overflow:hidden;box-sizing:border-box}
+.root .rosterFilters button{font:inherit;font-size:12px;line-height:1.35;font-weight:500;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:32px;padding:5px 14px;margin:0;border:0;border-radius:0;background:#fff;color:#245579;cursor:pointer;white-space:nowrap;box-shadow:none}
+.root .rosterFilters button+button{border-left:1px solid #c8d7e7}
+.root .rosterFilters button[aria-pressed=true]{background:#1e5079;color:#fff}
+.root .rosterFilters button:not([aria-pressed=true]):hover{background:#edf3f9}
+.root .rosterFilters button:focus-visible{outline:2px solid #5794bf;outline-offset:-3px}
+@container(max-width:480px){.root .rosterFilters button{font-size:11px;min-height:30px;padding:4px 9px}}
+.listStatus label{display:flex;gap:8px;align-items:center;font-size:12px;color:#344b65}.listStatus select{font:inherit;padding:6px 9px;border:1px solid #c8d7e7;border-radius:4px;background:white;color:#344b65}.retry{font:inherit;border:1px solid currentColor;background:white;color:inherit;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:4px;cursor:pointer}.addButton:disabled{opacity:.5;cursor:not-allowed}

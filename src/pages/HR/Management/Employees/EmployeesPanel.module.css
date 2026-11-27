@@ -1,0 +1,264 @@
+.employeeTable .serialColumn {
+  width: 56px;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.identity strong {
+  font-weight: 700;
+}
+
+.employeeTable .mobileOrgColumn {
+  display: none;
+}
+
+.activeStatus,
+.inactiveStatus {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.activeStatus {
+  color: #17603c;
+  background: #dff4e8;
+}
+
+.inactiveStatus {
+  color: #a32626;
+  background: #fde8e8;
+}
+
+@media (max-width: 650px) {
+  .employeeTable {
+    table-layout: fixed;
+  }
+
+  .employeeTable .orgColumn {
+    display: none;
+  }
+
+  .employeeTable .mobileOrgColumn {
+    display: table-cell;
+    width: 29%;
+  }
+
+  .employeeTable th,
+  .employeeTable td {
+    padding: 11px 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .employeeTable .serialColumn {
+    width: 38px;
+  }
+
+  .employeeTable .statusColumn {
+    width: 74px;
+  }
+
+  .employeeTable .actionsColumn {
+    width: 44px;
+  }
+
+  .mobileOrganization {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: #63758c;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .mobileOrganization strong {
+    color: #344d68;
+    font-weight: 600;
+  }
+
+  .activeStatus,
+  .inactiveStatus {
+    padding: 3px 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
+
+
+/* Employee registry filters — compact readiness-style controls. */
+.employeeFilters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 16px 0 12px;
+}
+.employeeFilterField, .employeeSearchField {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: #475467;
+  font-size: 12px;
+  font-weight: 800;
+}
+.employeeFilterField select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px #0f172a0a;
+}
+.employeeSearchGroup {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  align-items: end;
+  min-width: 0;
+}
+.employeeSearchInputWrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #cbd5e1;
+  border-right: 0;
+  border-radius: 7px 0 0 7px;
+  background: #fff;
+  box-shadow: 0 1px 2px #0f172a0a;
+}
+.employeeSearchInputWrap input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  outline: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+}
+.employeeSearchInputWrap input::-webkit-search-cancel-button { display: none; }
+.employeeClearSearch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #475569;
+  cursor: pointer;
+}
+.employeeClearSearch:hover { background: #d1d5db; }
+.employeeSubmitSearch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  height: 42px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 0 7px 7px 0;
+  background: #1d4a82;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.employeeSubmitSearch:hover { background: #143e64; }
+.employeeFilterField select:focus-visible,
+.employeeSearchInputWrap:focus-within,
+.employeeClearSearch:focus-visible,
+.employeeSubmitSearch:focus-visible { outline: 3px solid #4e8cb5; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .employeeFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .employeeFilterField { font-size: 11px; }
+  .employeeFilterField select { height: 36px; padding: 0 8px; font-size: 12px; }
+  .employeeSearchGroup { grid-template-columns: minmax(0, 1fr) 42px; }
+  .employeeSearchInputWrap, .employeeSubmitSearch { height: 38px; }
+  .employeeSubmitSearch span { display: none; }
+}
+
+
+/* Employee table count above table */
+.employeeTableCount {
+  margin: 14px 2px 8px;
+  color: #52627c;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+
+/* Employee table clean rows v1 */
+
+/* Table container */
+.employeeTable {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #dce5ee;
+}
+
+/* Dark blue table header */
+.employeeTable thead th {
+    background: #24577e;
+    color: #ffffff;
+}
+
+/* White table rows */
+.employeeTable tbody tr,
+.employeeTable tbody td {
+    background: #ffffff;
+}
+
+/* Subtle dividing lines */
+.employeeTable tbody td {
+    border-bottom: 1px solid #e5eaf0;
+}
+
+/* Slight highlight when hovering */
+.employeeTable tbody tr:hover td {
+    background: #f7faff;
+}
+
+/* Remove last row bottom border */
+.employeeTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Smaller header corners */
+.employeeTable thead th:first-child {
+    border-top-left-radius: 6px;
+}
+
+.employeeTable thead th:last-child {
+    border-top-right-radius: 6px;
+}
+
+/* End employee table clean rows v1 */

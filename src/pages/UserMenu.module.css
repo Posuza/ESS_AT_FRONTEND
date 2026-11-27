@@ -1,0 +1,831 @@
+/* src/pages/UserMenu.module.css */
+
+:root {
+  /* ===== ขนาดกรอบหน้า ===== */
+  --home-shell-width: 390px;
+
+  /* ===== ปรับฟอนต์ทั้งหมดจากส่วนนี้ ===== */
+
+  /* หัวข้อ "หน้าหลัก" */
+  --home-title-font-size: 18px;
+  --home-title-font-weight: 900;
+  --home-title-line-height: 1.2;
+
+  /* ข้อมูล ภาค / เขต / เส้นทาง */
+  --home-org-font-size: 15px;
+  --home-org-font-weight: 400;
+  --home-org-line-height: 1.35;
+
+  /* ข้อความเมนูหลัก */
+  --home-menu-text-font-size: 18px;
+  --home-menu-text-font-weight: 800;
+  --home-menu-text-line-height: 1.15;
+
+  /* บรรทัดหลักของเมนู เช่น "ตารางงานสายตรวจ" */
+  --home-menu-main-font-size: 18px;
+  --home-menu-main-font-weight: 800;
+  --home-menu-main-line-height: 1.15;
+
+  /* บรรทัดรองของเมนู เช่น "(ตามแผน)" */
+  --home-menu-sub-font-size: 17px;
+  --home-menu-sub-font-weight: 800;
+  --home-menu-sub-line-height: 1.1;
+
+  /* ไอคอนในเมนู */
+  --home-menu-icon-font-size: 19px;
+
+  /* ปุ่มออกจากระบบ */
+  --home-logout-font-size: 19px;
+  --home-logout-font-weight: 900;
+  --home-logout-icon-font-size: 17px;
+}
+
+/* background global เพราะ Home.tsx ใช้ className="guts-bg" */
+:global(.guts-bg) {
+  min-height: 100dvh;
+  background: #f3f7fb;
+}
+
+/* กรอบหน้า Home:
+   - Desktop แสดงเป็นกล่องมือถืออยู่กลางจอ
+   - Mobile ย่อตามหน้าจอจริง ไม่ล้น
+*/
+.home {
+  width: min(var(--home-shell-width), calc(100vw - 24px));
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  box-sizing: border-box;
+}
+
+/* ให้ card หลักเป็นแนวตั้งและสูงเต็มจอ */
+.home :global(.guts-home-card) {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* --- title --- */
+.title {
+  margin: 14px 0 10px;
+  font-weight: var(--home-title-font-weight);
+  color: rgba(27, 43, 74, 0.92);
+  font-size: var(--home-title-font-size);
+  line-height: var(--home-title-line-height);
+  letter-spacing: 0.2px;
+}
+
+/* ข้อมูล ภาค / เขต / เส้นทาง
+   ใช้ flex ตามเนื้อหาจริง ไม่แบ่งช่องตายตัวแบบ grid
+   จึงไม่ตัดข้อความเป็น ... */
+.orgInfo {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0 2px;
+
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+
+  color: #111111;
+  font-size: var(--home-org-font-size);
+  line-height: var(--home-org-line-height);
+  font-weight: var(--home-org-font-weight);
+  white-space: nowrap;
+}
+
+.orgItem {
+  flex: 0 0 auto;
+  min-width: auto;
+
+  overflow: visible;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.readyTodayLabel {
+  display: block;
+  margin: 0 0 8px;
+  color: rgba(27, 43, 74, 0.92);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: var(--home-org-line-height);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.readyTodayLabel:focus-visible {
+  outline: 2px solid #21559f;
+  outline-offset: 3px;
+}
+
+.readyTodayLabel[aria-disabled="true"] {
+  cursor: default;
+}
+
+.readyTodayLabelNotReady {
+  color: #c2410c;
+  cursor: pointer;
+}
+
+.orgLabel,
+.orgValue {
+  color: #111111;
+  font-weight: var(--home-org-font-weight);
+  white-space: nowrap;
+}
+
+/* Ready to Work is the only card shown before acknowledgement. */
+.readyPanel {
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+}
+.readyButton {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 14px;
+  border: 1px solid #7dc2ef;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #48a9df 0%, #337fc6 31%, #21559f 69%, #16418b 100%);
+  box-shadow: 0 8px 15px rgba(31, 87, 151, .24), inset 0 1px rgba(255, 255, 255, .3);
+  color: #fff;
+  font-size: var(--home-menu-text-font-size);
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.readyButton::before,
+.readyButton::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.readyButton::before {
+  right: -10%;
+  bottom: -70%;
+  width: 78%;
+  height: 105%;
+  border-radius: 65% 0 0 0;
+  transform: rotate(-12deg);
+  background: linear-gradient(105deg, rgba(90, 182, 248, .16), rgba(65, 165, 239, .58));
+}
+.readyButton::after {
+  right: -12%;
+  top: -87%;
+  width: 68%;
+  height: 170%;
+  border-radius: 0 0 0 80%;
+  transform: rotate(-12deg);
+  background: rgba(7, 45, 119, .14);
+}
+.readyButton > * { position: relative; z-index: 1; }
+.readyButton:not(:disabled):hover { filter: brightness(1.08); }
+.readyButton:not(:disabled):active { transform: scale(.99); }
+.readyButton:focus-visible { outline: 3px solid #174a91; outline-offset: 3px; }
+.readyButton:disabled { cursor: not-allowed; opacity: .55; }
+.readyIcon {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  background: rgba(132, 209, 255, .18);
+  box-shadow: inset 0 0 15px rgba(255, 255, 255, .12);
+}
+.readyIcon svg { width: 20px; height: 20px; stroke-width: 2.6; }
+.readyLabel { min-width: 0; }
+.notReadyText { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.notReadyHint { font-size: .75em; font-weight: 400; line-height: 1; }
+.readyChevron { width: 20px; height: 20px; stroke-width: 3; }
+.readyNote { margin: 0 2px; color: #52627c; font-size: 12px; line-height: 1.4; }
+.readyError { margin: 0 2px; color: #a8251d; font-size: 12px; line-height: 1.4; }
+
+.attendanceSummary {
+  margin: 0 0 12px;
+  padding: 11px 11px;
+  border-radius: 12px;
+  color: #1b2b4a;
+  background: radial-gradient(circle at 20% 10%, #ffffff 0%, #e8f1ff 40%, #dbe9ff 100%);
+  border: 1px solid rgba(2, 75, 118, 0.18);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06);
+}
+
+.summaryHeading {
+  display: grid;
+  gap: 2px;
+}
+
+.summaryHeading strong { font-size: 15px; }
+.summaryHeading span { color: #52627c; font-size: 11px; }
+
+.attendanceSummary ul {
+  margin: 7px 0 8px;
+  padding: 0;
+  list-style: none;
+  color: #175a42;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.attendanceSummary li::before { content: "✓ "; }
+
+.lastPunches {
+  display: grid;
+  gap: 5px;
+}
+
+.punchRow {
+  min-height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.punchRow > b, .punchActionLabel {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.checkinLabel { --punch-button-bg: #4caf5a; background: var(--punch-button-bg); }
+.checkoutLabel { --punch-button-bg: #bd2118; background: var(--punch-button-bg); }
+.punchActionLabel { gap: 0; padding: 5px 6px; border: 0; font: inherit; font-size: 11px; cursor: pointer; }
+.punchActionLabel > span:last-child { margin-top: 0.5px; }
+.punchActionIcon { display: flex; align-items: center; justify-content: center; gap: 0; font-size: 23px; }
+.punchActionIcon > svg { position: relative; flex: none; }
+.checkinLabel .punchActionIcon > svg:first-child { z-index: 1; margin-right: -11px; }
+.checkinLabel .punchActionIcon > svg:last-child { transform: scaleX(-1); }
+.checkoutWalkingIcon { z-index: 1; margin-left: -11px; transform: scaleX(-1); }
+.checkinLabel .punchActionIcon > svg:first-child,
+.checkoutWalkingIcon { overflow: visible; stroke: var(--punch-button-bg); stroke-width: 32px; stroke-linejoin: round; paint-order: stroke fill; }
+.checkinLabel:disabled { --punch-button-bg: #b7dcbc; color: #53735a; cursor: default; }
+.checkoutLabel:disabled { --punch-button-bg: #e9b6b2; color: #915a55; cursor: default; }
+.punchActionLabel:focus-visible { outline: 3px solid #4e8cb5; outline-offset: -3px; }
+
+.punchDetail {
+  min-width: 0;
+  padding: 7px 10px;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  color: #1b2b4a;
+  line-height: 1.3;
+}
+
+.punchDetail .recordLocationLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #175a91;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.recordLocationLink span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.recordLocationLink svg { flex: none; width: 12px; height: 12px; }
+.recordLocationLink:focus-visible { outline: 2px solid #4e8cb5; outline-offset: 2px; }
+
+.locationText { color: #52627c; }
+
+.summaryLoading, .summaryError { margin: 0; font-size: 12px; }
+.summaryError { color: #a8251d; }
+
+/* เมนู: บังคับเรียง 1 คอลัมน์ทุกขนาดจอ */
+.menuStack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 0;
+}
+
+/* ปุ่มครอบ */
+.menuBtn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menuBtn:focus-visible {
+  outline: 3px solid rgba(2, 75, 118, 0.28);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+/* ตัว tile */
+.menuBox {
+  border-radius: 18px;
+  border: 1px solid rgba(2, 75, 118, 0.16);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92),
+    rgba(245, 249, 255, 0.88)
+  );
+  box-shadow:
+    0 10px 18px rgba(0, 0, 0, 0.08),
+    0 2px 0 rgba(255, 255, 255, 0.65) inset;
+
+  min-height: 64px;
+  padding: 9px 14px;
+
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+
+  transition:
+    transform 140ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+  will-change: transform;
+}
+
+.hrIconWrap {
+  position: relative;
+}
+
+.hrMenuGear {
+  position: absolute;
+  bottom: 4.5px;
+  right: 4.5px;
+  border-radius: 50%;
+  background: #e8f1ff;
+  color: var(--brand, #024b76);
+}
+
+/* hover/active */
+.menuBtn:not(:disabled):hover .menuBox {
+  transform: translateY(-2px);
+  border-color: rgba(2, 75, 118, 0.22);
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.11),
+    0 2px 0 rgba(255, 255, 255, 0.65) inset;
+}
+
+.menuBtn:not(:disabled):active .menuBox {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* วงกลมไอคอน */
+.iconWrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 30% 30%,
+    #ffffff 0%,
+    #e8f1ff 55%,
+    #dbe9ff 100%
+  );
+  border: 1px solid rgba(2, 75, 118, 0.18);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06);
+  display: grid;
+  place-items: center;
+}
+
+.fa {
+  font-size: var(--home-menu-icon-font-size);
+  color: var(--brand, #024b76);
+  display: block;
+}
+
+/* ข้อความ */
+.text {
+  min-width: 0;
+  text-align: left;
+  font-weight: var(--home-menu-text-font-weight);
+  color: rgba(27, 43, 74, 0.92);
+  font-size: var(--home-menu-text-font-size);
+  line-height: var(--home-menu-text-line-height);
+  letter-spacing: 0.2px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* บรรทัดหลักของเมนู เช่น ลงเวลา เข้า-ออกงาน */
+.menuMainLine {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: var(--home-menu-main-font-size);
+  line-height: var(--home-menu-main-line-height);
+  font-weight: var(--home-menu-main-font-weight);
+}
+
+/* บรรทัดวงเล็บ เช่น (นอกแผน) */
+.menuSubLine {
+  display: block;
+  max-width: 100%;
+  margin-top: 2px;
+  white-space: nowrap;
+  font-size: var(--home-menu-sub-font-size);
+  line-height: var(--home-menu-sub-line-height);
+  font-weight: var(--home-menu-sub-font-weight);
+  color: rgba(27, 43, 74, 0.92);
+}
+
+/* actions */
+.actions {
+  margin-top: auto;
+  padding-top: 16px;
+  padding-bottom: 8px;
+  display: grid;
+  gap: 10px;
+}
+
+/* logout */
+.logout {
+  width: 100%;
+  border-radius: 30px;
+  border: 0;
+  background: var(--red, #d60000);
+  color: #fff;
+  height: 54px;
+  font-weight: var(--home-logout-font-weight);
+  cursor: pointer;
+  font-size: var(--home-logout-font-size);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  box-shadow: 0 16px 26px rgba(192, 0, 0, 0.22);
+}
+
+.logoutFa {
+  font-size: var(--home-logout-icon-font-size);
+}
+
+/* disabled */
+.menuBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.menuBtn:disabled .menuBox {
+  background: #f3f4f6;
+  box-shadow: none;
+  border-color: rgba(156, 163, 175, 0.35);
+}
+
+.menuBtn:disabled .iconWrap {
+  background: #e5e7eb;
+  color: #9ca3af;
+}
+
+.menuBtn:disabled .fa {
+  color: #9ca3af;
+}
+
+.menuBtn:disabled .text {
+  color: #9ca3af;
+}
+
+@media (max-width: 480px) {
+  .readyTodayLabel {
+    font-size: 13px;
+  }
+
+  .readinessHeadingRow .readinessToggle {
+    min-width: 0;
+    min-height: 29px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .attendanceSummary ul,
+  .punchRow {
+    font-size: 11px;
+  }
+}
+
+/* Desktop: คงรูปแบบมือถือ ไม่แตกเป็น 2 คอลัมน์ */
+@media (min-width: 520px) {
+  .home {
+    width: min(var(--home-shell-width), calc(100vw - 24px));
+    margin: 0 auto;
+  }
+
+  .menuStack {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* กันจอเล็กมาก */
+@media (max-width: 360px) {
+  :root {
+    /* จอเล็กมาก: ปรับฟอนต์รวมจากที่เดียว */
+    --home-title-font-size: 16px;
+    --home-org-font-size: 12px;
+    --home-menu-text-font-size: 16px;
+    --home-menu-main-font-size: 16px;
+    --home-menu-sub-font-size: 15px;
+    --home-menu-icon-font-size: 17px;
+    --home-logout-font-size: 17px;
+    --home-logout-icon-font-size: 15px;
+  }
+
+  .home {
+    width: calc(100vw - 24px);
+    max-width: 100%;
+  }
+
+  .orgInfo {
+    gap: 6px;
+  }
+
+  .menuStack {
+    grid-template-columns: 1fr;
+  }
+
+  .menuBox {
+    min-height: 60px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    padding: 9px 12px;
+  }
+
+
+  .readyButton {
+    min-height: 60px;
+    grid-template-columns: 48px minmax(0, 1fr) 20px;
+    padding: 9px 12px;
+  }
+
+  .readyIcon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .readyNote {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .iconWrap {
+    width: 42px;
+    height: 42px;
+  }
+
+  .logout {
+    height: 50px;
+  }
+}
+
+/* Match bottom navigation button dimensions across ESS pages. */
+.logout { min-height: 56px; height: 56px; box-sizing: border-box; font-size: 19px; line-height: 1.2; }
+@media (max-width: 360px) { .logout { height: 52px; min-height: 52px; font-size: 17px; } }
+
+/* Not Ready to Work - warm golden variation */
+.notReadyButton {
+  background: linear-gradient(
+    115deg,
+    #ffe9a0 0%,
+    #ffd96e 32%,
+    #ffc64f 68%,
+    #efb439 100%
+  );
+  border: 1px solid #e9b94f;
+  color: #865400;
+  box-shadow:
+    0 8px 16px rgba(176, 125, 25, 0.17),
+    inset 0 1px rgba(255,255,255,0.55);
+}
+
+/* Gentle wave curves */
+.notReadyButton::before {
+  display: block;
+  background: linear-gradient(
+    105deg,
+    rgba(255,255,255,0.04),
+    rgba(255,247,204,0.34)
+  );
+}
+
+.notReadyButton::after {
+  display: block;
+  background: rgba(181,122,12,0.07);
+}
+
+/* Brighter clock circle */
+.notReadyButton .readyIcon {
+  background: rgba(255,250,224,0.75);
+  border: 1px solid rgba(211,150,34,0.48);
+  box-shadow: inset 0 1px 3px rgba(255,255,255,0.55);
+  color: #915b00;
+}
+
+.notReadyButton .readyLabel,
+.notReadyButton .readyChevron {
+  color: #865400;
+}
+
+.notReadyClock {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.4;
+}
+
+.notReadyButton:not(:disabled):hover {
+  filter: brightness(1.035);
+  box-shadow: 0 10px 19px rgba(176,125,25,0.23);
+}
+
+.notReadyButton:not(:disabled):active {
+  transform: scale(0.99);
+}
+
+.notReadyButton:focus-visible {
+  outline: 3px solid #b77b0d;
+  outline-offset: 3px;
+}
+
+
+/* Ready Today header and frontend-only active toggle */
+.readinessHeadingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  width: 100%;
+}
+
+.readinessHeadingRow .readyTodayLabel {
+  margin: 0;
+  min-width: 0;
+}
+
+.readinessToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 116px;
+  min-height: 34px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    filter 160ms ease,
+    transform 160ms ease;
+}
+
+.readinessToggleActive {
+  background: linear-gradient(
+    120deg,
+    #48a9df 0%,
+    #337fc6 40%,
+    #21559f 100%
+  );
+  border-color: #7dc2ef;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(31, 87, 151, 0.18);
+}
+
+.readinessToggleInactive {
+  background: linear-gradient(
+    115deg,
+    #ffe9a0 0%,
+    #ffd96e 40%,
+    #f6be43 100%
+  );
+  border-color: #e9b94f;
+  color: #865400;
+  box-shadow: 0 3px 8px rgba(176, 125, 25, 0.15);
+}
+
+.readinessToggle:not(:disabled):hover {
+  filter: brightness(0.97);
+}
+
+.readinessToggle:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.readinessToggle:focus-visible {
+  outline: 2px solid #21559f;
+  outline-offset: 3px;
+}
+
+.readinessToggle:disabled { cursor: not-allowed; opacity: .55; }
+
+/* Non-ready remark editor */
+.notReadyRemarkPanel { display: grid; gap: 8px; padding: 12px; margin: 8px 0 12px; border: 1px solid #e4be55; border-radius: 12px; background: #fff3cc; color: #745000; }
+.notReadyRemarkPanel textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; padding: 8px; border: 1px solid #e4be55; border-radius: 8px; }
+.notReadyRemarkPanel button { border: 0; border-radius: 8px; padding: 8px 12px; background: #a5680d; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ESS NOT READY ORANGE START */
+
+/* Large Not Ready action card */
+.readyPanel .readyButton.notReadyButton,
+.readyButton.notReadyButton {
+  height: 64px;
+  padding-block: 6px;
+  background: linear-gradient(
+    115deg,
+    #FB923C 0%,
+    #F97316 45%,
+    #EA580C 100%
+  ) !important;
+  border-color: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+@media (max-width: 360px) {
+  .readyPanel .readyButton.notReadyButton { height: 60px; }
+}
+
+/* Keep decorative waves orange */
+.readyButton.notReadyButton::before {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 237, 213, 0.25),
+    rgba(251, 146, 60, 0.35)
+  ) !important;
+}
+
+.readyButton.notReadyButton::after {
+  background: rgba(194, 65, 12, 0.16) !important;
+}
+
+/* Large card text, arrow and clock icon */
+.readyButton.notReadyButton .readyLabel,
+.readyButton.notReadyButton .readyChevron,
+.readyButton.notReadyButton .readyIcon {
+  color: #FFFFFF !important;
+}
+
+/* Icon circle */
+.readyButton.notReadyButton .readyIcon {
+  background: rgba(255, 255, 255, 0.17) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Small Not Ready status button */
+.readinessToggle.readinessToggleInactive,
+.readinessToggleInactive {
+  background: linear-gradient(
+    120deg,
+    #FB923C 0%,
+    #F97316 50%,
+    #EA580C 100%
+  ) !important;
+  border: 1px solid #EA580C !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 10px rgba(234, 88, 12, 0.18) !important;
+}
+
+/* Hover */
+.readyButton.notReadyButton:not(:disabled):hover,
+.readinessToggleInactive:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+/* ESS NOT READY ORANGE END */

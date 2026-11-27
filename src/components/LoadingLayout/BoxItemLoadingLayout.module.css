@@ -1,0 +1,69 @@
+.shimmer {
+  display: block;
+  max-width: 100%;
+  background: linear-gradient(100deg, #e9eef4 20%, #f6f8fb 45%, #e9eef4 70%);
+  background-size: 220% 100%;
+  animation: loadingShimmer 1.5s ease-in-out infinite;
+}
+
+.tableRow {
+  height: 62px;
+}
+
+.tableRow td {
+  vertical-align: middle;
+}
+
+.tableRow .shimmer {
+  height: 12px;
+  border-radius: 4px;
+}
+
+.tableRow .number { width: 16px; }
+.tableRow .date { width: 52px; }
+.tableRow .short { width: 34px; }
+.tableRow .medium { width: 62px; }
+.tableRow .wide { width: 82%; }
+.tableRow .time { width: 58px; }
+.tableRow .pill { width: 50px; height: 22px; border-radius: 11px; }
+.tableRow .photo { width: 42px; height: 42px; border-radius: 9px; }
+.tableRow .subline { width: 65%; height: 8px; margin-top: 7px; }
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dbe8de;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 4px #0f172a0f;
+}
+
+.cardHeading {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 9px 10px;
+}
+
+.cardIcon { width: 31px; height: 31px; border-radius: 50%; }
+.cardIdentity { display: grid; gap: 7px; min-width: 0; }
+.cardDate { width: min(116px, 75%); height: 11px; border-radius: 4px; }
+.cardName { width: min(166px, 90%); height: 13px; border-radius: 4px; }
+.cardStatus { width: 76px; height: 23px; border-radius: 12px; }
+.cardChevron { width: 12px; height: 16px; border-radius: 3px; }
+
+@keyframes loadingShimmer {
+  to { background-position-x: -220%; }
+}
+
+@media (max-width: 380px) {
+  .cardHeading { grid-template-columns: 32px minmax(0, 1fr) auto 12px; gap: 6px; }
+  .cardIcon { width: 28px; height: 28px; }
+  .cardStatus { width: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; background: #e9eef4; }
+}
