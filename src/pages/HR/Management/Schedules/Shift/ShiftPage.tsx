@@ -1,5 +1,7 @@
+import SuccessModal from "@/components/Modal/SuccessModal";
 import ShiftDetailDialog, { type ShiftDetailRecord } from "@/components/Management/Modal/ShiftDetailDialog";
 import { useState } from "react";
+import ConfirmActionDialog from "@/components/Management/Modal/ConfirmActionDialog";
 import { shiftWorkRange, shiftBreakRange, shiftOvertimeRange, shiftOvertimeHint, shiftTypeLabel } from "@/components/Management/shiftTableFormat";
 import ShiftDaySpan from "@/components/Management/ShiftDaySpan";
 import StatusBadge from "@/components/Management/StatusBadge";
@@ -9,6 +11,7 @@ import { useSchedulesController } from "../SchedulesController";
 
 import SingleShift from "./SingleShift";
 import pageStyles from "./ShiftPage.module.css";
+import detailStyles from "./SingleShift.module.css";
 import { Fragment } from "react";
 import { Plus, ChevronDown, Clock3, Pencil } from "lucide-react";
 import { BsPersonCircle } from "react-icons/bs";
@@ -16,12 +19,12 @@ import { BsPersonCircle } from "react-icons/bs";
 
 /* Shift-only mobile card and timeline UI live in this page. */
 type MobileRow = Record<string, unknown>;
-type MobileProps = { startIndex: number; rows: unknown[]; onEdit?: (row: MobileRow) => void; canEdit?: (row: MobileRow) => boolean };
+type MobileProps = { startIndex: number; rows: unknown[]; onEdit?: (row: MobileRow) => void; canEdit?: (row: MobileRow) => boolean; templateMode?: boolean; onStatus?: (row: MobileRow) => void; canStatus?: (row: MobileRow) => boolean; onView?: (row: MobileRow) => void };
 const displayMobile = (value: unknown) => value == null || value === "" ? "—" : String(value);
 function mobileText(row: MobileRow) {
   return {
     title: displayMobile(row.name),
-    subtitle: `กะ · ${displayMobile(row.start)} – ${displayMobile(row.end)}`,
+    subtitle: row.code == null || String(row.code).trim() === "" ? "—" : `#${String(row.code).trim().replace(/^#+/, "")}`,
     fields: [
       ["รหัสกะ", row.code ?? null],
       ["ผ่อนผันเข้างาน", row.grace_in_minutes == null ? null : `${row.grace_in_minutes} นาที`],
@@ -109,19 +112,30 @@ function ShiftTimeline({ row }: { row: MobileRow }) {
 }
 // This private component shares the controller's section state and has no independent route.
 // eslint-disable-next-line react-refresh/only-export-components
-function ShiftSmItem({ startIndex, rows, onEdit, canEdit }: MobileProps) {
+function ShiftSmItem({ startIndex, rows, onEdit, canEdit, onStatus, canStatus, onView, templateMode = false }: MobileProps) {
   if (!rows.length) return <p className={pageStyles.mobileEmpty}>ไม่พบรายการที่ตรงกับตัวกรอง</p>;
-  return <ul className={pageStyles.mobileList} aria-label="กะงาน แบบมือถือ">
+  return <ul className={pageStyles.mobileList} aria-label={templateMode ? "แม่แบบกะ แบบมือถือ" : "กะงาน แบบมือถือ"}>
     {rows.map((raw, index) => {
       const row = raw as MobileRow;
       const { title, subtitle, fields } = mobileText(row);
+      if (templateMode) fields[0][0] = "รหัสแม่แบบ";
       const active = row.is_active;
       const allowed = onEdit && (!canEdit || canEdit(row));
       const hasHistory = Boolean(row.created_at || row.updated_at || row.created_by || row.updated_by);
-      return <li key={`${displayMobile(row.id)}-${index}`}>
-        <details className={pageStyles.mobileItem} name="schedule-shifts">
+      return <li key={`${templateMode ? "template" : "shift"}-${displayMobile(row.id)}`}>
+        <details className={pageStyles.mobileItem} name={templateMode ? "schedule-shift-templates" : "schedule-shifts"}>
           <summary className={pageStyles.mobileSummary}>
-            <span className={pageStyles.mobileIcon}><Clock3 size={20} aria-hidden="true" /></span>
+            <span className={pageStyles.mobileIcon}>
+              {templateMode ? (
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="13" r="9.5" />
+                  <path d="M11 7.5v5.5h4" />
+                  <path d="M16 2h6v10h-6z" fill="#eef4fa" stroke="#eef4fa" strokeWidth="4" />
+                  <rect x="16.5" y="2.5" width="6" height="9" rx="0.8" fill="#eef4fa" strokeWidth="1.4" />
+                  <path d="M18.2 5h2.6M18.2 7h2.6M18.2 9h2.6" strokeWidth="1.2" />
+                </svg>
+              ) : <Clock3 size={20} aria-hidden="true" />}
+            </span>
             <span className={pageStyles.mobileIdentity}><strong>{startIndex + index + 1}. {title}</strong><small>{subtitle}</small></span>
             <span className={`${pageStyles.mobileState} ${active === false ? pageStyles.mobileInactive : ""}`}>{active === false ? "ปิดใช้งาน" : "ใช้งาน"}</span>
             <ChevronDown className={pageStyles.mobileChevron} size={17} aria-hidden="true" />
@@ -140,8 +154,10 @@ function ShiftSmItem({ startIndex, rows, onEdit, canEdit }: MobileProps) {
               <li><span className={pageStyles.mobileHistoryEvent}><time dateTime={typeof row.created_at === "string" ? row.created_at : undefined}>{mobileAuditDate(row.created_at)}</time><span className={pageStyles.mobileCreated}>ผู้สร้าง</span></span><span className={pageStyles.mobilePerson}><BsPersonCircle size={17} aria-hidden="true" /><strong>{displayMobile(row.created_by)}</strong></span></li>
               <li><span className={pageStyles.mobileHistoryEvent}><time dateTime={typeof row.updated_at === "string" ? row.updated_at : undefined}>{mobileAuditDate(row.updated_at)}</time><span className={pageStyles.mobileUpdated}>ผู้แก้ไข</span></span><span className={pageStyles.mobilePerson}><BsPersonCircle size={17} aria-hidden="true" /><strong>{displayMobile(row.updated_by)}</strong></span></li>
             </ol>}
+            {onView && <div className={pageStyles.mobileActions}><button type="button" onClick={() => onView(row)}>ดูรายละเอียด</button></div>}
+            {onStatus && canStatus?.(row) && <div className={pageStyles.mobileActions}><button type="button" onClick={() => onStatus(row)}>{active === false ? "เปิดใช้งาน" : "ปิดใช้งาน"}</button></div>}
             {allowed && <div className={pageStyles.mobileActions}>
-              <button type="button" onClick={() => onEdit?.(row)}><Pencil size={15} aria-hidden="true" />แก้ไขกะงาน</button>
+              <button type="button" onClick={() => onEdit?.(row)}><Pencil size={15} aria-hidden="true" />{templateMode ? "แก้ไขแม่แบบกะ" : "แก้ไขกะงาน"}</button>
             </div>}
           </div>
         </details>
@@ -151,11 +167,14 @@ function ShiftSmItem({ startIndex, rows, onEdit, canEdit }: MobileProps) {
 }
 
 export default function ShiftPage(props: SchedulesProps) {
-  const {section, currentUserCode, teamMode, filteredShifts, sliceFiltered, controls, pages, setShiftModalOpen, shiftEditingId, setShiftEditingId, shiftInitialValues, setShiftInitialValues, shiftBusy, shiftInlineEdit, setShiftInlineEdit, error, setError, openShiftEdit, submitShift, modalStyles, RowActionsMenu, view, setView, safePage, pageSize} = useSchedulesController({ ...props, section: "shifts" });
+  const templateMode = props.templateMode ?? false;
+  const recordLabel = templateMode ? "แม่แบบกะ" : "กะงาน";
+  const canCreate = !templateMode || !props.teamMode;
+  const {createdShift, setCreatedShift, setShiftActive, section, currentUserCode, teamMode, filteredShifts, sliceFiltered, controls, pages, setShiftModalOpen, shiftEditingId, setShiftEditingId, shiftInitialValues, setShiftInitialValues, shiftBusy, shiftInlineEdit, setShiftInlineEdit, error, setError, openShiftEdit, submitShift, modalStyles, RowActionsMenu, view, setView, safePage, pageSize} = useSchedulesController({ ...props, section: "shifts" });
   const [detailShift, setDetailShift] = useState<ShiftDetailRecord | null>(null);
+  const [statusTarget, setStatusTarget] = useState<{id: string; active: boolean} | null>(null);
   const openInlineCreate = () => {
-    if (shiftBusy) return;
-
+    if (shiftBusy || !canCreate) return;
     setError("");
     setShiftEditingId(null);
     setShiftInitialValues(undefined);
@@ -163,13 +182,17 @@ export default function ShiftPage(props: SchedulesProps) {
     setShiftInlineEdit(true);
 
     setView({
-      title: "เพิ่มกะงาน",
+      title: `เพิ่ม${recordLabel}`,
       rows: []
     });
   };
 
   if (view && shiftInlineEdit) return <SingleShift
+    existingNames={props.data.shifts.filter(row => row.id !== shiftEditingId).map(row => row.name)}
     createMode={shiftInlineEdit && shiftEditingId === null}
+    allowTemplates={!templateMode}
+    templateMode={templateMode}
+    teamMode={teamMode}
     title={view.title}
     rows={view.rows}
     onBack={() => {
@@ -186,15 +209,16 @@ export default function ShiftPage(props: SchedulesProps) {
     busy={shiftBusy}
     error={error}
   />;
-  return <section className={pageStyles.page} aria-label="กะงาน">
+  return <section className={pageStyles.page} aria-label={recordLabel}>
     
+    {error && <p className={detailStyles.error} role="alert">{error}</p>}
     <div className={pageStyles.pageBody}>
         {section === "shifts" && <>
-          {controls(<button type="button" className={modalStyles.createButton} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={openInlineCreate} disabled={shiftBusy}><Plus size={20} strokeWidth={2.2} aria-hidden="true" focusable="false" /></button>)}
-          <ShiftSmItem startIndex={(safePage - 1) * pageSize} rows={sliceFiltered(filteredShifts)} onEdit={row => void openShiftEdit(Number(row.id), true)} canEdit={row => !teamMode || row.created_by === currentUserCode} />
+          {controls(canCreate ? <button type="button" className={modalStyles.createButton} aria-label={`เพิ่ม${recordLabel}`} title={`เพิ่ม${recordLabel}`} onClick={openInlineCreate} disabled={shiftBusy}><Plus size={20} strokeWidth={2.2} aria-hidden="true" focusable="false" /></button> : null)}
+          <ShiftSmItem templateMode={templateMode} startIndex={(safePage - 1) * pageSize} rows={sliceFiltered(filteredShifts)} onView={row => setDetailShift(filteredShifts.find(shift => shift.id === String(row.id)) ?? null)} onEdit={templateMode && !teamMode ? row => void openShiftEdit(String(row.id), true) : undefined} onStatus={!templateMode ? row => setStatusTarget({id:String(row.id), active:row.is_active === false}) : undefined} canStatus={row => !teamMode || row.created_by === currentUserCode} />
           <div className={pageStyles.desktopTableScroll}>
-            <table><thead><tr><th scope="col">ลำดับ</th><th scope="col">รหัสกะ</th><th scope="col">ชื่อกะ</th><th scope="col" style={{ whiteSpace: "nowrap" }}>เวลาทำงาน (เข้า | ออก)</th><th scope="col">พัก</th><th scope="col">OT</th><th scope="col" style={{ whiteSpace: "nowrap" }}>ประเภทกะ</th><th scope="col">Shift Timeline</th><th scope="col">สถานะ</th><th scope="col">จัดการ</th></tr></thead><tbody>
-              {sliceFiltered(filteredShifts).map((shift, index) => <tr key={shift.id}><td>{(safePage - 1) * pageSize + index + 1}</td><td>{shift.code}</td><td>{shift.name}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{shiftWorkRange(shift)}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{shiftBreakRange(shift)}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }} title={shiftOvertimeHint(shift)}>{shiftOvertimeRange(shift)}</td><td style={{ whiteSpace: "nowrap" }}>{shiftTypeLabel(shift)}</td><td><ShiftDaySpan start={shift.start} end={shift.end} crossesMidnight={shift.crosses_midnight} /></td><td><StatusBadge value={shift.is_active} /></td><td><RowActionsMenu label="เปิดเมนูจัดการรายการ"><button type="button" onClick={() => setDetailShift(shift)}>ดูรายละเอียด</button>{(!teamMode || shift.created_by === currentUserCode) && <button type="button" disabled={shiftBusy} onClick={() => void openShiftEdit(shift.id, true)}>แก้ไข</button>}<button type="button" disabled title="ยังไม่มี endpoint แยกสำหรับเปลี่ยนสถานะกะงาน">เปลี่ยนสถานะ</button></RowActionsMenu></td></tr>)}
+            <table><thead><tr><th scope="col">ลำดับ</th><th scope="col">{templateMode ? "รหัสแม่แบบ" : "รหัสกะ"}</th><th scope="col">{templateMode ? "ชื่อแม่แบบ" : "ชื่อกะ"}</th><th scope="col" style={{ whiteSpace: "nowrap" }}>เวลาทำงาน (เข้า | ออก)</th><th scope="col">พัก</th><th scope="col">OT</th><th scope="col" style={{ whiteSpace: "nowrap" }}>ประเภทกะ</th><th scope="col">Shift Timeline</th><th scope="col">สถานะ</th><th scope="col">จัดการ</th></tr></thead><tbody>
+              {sliceFiltered(filteredShifts).map((shift, index) => <tr key={`${templateMode ? "template" : "shift"}-${shift.id}`}><td>{(safePage - 1) * pageSize + index + 1}</td><td><span style={{ display: "inline-block", fontSize: "0.8em", fontWeight: 500, lineHeight: 1.35, padding: "3px 7px", borderRadius: "5px", backgroundColor: "#e8eff6", color: "#31536f", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{shift.code ? `#${String(shift.code).replace(/^#+/, "")}` : "—"}</span></td><td>{shift.name}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{shiftWorkRange(shift)}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{shiftBreakRange(shift)}</td><td style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }} title={shiftOvertimeHint(shift)}>{shiftOvertimeRange(shift)}</td><td style={{ whiteSpace: "nowrap" }}>{shiftTypeLabel(shift)}</td><td><ShiftDaySpan start={shift.start} end={shift.end} crossesMidnight={shift.crosses_midnight} /></td><td><StatusBadge value={shift.is_active} /></td><td><RowActionsMenu label="เปิดเมนูจัดการรายการ"><button type="button" onClick={() => setDetailShift(shift)}>ดูรายละเอียด</button>{(templateMode && !teamMode) && <button type="button" disabled={shiftBusy} onClick={() => void openShiftEdit(shift.id, true)}>แก้ไข</button>}{!templateMode && (!teamMode || shift.created_by === currentUserCode) && <button type="button" disabled={shiftBusy} onClick={() => setStatusTarget({id:shift.id, active:!shift.is_active})}>{shift.is_active ? "ปิดใช้งาน" : "เปิดใช้งาน"}</button>}</RowActionsMenu></td></tr>)}
             </tbody></table>
           </div>
           {pages}
@@ -210,6 +234,8 @@ export default function ShiftPage(props: SchedulesProps) {
         onClose={() => setView(null)}
       />
     )}
-    {detailShift && <ShiftDetailDialog shift={detailShift} onClose={() => setDetailShift(null)} />}
+    <ConfirmActionDialog open={statusTarget !== null} title={statusTarget?.active ? "เปิดใช้งานกะงาน" : "ปิดใช้งานกะงาน"} description={statusTarget?.active ? "เปิดให้เลือกกะงานนี้อีกครั้งหรือไม่" : "ปิดใช้งานกะงานนี้สำหรับการจัดตารางงานใหม่ โดยไม่แก้ไขเวลาหรือประวัติกะ"} confirmLabel="ยืนยัน" cancelLabel="ยกเลิก" busy={shiftBusy} onCancel={() => setStatusTarget(null)} onConfirm={async () => { if (statusTarget) { await setShiftActive(statusTarget.id, statusTarget.active); setStatusTarget(null); } }} />
+    <SuccessModal open={createdShift !== null} title={`สร้าง${recordLabel}สำเร็จ`} message={createdShift ? `#${createdShift.shift_code} — ${createdShift.shift_name}` : ""} onOk={() => setCreatedShift(null)} onClose={() => setCreatedShift(null)} />
+    {detailShift && <ShiftDetailDialog templateMode={templateMode} shift={detailShift} onClose={() => setDetailShift(null)} />}
   </section>;
 }

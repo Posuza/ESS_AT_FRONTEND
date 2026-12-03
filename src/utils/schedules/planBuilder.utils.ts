@@ -1,6 +1,6 @@
 import { add, date, iso, validDate, weekday } from "@/utils/schedules/scheduleCalendar.utils";
 export type Design = "Daily" | "Weekly" | "Monthly" | "Yearly" | "Custom";
-export type DayRule = { type: "WORK" | "OFF" | "HOLIDAY"; shift_id: number | null; work_mode: "ONSITE" | "WFH" | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null };
+export type DayRule = { type: "WORK" | "OFF" | "HOLIDAY"; shift_code: string | null; work_mode: "ONSITE" | "WFH" | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null };
 export type Rules = Record<string, DayRule>;
 export type Config = { design: Design; weeks: number; start: string; end: string; repeat: "regular" | "once" | "custom"; interval: string; year: number; rangeStart: string; rangeEnd: string; weekdayFallback?: boolean };
 export const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -19,7 +19,7 @@ export function keysFor(c: Config): string[] {
   return c.design==="Monthly"&&c.weekdayFallback?[...names.map((_,i)=>`fallback:${i+1}`),...keys]:keys;
 }
 export function keyWeekday(k:string):number|null {return k.includes(":")?Number(k.split(":")[1]):validDate(k)?weekday(date(k)):null;}
-export const needsPatternAnchor = (c: Config) => !exact(c.design) && (c.repeat === "once" || c.repeat === "custom" && Number(c.interval) > 1 || c.design === "Weekly" && c.weeks > 1);
+export const needsPatternAnchor = (c: Config) => !exact(c.design) && c.repeat === "once";
 export function build(c:Config,rules:Rules,code:string,name:string,allowSparse=false) {
   const keys=keysFor(c); const isExact=exact(c.design); const start=isExact?range(c)[0]:needsPatternAnchor(c)?c.start:null;
   const a=validDate(start); const interval=c.repeat==="custom"?Number(c.interval):1;
@@ -32,9 +32,9 @@ export function build(c:Config,rules:Rules,code:string,name:string,allowSparse=f
     end=c.design==="Daily"?start:c.design==="Weekly"?iso(add(a,c.weeks*7-1)):iso(new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)));
   }
   if(end&&(!validDate(end)||!start||end<start)) throw Error("End date must be on or after the start date.");
-  if(keys.some(k=>(!allowSparse&&!rules[k])||(rules[k]?.type==="WORK"&&(!rules[k].shift_id||!rules[k].work_mode)))) throw Error("Configure every pattern day and select a shift for each working day.");
-  const items=keys.filter(k=>!!rules[k]).flatMap<{day_type:DayRule["type"];shift_id:number|null;work_mode:DayRule["work_mode"];match_type:string;specific_date:string|null;weekday:number|null;cycle_week:number|null;reason:string|null;planned_start_time:string|null;planned_end_time:string|null}>(k=>{
-    const r=rules[k]; const fields={day_type:r.type,shift_id:r.type==="WORK"?r.shift_id:null,work_mode:r.type==="WORK"?r.work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
+  if(keys.some(k=>(!allowSparse&&!rules[k])||(rules[k]?.type==="WORK"&&!rules[k].shift_code))) throw Error("Configure every pattern day and select a shift for each working day.");
+  const items=keys.filter(k=>!!rules[k]).flatMap<{day_type:DayRule["type"];shift_code:string|null;work_mode:DayRule["work_mode"];match_type:string;specific_date:string|null;weekday:number|null;cycle_week:number|null;reason:string|null;planned_start_time:string|null;planned_end_time:string|null}>(k=>{
+    const r=rules[k]; const fields={day_type:r.type,shift_code:r.type==="WORK"?r.shift_code:null,work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
     if(isExact||c.design==="Daily"&&c.repeat==="once") return [{...fields,match_type:"DATE",specific_date:isExact?k:start,weekday:null,cycle_week:null}];
     if(c.design==="Daily") return Array.from({length:7},(_,i)=>({...fields,match_type:"WEEKDAY",specific_date:null,weekday:i+1,cycle_week:null}));
     if(k.startsWith("fallback:")) return [{...fields,match_type:"WEEKDAY",specific_date:null,weekday:Number(k.split(":")[1]),cycle_week:null}];

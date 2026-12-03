@@ -12,6 +12,7 @@ import {
 } from "react";
 
 export type ShiftFormValues = {
+  template_id?: string;
   shift_code: string;
   shift_name: string;
   start_time: string;
@@ -36,7 +37,9 @@ export type ShiftFormValues = {
 };
 
 type ShiftFormModalProps = {
+  existingNames?: string[];
   shiftRecordId?: string;
+  templateMode?: boolean;
   isOpen: boolean;
   mode: "create" | "edit";
   initialValues?: Partial<ShiftFormValues>;
@@ -202,7 +205,9 @@ function syncBreakMinutes(values: ShiftFormValues): ShiftFormValues {
 
 
 export default function ShiftFormModal({
+  existingNames = [],
   shiftRecordId,
+  templateMode = false,
   isOpen,
   mode,
   initialValues,
@@ -212,6 +217,16 @@ export default function ShiftFormModal({
 }: ShiftFormModalProps) {
   const [form, setForm] = useState<ShiftFormValues>(() => getDefaultValues());
   const [validationError, setValidationError] = useState("");
+  const [nameFocused, setNameFocused] = useState(false);
+  const nameQuery = form.shift_name.trim().toLowerCase();
+  const duplicateName = Boolean(nameQuery) && existingNames.some(name => name.trim().toLowerCase() === nameQuery);
+  const nameMatches = useMemo(() => {
+    if (!nameQuery) return [];
+    const unique = Array.from(new Set(existingNames.map(name => name.trim()).filter(Boolean)));
+    return unique.filter(name => name.toLowerCase().includes(nameQuery))
+      .sort((a, b) => Number(b.toLowerCase().startsWith(nameQuery)) - Number(a.toLowerCase().startsWith(nameQuery)) || a.localeCompare(b))
+      .slice(0, 5);
+  }, [existingNames, nameQuery]);
   // Editing range is independent of the persisted midnight flag.
   const [extendedMode, setExtendedMode] = useState(false);
   const [endDraft, setEndDraft] = useState<string | null>(null);
@@ -265,7 +280,9 @@ export default function ShiftFormModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    setForm(normalizeInitialValues(initialValues));
+    const initial = syncBreakMinutes(normalizeInitialValues(initialValues));
+    setForm(initial);
+    setBreakMode(initial.break_minutes <= 0 ? "NONE" : initial.break_start_time && initial.break_end_time ? "SCHEDULED" : "FLEX");
     setExtendedMode(Boolean(initialValues?.crosses_midnight));
     setEndDraft(null);
     setValidationError("");
@@ -311,8 +328,8 @@ export default function ShiftFormModal({
   }, [isOpen, onClose, inline]);
 
   const modalTitle = useMemo(
-    () => (mode === "create" ? "เพิ่มกะงาน" : "แก้ไขกะงาน"),
-    [mode],
+    () => `${mode === "create" ? "เพิ่ม" : "แก้ไข"}${templateMode ? "แม่แบบกะ" : "กะงาน"}`,
+    [mode, templateMode],
   );
 
   const handleTextChange = (
@@ -337,19 +354,19 @@ export default function ShiftFormModal({
   const handleTimeChange = (key: "start_time" | "end_time" | "break_start_time" | "break_end_time" | "overtime_start_time" | "overtime_end_time", value: string) => {
     setForm((prev) => {
       const next = { ...prev, [key]: normalizeTimeInput(value) || (key.startsWith("break_") ? null : "") };
-      return key.startsWith("break_") ? syncBreakMinutes(next) : next;
+      return key.startsWith("break_") ? syncBreakMinutes({ ...next, break_minutes: 0 }) : next;
     });
   };
 
   const handleTimeBlur = (key: "start_time" | "end_time" | "break_start_time" | "break_end_time" | "overtime_start_time" | "overtime_end_time") => {
     setForm((prev) => {
       const next = { ...prev, [key]: finalizeTimeInput(prev[key] ?? "") || (key.startsWith("break_") ? null : "") };
-      return key.startsWith("break_") ? syncBreakMinutes(next) : next;
+      return key.startsWith("break_") ? syncBreakMinutes({ ...next, break_minutes: 0 }) : next;
     });
   };
 
   const handleReset = () => {
-    setForm(normalizeInitialValues(initialValues));
+    setForm(syncBreakMinutes(normalizeInitialValues(initialValues)));
     setExtendedMode(Boolean(initialValues?.crosses_midnight));
     setEndDraft(null);
     setBreakMode(() => {
@@ -371,7 +388,7 @@ export default function ShiftFormModal({
 
     const normalizedForm: ShiftFormValues = {
       ...form,
-      shift_code: form.shift_code.trim(),
+      shift_code: mode === "create" ? "" : form.shift_code.trim(),
       shift_name: form.shift_name.trim(),
       start_time: finalizeTimeInput(form.start_time),
       end_time: finalizeTimeInput(form.end_time),
@@ -385,10 +402,12 @@ export default function ShiftFormModal({
 
     setForm(normalizedForm);
 
-    if (!normalizedForm.shift_code || normalizedForm.shift_code.length > 32) {
+    if (mode === "edit" && (!normalizedForm.shift_code || normalizedForm.shift_code.length > 32)) {
       setValidationError("กรุณากรอกรหัสกะ (ไม่เกิน 32 ตัวอักษร)");
       return;
     }
+
+    if (duplicateName) { setValidationError("ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น"); return; }
 
     if (!normalizedForm.shift_name || normalizedForm.shift_name.length > 100) {
       setValidationError("กรุณากรอกชื่อกะ (ไม่เกิน 100 ตัวอักษร)");
@@ -421,6 +440,14 @@ export default function ShiftFormModal({
       return;
     }
 
+    if (breakMode === "SCHEDULED" && (!normalizedForm.break_start_time || !normalizedForm.break_end_time)) {
+      setValidationError("กรุณาระบุเวลาเริ่มพักและสิ้นสุดพัก");
+      return;
+    }
+    if (breakMode === "FLEX" && normalizedForm.break_minutes <= 0) {
+      setValidationError("กรุณาระบุจำนวนนาทีพักมากกว่า 0");
+      return;
+    }
     if (Boolean(normalizedForm.break_start_time) !== Boolean(normalizedForm.break_end_time)) {
       setValidationError("กรุณาระบุเวลาเริ่มพักและสิ้นสุดพักทั้งสองช่อง");
       return;
@@ -518,31 +545,54 @@ export default function ShiftFormModal({
                 )}
               </h3>
 
-              <div style={grid2Style}>
-                
-
+              <div className="shift-basic-identity-grid" style={{ ...grid2Style, gridTemplateColumns: "minmax(0, 35fr) minmax(0, 65fr)" }}>
                 <div style={fieldStyle}>
-                  <label style={labelStyle}>รหัสกะ</label>
+                  <label style={labelStyle}>{templateMode ? "รหัสแม่แบบ" : "รหัสกะ"}</label>
                   <input
-                    style={inputStyle}
+                    style={{ ...inputStyle, background: "#f3f5f8", color: "#526983" }}
                     type="text"
-                    placeholder="เช่น D-P3/4"
+                    placeholder={templateMode ? "#TPL-XXXXX" : "#SH-XXXXX"}
+                    title="สร้างรหัสจริงอัตโนมัติเมื่อบันทึก"
                     maxLength={32}
-                    value={form.shift_code}
-                    onChange={(e) => handleTextChange("shift_code", e.target.value)}
+                    value={mode === "create" ? "" : `#${form.shift_code.replace(/^#+/, "")}`} 
+                    readOnly
                   />
                 </div>
 
                 <div style={fieldStyle}>
-                  <label style={labelStyle}>ชื่อกะ</label>
-                  <input
-                    style={inputStyle}
-                    type="text"
-                    placeholder="เช่น กะกลางวัน"
-                    maxLength={100}
-                    value={form.shift_name}
-                    onChange={(e) => handleTextChange("shift_name", e.target.value)}
-                  />
+                  <label style={labelStyle} htmlFor="shift-name-input">{templateMode ? "ชื่อแม่แบบ" : "ชื่อกะ"}</label>
+                  <div style={{ position: "relative", minWidth: 0 }}>
+                    <input
+                      id="shift-name-input"
+                      className="shift-name-validation-input"
+                      style={{ ...inputStyle, ...(duplicateName ? { borderColor: "#dc2626" } : {}) }}
+                      type="text"
+                      placeholder="เช่น กะกลางวัน"
+                      maxLength={100}
+                      autoComplete="off"
+                      aria-invalid={duplicateName}
+                      aria-describedby={duplicateName || (nameFocused && nameMatches.length > 0) ? "shift-name-matches" : undefined}
+                      value={form.shift_name}
+                      onFocus={() => setNameFocused(true)}
+                      onBlur={() => setNameFocused(false)}
+                      onChange={(e) => handleTextChange("shift_name", e.target.value)}
+                    />
+                    {(duplicateName || (nameFocused && nameMatches.length > 0)) && (
+                      <div id="shift-name-matches" role="status" style={{ position: "absolute", top: "calc(100% + 5px)", left: 0, right: 0, zIndex: 30, border: "1px solid #dbe5ef", borderRadius: 7, background: "#ffffff", boxShadow: "0 5px 14px rgba(27,43,74,.13)", padding: "8px 10px", minWidth: 0, overflowWrap: "anywhere", fontSize: 12, color: "#344b65" }}>
+                        {nameFocused && nameMatches.length > 0 && (
+                          <>
+                            {nameMatches.map(name => <div key={name} style={{ padding: "3px 0", color: name.trim().toLowerCase() === nameQuery ? "#b42318" : "#344b65" }}>{name}</div>)}
+                          </>
+                        )}
+                        {duplicateName && (
+                          <>
+                            {nameFocused && nameMatches.length > 0 && <hr style={{ border: 0, borderTop: "1px solid #e2e8f0", margin: "5px 0" }} />}
+                            <div style={{ color: "#b42318", fontSize: 10, fontWeight: 400 }}>ชื่อนี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น</div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -690,7 +740,7 @@ export default function ShiftFormModal({
 
         return {
           ...prev,
-          break_minutes: prev.break_minutes || 60,
+          break_minutes: 0,
           break_start_time: null,
           break_end_time: null
         };
@@ -698,8 +748,8 @@ export default function ShiftFormModal({
     }}
   >
     <option value="NONE">ไม่พัก</option>
-    <option value="FLEX">พักไม่กำหนด</option>
-    <option value="SCHEDULED">พักกำหนด</option>
+    <option value="FLEX">ไม่กำหนด</option>
+    <option value="SCHEDULED">กำหนดเวลา</option>
   </select>
 
   <input
@@ -708,7 +758,7 @@ export default function ShiftFormModal({
                     min={0}
                     placeholder="0"
                     value={form.break_minutes}
-                    onChange={(e) => handleNumberChange("break_minutes", e.target.value)}  disabled={breakMode === "NONE"} />
+                    onChange={(e) => handleNumberChange("break_minutes", e.target.value)} aria-label="จำนวนนาทีพัก" disabled={breakMode === "NONE"} readOnly={breakMode === "SCHEDULED"} />
 </div>
 
 
@@ -1270,7 +1320,7 @@ export default function ShiftFormModal({
         className="shift-usage-status"
         style={fieldStyle}
       >
-        <label style={labelStyle}>สถานะกะงาน</label>
+        <label style={labelStyle}>{templateMode ? "สถานะแม่แบบกะ" : "สถานะกะงาน"}</label>
 
         <div className="shift-usage-status-control">
           <label style={toggleStyle}>
@@ -1284,7 +1334,7 @@ export default function ShiftFormModal({
                   e.target.checked
                 )
               }
-              aria-label="สถานะกะงาน"
+              aria-label={templateMode ? "สถานะแม่แบบกะ" : "สถานะกะงาน"}
             />
             <span style={sliderStyle(form.is_active)}>
               <span
@@ -1307,7 +1357,7 @@ export default function ShiftFormModal({
 
           {validationError && <p role="alert" style={{ margin: "0 24px 12px", padding: "10px 12px", borderRadius: 9, color: "#9b2c22", background: "#fff0ee" }}>{validationError}</p>}
           <div style={footerStyle}>
-            <button type="submit" style={saveButtonStyle}>
+            <button type="submit" disabled={duplicateName} style={saveButtonStyle}>
               {inline && <Save size={16} aria-hidden="true" style={{ marginRight: 7, verticalAlign: "middle" }} />}
               บันทึก
 </button>

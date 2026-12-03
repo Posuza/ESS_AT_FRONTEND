@@ -15,9 +15,11 @@ export type Employee = {
   phone_number: string | null;
   email: string | null;
   is_active: boolean;
+  can_update?: boolean;
 };
 export type IdName = { id: number; name: string };
 type Props = {
+  readOnly?: boolean;
   employees: Employee[];
   startIndex: number;
   pagination: ReactNode;
@@ -40,6 +42,7 @@ type Props = {
 };
 
 export default function EmployeesPanel({
+  readOnly = false,
   employees, startIndex, pagination, total, fields, departments, divisions, positions,
   query, setQuery, field, setField, department, setDepartment, division,
   setDivision, position, setPosition, openEmployee,
@@ -96,12 +99,12 @@ export default function EmployeesPanel({
         <td><span className={employee.is_active ? tableStyles.activeStatus : tableStyles.inactiveStatus}>{employee.is_active ? "ใช้งาน" : "ไม่ใช้งาน"}</span></td>
         <td><RowActionsMenu label={`จัดการพนักงาน ${employee.employee_code}`}>
           <button type="button" onClick={() => void openEmployee(employee, "view")}>ดู</button>
-          <button type="button" onClick={() => void openEmployee(employee, "edit")}>แก้ไข</button>
+          {!readOnly && employee.can_update && <button type="button" onClick={() => void openEmployee(employee, "edit")}>แก้ไข</button>}
         </RowActionsMenu></td>
       </tr>)}</tbody>
     </table></div>
     {pagination}
     {!employees.length && <p className={styles.empty}>ไม่พบพนักงานตามเงื่อนไข</p>}
-    <p className={styles.hint}>การแก้ไขข้อมูลยังต้องได้รับสิทธิ์ตามนโยบาย employee.update</p>
+    {!readOnly && <p className={styles.hint}>การแก้ไขข้อมูลยังต้องได้รับสิทธิ์ตามนโยบาย employee.update</p>}
   </>;
 }

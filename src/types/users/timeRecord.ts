@@ -1,8 +1,8 @@
 // src/types/users/timeRecord.ts
 
 export type TimeRecord = {
-  schedule_session_id?: number | null;
-  time_record_id: number;
+  schedule_session_id?: string | null;
+  time_record_id: string;
   employee_code: string;
   work_date: string;
 
@@ -11,7 +11,7 @@ export type TimeRecord = {
    * - attendance ปกติ: อาจเป็น null
    * - checkpoint: ควรมีค่า 1 = กลางวัน, 2 = กลางคืน
    */
-  shift_id?: number | null;
+  shift_id?: string | null;
 
   checkin?: string | null;
   checkin_location_type?: "REGISTERED" | "UNREGISTERED" | null;
@@ -38,7 +38,7 @@ export type TimeRecord = {
 };
 
 export type TimeRecordCheckIn = {
-  schedule_session_id?: number | null;
+  schedule_session_id?: string | null;
   employee_code: string;
   work_date: string;
 
@@ -51,14 +51,14 @@ export type TimeRecordCheckIn = {
    * 1 = ผลัดกลางวัน
    * 2 = ผลัดกลางคืน
    */
-  shift_id?: number | null;
+  shift_id?: string | null;
 
   /**
    * ใช้เฉพาะกรณีมาจาก "ตารางงานสายตรวจ"
    * - attendance ปกติ: ไม่ต้องส่ง
    * - checkpoint: ส่ง assignment_id เพื่อให้ backend ตรวจ GPS และผูก time_record_id กับ checkpoint_assignment
    */
-  assignment_id?: number | null;
+  assignment_id?: string | null;
 
   current_latitude: number;
   current_longitude: number;
@@ -88,14 +88,14 @@ export type TimeRecordCheckOut = {
    * 1 = ผลัดกลางวัน
    * 2 = ผลัดกลางคืน
    */
-  shift_id?: number | null;
+  shift_id?: string | null;
 
   /**
    * ใช้เฉพาะกรณีออกงานจาก "ตารางงานสายตรวจ"
    * - attendance ปกติ: ไม่ต้องส่ง
    * - checkpoint: ส่ง assignment_id เพื่อให้ backend ตรวจ GPS และหา checkpoint_assignment.time_record_id
    */
-  assignment_id?: number | null;
+  assignment_id?: string | null;
 
   current_latitude: number;
   current_longitude: number;
@@ -131,5 +131,5 @@ export type GetTimeRecordsParams = {
   /**
    * เผื่อใช้ filter รายงาน / debug ตามผลัด
    */
-  shift_id?: number;
+  shift_id?: string;
 };

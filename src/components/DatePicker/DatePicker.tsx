@@ -4,6 +4,7 @@ import styles from "./DatePicker.module.css";
 
 type Props = {
   label: string;
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
   align?: "start" | "end";
@@ -30,7 +31,7 @@ function formatDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export default function DatePicker({ label, value, onChange, align = "start", minDate, maxDate, allowClear = false, placeholder = "เลือกวันที่" }: Props) {
+export default function DatePicker({ label, hideLabel = false, value, onChange, align = "start", minDate, maxDate, allowClear = false, placeholder = "เลือกวันที่" }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [popupPosition, setPopupPosition] = useState<{
@@ -154,7 +155,7 @@ export default function DatePicker({ label, value, onChange, align = "start", mi
 
   const selected = value ? parseDate(value) : new Date();
   return <div className={styles.field} ref={containerRef}>
-    <span>{label}</span>
+    {!hideLabel && <span>{label}</span>}
     <div className={styles.wrap}>
       <button type="button" className={styles.control} aria-label={label} aria-expanded={open} aria-haspopup="dialog" onClick={() => {
         setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));

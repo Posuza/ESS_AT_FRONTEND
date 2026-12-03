@@ -23,7 +23,7 @@ export function dateSegments(day: Date, get: (d: Date) => {kind:string;item?:Ite
   for (let back = 2; back >= 0; back--) {
     const entry = get(add(day, -back));
     if (entry.kind !== 'WORK') continue;
-    const shift = shifts.find(s => s.id === entry.item?.shift_id);
+    const shift = shifts.find(s => s.id === entry.item?.shift_code);
     result.push(...clipSegments(itemTimeline(entry.item, shift).segments, back * DAY_MINUTES));
   }
   return result;

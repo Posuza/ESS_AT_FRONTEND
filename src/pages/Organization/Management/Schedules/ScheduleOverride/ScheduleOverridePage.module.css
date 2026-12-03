@@ -1,4 +1,0 @@
-.page { min-width: 0; }
-.pageBody [class*="sectionHead"] > h2,
-.pageBody [class*="sectionHead"] > div:first-child > h2,
-.pageBody [class*="sectionHead"] > div:first-child > p { display: none; }

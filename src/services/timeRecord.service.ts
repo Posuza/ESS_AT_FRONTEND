@@ -103,12 +103,12 @@ function buildOpenRecordQuery(params?: OpenAttendanceTimeRecordParams | null) {
 }
 
 export type AttendanceEligibility = {
-  schedule_session_id?: number | null;
-  time_record_id?: number | null;
+  schedule_session_id?: string | null;
+  time_record_id?: string | null;
   employee_code: string;
   work_date: string;
   server_time: string;
-  shift_id: number | null;
+  shift_id: string | null;
   can_checkin: boolean;
   can_checkout: boolean;
   checkin_reason: string;
@@ -118,8 +118,8 @@ export type AttendanceEligibility = {
 };
 
 export type CheckoutRecord = {
-  id: number;
-  time_record_id: number;
+  id: string;
+  time_record_id: string;
   employee_code: string;
   work_date: string;
   checkout: string;
@@ -135,17 +135,17 @@ export type CheckoutRecord = {
 };
 
 export const timeRecordService = {
-  getLatestAttendanceTimeRecordByEmployeeCode(employeeCode: string, workDate: string, sessionId?: number | null) {
+  getLatestAttendanceTimeRecordByEmployeeCode(employeeCode: string, workDate: string, sessionId?: string | null) {
     return api.get<TimeRecordResponse | null>(
       `${BASE_PATH}/latest/attendance/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&schedule_session_id=${sessionId}`}`,
     );
   },
 
-  getCheckoutRecords(timeRecordId: number) {
+  getCheckoutRecords(timeRecordId: string) {
     return api.get<CheckoutRecord[]>(`${BASE_PATH}/${timeRecordId}/checkout-records`);
   },
 
-  getAttendanceEligibility(employeeCode: string, workDate: string, sessionId?: number | null) {
+  getAttendanceEligibility(employeeCode: string, workDate: string, sessionId?: string | null) {
     return api.get<AttendanceEligibility>(`${BASE_PATH}/eligibility/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&schedule_session_id=${sessionId}`}`);
   },
 
@@ -216,7 +216,7 @@ export const timeRecordService = {
    */
   async getOpenCheckpointTimeRecordByEmployeeCode(
     employeeCode: string,
-    assignmentId: number,
+    assignmentId: string,
   ): Promise<TimeRecordResponse | null> {
     try {
       return await api.get<TimeRecordResponse>(
@@ -247,7 +247,7 @@ export const timeRecordService = {
     return this.getOpenAttendanceTimeRecordByEmployeeCode(employeeCode, params);
   },
 
-  getTimeRecordById(timeRecordId: number) {
+  getTimeRecordById(timeRecordId: string) {
     return api.get<TimeRecordResponse>(`${BASE_PATH}/${timeRecordId}`);
   },
 
@@ -285,14 +285,14 @@ export const timeRecordService = {
    * - ส่ง shift_id
    * - ส่ง assignment_id
    */
-  updateTimeRecord(timeRecordId: number, payload: TimeRecordCheckOut) {
+  updateTimeRecord(timeRecordId: string, payload: TimeRecordCheckOut) {
     return api.patch<TimeRecordResponse>(
       `${BASE_PATH}/${timeRecordId}`,
       payload,
     );
   },
 
-  checkOut(timeRecordId: number, payload: TimeRecordCheckOut) {
+  checkOut(timeRecordId: string, payload: TimeRecordCheckOut) {
     return api.patch<TimeRecordResponse>(
       `${BASE_PATH}/${timeRecordId}`,
       payload,

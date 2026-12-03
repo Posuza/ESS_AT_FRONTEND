@@ -27,7 +27,7 @@ export type LocationCoords = {
   longitude: number;
   accuracy: number;
 
-  assignmentId?: number | null;
+  assignmentId?: string | null;
   unitName?: string | null;
 };
 
@@ -35,7 +35,7 @@ type Props = {
   empCode: string;
   displayName?: string;
 
-  assignmentId?: number | null;
+  assignmentId?: string | null;
   unitName?: string | null;
   passedLocation?: LocationCoords | null;
 

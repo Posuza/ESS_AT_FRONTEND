@@ -2167,6 +2167,7 @@
 
 /* SHIFT_BREAK_COMBINED_START */
 
+.page .templateSelectControl,
 .page :global(form .shift-break-combined) {
   display: flex !important;
   align-items: stretch !important;
@@ -2182,6 +2183,7 @@
   overflow: hidden !important;
 }
 
+.page .templateSelectControl > select,
 .page :global(form .shift-break-combined select) {
   box-sizing: border-box !important;
   flex: 0 0 40% !important;
@@ -2234,6 +2236,7 @@
   opacity: 1 !important;
 }
 
+.page .templateSelectControl > select:focus,
 .page :global(form .shift-break-combined input:focus),
 .page :global(form .shift-break-combined select:focus) {
   border-radius: 0 !important;
@@ -2241,17 +2244,20 @@
   box-shadow: none !important;
 }
 
+.page .templateSelectControl:focus-within,
 .page :global(form .shift-break-combined:focus-within) {
   border-color: #527fa1 !important;
   box-shadow: 0 0 0 2px #dcecf8 !important;
 }
 
 @media (max-width: 767px) {
-  .page :global(form .shift-break-combined) {
+  .page .templateSelectControl,
+.page :global(form .shift-break-combined) {
     height: 36px !important;
     min-height: 36px !important;
   }
 
+  .page .templateSelectControl > select,
   .page :global(form .shift-break-combined select),
   .page :global(form .shift-break-combined input) {
     font-size: 12px !important;
@@ -3652,3 +3658,151 @@
 }
 
 /* ESS_SINGLE_LOCATION_HEADER_MATCH_END */
+
+/* Inline template picker and balanced break controls. */
+.templatePicker {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  min-width: 0;
+  border: 1px solid #dbe6f0;
+  border-radius: 9px;
+  background: #fff;
+}
+/* Template selector shares the break-control shell and native select above.
+   Its only structural difference is that there is no adjacent minutes input. */
+.templatePicker label {
+  color: #344b65;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.page .templateSelectControl > select {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 100%;
+  padding: 0 6px !important;
+  border-right: 0 !important;
+  font: inherit;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #111;
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+.page .templateSelectControl > select:disabled {
+  background: #f3f5f8 !important;
+  color: #64748b;
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .templatePicker label { font-size: 11px; }
+  .page .templateSelectControl > select { font-size: 12px !important; }
+}
+.templatePicker p { margin: 0; font-size: 12px; color: #64748b; }
+.templatePicker p[role="alert"] { color: #a8261d; }
+.page :global(form .shift-break-combined select) {
+  flex: 0 0 56% !important;
+  width: 56% !important;
+  padding: 0 6px !important;
+}
+.page :global(form .shift-break-combined input[readonly]) {
+  background: #f3f5f8 !important;
+  color: #64748b !important;
+}
+
+/* Connected, equal-width template selectors. */
+.page .templateSplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd8e7;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+}
+.page .templateSplit > select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+.page .templateSplit > select + select { border-left: 1px solid #cbd8e7; }
+.page .templateSplit > select:disabled {
+  background: #f3f5f8;
+  color: #64748b;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.page .templateSplit:focus-within {
+  border-color: #527fa1;
+  box-shadow: 0 0 0 2px #dcecf8;
+}
+.page .templateSplit > select:focus { outline: 0; box-shadow: none; }
+.page .templateInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  margin-top: 4px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.page .templateInfo > svg { flex: 0 0 16px; margin-top: 1px; }
+.page .templateInfo p { margin: 0; color: inherit; }
+.page .templateInfoInactive { background: #f0f2f5; color: #64748b; }
+.page .templateInfoActive { background: #e8f2fb; color: #245476; }
+.page .templateInfo:has(p[role="alert"]) { background: #fff0ee; color: #a8261d; }
+@media (max-width: 767px) {
+  .page .templateSplit > select { height: 34px; font-size: 12px; padding: 0 6px; }
+  .page .templateInfo { padding: 7px 8px; gap: 6px; }
+  .page .templateInfo p { font-size: 11px; }
+}
+
+/* Preserve identity grid proportions at every breakpoint. */
+.page :global(form section > div.shift-basic-identity-grid.shift-basic-identity-grid) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 65fr) !important;
+  gap: 10px !important;
+}
+.page :global(.shift-basic-identity-grid > div) { min-width: 0; }
+.page :global(.shift-basic-identity-grid input[readonly]) { background: #f3f5f8 !important; color: #526983 !important; }
+
+/* Compact identity fields: match the connected working-time controls. */
+.page :global(form .shift-basic-identity-grid input:not([type="checkbox"])) {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding-block: 0 !important;
+}
+@media (max-width: 767px) {
+  .page :global(form .shift-basic-identity-grid input:not([type="checkbox"])) {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+  }
+}
+
+/* Exact duplicate name: override generic inline form input borders and focus. */
+.page :global(form .shift-basic-identity-grid input.shift-name-validation-input[aria-invalid="true"]) {
+  border-color: #dc2626 !important;
+  box-shadow: none !important;
+}
+.page :global(form .shift-basic-identity-grid input.shift-name-validation-input[aria-invalid="true"]:focus) {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px #fee2e2 !important;
+}

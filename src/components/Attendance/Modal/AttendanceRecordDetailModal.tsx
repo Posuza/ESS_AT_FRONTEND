@@ -11,7 +11,7 @@ import type { AttendanceAllowedLocation, AttendanceRecordDetail } from "@/types/
 import styles from "./AttendanceRecordDetailModal.module.css";
 
 type Props = {
-  timeRecordId: number;
+  timeRecordId: string;
   scope: "self" | "authorized" | "team";
   onClose: () => void;
   viewerEmployeeCode?: string;

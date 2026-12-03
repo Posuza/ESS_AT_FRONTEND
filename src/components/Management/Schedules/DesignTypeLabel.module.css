@@ -1,0 +1,4 @@
+/* Compact recurrence label, shared with the template editor icon set. */
+.type { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; color: #245579; font-weight: 500; text-align: left; line-height: 1.4; }
+.type svg { flex: 0 0 auto; width: 16px; height: 16px; }
+.type > span { min-width: 0; overflow-wrap: anywhere; }

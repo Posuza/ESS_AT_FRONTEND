@@ -3,7 +3,7 @@
 import api from "@/lib/api";
 
 export type VerifyCheckpointLocationPayload = {
-  assignment_id: number;
+  assignment_id: string;
 
   /**
    * ใช้ประกอบการแสดงผล / debug
@@ -42,7 +42,7 @@ export type VerifyCheckpointLocationResponse = {
   /**
    * ส่งกลับมาเพื่อ debug / ตรวจสอบว่า backend ตรวจ assignment ไหน
    */
-  assignment_id?: number | null;
+  assignment_id?: string | null;
   unit_name?: string | null;
 };
 

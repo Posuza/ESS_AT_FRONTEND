@@ -70,6 +70,7 @@ export interface AuthEmployee {
   position_name: string;
   can_manage?: boolean;
   can_manage_team?: boolean;
+  can_view_hr?: boolean;
 
   department_id?: number | null;
   position_id?: number | null;
@@ -378,7 +379,7 @@ function getMessageFromUnknownData(
 }
 
 export const authService = {
-  getManagementCapability: () => api.get<{ can_manage: boolean; can_manage_team: boolean }>(`${AUTH_BASE}/management-capability`, undefined, { cache: "no-store" }),
+  getManagementCapability: () => api.get<{ can_manage: boolean; can_manage_team: boolean; can_view_hr: boolean }>(`${AUTH_BASE}/management-capability`, undefined, { cache: "no-store" }),
 
   async login(
     employee_code: string,

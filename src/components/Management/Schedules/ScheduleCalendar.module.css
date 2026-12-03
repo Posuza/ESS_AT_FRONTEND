@@ -115,18 +115,181 @@
 .root > .summary > div > span { font-size: 11px; }
 .root > .summary > div > strong { font-size: 15px; }
 @media (max-width: 767px) {
-  .root > .summary { order: 1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .root > .summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
   .root > .summary > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 6px; padding: 6px 8px; border-radius: 3px; min-width: 0; }
   .root > .summary > div > span { font-size: 10px; line-height: 1.4; }
   .root > .summary > div > strong { font-size: 12px; line-height: 1.4; white-space: nowrap; }
-  .root > .timeline { order: 2; }
-  .root > .editor { order: 3; }
+
+
 }
 @container calendar-layout (max-width: 539px) {
-  .root > .summary { order: 1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+  .root > .summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
   .root > .summary > div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 6px; padding: 6px 8px; border-radius: 3px; min-width: 0; }
   .root > .summary > div > span { font-size: 10px; line-height: 1.4; }
   .root > .summary > div > strong { font-size: 12px; line-height: 1.4; white-space: nowrap; }
-  .root > .timeline { order: 2; }
-  .root > .editor { order: 3; }
+
+
+}
+
+/* Compact month cells for narrow screens and calendar containers. */
+.shortDay { display:none; }
+.root .grid > .cell[aria-pressed=true][data-kind] { border:1px solid #1e5079; box-shadow:none; }
+.root .grid > .cell[aria-pressed=true][data-kind]:not([data-kind=OFF]):not([data-kind=UNKNOWN])::after { content:none; }
+@media (max-width:767px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .longDay { display:none; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .shortDay { display:inline; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .cellStatus { display:none; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell { min-height:52px; padding:4px 1px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .slot { font-size:10px; line-height:1.25; }
+}
+@container calendar-layout (max-width:539px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .longDay { display:none; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .shortDay { display:inline; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .cellStatus { display:none; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell { min-height:52px; padding:4px 1px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .slot { font-size:10px; line-height:1.25; }
+}
+
+/* Compact icon-only period selector with a single dynamic label. */
+.periodSelector { display:grid; gap:8px; justify-items:start; min-width:0; }
+.periodLabel { color:#344b65; font-size:13px; line-height:1.4; }
+.periodLabel strong { color:#1e5079; font-weight:600; }
+.root .periodSelector .tabs { display:grid; grid-template-columns:repeat(4, minmax(0, 36px)); width:max-content; max-width:100%; gap:4px; margin:0; padding:0; background:transparent; border:0; container-type:normal; }
+.root .periodSelector .tabs > button { width:36px; height:36px; min-height:36px; padding:0; border-radius:3px; }
+.root .periodSelector .tabs > button > svg { width:20px; height:20px; }
+@media(max-width:767px) { .periodLabel { font-size:12px; } }
+
+/* Period selector and live day counts share a compact toolbar. */
+.periodToolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
+.root .periodToolbar .summary { display:grid; grid-template-columns:1fr; gap:5px; width:auto; min-width:0; margin:0; padding:0; }
+.root .periodToolbar .summary > div[data-kind] { display:flex; align-items:baseline; justify-content:flex-end; gap:4px; padding:0; margin:0; background:none; border:0; border-radius:0; white-space:nowrap; }
+.root .periodToolbar .summary > div > span, .root .periodToolbar .summary > div > strong { font-size:12px; line-height:1.5; }
+.root .periodToolbar .summary > div > span::after { content:' :'; }
+@container calendar-layout (max-width:280px) { .periodToolbar { flex-wrap:wrap; } .root .periodToolbar .summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; } }
+
+/* Emphasize labels, keep day counts regular. */
+.root .periodToolbar .summary > div > span { font-weight:600; }
+.root .periodToolbar .summary > div > strong { font-weight:400; }
+
+/* Borderless calendar navigation across all periods. */
+.root .nav > button { border: 0; background: transparent; box-shadow: none; }
+.root .nav > button:hover:not(:disabled), .root .nav > button:active:not(:disabled) { background: #1e5079; color: #fff; }
+.root .nav > button:focus:not(:focus-visible) { outline: none; }
+.root .nav > button:focus-visible { outline: 2px solid #1e5079; outline-offset: 2px; }
+.root .nav > button { transition: background-color 120ms ease, color 120ms ease; }
+
+/* Full-width calendar date navigation header. */
+.root .nav { background: #1e5079; color: #fff; border: 0; border-radius: 4px; width: 100%; box-sizing: border-box; }
+.root .nav > strong { color: #fff; }
+.root .nav > button { color: #fff; background: transparent; border: 0; box-shadow: none; }
+.root .nav > button:hover:not(:disabled), .root .nav > button:active:not(:disabled) { background: rgba(255,255,255,.16); color: #fff; }
+.root .nav > button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
+/* Compact, dismissible selected-date timeline. */
+.root .timeline { position:relative; border-radius:4px; }
+.timelineClose { position:absolute; top:5px; right:6px; z-index:2; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:4px; background:transparent; color:#1e5079; cursor:pointer; }
+.timelineClose:hover { background:#dce7f1; }
+.timeline:has(.timelineClose) .timelineDay:first-of-type > strong { padding-inline:28px; }
+
+/* Circular close control aligned to the upper-right corner. */
+.root .timeline .timelineClose { top:3px; right:3px; width:26px; height:26px; border:1px solid #c5d5e5; border-radius:50%; background:transparent; box-sizing:border-box; }
+.root .timeline .timelineClose:hover { background:#dce7f1; border-color:#91b3cc; }
+.root .timeline .timelineClose:focus-visible { outline:2px solid #1e5079; outline-offset:1px; }
+.root .timeline:has(.timelineClose) .timelineDay:first-of-type { padding-top:32px; }
+
+/* Float the close control over the panel's upper-right border. */
+.root .timeline:has(.timelineClose) { overflow: visible; }
+.root .timeline .timelineClose { top: 0; right: 0; transform: translate(25%, -25%); background: #f0f3f7; border-radius: 50%; z-index: 3; }
+.root .timeline .timelineClose:hover { background: #dce7f1; }
+.root .timeline:has(.timelineClose) > .legend:last-child { border-radius: 0 0 3px 3px; }
+
+/* Smaller floating close control on mobile and narrow calendar dialogs. */
+@media (max-width: 767px) {
+  .root .timeline .timelineClose { width:20px; height:20px; }
+  .root .timeline .timelineClose > svg { width:12px; height:12px; }
+}
+@container calendar-layout (max-width:539px) {
+  .root .timeline .timelineClose { width:20px; height:20px; }
+  .root .timeline .timelineClose > svg { width:12px; height:12px; }
+}
+
+/* Year overview return control beside the month navigation. */
+.navRow { display:flex; align-items:stretch; gap:8px; width:100%; min-width:0; }
+.root .navRow > .nav { flex:1; width:auto; min-width:0; }
+.root .yearReturn { display:grid; place-items:center; flex:0 0 36px; padding:0; border:0; border-radius:4px; background:#1e5079; color:#fff; cursor:pointer; }
+.root .yearReturn:hover { background:#345f83; }
+.root .yearReturn:focus-visible { outline:2px solid #1e5079; outline-offset:2px; }
+@container calendar-layout (max-width:539px) { .navRow { gap:5px; } .root .yearReturn { flex-basis:30px; } .root .yearReturn svg { width:16px; height:16px; } }
+
+/* Outlined year-return control at the trailing edge of month navigation. */
+.root .yearReturn { background:transparent; color:#1e5079; border:1px solid #1e5079; box-sizing:border-box; }
+.root .yearReturn:hover { background:#e8eff6; color:#1e5079; }
+.root .yearReturn:active { background:#dce7f1; }
+
+/* Slightly wider year overview return control; retain header height. */
+.root .navRow > .yearReturn { flex:0 0 44px; width:44px; }
+@media (max-width:767px) { .root .navRow > .yearReturn { flex-basis:38px; width:38px; } }
+@container calendar-layout (max-width:539px) { .root .navRow > .yearReturn { flex-basis:38px; width:38px; } }
+
+/* Smaller, regular-weight check-in/out times in compact calendar cells. */
+@media (max-width:767px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .slot { font-size:9px; font-weight:400; line-height:1.3; }
+}
+@container calendar-layout (max-width:539px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) .slot { font-size:9px; font-weight:400; line-height:1.3; }
+}
+
+/* Compact calendar: thinner edges and bottom-aligned shift times. */
+@media (max-width:767px) {
+
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { border-width:0.5px; border-radius:4px; align-content:stretch; justify-items:stretch; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[aria-pressed=true] { border-width:1px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; height:100%; gap:2px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { margin-top:auto; padding-bottom:2px; text-align:center; font-weight:400; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell:not([data-kind="WORK"]) .cellText { justify-content:center; }
+}
+@container calendar-layout (max-width:539px) {
+
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { border-width:0.5px; border-radius:4px; align-content:stretch; justify-items:stretch; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[aria-pressed=true] { border-width:1px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; height:100%; gap:2px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { margin-top:auto; padding-bottom:2px; text-align:center; font-weight:400; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell:not([data-kind="WORK"]) .cellText { justify-content:center; }
+}
+
+/* Align date numbers consistently across work and rest cells. */
+@media (max-width:767px) {
+
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { min-height:66px; padding-block:5px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText { position:relative; justify-content:center; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText > strong { position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { position:absolute; bottom:0; left:0; right:0; margin:0; padding:0; line-height:1.2; }
+}
+@container calendar-layout (max-width:539px) {
+
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { min-height:66px; padding-block:5px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText { position:relative; justify-content:center; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText > strong { position:absolute; top:38%; left:50%; transform:translate(-50%,-50%); }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { position:absolute; bottom:0; left:0; right:0; margin:0; padding:0; line-height:1.2; }
+}
+
+/* Shorter compact calendar cells, with aligned date numbers. */
+@media (max-width:767px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { min-height:54px; padding-block:3px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText > strong { top:30%; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { font-size:9px; font-weight:400; line-height:1.1; bottom:1px; }
+}
+@container calendar-layout (max-width:539px) {
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell[data-kind] { min-height:54px; padding-block:3px; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .cellText > strong { top:30%; }
+  .root .grid:is([data-mode="MONTH"],[data-mode="WEEK"]) > .cell .slot { font-size:9px; font-weight:400; line-height:1.1; bottom:1px; }
+}
+
+/* More horizontal room for the timeline and time-axis labels. */
+.root .timeline > .timelineDay { padding-inline: 8px; }
+@media (max-width: 767px) {
+  .root .timeline > .timelineDay { padding-inline: 6px; }
+}
+@container calendar-layout (max-width: 539px) {
+  .root .timeline > .timelineDay { padding-inline: 6px; }
 }

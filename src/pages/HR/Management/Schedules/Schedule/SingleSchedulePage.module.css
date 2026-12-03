@@ -2,8 +2,9 @@
 .root{display:flex;flex-direction:column;gap:12px;color:inherit;min-width:0}.editor{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:12px}.scroll{overflow-x:auto;max-width:100%}.scroll table{min-width:650px}.scroll input[type=date]{min-width:125px}.scroll .check{width:16px;height:16px;min-width:0}.slot{border:1px solid #d4dfec;border-radius:8px;padding:12px;margin:10px 0}.root button{cursor:pointer}.root button:disabled{cursor:not-allowed;opacity:.6}.root h3{margin:0}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0}.days button{border:1px solid #d4dfec;border-radius:6px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;color:inherit}.days button[data-kind=WORK]{background:#e5eef8}.days button[data-kind=OFF],.days button[data-kind=HOLIDAY]{background:#eef1f4}.days button[aria-pressed=true]{border:2px solid #245579}.days small{font-size:11px}@media(max-width:500px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-.header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.header h2{font-size:18px;margin:0;flex:1;color:#253d5c}.memberTabs{display:flex;gap:4px;flex-wrap:wrap}.memberTabs button[aria-pressed=true]{background:#1e5079!important;color:#fff!important;border-color:#1e5079!important}.root section{background:#fff;border:1px solid #dbe4ee;border-radius:8px}.root .scroll th,.root .scroll td{white-space:normal}.root .scroll .check{display:inline-block;margin:0}.root .scroll input[type=date]{width:100%}
-.headerText{display:grid;gap:7px;min-width:0;flex:1}.headerNote{display:flex;align-items:flex-start;gap:7px;margin:0;padding:8px 10px;border:1px solid #dbe7f2;border-radius:6px;background:#edf3f9;color:#526780;font-size:12px;line-height:1.45}.headerNote svg{flex:none;margin-top:1px;color:#35658b}
+.header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.header h2{font-size:18px;margin:0;flex:1;color:#253d5c}.root section{background:#fff;border:1px solid #dbe4ee;border-radius:8px}.root .scroll th,.root .scroll td{white-space:normal}.root .scroll .check{display:inline-block;margin:0}.root .scroll input[type=date]{width:100%}
+.headerText{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.root .headerText h2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.headerNote{display:flex;align-items:flex-start;gap:7px;margin:0;padding:8px 10px;border:1px solid #dbe7f2;border-radius:6px;background:#edf3f9;color:#526780;font-size:12px;line-height:1.45}.headerNote svg{flex:none;margin-top:1px;color:#35658b}
+.headerBadge{flex:none;background:#e2ecf8;color:#245579;border:1px solid #bfd3e7}
 .publishedListTable table{min-width:1000px}.root .publishedListTable th,.root .publishedListTable td{white-space:nowrap}
 .publishedCards{display:none}
 .publishedCard{min-width:0;padding:12px;border:1px solid #dbe4ee;border-radius:7px;background:#fff}
@@ -38,12 +39,12 @@
 
 /* Visual roster editor — isolated from Shift, Readiness, Location and published views. */
 .root .editor{container-type:inline-size;container-name:roster-editor;gap:12px}
-.root .editor .wizard{background:#fff;border:1px solid #dbe4ee;border-radius:9px;padding:14px 16px 12px;min-width:0}
+.root .editor .wizard{background:#fff;border:1px solid #dbe4ee;border-radius:9px;padding:14px 16px 12px;min-width:0;width:100%;box-sizing:border-box}
 .wizardTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;color:#253d5c;font-size:13px}
 .wizardTop>span,.footerProgress{font-size:11px;color:#64748b;font-variant-numeric:tabular-nums}
-.root .editor .steps{gap:0;position:relative;isolation:isolate}
-.root .editor .steps:before{content:"";position:absolute;top:19px;left:12.5%;right:12.5%;height:2px;background:#d7e3ee;z-index:-1}
-.root .editor .steps button{display:grid;justify-items:center;align-content:start;gap:6px;background:transparent;color:#64748b;border:0;border-radius:5px;min-height:0;padding:0 4px 4px;line-height:1.3;font-size:12px}
+.root .editor .steps{display:flex;justify-content:space-between;width:100%;gap:0;position:relative;isolation:isolate}
+.root .editor .steps:before{content:"";position:absolute;top:19px;left:clamp(36px,7.5%,60px);right:clamp(36px,7.5%,60px);height:2px;background:#d7e3ee;z-index:-1}
+.root .editor .steps button{display:grid;justify-items:center;align-content:start;flex:none;box-sizing:border-box;width:clamp(72px,15%,120px);gap:6px;background:transparent;color:#64748b;border:0;border-radius:5px;min-height:0;padding:0 4px 4px;line-height:1.3;font-size:12px}
 .root .editor .steps button[aria-pressed=true]{background:transparent;color:#1e5079;border:0}
 .stepIcon{position:relative;display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border:1px solid #cbdced;border-radius:50%;background:#edf3fa;color:#245579;flex:none}
 
@@ -58,11 +59,18 @@
 .root .editor .sectionTitle p{font-size:11px;font-weight:400;line-height:1.5;margin:3px 0 0;color:#64748b}
 .root .editor section{padding:16px;gap:14px;box-shadow:0 3px 12px rgba(24,55,87,.035)}
 .infoGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.root[data-roster-create="true"] .infoGrid{grid-template-columns:minmax(0,1fr)}
 .formGroup{display:grid;align-content:start;gap:12px;padding:12px;border:1px solid #dce6f0;border-radius:7px;min-width:0;background:#fff}
 .formGroup h4{display:flex;align-items:center;gap:7px;font-size:13px;color:#253d5c;margin:0;padding-bottom:9px;border-bottom:1px solid #e6edf5;font-weight:700}
 .formGroup h4 svg,.fieldLabel svg,.hint svg{flex:none;color:#35658b}
 .fieldGrid,.calendarFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;min-width:0;align-items:start}
-.fullField{grid-column:1/-1;min-width:0}
+.templateField{grid-column:1/-1;display:grid;gap:5px;min-width:0}
+.templateCombined{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);width:100%;height:40px;box-sizing:border-box;min-width:0;border:1px solid #cbd5e1;border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 1px 2px #0f172a0a}
+.templateCombined:focus-within{border-color:#527fa1;box-shadow:0 0 0 2px #dcecf8}
+.root .editor .templateCombined select,.root .editor .templateCombined select:focus{width:100%;min-width:0;height:100%;min-height:0;margin:0;padding:0 10px;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0}
+.root .editor .templateCombined select:first-child{border-right:1px solid #cbd5e1}
+.root .editor .templateCombined select:disabled{background:#f2f4f7;color:#66788e;opacity:1}
+.root .editor .templateCombined select.templateUnselected{background:#f2f4f7;color:#66788e}
 .fieldLabel{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.4}
 .root .editor label{font-size:12px;gap:5px;align-content:start;min-width:0}
 .root .editor input:not([type=checkbox]),.root .editor select{min-height:38px;font-size:13px;font-weight:400;padding:7px 9px;border-radius:6px;min-width:0;max-width:100%;box-sizing:border-box}
@@ -75,14 +83,36 @@
 .root .editor .footerLeft{gap:10px}
 .memberIdentity{display:flex;align-items:center;gap:8px;min-width:0;text-align:left}.memberIdentity>div{display:grid;gap:2px;min-width:0}.memberIdentity small{font-size:11px;color:#64748b}.memberIdentity strong{font-size:13px;color:#253d5c;font-weight:600;overflow-wrap:anywhere}
 .memberAvatar{display:grid;place-items:center;width:34px;height:34px;border:1px solid #cbdced;border-radius:50%;background:#eaf2fa;color:#245579;flex:none}
+.memberTablePanel{min-width:0;background:#fff}
+.root .memberTable{width:100%;min-width:680px;table-layout:fixed}
+.root .memberTable th,.root .memberTable td{padding:9px 12px;vertical-align:middle}
+@container roster-editor (min-width:640px){
+ .root .memberTable th:first-child,.root .memberTable td:first-child{width:68px;text-align:center}
+ .root .memberTable th:nth-child(3),.root .memberTable th:nth-child(4),.root .memberTable td:nth-child(3),.root .memberTable td:nth-child(4){width:190px}
+}
+.memberTableFooter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid #dbe4ee}
+.memberTableFooter nav{flex:1;min-width:0;margin:0}
+.memberResultCount{color:#64748b;font-size:12px}
+.root .editor .memberTableFooter nav select{width:72px;min-width:72px;height:30px;min-height:30px;padding:0 8px;font-size:12px}
+.root .editor .memberTableFooter nav button{min-width:30px;min-height:30px;padding:0}
+.root .editor .mobileSelectAll{display:none}
+.root .memberTable th .check{width:18px;height:18px;margin:0;vertical-align:middle;cursor:pointer}
 .root .memberTable tr[data-selected=true] td{background:#f1f6fb}.mobileDateLabel{display:none}
 .root .editor .emptyState{display:grid;justify-items:center;gap:8px;padding:22px;color:#64748b;font-size:12px;text-align:center}
 .root .editor .days{margin:0;gap:5px}.root .editor .days button{min-height:68px;gap:2px;font-size:12px;line-height:1.35}.root .editor .days button strong{font-variant-numeric:tabular-nums}.root .editor .days button small:first-child{color:#526780;font-size:10px}
 .root .editor .slot{margin:0;padding:12px;display:grid;gap:12px;border-radius:7px;background:#fff}.root .editor .slot>div:first-child{border-bottom:1px solid #e6edf5;padding-bottom:8px}
+.overlapWarning{margin:0;padding:9px 12px;border:1px solid #e7b6ac;border-radius:6px;background:#fff4f1;color:#9d3024;font-size:13px}
 .timePreview{min-width:0;display:grid;gap:8px;padding:10px;background:#f3f6fa;border:1px solid #e0e8f0;border-radius:6px}.timeTitle{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#245579}.timeTitle span{display:flex;align-items:center;gap:5px}.timeTitle strong{font-size:13px;font-variant-numeric:tabular-nums}.timeRow{display:grid;gap:4px}.timeTrack{position:relative;height:14px;border-radius:3px;background:#dbe4ee;overflow:hidden}.timeTrack span{position:absolute;inset-block:0;background:#1e5079}.timeTicks{display:flex;justify-content:space-between;gap:2px;font-size:10px;color:#64748b;font-variant-numeric:tabular-nums}.timePreview small{font-size:10px;color:#64748b}
-@container roster-editor (max-width:760px){.infoGrid{grid-template-columns:1fr}.root .editor section{padding:12px;gap:12px}.root .editor .wizard{padding:12px}.root .editor .memberScroll{overflow:visible}.root .editor .memberTable{min-width:0;width:100%;display:block}.memberTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.memberTable tbody{display:grid;gap:8px}.root .memberTable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;border:1px solid #dbe4ee;border-radius:7px;background:#fff;padding:9px}.root .memberTable tr[data-selected=true]{background:#f1f6fb;border-color:#b9cede}.root .memberTable td{display:block;padding:0;border:0;min-width:0;width:auto;text-align:left;background:transparent!important;white-space:normal}.root .memberTable td:nth-child(1){grid-column:1/-1;grid-row:1;justify-self:start;z-index:1}.root .memberTable td:nth-child(2){grid-column:1/-1;grid-row:1;padding-left:30px}.root .memberTable td:nth-child(3){grid-column:1/2}.root .memberTable td:nth-child(4){grid-column:2/3}.root .memberTable tr[data-selected=false] td:nth-child(n+3){display:none}.root .memberTable input[type=date]{min-width:0;font-size:12px;padding:5px;min-height:34px}.mobileDateLabel{display:block;font-size:10px;color:#64748b;margin-bottom:3px}.memberIdentity strong{font-size:12px}}
+@container roster-editor (max-width:639px){.infoGrid{grid-template-columns:1fr}.root .editor section{padding:12px;gap:12px}.root .editor .wizard{padding:12px}.root .editor .memberScroll{overflow:visible}.root .editor .memberTable{min-width:0;width:100%;display:block}.memberTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.memberTable tbody{display:grid;gap:8px}.root .memberTable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;border:1px solid #dbe4ee;border-radius:7px;background:#fff;padding:9px}.root .memberTable tr[data-selected=true]{background:#f1f6fb;border-color:#b9cede}.root .memberTable td{display:block;padding:0;border:0;min-width:0;width:auto;text-align:left;background:transparent!important;white-space:normal}.root .memberTable td:nth-child(1){grid-column:1/-1;grid-row:1;justify-self:start;z-index:1}.root .memberTable td:nth-child(2){grid-column:1/-1;grid-row:1;padding-left:30px}.root .memberTable td:nth-child(3){grid-column:1/2}.root .memberTable td:nth-child(4){grid-column:2/3}.root .memberTable tr[data-selected=false] td:nth-child(n+3){display:none}.root .memberTable input[type=date]{min-width:0;font-size:12px;padding:5px;min-height:34px}.mobileDateLabel{display:block;font-size:10px;color:#64748b;margin-bottom:3px}.memberIdentity strong{font-size:12px}}
+@container roster-editor (max-width:639px){.root .editor .mobileSelectAll{display:inline-flex;justify-self:start;align-items:center;gap:8px;width:max-content;max-width:100%;padding:0;border:0;background:transparent;font-weight:400}.root .editor .mobileSelectAll .check{width:18px;height:18px;min-height:0;margin:0}}
 @container roster-editor (max-width:460px){.root .editor .wizard{padding:9px 7px}.wizardTop{margin-bottom:9px;padding-inline:3px;font-size:12px}.root .editor .steps:before{top:16px}.stepIcon{width:32px;height:32px}.stepIcon>svg{width:16px;height:16px}.stepLabel strong{font-size:11px}.stepLabel small{display:none}.root .editor .steps button{gap:6px;padding-inline:1px}.root .editor section{padding:9px;gap:10px;border-radius:6px}.sectionIcon{width:32px;height:32px;border-radius:6px}.sectionIcon svg{width:17px;height:17px}.root .editor .sectionTitle{gap:7px}.root .editor .sectionTitle h3{font-size:13px}.root .editor .sectionTitle p{font-size:10px}.infoGrid{gap:8px}.formGroup{padding:9px;gap:8px;border-radius:5px}.formGroup h4{font-size:12px;padding-bottom:7px}.fieldGrid,.calendarFilters{gap:8px}.fieldLabel{font-size:11px}.fieldLabel svg{width:12px;height:12px}.root .editor label{font-size:11px}.root .editor input:not([type=checkbox]),.root .editor select{min-height:34px;padding:5px 6px;font-size:12px}.root .editor .hint{font-size:10px;padding:6px}.root .editor .days{gap:3px}.root .editor .days button{min-height:53px;padding:4px 1px;font-size:11px}.root .editor .days button small{font-size:9px}.root .editor .slot{padding:9px;gap:9px}.timePreview{padding:8px}.timeTrack{height:12px}.timeTitle,.timeTitle strong{font-size:11px}.timeTicks{font-size:9px}.root .editor .footer button{font-size:11px;padding:6px 8px;min-height:34px}}
-@container roster-editor (max-width:320px){.fieldGrid,.calendarFilters{grid-template-columns:1fr} .root .memberTable tr{grid-template-columns:1fr}.root .memberTable td:nth-child(n+3){grid-column:1/-1}}
+@container roster-editor (max-width:320px){.fieldGrid,.calendarFilters{grid-template-columns:1fr}}
+@container roster-editor (max-width:639px){
+ .root .memberTable td:nth-child(3),.root .memberTable td:nth-child(4){min-width:0}
+ .root .memberTable td:nth-child(3) button[aria-haspopup="dialog"],.root .memberTable td:nth-child(4) button[aria-haspopup="dialog"]{min-width:0;gap:4px;padding-inline:6px;font-size:11px}
+ .root .memberTable td:nth-child(3) button[aria-haspopup="dialog"] svg,.root .memberTable td:nth-child(4) button[aria-haspopup="dialog"] svg{width:14px;height:14px}
+ .root .memberTable td:nth-child(3) button[aria-haspopup="dialog"] span,.root .memberTable td:nth-child(4) button[aria-haspopup="dialog"] span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
 
 /* Compact wizard navigation, aligned with the table pagination controls. */
 .root .editor .footer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
@@ -130,9 +160,10 @@
 .searchField{display:grid;gap:4px;min-width:0;width:100%;font-size:12px;font-weight:600;color:#344b65}
 .searchField>label{font:inherit;color:inherit}
 .searchBox{display:flex;align-items:stretch;min-width:0;width:100%;height:40px;box-sizing:border-box;border:1px solid #c8d7e7;border-radius:6px;overflow:hidden;background:#fff}
-.searchBox:focus-within{outline:2px solid #5794bf;outline-offset:1px}
+.searchBox:focus-within{outline:0;border-color:#5794bf}
 .root .editor .searchBox input,.root .publishedSection .searchBox input,.root .memberDetailsSection .searchBox input{flex:1;display:block;min-width:0;width:100%;height:100%;min-height:0;margin:0;padding:0 10px;border:0;border-radius:0;background:#fff;color:#1b2b4a;font-size:13px;font-weight:400;box-shadow:none;outline:0}
 .root .editor .searchBox input:focus,.root .publishedSection .searchBox input:focus,.root .memberDetailsSection .searchBox input:focus{border:0;box-shadow:none;outline:0}
+.root .editor .searchBox input[type="search"],.root .editor .searchBox input[type="search"]:focus{border:0;border-radius:0;box-shadow:none;outline:0}
 .root .searchBox .searchButton{display:grid;place-items:center;flex:0 0 40px;width:40px;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#1e477a;color:#fff;cursor:pointer}
 .root .searchBox .searchButton:hover{background:#153c69}
 .root .searchBox .searchButton:focus-visible{outline:2px solid #5794bf;outline-offset:-3px}
@@ -166,10 +197,10 @@
 @container roster-editor (max-width:900px){
  .root .editor .wizard{padding:12px;border-radius:8px}
  .wizardTop{margin-bottom:14px}
- .root .editor .steps:before{top:17px}
+ .root .editor .steps:before{top:20px}
  .root .editor .steps button{gap:4px;padding:0 2px 2px}
- .stepIcon{width:34px;height:34px}
- .stepIcon>svg{width:17px;height:17px}
+ .stepIcon{width:40px;height:40px}
+ .stepIcon>svg{width:20px;height:20px}
  .stepLabel strong{font-size:12px}
  .stepLabel small{font-size:10px;line-height:1.3}
 }
@@ -177,10 +208,54 @@
 @container roster-editor (max-width:460px){
  .root .editor .wizard{padding:9px;border-radius:6px}
  .wizardTop{margin-bottom:12px;padding-inline:2px}
- .root .editor .steps:before{top:15px}
- .root .editor .steps button{gap:4px;padding:0 1px 2px}
- .stepIcon{width:30px;height:30px}
- .stepIcon>svg{width:15px;height:15px}
+ .root .editor .steps{margin:6px 0 0;width:100%}
+ .root .editor .steps:before{top:18px;left:clamp(30px,10%,44px);right:clamp(30px,10%,44px)}
+ .root .editor .steps button{width:clamp(60px,20%,88px);gap:4px;padding:0 1px 2px}
+ .stepIcon{width:36px;height:36px}
+ .stepIcon>svg{width:18px;height:18px}
  .stepLabel strong{font-size:10px}
  .stepLabel small{display:none}
+}
+
+/* Create schedule: one outer section with simple dividers between field groups. */
+.root[data-roster-create="true"] .infoGrid{gap:0}
+.root[data-roster-create="true"]{max-width:none;margin-inline:0}
+.root[data-roster-create="true"] .formGroup{border:0;border-radius:0;background:transparent;padding:16px 20px;gap:12px}
+.root[data-roster-create="true"] .formGroup + .formGroup{border-top:1px solid #dbe4ee}
+.root[data-roster-create="true"] .formGroup h4{border:0;padding:0}
+.root[data-roster-create="true"] .editor > .infoSection{padding:0}
+.root[data-roster-create="true"] .infoGrid{padding:0;box-sizing:border-box}
+.root[data-roster-create="true"] .formGroup .fieldGrid{width:100%;max-width:640px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.root[data-roster-create="true"] .formGroup:first-child .fieldGrid{grid-template-columns:minmax(0,7fr) minmax(0,13fr)}
+.root[data-roster-create="true"] .formGroup .fieldGrid>*{min-width:0}
+.root[data-roster-create="true"] .dateField{min-width:0}
+.root[data-roster-create="true"] .dateField button[aria-haspopup="dialog"]{width:100%;height:40px;min-height:40px;box-sizing:border-box;font-weight:400}
+@container roster-editor (max-width:700px){
+ .root[data-roster-create="true"] .dateField button[aria-haspopup="dialog"]{height:36px;min-height:36px;font-size:12px}
+ .root[data-roster-create="true"] .templateCombined{height:36px}
+}
+.root .editor :is(.dateField,.memberTable) button[aria-haspopup="dialog"]{justify-content:flex-start;text-align:left;padding-inline:11px;color:#17243b}
+.root .editor :is(.dateField,.memberTable) [role="dialog"] button{min-width:0;min-height:0;padding:0;border:0;border-radius:7px;background:transparent;color:#0f172a}
+.root .editor :is(.dateField,.memberTable) [role="dialog"] button[aria-label^="เดือน"]{width:34px;height:34px;background:#f1f5f9}
+.root .editor :is(.dateField,.memberTable) [role="dialog"] button[aria-pressed="true"]{background:#1d4a82;color:#fff}
+.root .editor :is(.dateField,.memberTable) [role="dialog"]>div:last-child button{padding:6px 10px;background:#eff6ff;color:#1d4a82}
+@container roster-editor (max-width:760px){.root[data-roster-create="true"] .formGroup{padding-inline:12px}}
+@container roster-editor (max-width:460px){.root[data-roster-create="true"] .formGroup{padding-inline:10px}}
+@container roster-editor (max-width:460px){
+ .root[data-roster-create="true"] .formGroup{padding-block:12px;gap:8px}
+ .root[data-roster-create="true"] .formGroup .fieldGrid{column-gap:8px}
+ .root[data-roster-create="true"] .dateField button[aria-haspopup="dialog"]{gap:4px;padding-inline:6px;font-size:11px}
+ .root[data-roster-create="true"] .dateField button[aria-haspopup="dialog"] svg{width:14px;height:14px}
+ .root[data-roster-create="true"] .dateField button[aria-haspopup="dialog"] span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+
+@media(max-width:520px){
+ .root[data-roster-create="true"] .header{gap:9px;margin:6px 0 4px}
+ .root[data-roster-create="true"] .headerText{gap:4px}
+ .root[data-roster-create="true"] .header h2{font-size:16px;line-height:1.3}
+ .root[data-roster-create="true"] .headerBadge{padding:2px 8px;font-size:10px;line-height:1.4}
+}
+@container (min-width:521px) and (max-width:900px){
+ .root .header button.headerBack{width:36px;height:36px;min-width:36px;min-height:36px}
+ .root .header button.headerBack svg{width:20px;height:20px}
 }

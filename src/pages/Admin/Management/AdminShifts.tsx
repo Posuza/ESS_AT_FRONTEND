@@ -6,6 +6,7 @@ import ShiftFormModal, {
   type ShiftFormValues,
 } from "@/components/Management/Modal/ShiftFormModal";
 import styles from "./AdminShifts.module.css";
+import api from "@/lib/api";
 import { shiftService } from "@/services/shift.service";
 import TablePagination from "@/components/TablePagination";
 import { loadAllPages } from "./loadAllPages";
@@ -21,7 +22,7 @@ type Props = {
 type StatusFilter = "all" | "active" | "inactive";
 
 type ShiftItem = Omit<ShiftFormValues, "effective_from" | "effective_to"> & {
-  shift_id: number;
+  shift_id: string;
   effective_from: string;
   effective_to: string | null;
   mark_flag: boolean | number;
@@ -101,7 +102,6 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
   const [pageError, setPageError] = useState("");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingShift, setEditingShift] = useState<ShiftItem | null>(null);
 
   const loadShifts = useCallback(async (
     options?: {
@@ -155,19 +155,6 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
   const openCreateModal = () => {
     try {
       getCurrentUserCode(currentUserCode);
-      setEditingShift(null);
-      setIsModalOpen(true);
-    } catch (error) {
-      showAlert(error instanceof Error ? error.message : "ไม่พบรหัสพนักงานผู้ใช้งาน");
-    }
-  };
-
-  const openEditModal = (shift: ShiftItem) => {
-    if (isMarkedDeleted(shift)) return;
-
-    try {
-      getCurrentUserCode(currentUserCode);
-      setEditingShift(shift);
       setIsModalOpen(true);
     } catch (error) {
       showAlert(error instanceof Error ? error.message : "ไม่พบรหัสพนักงานผู้ใช้งาน");
@@ -175,7 +162,6 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
   };
 
   const closeModal = () => {
-    setEditingShift(null);
     setIsModalOpen(false);
   };
 
@@ -184,26 +170,7 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
       const userCode = getCurrentUserCode(currentUserCode);
       const payload = normalizeShiftValues(values);
 
-      if (editingShift) {
-        const updatePayload: ShiftPayload = {
-          ...payload,
-          updated_by: userCode,
-        };
-
-        await shiftService.updateShift(
-          editingShift.shift_id,
-          updatePayload as unknown as ShiftFormValues,
-        );
-      } else {
-        const createPayload: ShiftPayload = {
-          ...payload,
-          created_by: userCode,
-        };
-
-        await shiftService.createShift(
-          createPayload as unknown as ShiftFormValues,
-        );
-      }
+      await shiftService.createShift({ ...payload, created_by: userCode } as unknown as ShiftFormValues);
 
       await loadShifts();
       closeModal();
@@ -212,18 +179,14 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
     }
   };
 
-  const handleSoftDelete = async (shiftId: number) => {
-    const confirmed = await askConfirm("ยืนยันการลบกะงานนี้หรือไม่", { title: "ลบกะงาน", tone: "danger", confirmLabel: "ลบกะงาน" });
-    if (!confirmed) return;
-
+  const handleStatus = async (item: ShiftItem) => {
+    const active = !item.is_active;
+    const label = active ? "เปิดใช้งาน" : "ปิดใช้งาน";
+    if (!await askConfirm(`ยืนยัน${label}กะงานนี้หรือไม่`, { title: label, confirmLabel: label })) return;
     try {
-      const userCode = getCurrentUserCode(currentUserCode);
-
-      await shiftService.deleteShift(shiftId, userCode);
+      await api.patch(`/shifts/${item.shift_id}/${active ? "activate" : "deactivate"}`, { updated_by: getCurrentUserCode(currentUserCode) });
       await loadShifts();
-    } catch (error) {
-      showAlert(error instanceof Error ? error.message : "ลบข้อมูลไม่สำเร็จ");
-    }
+    } catch (error) { showAlert(error instanceof Error ? error.message : "เปลี่ยนสถานะไม่สำเร็จ"); }
   };
 
   const handleView = (shift: ShiftItem) => {
@@ -266,7 +229,7 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
       <div className={styles.headerRow}>
         <div className={styles.titleWrap}>
           <h1 className={styles.title}>จัดการข้อมูลกะงาน</h1>
-          <p className={styles.subtitle}>ใช้เพิ่ม แก้ไข และจัดการกะงานพนักงาน</p>
+          <p className={styles.subtitle}>ใช้เพิ่ม ดูรายละเอียด และเปลี่ยนสถานะกะงานพนักงาน</p>
         </div>
 
         <div className={styles.actions}>
@@ -401,8 +364,7 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
                     <td>
                       <RowActionsMenu label={`กะงาน ${item.shift_name}`}>
                         <button type="button" onClick={() => handleView(item)}>ดูรายละเอียด</button>
-                        <button type="button" onClick={() => openEditModal(item)} disabled={isMarkedDeleted(item)}>แก้ไข</button>
-                        <button type="button" onClick={() => void handleSoftDelete(item.shift_id)} disabled={isMarkedDeleted(item)}>ลบ</button>
+                        <button type="button" onClick={() => void handleStatus(item)} disabled={isMarkedDeleted(item)}>{item.is_active ? "ปิดใช้งาน" : "เปิดใช้งาน"}</button>
                       </RowActionsMenu>
                     </td>
                   </tr>
@@ -420,8 +382,7 @@ export default function AdminShifts({ onBack, currentUserCode, displayName }: Pr
 
       <ShiftFormModal
         isOpen={isModalOpen}
-        mode={editingShift ? "edit" : "create"}
-        initialValues={editingShift ?? undefined}
+        mode="create"
         onClose={closeModal}
         onSubmit={(values) => void handleSubmitShift(values)}
       />

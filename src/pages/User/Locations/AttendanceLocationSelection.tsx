@@ -16,8 +16,8 @@ type Props = {
   empCode: string;
   displayName: string;
   workDate?: string;
-  sessionId?: number | null;
-  onSelect: (location: AttendanceAllowedLocation, context: {workDate:string;sessionId:number | null}) => void;
+  sessionId?: string | null;
+  onSelect: (location: AttendanceAllowedLocation, context: {workDate:string;sessionId:string | null}) => void;
   onBack: () => void;
 };
 

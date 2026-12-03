@@ -33,14 +33,14 @@ export type ReadyEmployeeList = {
 };
 
 export type ReadinessHistoryEvent = {
-  readiness_id: number;
+  readiness_id: string;
   status: "READY" | "NOT_READY";
   remark: string | null;
   submitted_at: string;
 };
 
 export type ReadinessCheckoutEvent = {
-  id: number;
+  id: string;
   checkout: string;
   checkout_location_name: string | null;
   checkout_location: AttendanceAllowedLocation;
@@ -51,7 +51,7 @@ export type ReadinessCheckoutEvent = {
 };
 
 export type ReadinessAttendanceRecord = {
-  time_record_id: number;
+  time_record_id: string;
   shift_name: string | null;
   scheduled_start: string | null;
   scheduled_end: string | null;

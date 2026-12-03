@@ -48,7 +48,7 @@ type Props = {
 
   punchType: PunchType;
   workDate?: string;
-  sessionId?: number | null;
+  sessionId?: string | null;
   onBack: () => void;
 
   /**
@@ -63,7 +63,7 @@ type Props = {
     embedding: number[],
     location: AttendanceLocationCoords,
     reason?: string,
-    session?: { workDate: string; sessionId: number | null; timeRecordId: number | null },
+    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null },
   ) => Promise<void>;
 
   onGoCheckInOut: () => void;

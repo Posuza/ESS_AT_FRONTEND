@@ -49,13 +49,13 @@ type GetCheckpointAreaOptionsParams = {
 };
 
 type CheckpointReservationParams = {
-  assignmentId: number;
+  assignmentId: string;
   employeeCode: string;
 };
 
 export type TakeoverCheckpointAssignmentParams = {
   /** Assignment เดิมที่มีสถานะ in_progress ค้างข้ามวัน */
-  assignmentId: number;
+  assignmentId: string;
 
   /** รหัสพนักงานคนใหม่ที่ยืนยันเข้าตรวจแทน */
   updatedBy: string;
@@ -79,7 +79,7 @@ export type TakeoverCheckpointAssignmentResponse = {
  */
 export type GetCheckpointMapLocationWithContextParams =
   GetCheckpointMapLocationParams & {
-    assignmentId?: number | null;
+    assignmentId?: string | null;
     employeeCode?: string | null;
   };
 
@@ -89,7 +89,7 @@ export type GetCheckpointMapLocationWithContextParams =
  */
 export type CheckpointMapLocationWithContextResponse =
   CheckpointMapLocationResponse & {
-    assignment_id?: number | string | null;
+    assignment_id?: string | string | null;
     location_id?: number | string | null;
     department_id?: number | string | null;
     division_id?: number | string | null;
@@ -183,7 +183,7 @@ export function reserveCheckpointAssignment({
 }: CheckpointReservationParams): Promise<CheckpointReservationActionResponse> {
   const normalizedEmployeeCode = employeeCode.trim();
 
-  if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+  if (!/^as[0-9]{6,}$/.test(assignmentId) || !assignmentId.trim()) {
     return Promise.reject(new Error("assignmentId ไม่ถูกต้อง"));
   }
 
@@ -212,7 +212,7 @@ export function cancelCheckpointAssignmentReservation({
 }: CheckpointReservationParams): Promise<CheckpointReservationActionResponse> {
   const normalizedEmployeeCode = employeeCode.trim();
 
-  if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+  if (!/^as[0-9]{6,}$/.test(assignmentId) || !assignmentId.trim()) {
     return Promise.reject(new Error("assignmentId ไม่ถูกต้อง"));
   }
 
@@ -246,7 +246,7 @@ export function takeoverCheckpointAssignment({
 }: TakeoverCheckpointAssignmentParams): Promise<TakeoverCheckpointAssignmentResponse> {
   const normalizedUpdatedBy = updatedBy.trim();
 
-  if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+  if (!/^as[0-9]{6,}$/.test(assignmentId) || !assignmentId.trim()) {
     return Promise.reject(new Error("assignmentId ไม่ถูกต้อง"));
   }
 

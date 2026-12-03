@@ -9,7 +9,7 @@ import shell from "./WorkPlaceLocationDetailModal.module.css";
 import styles from "./ShiftDetailDialog.module.css";
 
 export type ShiftDetailRecord = TimelineInput & {
-  id: number; code: string; name: string; is_active: boolean;
+  id: string; code: string; name: string; is_active: boolean;
   work_minutes?: number; grace_in_minutes?: number; grace_out_minutes?: number;
   checkin_open_before_minutes?: number; checkin_open_after_minutes?: number;
   checkout_open_before_minutes?: number; checkout_open_after_minutes?: number;
@@ -50,7 +50,7 @@ function Timeline({ shift }: { shift: ShiftDetailRecord }) {
     {shift.overtime_mode === "FIXED" && !t.otPlaced && <p className={styles.note}><Info size={14} />ไม่สามารถแสดงช่วง OT ที่กำหนดได้</p>}
   </div>;
 }
-export default function ShiftDetailDialog({ shift, onClose }: { shift: ShiftDetailRecord; onClose: () => void }) {
+export default function ShiftDetailDialog({ shift, onClose, templateMode = false }: { shift: ShiftDetailRecord; onClose: () => void; templateMode?: boolean }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const closeHandler = useRef(onClose);
@@ -79,7 +79,7 @@ export default function ShiftDetailDialog({ shift, onClose }: { shift: ShiftDeta
     <section className={`${shell.dialog} ${styles.dialog}`} role="dialog" aria-modal="true" aria-labelledby={titleId} translate="no">
       <header className={shell.header}>
         <span className={shell.headingIcon}><Clock3 size={23} aria-hidden="true" /></span>
-        <div className={shell.headingText}><h2 id={titleId}>รายละเอียดกะงาน</h2></div>
+        <div className={shell.headingText}><h2 id={titleId}>{templateMode ? "รายละเอียดแม่แบบกะ" : "รายละเอียดกะงาน"}</h2></div>
         <button ref={closeRef} className={shell.close} type="button" onClick={onClose} aria-label="ปิดรายละเอียด"><X size={19} /></button>
       </header>
       <div className={styles.content}>

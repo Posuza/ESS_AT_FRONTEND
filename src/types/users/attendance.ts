@@ -1,5 +1,5 @@
 export type AttendanceRecord = {
-  time_record_id: number | null;
+  time_record_id: string | null;
   employee_code: string;
   employee_name: string | null;
   position_name: string | null;
@@ -28,8 +28,8 @@ export type AttendanceRecord = {
   checkout_location_id: number | null;
   image_count: number;
   source: "ATTENDANCE" | "CHECKPOINT" | "SCHEDULE";
-  schedule_assign_id?: number | null;
-  schedule_id?: number | null;
+  schedule_assign_id?: string | null;
+  schedule_id?: string | null;
   schedule_name?: string | null;
   schedule_effective_from?: string | null;
   schedule_effective_to?: string | null;
@@ -42,7 +42,7 @@ export type AttendanceRecordsResponse = {
 };
 
 export type AttendanceCheckoutEvent = {
-  id: number;
+  id: string;
   checkout: string;
   checkout_location_name: string | null;
   checkout_location: AttendanceAllowedLocation | null;
@@ -53,7 +53,7 @@ export type AttendanceCheckoutEvent = {
 };
 
 export type AttendanceRecordDetail = {
-  time_record_id: number;
+  time_record_id: string;
   employee_code: string;
   employee_name: string | null;
   position_name: string | null;
@@ -94,16 +94,16 @@ export type AttendanceAllowedLocation = {
 };
 
 export type AttendanceContext = {
-  schedule_session_id?: number | null;
-  time_record_id?: number | null;
+  schedule_session_id?: string | null;
+  time_record_id?: string | null;
   employee_code: string;
   work_date: string;
   status: "WORK" | "OFF" | "HOLIDAY" | "NO_SCHEDULE";
-  schedule_assign_id: number | null;
-  schedule_id: number | null;
+  schedule_assign_id: string | null;
+  schedule_id: string | null;
   schedule_code: string | null;
   schedule_name: string | null;
-  shift_id: number | null;
+  shift_id: string | null;
   shift_name: string | null;
   work_mode: "ONSITE" | "WFH" | null;
   shift_start: string | null;
@@ -130,11 +130,11 @@ export type AttendanceContext = {
 
 /** Ready to Work is an acknowledgement, not a check-in/time record. */
 export type WorkReadinessStatus = {
-  schedule_session_id?: number | null;
+  schedule_session_id?: string | null;
   ready: boolean;
   status: "READY" | "NOT_READY" | "NONE";
   work_date: string;
-  readiness_id: number | null;
+  readiness_id: string | null;
   remark: string | null;
   created_at: string | null;
   updated_at: string | null;

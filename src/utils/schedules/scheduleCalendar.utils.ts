@@ -1,6 +1,6 @@
-export type Item = { id?: number; match_type: string; specific_date: string | null; cycle_week: number | null; weekday: number | null; type: string; shift_id: number | null; work_mode: string | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null; is_current?: boolean; lifecycle_status?: string };
-export type Schedule = { id: number; name: string; code: string; period_type: 'DAY'|'WEEK'|'MONTH'|'YEAR'; period_count: number; period_start: string|null; period_end: string|null; repeat_enabled: boolean; repeat_interval: number; repeat_type: string|null; design_type: string; lifecycle_status: string; is_active: boolean; items: Item[] };
-export type Shift = {id:number; name:string; code?:string; start:string; end:string};
+export type Item = { id?: string; match_type: string; specific_date: string | null; cycle_week: number | null; weekday: number | null; type: string; shift_code: string | null; work_mode: string | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null; is_current?: boolean; lifecycle_status?: string };
+export type Schedule = { id: string; name: string; code: string; period_type: 'DAY'|'WEEK'|'MONTH'|'YEAR'; period_count: number; period_start: string|null; period_end: string|null; repeat_enabled: boolean; repeat_interval: number; repeat_type: string|null; design_type: string; lifecycle_status: string; is_active: boolean; items: Item[] };
+export type Shift = {id:string; name:string; code?:string; start:string; end:string};
 export const iso = (d:Date) => d.toISOString().slice(0,10);
 export const date = (s:string) => new Date(s.slice(0,10)+'T00:00:00Z');
 export const add = (d:Date,n:number) => new Date(d.getTime()+n*86400000);

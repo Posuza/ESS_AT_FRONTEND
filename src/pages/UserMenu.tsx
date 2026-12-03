@@ -46,6 +46,7 @@ type Props = {
   empCode: string;
   managementRole: ManagementRole | null;
   canManageTeam?: boolean;
+  canViewHR?: boolean;
   displayName?: string;
 
   /**
@@ -62,7 +63,7 @@ type Props = {
   onPatrolAreaLoaded?: (patrolArea: PatrolAreaInfo) => void;
 
   onLogout: () => void;
-  onGoCheckInOut: (context?: {workDate: string; sessionId: number | null}) => void;
+  onGoCheckInOut: (context?: {workDate: string; sessionId: string | null}) => void;
   onGoOrganizationInfo: () => void;
   onGoCheckpoint: () => void;
   onGoPatrolReport: () => void;
@@ -138,6 +139,7 @@ function getOrganizationValues(
 export default function UserMenu({
   empCode,
   managementRole,
+  canViewHR,
   canManageTeam = false,
   displayName,
   fieldName,
@@ -164,7 +166,7 @@ export default function UserMenu({
     useState<AttendanceContext | null>(null);
   const [attendanceContextError, setAttendanceContextError] = useState("");
   const [sessionChoices, setSessionChoices] = useState<import("@/services/attendance.service").AttendanceSessionChoice[]>([]);
-  const [chosenSession, setChosenSession] = useState<{workDate: string; sessionId: number} | null>(null);
+  const [chosenSession, setChosenSession] = useState<{workDate: string; sessionId: string} | null>(null);
   const [readiness, setReadiness] = useState<WorkReadinessStatus | null>(null);
   const isReadyDisplayActive = readiness?.status === "READY";
   const isNotReadyDisplayActive = readiness?.status === "NOT_READY";
@@ -478,7 +480,7 @@ export default function UserMenu({
 
           {sessionChoices.length > 1 && <label className={styles.orgInfo} style={{display:"grid",gap:6}}>
             <span>เลือกรอบการทำงาน</span>
-            <select value={chosenSession?.sessionId ?? "auto"} onChange={e => {const choice = sessionChoices.find(x => x.session_id === Number(e.target.value)); setChosenSession(choice ? {workDate:choice.work_date,sessionId:choice.session_id} : null);}} style={{width:"100%",padding:8}}>
+            <select value={chosenSession?.sessionId ?? "auto"} onChange={e => {const choice = sessionChoices.find(x => x.session_id === e.target.value); setChosenSession(choice ? {workDate:choice.work_date,sessionId:choice.session_id} : null);}} style={{width:"100%",padding:8}}>
               <option value="auto">เลือกรอบที่เหมาะสมอัตโนมัติ</option>
               {sessionChoices.map(x => <option key={x.session_id} value={x.session_id}>{x.work_date} · {x.shift_name} · {x.planned_start_at.slice(11,16)} | {x.planned_end_at.slice(11,16)}</option>)}
             </select>
@@ -804,7 +806,7 @@ export default function UserMenu({
               </button>
             )}
 
-            {(managementRole === "hr" ||
+            {(canViewHR || managementRole === "hr" ||
               managementRole === "admin" ||
               managementRole === "super_admin") && (
               <button

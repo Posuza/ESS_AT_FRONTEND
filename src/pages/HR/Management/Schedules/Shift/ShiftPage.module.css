@@ -341,3 +341,12 @@
 @media (min-width: 768px) {
   .desktopTableScroll { display: block; }
 }
+
+.creationDialog { width:min(460px,calc(100% - 32px)); max-height:calc(100% - 32px); overflow:auto; margin:auto; box-sizing:border-box; border:1px solid #d5e1ed; border-radius:14px; background:#fff; color:#1b2b4a; padding:20px; box-shadow:0 18px 50px #0f172a38; font:inherit; }
+.creationDialog::backdrop { background:#0f172a80; }
+.creationDialog h2 { font-size:18px; margin:0 0 18px; }
+.creationOption { display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:14px; margin:0 0 10px; border:1px solid #c5d6e6; border-radius:10px; background:#f8fbff; color:#1e5079; font:inherit; cursor:pointer; }
+.creationOption span { flex:1; min-width:0; display:grid; gap:4px; }
+.creationOption small { color:#64748b; font-size:12px; }
+.creationOption:hover { background:#e8f0f8; }
+.creationCancel { width:100%; border:0; border-radius:8px; background:#edf2f7; padding:12px; color:#475569; font:inherit; cursor:pointer; }

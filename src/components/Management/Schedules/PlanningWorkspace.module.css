@@ -10,7 +10,6 @@
 @container(max-width:700px){.listControls{--control-height:36px}}
 @container(min-width:700px){.listControls{grid-template-columns:max-content repeat(2,minmax(0,1fr));gap:10px}.listControls>.statusFilter,.listControls>.listStatus{grid-column:span 1}.listControls>.listToolbar{grid-column:span 2}}
 @container(min-width:1050px){.listControls{grid-template-columns:max-content repeat(3,minmax(0,1fr))}.listControls>.listToolbar{grid-column:span 3}}
-@container(max-width:1049px){.listControls .rosterFilters button{padding-inline:7px}}
 .listToolbar{display:grid;gap:4px;min-width:0}
 .listToolbar>label{font-size:12px;font-weight:600;color:#344b65}
 .searchRow,.searchGroup{display:flex;align-items:center;min-width:0}
@@ -26,7 +25,7 @@
 .listTableWrap{width:100%;min-width:0;overflow-x:auto;background:white}
 .listTable{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 .listTable th{background:#245579;color:#fff;font-weight:700;white-space:nowrap;padding:10px 12px}
-.listTable td{padding:9px 12px;border-bottom:1px solid #dce5ef;vertical-align:middle;line-height:1.45;overflow-wrap:anywhere}
+.listTable td{padding:9px 12px;border-bottom:1px solid #dce5ef;vertical-align:top;line-height:1.45;overflow-wrap:anywhere}
 .listTable tbody tr:hover{background:#eff5fb}
 .listTable th:first-child,.listTable td:first-child,.listTable th:last-child,.listTable td:last-child{width:1%;white-space:nowrap}
 .listTable td:last-child{text-align:center}
@@ -59,12 +58,62 @@
 /* Match the existing ESS status switch; override the generic editor label grid. */
 .statusRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}
 .root .editor .statusSwitch{display:inline-flex;align-items:center;gap:6px;position:relative;width:auto;flex:none}
-/* Connected status filter: one outer pill, shared internal dividers. */
-.rosterFilters{display:inline-flex;justify-self:start;align-items:stretch;gap:0;max-width:100%;height:var(--control-height);border:1px solid #c8d7e7;border-radius:999px;background:#fff;overflow:hidden;box-sizing:border-box}
-.root .rosterFilters button{font:inherit;font-size:12px;line-height:1.35;font-weight:500;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:32px;padding:5px 14px;margin:0;border:0;border-radius:0;background:#fff;color:#245579;cursor:pointer;white-space:nowrap;box-shadow:none}
-.root .rosterFilters button+button{border-left:1px solid #c8d7e7}
-.root .rosterFilters button[aria-pressed=true]{background:#1e5079;color:#fff}
-.root .rosterFilters button:not([aria-pressed=true]):hover{background:#edf3f9}
-.root .rosterFilters button:focus-visible{outline:2px solid #5794bf;outline-offset:-3px}
-@container(max-width:480px){.root .rosterFilters button{font-size:11px;min-height:30px;padding:4px 9px}}
+@container(max-width:700px){
+ .root[data-roster-list] .listControls{gap:6px}
+ .root[data-roster-list] .statusFilter,.root[data-roster-list] .listToolbar{gap:3px}
+ .root[data-roster-list] .searchRow{gap:6px;--control-height:36px}
+ .root[data-roster-list] .searchGroup input{font-size:12px}
+ .root[data-roster-list] .searchButton svg,.root[data-roster-list] .addButton svg{width:17px;height:17px}
+ .root[data-roster-list] .mobileList{gap:6px}
+ .root[data-roster-list] .mobileCard{padding:9px;gap:6px}
+ .root[data-roster-list] .mobileHead strong{font-size:13px;line-height:1.3}
+ .root[data-roster-list] .mobileHead>span{font-size:10px;padding:2px 8px}
+ .root[data-roster-list] .mobileFields{font-size:11px;gap:6px;padding-top:6px}
+ .root[data-roster-list] .rosterMobileCard{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border-radius:9px;background:#f8fafc}
+ .root[data-roster-list] .rosterMobileIcon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d5e1ed;border-radius:50%;background:#edf3fa;color:#1e5079}
+ .root[data-roster-list] .rosterMobileIdentity{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+ .root[data-roster-list] .rosterMobileIdentity strong{font-size:13px;line-height:1.3;color:#253d5c}
+ .root[data-roster-list] .rosterMobileIdentity small{font-size:10px;line-height:1.35;color:#64748b}
+ .root[data-roster-list] .rosterMobileActions{display:grid;justify-items:end;gap:4px;align-self:stretch;align-content:space-between}
+ .root[data-roster-list] .rosterMobileActions>span{font-size:10px;padding:2px 7px}
+}
 .listStatus label{display:flex;gap:8px;align-items:center;font-size:12px;color:#344b65}.listStatus select{font:inherit;padding:6px 9px;border:1px solid #c8d7e7;border-radius:4px;background:white;color:#344b65}.retry{font:inherit;border:1px solid currentColor;background:white;color:inherit;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:4px;cursor:pointer}.addButton:disabled{opacity:.5;cursor:not-allowed}
+
+/* Shared date-first filters: source order matches visual and keyboard order. */
+.root .listControls[data-period-filters]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;gap:8px 10px;--control-height:42px;
+}
+.root .listControls[data-period-filters]>.dateFilter,
+.root .listControls[data-period-filters]>.listStatus{grid-column:span 1;min-width:0}
+.root .listControls[data-period-filters]>.listToolbar{grid-column:1/-1;min-width:0}
+.root .listControls[data-period-filters] .listStatus label{display:grid;gap:4px;align-items:end;font-size:12px;font-weight:700;color:#475467}
+.root .listControls[data-period-filters] .listStatus select{box-sizing:border-box;width:100%;min-width:0;height:var(--control-height);padding:0 12px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;font:inherit;font-size:13px;font-weight:500;box-shadow:0 1px 2px #0f172a0a}
+.root .listControls[data-period-filters] .listToolbar>label{font-size:12px;font-weight:700;color:#475467}
+.root .listControls[data-period-filters] .dateFilter>div{font-size:12px;font-weight:700}
+.root .listControls[data-period-filters] .dateFilter>div>div>button{height:var(--control-height);min-width:0;padding-inline:10px;font-size:13px;gap:6px}
+.root .listControls[data-period-filters] .dateFilter>div>div>button>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.root .listControls[data-period-filters] .searchRow{--control-height:42px}
+.root .listControls[data-period-filters] .searchGroup{border-color:#cbd5e1;border-radius:7px;box-shadow:0 1px 2px #0f172a0a}
+.root .listControls[data-period-filters] .listStatus select:focus-visible{outline:3px solid #4e8cb5;outline-offset:2px}
+@container(min-width:700px){
+ .root .listControls[data-period-filters]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container(min-width:1050px){
+ .root .listControls[data-period-filters]{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr)}
+ .root .listControls[data-period-filters]>.listToolbar{grid-column:span 1}
+}
+@container(max-width:699px){
+ .root .listControls[data-period-filters]{gap:7px;--control-height:36px}
+ .root .listControls[data-period-filters] .listStatus label,
+ .root .listControls[data-period-filters] .listToolbar>label,
+ .root .listControls[data-period-filters] .dateFilter>div{font-size:11px}
+ .root .listControls[data-period-filters] .listStatus select,
+ .root .listControls[data-period-filters] .dateFilter>div>div>button{font-size:12px;padding-inline:8px}
+ .root .listControls[data-period-filters] .dateFilter>div>div>button>svg{width:16px;height:16px}
+ .root .listControls[data-period-filters] .searchRow{--control-height:36px;gap:6px}
+}
+@container(max-width:290px){.root .listControls[data-period-filters]>.dateFilter{grid-column:1/-1}}
+
+@container(min-width:700px){.root .listControls[data-template-filters]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container(min-width:1050px){.root .listControls[data-template-filters]{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.5fr)}}

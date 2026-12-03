@@ -27,6 +27,7 @@ export interface AuthEmployee {
   position_id?: number | null;
   can_manage?: boolean;
   can_manage_team?: boolean;
+  can_view_hr?: boolean;
   department_name?: string | null;
 }
 
@@ -147,10 +148,10 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set
     const current = get().authEmployee;
     if (!current || !get().authToken) return;
     try {
-      const { can_manage, can_manage_team } = await authService.getManagementCapability();
+      const { can_manage, can_manage_team, can_view_hr } = await authService.getManagementCapability();
       const latest = get().authEmployee;
-      if (!latest || latest.employee_code !== current.employee_code || (latest.can_manage === can_manage && latest.can_manage_team === can_manage_team)) return;
-      const updated = { ...latest, can_manage, can_manage_team };
+      if (!latest || latest.employee_code !== current.employee_code || (latest.can_manage === can_manage && latest.can_manage_team === can_manage_team && latest.can_view_hr === can_view_hr)) return;
+      const updated = { ...latest, can_manage, can_manage_team, can_view_hr };
       sessionStorage.setItem(AUTH_EMPLOYEE_KEY, JSON.stringify(updated));
       set({ authEmployee: updated });
     } catch {

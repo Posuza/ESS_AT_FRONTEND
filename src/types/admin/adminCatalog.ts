@@ -13,7 +13,7 @@ export type AdminCatalogData = {
     is_active: boolean;
   }[];
   shifts: {
-    shift_id: number;
+    shift_id: string;
     shift_name: string;
     shift_code: string;
     start_time: string;

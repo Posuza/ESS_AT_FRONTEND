@@ -8,7 +8,6 @@ import AdminMenu from "./pages/Admin/AdminMenu";
 import ManagementMenu from "./pages/Organization/OrganizationManagementMenu";
 import HRManagementMenu from "./pages/HR/HRManagementMenu";
 import ManagementOverview from "./pages/Organization/Management/Employees/ManagementOverview";
-import TeamSchedule from "./pages/Organization/Management/Schedules/TeamSchedule";
 import TeamWorkPlaceLocation from "./pages/Organization/Management/WorkPlaceLocation/WorkPlaceLocation";
 import ReadinessList from "./pages/Organization/Management/JobReadiness/readiness-list";
 import ReadinessManager from "./pages/HR/Management/JobReadiness/Jobreadiness-manager";
@@ -65,7 +64,7 @@ type PassedLocation = {
 };
 
 type SelectedCheckpoint = {
-  assignmentId: number;
+  assignmentId: string;
   unitName: string;
 
   /**
@@ -83,13 +82,13 @@ type SelectedCheckpoint = {
    * ใช้เฉพาะกรณีมาจากหน้า Checkpoint / ตารางงานสายตรวจ
    * ใช้ส่งต่อเพื่อบันทึกลง time_record.shift_id
    */
-  shiftId: number;
+  shiftId: string;
 
   workDate?: string | null;
 };
 
 type GoCheckInOutPayload = {
-  assignmentId: number;
+  assignmentId: string;
   unitName: string;
 
   /**
@@ -104,7 +103,7 @@ type GoCheckInOutPayload = {
   /**
    * รับมาจากหน้า Checkpoint / ตารางงานสายตรวจ
    */
-  shiftId: number;
+  shiftId: string;
 
   workDate?: string | null;
 };
@@ -113,13 +112,13 @@ type LocationCoords = {
   latitude: number;
   longitude: number;
   accuracy?: number;
-  assignmentId?: number | null;
+  assignmentId?: string | null;
   unitName?: string | null;
 };
 
 type AttendanceTimeContext = {
   workDate: string;
-  sessionId?: number | null;
+  sessionId?: string | null;
 };
 
 type PatrolAreaInfo = {
@@ -437,7 +436,7 @@ export default function App() {
 
   async function loadOpenCheckpointTimeRecord(
     employeeCode: string,
-    assignmentId: number,
+    assignmentId: string,
   ) {
     try {
       const record =
@@ -555,7 +554,7 @@ export default function App() {
     type: PunchType,
     payload?: {
       workDate?: string | null;
-      sessionId?: number | null;
+      sessionId?: string | null;
     },
   ) {
     /**
@@ -578,7 +577,7 @@ export default function App() {
   function goFaceVerify(
     type: PunchType,
     payload?: {
-      assignmentId?: number | null;
+      assignmentId?: string | null;
       unitName?: string | null;
       passedLocation?: PassedLocation | null;
 
@@ -588,7 +587,7 @@ export default function App() {
        */
       patrolAreaValues?: string[] | null;
 
-      shiftId?: number | null;
+      shiftId?: string | null;
       workDate?: string | null;
     },
   ) {
@@ -640,7 +639,7 @@ export default function App() {
     _embedding: number[],
     location: LocationCoords,
     reason?: string,
-    session?: { workDate: string; sessionId: number | null; timeRecordId: number | null },
+    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null },
   ) {
     if (submittingRef.current || isSubmitting) {
       throw new Error("ระบบกำลังบันทึกอยู่ กรุณารอสักครู่");
@@ -831,8 +830,8 @@ export default function App() {
 
           created_by: empCode,
         } as Parameters<typeof timeRecordService.createTimeRecord>[0] & {
-          assignment_id: number;
-          shift_id: number;
+          assignment_id: string;
+          shift_id: string;
           current_latitude: number;
           current_longitude: number;
           gps_accuracy: number | null;
@@ -876,8 +875,8 @@ export default function App() {
 
           updated_by: empCode,
         } as Parameters<typeof timeRecordService.updateTimeRecord>[1] & {
-          assignment_id: number;
-          shift_id: number;
+          assignment_id: string;
+          shift_id: string;
           current_latitude: number;
           current_longitude: number;
           gps_accuracy: number | null;
@@ -984,6 +983,7 @@ export default function App() {
           empCode={empCode}
           managementRole={managementRole}
           canManageTeam={authEmployee?.can_manage_team}
+          canViewHR={authEmployee?.can_view_hr}
           displayName={displayName}
           fieldName={patrolArea.fieldName}
           divisionName={patrolArea.divisionName}
@@ -1147,12 +1147,14 @@ export default function App() {
       {route === "adminActionRegistry" && <AdminCatalogPage section="actionRegistry" empCode={empCode} displayName={displayName} onBack={back} />}
       {route === "adminActionLogs" && <AdminCatalogPage section="actionLogs" empCode={empCode} displayName={displayName} onBack={back} />}
       {(route === "hrWorkspace" || (route === "hrAttendanceRecord" && hrAttendanceSelection?.returnRoute === "hrWorkspace")) && IS_WORKSPACE_AREA &&
-        (managementRole === "hr" ||
+        (authEmployee?.can_view_hr ||
+          managementRole === "hr" ||
           managementRole === "admin" ||
           managementRole === "super_admin") && (
           <div hidden={route === "hrAttendanceRecord"}>{hrSection === null ? (
             <HRManagementMenu
               role="hr"
+              readOnlyHR={managementRole === "supervisor"}
               empCode={empCode}
               displayName={displayName}
               onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
@@ -1160,7 +1162,6 @@ export default function App() {
               onGoOrganization={goPatrolAreaInfo}
               onGoReport={goPatrolReport}
               onGoOverview={() => push("managementOverview")}
-              onGoTeamSchedule={() => push("teamSchedule")}
               onGoHRWorkspace={(section = "employees") => {
                 setHrSection(section);
               }}
@@ -1197,12 +1198,19 @@ export default function App() {
           onGoCheckpoint={() => { void goCheckpoint(); }}
           onGoOrganization={goPatrolAreaInfo}
           onGoReport={goPatrolReport}
-          onGoTeamSchedule={() => push("teamSchedule")}
           onGoTeamLocations={() => push("teamLocations")}
           onGoAttendanceRecords={() => push("teamAttendanceRecords")}
           onGoReadinessList={() => push("teamReadiness")}
+          onGoTeamShifts={() => push("teamShifts")}
+          onGoTeamSchedules={() => push("teamSchedules")}
           onGoPersonal={() => window.location.assign(ROUTE_PATHS.userHome)}
         />
+      )}
+      {(route === "teamShifts" || route === "teamSchedules") && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
+        <HRWorkspace key={route} teamMode empCode={empCode} displayName={displayName}
+          initialSection={route === "teamShifts" ? "shifts" : "schedules"}
+          onBack={() => reset("teamDashboard")} onGoShifts={() => reset("teamShifts")}
+          onGoAttendanceRecords={() => reset("teamAttendanceRecords")} />
       )}
       {route === "teamAttendanceRecords" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <AttendanceRecordManagement empCode={empCode} displayName={displayName} scope="team" onBack={() => reset("teamDashboard")} />
@@ -1210,11 +1218,8 @@ export default function App() {
       {route === "teamReadiness" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <ReadinessList empCode={empCode} displayName={displayName} source="team" onBack={() => reset("teamDashboard")} />
       )}
-      {(["teamDashboard", "teamAttendanceRecords", "teamReadiness"] as Route[]).includes(route) && IS_WORKSPACE_AREA && !authEmployee?.can_manage_team && (
+      {(["teamDashboard", "teamAttendanceRecords", "teamReadiness", "teamShifts", "teamSchedules"] as Route[]).includes(route) && IS_WORKSPACE_AREA && !authEmployee?.can_manage_team && (
         <main><p role="alert">ตำแหน่งนี้ไม่มีสิทธิ์จัดการทีมงาน</p><button type="button" onClick={() => window.location.assign(ROUTE_PATHS.userHome)}>กลับหน้าส่วนตัว</button></main>
-      )}
-      {route === "teamSchedule" && IS_WORKSPACE_AREA && (managementRole || authEmployee?.can_manage_team) && (
-        <TeamSchedule empCode={empCode} displayName={displayName} onBack={back} />
       )}
       {route === "teamLocations" && IS_WORKSPACE_AREA && managementRole && (
         <TeamWorkPlaceLocation empCode={empCode} displayName={displayName} role={managementRole} onBack={back} />
@@ -1308,7 +1313,6 @@ export default function App() {
           onGoOrganization={goPatrolAreaInfo}
           onGoReport={goPatrolReport}
           onGoOverview={() => push("managementOverview")}
-          onGoTeamSchedule={() => push("teamSchedule")}
           onGoHRWorkspace={(section = "employees") => { setHrSection(section); push("hrWorkspace"); }}
           onGoAttendanceRecords={() => push("attendanceRecords")}
           onGoReadinessList={() => push("managementReadiness")}
@@ -1325,10 +1329,11 @@ export default function App() {
           onGoCheckpoint={() => { void goCheckpoint(); }}
           onGoOrganization={goPatrolAreaInfo}
           onGoReport={goPatrolReport}
-          onGoTeamSchedule={() => push("teamSchedule")}
           onGoTeamLocations={() => push("teamLocations")}
           onGoAttendanceRecords={() => push("attendanceRecords")}
           onGoReadinessList={() => push("managementReadiness")}
+          onGoTeamShifts={authEmployee?.can_manage_team ? () => push("teamShifts") : undefined}
+          onGoTeamSchedules={authEmployee?.can_manage_team ? () => push("teamSchedules") : undefined}
           onGoPersonal={() => window.location.assign(ROUTE_PATHS.userHome)}
         />
       )}

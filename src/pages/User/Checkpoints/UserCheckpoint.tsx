@@ -68,7 +68,7 @@ export type PassedLocation = {
 };
 
 export type GoCheckInOutPayload = {
-  assignmentId: number;
+  assignmentId: string;
   unitName: string;
 
   /**
@@ -87,7 +87,7 @@ export type GoCheckInOutPayload = {
    * ไม่ fix ที่ frontend แล้ว
    * ต้องใช้ action_shift_id จาก API /checkpoint-assignments/daily
    */
-  shiftId: number;
+  shiftId: string;
 
   mode: CheckInOutMode;
   passedLocation: PassedLocation;
@@ -149,14 +149,14 @@ type RowStatus =
   | "cancelled";
 
 type CheckRow = {
-  assignmentId: number;
+  assignmentId: string;
   unitName: string;
 
   // ผลัดตามแผน ใช้สำหรับอ้างอิงเท่านั้น
-  scheduleShiftId: number | null;
+  scheduleShiftId: string | null;
 
   // ผลัดที่ใช้บันทึกการเข้าตรวจจริง
-  actionShiftId: number | null;
+  actionShiftId: string | null;
 
   plan: string;
   assignmentStatus: CheckpointAssignmentStatus;
@@ -588,21 +588,6 @@ const normalizeCallStatus = (value: unknown): CallStatus | null => {
   return null;
 };
 
-const normalizeShiftId = (value: unknown): number | null => {
-  const numericValue =
-    typeof value === "number"
-      ? value
-      : typeof value === "string"
-        ? Number(value)
-        : null;
-
-  if (typeof numericValue === "number" && Number.isFinite(numericValue)) {
-    return numericValue;
-  }
-
-  return null;
-};
-
 const normalizePositiveId = (value: unknown): number | null => {
   const numericValue = Number(value);
 
@@ -721,20 +706,22 @@ const mapAssignmentStatusToRowStatus = (
   return mapAssignmentStatusOnly(status);
 };
 
+const normalizeShiftCode = (value: unknown): string | null => typeof value === "string" && /^sh[0-9]{6,}$/.test(value) ? value : null;
+
 const getRowScheduleShiftId = (
   item: CheckpointDailyRow,
-): number | null => {
+): string | null => {
   const row = item as CheckpointDailyRowWithExtra;
 
-  return normalizeShiftId(row.schedule_shift_id ?? row.shift_id);
+  return normalizeShiftCode(row.schedule_shift_id ?? row.shift_id);
 };
 
 const getRowActionShiftId = (
   item: CheckpointDailyRow,
-): number | null => {
+): string | null => {
   const row = item as CheckpointDailyRowWithExtra;
 
-  return normalizeShiftId(
+  return normalizeShiftCode(
     row.action_shift_id ?? row.shift_id ?? row.schedule_shift_id,
   );
 };
@@ -921,9 +908,10 @@ function toMapScopeId(value: unknown): number | null {
 
 function getMapUpdateContext(
   data: CheckpointMapScopeResponse,
-  assignmentId: number,
+  assignmentId: string,
 ): CheckpointMapUpdateContext | null {
-  const responseAssignmentId = toMapScopeId(data.assignment_id);
+  const responseAssignmentId = typeof data.assignment_id === "string"
+    && /^as[0-9]{6,}$/.test(data.assignment_id) ? data.assignment_id : null;
   const locationId = toMapScopeId(data.location_id);
   const departmentId = toMapScopeId(data.department_id);
   const divisionId = toMapScopeId(data.division_id);
@@ -1087,7 +1075,7 @@ export default function UserCheckpoint({
     useState("");
 
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-  const [mapAssignmentId, setMapAssignmentId] = useState<number | null>(null);
+  const [mapAssignmentId, setMapAssignmentId] = useState<string | null>(null);
   const [mapLocation, setMapLocation] = useState<CheckpointMapLocation | null>(
     null,
   );
@@ -1656,7 +1644,7 @@ export default function UserCheckpoint({
        * assignment_id / employee_code เพื่อให้ Backend ตรวจ scope ของงาน.
        */
       const mapRequest: Parameters<typeof getCheckpointMapLocation>[0] & {
-        assignmentId: number;
+        assignmentId: string;
         employeeCode: string;
       } = {
         contractCode,
@@ -2339,9 +2327,7 @@ export default function UserCheckpoint({
         updatedBy: normalizedEmpCode,
       });
 
-      const currentAssignmentId = normalizePositiveId(
-        result.current_assignment.assignment_id,
-      );
+      const currentAssignmentId = result.current_assignment.assignment_id;
 
       if (!currentAssignmentId) {
         throw new Error(
@@ -2600,7 +2586,7 @@ export default function UserCheckpoint({
   };
 
   const updateRowAfterSaveCall = (
-    assignmentId: number,
+    assignmentId: string,
     savedCallStatus: CallStatus,
   ) => {
     setCheckRows((currentRows) =>

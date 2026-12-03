@@ -4,6 +4,8 @@ type ShiftDaySpanProps = {
   start: string | null | undefined;
   end: string | null | undefined;
   crossesMidnight?: boolean | null;
+  fullWidth?: boolean;
+  compactLabels?: boolean;
 };
 
 const DAY = 24 * 60;
@@ -22,20 +24,20 @@ function clockLabel(minutes: number): string {
 
 /** Two equal 24-hour tracks. Blue represents the scheduled start-to-end
  * interval (including any breaks), not paid working minutes or overtime. */
-export default function ShiftDaySpan({ start, end, crossesMidnight }: ShiftDaySpanProps) {
+export default function ShiftDaySpan({ start, end, crossesMidnight, fullWidth = false, compactLabels = false }: ShiftDaySpanProps) {
   const from = clockMinutes(start);
   const endClock = clockMinutes(end);
   if (from === null || endClock === null) {
-    return <span className={styles.empty} title="Shift time not configured">--:--:--</span>;
+    return <span className={styles.empty} title="Shift time not configured">--:--</span>;
   }
   const overnight = crossesMidnight ?? (endClock < from);
   const to = endClock + (overnight ? DAY : 0);
   if (to <= from || to - from > DAY) {
-    return <span className={styles.empty} title="Invalid shift time range">--:--:--</span>;
+    return <span className={styles.empty} title="Invalid shift time range">--:--</span>;
   }
   const description = `${clockLabel(from)} – ${clockLabel(endClock)} (${overnight ? "next day" : "same day"}); scheduled time span, including breaks`;
   return (
-    <div className={styles.span} role="img" aria-label={description} title={description} translate="no">
+    <div className={`${styles.span} ${fullWidth ? styles.fullWidth : ""} ${compactLabels ? styles.compactLabels : ""}`} role="img" aria-label={description} title={description} translate="no">
       {[0, 1].map(day => {
         const offset = day * DAY;
         const segmentStart = Math.max(from, offset);

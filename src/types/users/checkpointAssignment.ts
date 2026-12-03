@@ -30,34 +30,34 @@ export type CheckpointAreaOptionResponse = {
 };
 
 export type CheckpointDailyRow = {
-  assignment_id: number;
+  assignment_id: string;
   work_date: string;
-  schedule_item_id: number;
+  schedule_item_id: string;
 
   /**
    * ผลัดตามแผนที่ผูกอยู่กับ checkpoint_schedule_item
    * ค่านี้ต้องคงเดิมแม้เปิดรายการ EXACT_* จากอีกผลัด
    */
-  schedule_shift_id: number | null;
+  schedule_shift_id: string | null;
 
   /**
    * ผลัดที่ใช้เข้าตรวจจริงในคำขอ daily ปัจจุบัน
    * สำหรับ EXACT_* อาจต่างจาก schedule_shift_id ได้
    */
-  action_shift_id: number | null;
+  action_shift_id: string | null;
 
   /**
    * รองรับ Frontend รุ่นปัจจุบันระหว่างเปลี่ยนไปใช้ action_shift_id
    * Backend ต้องส่งค่าเดียวกับ action_shift_id ใน field นี้
    */
-  shift_id: number | null;
+  shift_id: string | null;
 
   /**
    * ใช้เชื่อมกับ time_record
    * - null = ยังไม่ได้เช็คอินสายตรวจ
    * - มีค่า = assignment นี้มี time_record แล้ว
    */
-  time_record_id: number | null;
+  time_record_id: string | null;
 
   unit_name: string;
 
@@ -165,7 +165,7 @@ export type CheckpointReservationActionRequest = {
  * ใช้เฉพาะฟิลด์ที่ frontend อาจต้องอ่านหลังดำเนินการ
  */
 export type CheckpointReservationActionResponse = {
-  assignment_id: number;
+  assignment_id: string;
   assignment_status: CheckpointAssignmentStatus;
 
   reserved_by: string | null;

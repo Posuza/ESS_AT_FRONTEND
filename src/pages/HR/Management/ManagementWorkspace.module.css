@@ -61,3 +61,10 @@
 .modal fieldset.filters { border: 0; padding: 0; min-width: 0; }
 .modal fieldset.filters:disabled input,.modal fieldset.filters:disabled select { color: #33465e; background: #f5f8fb; opacity: 1; }
 
+/* HR roster pages use the viewport width; the editor sections own their spacing. */
+.rosterPage{padding-inline:0}
+.rosterPage .shell{max-width:none;margin-inline:0}
+.rosterPage .heading{padding-inline:20px}
+.rosterPage .panel{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+@media(max-width:650px){.rosterPage .heading{padding-inline:12px}}
+

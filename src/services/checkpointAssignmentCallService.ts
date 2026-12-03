@@ -1,7 +1,7 @@
 import api from "@/lib/api";
 
 export type CreateCheckpointAssignmentCallPayload = {
-  assignment_id: number;
+  assignment_id: string;
   contact_detail: string;
   call_status: number;
   call_note?: string | null;
@@ -10,7 +10,7 @@ export type CreateCheckpointAssignmentCallPayload = {
 
 export type CheckpointAssignmentCallResponse = {
   assignment_call_id: number;
-  assignment_id: number;
+  assignment_id: string;
   call_datetime: string;
   contact_detail: string;
   call_status: number;
@@ -38,9 +38,9 @@ export function createCheckpointAssignmentCall(
  * จึงใช้ limit = 1 เพื่อเอารายการล่าสุด
  */
 export async function getLatestCheckpointAssignmentCall(
-  assignmentId: number,
+  assignmentId: string,
 ): Promise<CheckpointAssignmentCallResponse | null> {
-  if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+  if (!/^as[0-9]{6,}$/.test(assignmentId) || !assignmentId.trim()) {
     return null;
   }
 

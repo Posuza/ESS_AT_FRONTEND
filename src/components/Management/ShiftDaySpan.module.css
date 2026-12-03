@@ -22,3 +22,33 @@
 }
 .fill { position: absolute; top: 0; bottom: 0; background: #1e5079; }
 .empty { color: #66788e; white-space: nowrap; }
+
+
+.fullWidth {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  gap: 6px;
+}
+.fullWidth .day {
+  gap: 4px;
+}
+.fullWidth .dayLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #52627c;
+}
+.fullWidth.compactLabels .dayLabel {
+  font-size: 10px;
+  font-weight: 400;
+  color: #64748b;
+}
+.fullWidth .track {
+  height: 22px;
+  border-radius: 4px;
+}
+@media (max-width: 640px) {
+  .fullWidth .track {
+    height: 20px;
+  }
+}

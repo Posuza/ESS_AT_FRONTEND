@@ -1,4 +1,4 @@
-export type PatternShift = { id: number; name: string; start: string; end: string; crosses_midnight?: boolean | null };
+export type PatternShift = { id: string; name: string; start: string; end: string; crosses_midnight?: boolean | null };
 type PatternItem = { planned_start_time?: string | null; planned_end_time?: string | null };
 type Segment = { day: number; start: number; end: number; tone: "day" | "night" };
 function minutes(value: string | null | undefined): number | null {

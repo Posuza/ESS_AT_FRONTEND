@@ -1,10 +1,10 @@
 import { bangkokToday, iso, add, weekday, validDate } from "@/utils/schedules/scheduleCalendar.utils";
 import { exact, keysFor, type Config, type Design, type DayRule, type Rules, type build } from "@/utils/schedules/planBuilder.utils";
-export type ExistingItem = { id?:number; match_type:string; specific_date:string|null; weekday:number|null; cycle_week:number|null; type:string; shift_id:number|null; work_mode:string|null; reason?:string|null; planned_start_time?:string|null; planned_end_time?:string|null; is_current?:boolean; lifecycle_status?:string };
-export type ExistingSchedule = {id:number; code:string; name:string; period_type:string; period_count:number; design_type:string; period_start:string|null; period_end:string|null; repeat_enabled:boolean; repeat_type:string|null; repeat_interval:number; is_active:boolean; lifecycle_status:string; items:ExistingItem[]; updated_at?:string|null};
+export type ExistingItem = { schedule_template_item_code?:string; id?:string; match_type:string; specific_date:string|null; weekday:number|null; cycle_week:number|null; type:string; shift_code:string|null; work_mode:string|null; reason?:string|null; planned_start_time?:string|null; planned_end_time?:string|null; is_current?:boolean; lifecycle_status?:string };
+export type ExistingSchedule = {id:string; code:string; name:string; period_type:string; period_count:number; design_type:string; period_start:string|null; period_end:string|null; repeat_enabled:boolean; repeat_type:string|null; repeat_interval:number; is_active:boolean; lifecycle_status:string; items:ExistingItem[]; updated_at?:string|null};
 export type InitialEdit = { config:Config; rules:Rules };
 export type EditPayload = ReturnType<typeof build> & {is_active:boolean; reason:string; expected_updated_at:string|null};
-const ruleOf=(i:ExistingItem):DayRule=>({type:i.type as DayRule["type"],shift_id:i.shift_id,work_mode:i.work_mode as DayRule["work_mode"],reason:i.reason??null,planned_start_time:i.planned_start_time??null,planned_end_time:i.planned_end_time??null});
+const ruleOf=(i:ExistingItem):DayRule=>({type:i.type as DayRule["type"],shift_code:i.shift_code,work_mode:i.work_mode as DayRule["work_mode"],reason:i.reason??null,planned_start_time:i.planned_start_time??null,planned_end_time:i.planned_end_time??null});
 const keyOf=(i:ExistingItem)=>i.match_type==="DATE"?i.specific_date:`${i.cycle_week??1}:${i.weekday}`;
 export function loadEdit(s:ExistingSchedule):InitialEdit|null {
  const items=s.items.filter(i=>i.is_current!==false&&i.lifecycle_status!=="RETIRED");

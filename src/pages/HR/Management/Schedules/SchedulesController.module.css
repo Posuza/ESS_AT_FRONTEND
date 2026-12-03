@@ -1315,3 +1315,67 @@ input:not([type="checkbox"]):not([type="radio"]),
 @media (max-width: 767px) {
   .tableFilters .searchGroup { --schedule-action-size: 36px; }
 }
+
+/* SM: compact status in the first cell, paired dates on the next row. */
+@media (max-width: 767px) {
+  .tableFilters.withDates.createdDateFilters > label:first-child {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .tableFilters.withDates.createdDateFilters > .createdDateField:nth-child(2) {
+    grid-column: 1 / 2;
+    grid-row: 2;
+  }
+  .tableFilters.withDates.createdDateFilters > .createdDateField:nth-child(3) {
+    grid-column: 2 / 3;
+    grid-row: 2;
+  }
+  .tableFilters.withDates.createdDateFilters > .createdDateField > div > div > button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tableFilters.withDates.createdDateFilters > .searchGroup { grid-column: 1 / -1; }
+  .tableFilters.withDates.createdDateFilters > .createdDateField ~ .searchGroup { grid-row: 3; }
+}
+@media (max-width: 320px) {
+  .tableFilters.withDates.createdDateFilters > .createdDateField:nth-child(2),
+  .tableFilters.withDates.createdDateFilters > .createdDateField:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .tableFilters.withDates.createdDateFilters > .createdDateField ~ .searchGroup { grid-row: auto; }
+}
+
+/* Shift filters: date range first, compact status second, search last. */
+@media (max-width: 767px) {
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(2) { grid-column: 1 / 2; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(3) { grid-column: 2 / 3; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > label:first-child { grid-column: 1 / 2; grid-row: 2; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .searchGroup { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (max-width: 320px) {
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > label:first-child { grid-row: 3; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .searchGroup { grid-row: 4; }
+}
+
+/* Shift and other existing dated lists: no unused grid cell on wide screens. */
+@media (min-width: 768px) {
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .createdDateField:nth-child(3) { grid-column: 2; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > label:first-child { grid-column: 3; grid-row: 1; }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .searchGroup { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (min-width: 1200px) {
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  }
+  .tableFilters.withDates.createdDateFilters:has(> .createdDateField) > .searchGroup { grid-column: 4; grid-row: 1; }
+}

@@ -285,7 +285,7 @@ function PunchPhotoPreview({ src, alt, onClose }: { src: string; alt: string; on
 }
 
 type RemarkPopup = { kind: "checkin" | "checkout"; remark: string; hasRemark: boolean; hasIssue: boolean; anchor: HTMLButtonElement };
-type LocationPopup = { recordId: number; kind: "checkin" | "checkout"; location: AttendanceAllowedLocation; loading: boolean; error: string };
+type LocationPopup = { recordId: string; kind: "checkin" | "checkout"; location: AttendanceAllowedLocation; loading: boolean; error: string };
 
 function PunchRemarkPopover({ popup, onClose }: { popup: RemarkPopup; onClose: () => void }) {
   const popoverRef = useRef<HTMLElement>(null);
@@ -364,12 +364,12 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
   const [expandedRecordId, setExpandedRecordId] = useState<string | null>(null);
   const [expandedLoadingKey, setExpandedLoadingKey] = useState<string | null>(null);
   const expandRequestRef = useRef(0);
-  const [selectedRecordId, setSelectedRecordId] = useState<number | null>(null);
+  const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const [remarkPopup, setRemarkPopup] = useState<RemarkPopup | null>(null);
   const [photoPreview, setPhotoPreview] = useState<{ src: string; alt: string } | null>(null);
   const [locationPopup, setLocationPopup] = useState<LocationPopup | null>(null);
   const closeRemarkPopup = useCallback(() => setRemarkPopup(null), []);
-  const [details, setDetails] = useState<Record<number, AttendanceRecordDetail>>({});
+  const [details, setDetails] = useState<Partial<Record<string, AttendanceRecordDetail>>>({});
   const toggleRecord = async (record: AttendanceRecord, key: string, expanded: boolean) => {
     const request = ++expandRequestRef.current;
     if (expanded) {
@@ -546,7 +546,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     }) ?? [];
     if (scope === "self") {
       records.sort((first, second) => first.work_date.localeCompare(second.work_date)
-        || (first.time_record_id ?? 0) - (second.time_record_id ?? 0));
+        || (first.time_record_id ?? "").localeCompare(second.time_record_id ?? "", "en", { numeric: true }));
     }
     return records;
   }, [data, dateRange, shiftFilter, statusFilter, search, scope]);
@@ -561,7 +561,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     const after = new Map<number, ScheduleBoundary[]>();
     if (scope !== "self") return { before, after };
 
-    const assignments = new Map<number, {
+    const assignments = new Map<string, {
       name: string;
       start: string | null;
       end: string | null;

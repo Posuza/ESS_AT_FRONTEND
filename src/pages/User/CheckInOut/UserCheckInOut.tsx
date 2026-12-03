@@ -27,7 +27,7 @@ export type PassedLocation = {
 
 export type CheckInOutPayload = {
   mode: CheckInOutMode;
-  assignmentId?: number | null;
+  assignmentId?: string | null;
   unitName?: string | null;
   passedLocation?: PassedLocation | null;
 
@@ -44,9 +44,9 @@ export type CheckInOutPayload = {
    * - checkpoint: ต้องมี shiftId เพื่อบันทึกลง time_record.shift_id
    * - attendance: ไม่ต้องส่ง shiftId / ส่งเป็น null
    */
-  shiftId?: number | null;
+  shiftId?: string | null;
 
-  sessionId?: number | null;
+  sessionId?: string | null;
   workDate?: string | null;
 };
 
@@ -72,13 +72,13 @@ type Props = {
    * ถ้า parent/backend ส่ง workDate มา จะใช้ค่านั้น
    * ถ้าไม่ส่งมา จะใช้วันที่ปัจจุบัน
    */
-  sessionId?: number | null;
+  sessionId?: string | null;
   workDate?: string | null; // YYYY-MM-DD
 
   /**
    * ใช้เฉพาะ mode checkpoint
    */
-  assignmentId?: number | null;
+  assignmentId?: string | null;
   unitName?: string | null;
   passedLocation?: PassedLocation | null;
 
@@ -88,7 +88,7 @@ type Props = {
    */
   patrolAreaValues?: string[] | null;
 
-  shiftId?: number | null;
+  shiftId?: string | null;
 
   lastInAt?: string | null;
   lastOutAt?: string | null;

@@ -1,7 +1,7 @@
 import PlanPage from "./Schedules/Plan/PlanPage";
 import SchedulePage from "./Schedules/Schedule/SchedulePage";
 import ShiftPage from "./Schedules/Shift/ShiftPage";
-import TeamShiftPage from "@/pages/Organization/Management/Schedules/Shift/ShiftPage";
+import ShiftTemplates from "./Schedules/Shift/ShiftTemplates";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, ClipboardList, Clock3, FileText, History, MapPin, Users, ShieldCheck, ScrollText, KeyRound } from "lucide-react";
 import Header from "@/layout/Header";
@@ -22,12 +22,12 @@ import TablePagination from "@/components/TablePagination";
 
 type IdName = { id: number; name: string };
 type EmployeeDetail = { employee_code: string; role_name: string | null; field_id: number; position_id: number; birth_date: string | null; start_date: string | null; leave_date: string | null };
-type Employee = { employee_code: string; first_name: string; last_name: string; field_id: number | null; department_id: number | null; division_id: number | null; position_id: number | null; phone_number: string | null; email: string | null; is_active: boolean };
-type Shift = IdName & { start: string; end: string; is_active: boolean; code: string; crosses_midnight?: boolean; break_minutes?: number; break_start_time?: string | null; break_end_time?: string | null; work_minutes?: number; grace_in_minutes?: number; grace_out_minutes?: number; checkin_open_before_minutes?: number; checkin_open_after_minutes?: number; checkout_open_before_minutes?: number; checkout_open_after_minutes?: number; overtime_mode?: string; overtime_start_time?: string | null; overtime_end_time?: string | null; effective_from?: string; effective_to?: string | null; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
-type ScheduleItem = { id?: number; sequence_no: number; match_type: "DATE" | "WEEKDAY" | "CYCLE_DAY"; specific_date: string | null; cycle_week: number | null; weekday: number | null; type: string; shift_id: number | null; work_mode: string | null; reason?: string | null; created_at?: string; updated_at?: string };
-type Schedule = IdName & { operational?: boolean; code: string; period_type: "DAY" | "WEEK" | "MONTH" | "YEAR"; period_count: number; design_type: "FIXED" | "CUSTOM"; period_start: string | null; period_end: string | null; repeat_enabled: boolean; repeat_type: string | null; repeat_interval: number; lifecycle_status: string; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string; items: ScheduleItem[] };
-type Assignment = { id: number; scope: string; target_id: string; schedule_id: number; from: string; to: string | null; is_active: boolean; checkin_location_type?: string; checkin_location_id?: number | null; checkout_location_type?: string; checkout_location_id?: number | null; reason?: string | null; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
-type ScheduleOverride = { id: number; schedule_assign_id: number; work_date: string; scope: string; target_id: string; day_type: "WORK" | "OFF" | "HOLIDAY"; shift_id: number | null; work_mode: string | null; planned_start_time: string | null; planned_end_time: string | null; priority: number; reason: string; approval_status: string; is_active: boolean; requested_by: string; requested_at: string | null; approved_by: string | null; approved_at: string | null };
+type Employee = { employee_code: string; first_name: string; last_name: string; field_id: number | null; department_id: number | null; division_id: number | null; position_id: number | null; phone_number: string | null; email: string | null; is_active: boolean; can_update?: boolean };
+type Shift = {id:string;name:string} & { start: string; end: string; is_active: boolean; code: string; crosses_midnight?: boolean; break_minutes?: number; break_start_time?: string | null; break_end_time?: string | null; work_minutes?: number; grace_in_minutes?: number; grace_out_minutes?: number; checkin_open_before_minutes?: number; checkin_open_after_minutes?: number; checkout_open_before_minutes?: number; checkout_open_after_minutes?: number; overtime_mode?: string; overtime_start_time?: string | null; overtime_end_time?: string | null; effective_from?: string; effective_to?: string | null; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
+type ScheduleItem = { id?: string; sequence_no: number; match_type: "DATE" | "WEEKDAY" | "CYCLE_DAY"; specific_date: string | null; cycle_week: number | null; weekday: number | null; type: string; shift_id: string | null; work_mode: string | null; reason?: string | null; created_at?: string; updated_at?: string };
+type Schedule = {id:string;name:string} & { operational?: boolean; code: string; period_type: "DAY" | "WEEK" | "MONTH" | "YEAR"; period_count: number; design_type: "FIXED" | "CUSTOM"; period_start: string | null; period_end: string | null; repeat_enabled: boolean; repeat_type: string | null; repeat_interval: number; lifecycle_status: string; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string; items: ScheduleItem[] };
+type Assignment = { id: string; scope: string; target_id: string; schedule_id: string; from: string; to: string | null; is_active: boolean; checkin_location_type?: string; checkin_location_id?: number | null; checkout_location_type?: string; checkout_location_id?: number | null; reason?: string | null; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
+type ScheduleOverride = { id: string; schedule_assign_id: string; work_date: string; scope: string; target_id: string; day_type: "WORK" | "OFF" | "HOLIDAY"; shift_id: string | null; work_mode: string | null; planned_start_time: string | null; planned_end_time: string | null; priority: number; reason: string; approval_status: string; is_active: boolean; requested_by: string; requested_at: string | null; approved_by: string | null; approved_at: string | null };
 type HRLocation = { id: number; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; radius_status?: string | null; radius_status_color?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 type Dataset = {
   locations: HRLocation[];
@@ -35,12 +35,13 @@ type Dataset = {
   shifts: Shift[]; schedules: Schedule[]; assignments: Assignment[]; overrides: ScheduleOverride[];
   policies: { code: string; name: string; category: string; status: string }[];
 };
-export type HRWorkspaceSection = "attendance" | "employees" | "shifts" | "designs" | "schedules" | "schedule_items" | "assignments" | "overrides" | "locations" | "policies" | "authorities" | "actions" | "policy_assignments" | "action_logs";
+export type HRWorkspaceSection = "attendance" | "employees" | "shifts" | "shift_templates" | "designs" | "schedules" | "schedule_items" | "assignments" | "overrides" | "locations" | "policies" | "authorities" | "actions" | "policy_assignments" | "action_logs";
 type Section = HRWorkspaceSection;
 const sections: { id: Section; text: string; icon: typeof Users }[] = [
   { id: "attendance", text: "รายงานการลงเวลา", icon: ClipboardList },
   { id: "employees", text: "พนักงาน", icon: Users },
   { id: "shifts", text: "กะงาน", icon: Clock3 },
+  { id: "shift_templates", text: "แม่แบบกะ", icon: FileText },
   { id: "designs", text: "แม่แบบตารางงาน", icon: FileText },
   { id: "schedules", text: "ตารางงาน", icon: CalendarDays },
   { id: "locations", text: "สถานที่", icon: MapPin },
@@ -59,27 +60,29 @@ const workGroups: { id: GroupId; text: string; icon: typeof Users; sections: Sec
   { id: "governance", text: "นโยบาย / สิทธิ์", icon: ShieldCheck, sections: ["authorities", "policies", "policy_assignments", "actions", "action_logs"] },
   { id: "audit", text: "ประวัติระบบ", icon: History, sections: [] },
 ];
-const groupForSection = (value: Section, teamMode: boolean): GroupId =>
+const groupForSection = (value: Section): GroupId =>
   value === "attendance" ? "attendance" :
   value === "employees" ? "employees" :
   value === "locations" ? "locations" :
-  ["shifts", "designs"].includes(value) ? "scheduling" :
-  ["schedules", "schedule_items", "assignments", "overrides"].includes(value) ? (teamMode ? "scheduling" : "rosters") : "governance";
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const emptyDays = () => Array.from({ length: 7 }, (_, i) => ({ weekday: i + 1, day_type: "WORK", shift_id: "", work_mode: "ONSITE" }));
+  ["shifts", "shift_templates"].includes(value) ? "scheduling" :
+  value === "designs" ? "rosters" :
+  ["schedules", "schedule_items", "assignments", "overrides"].includes(value) ? "rosters" : "governance";
 
 
-export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, onGoActionLogs, onOpenAttendanceRecord, initialSection = "employees", teamMode = false }: { empCode: string; displayName: string; onBack: () => void; onGoShifts: () => void; onGoAttendanceRecords: () => void; onGoActionLogs?: () => void; onOpenAttendanceRecord?: (target: HRAttendanceTarget) => void; initialSection?: HRWorkspaceSection; teamMode?: boolean }) {
+export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLogs, onOpenAttendanceRecord, initialSection = "employees", teamMode = false, readOnly = false }: { empCode: string; displayName: string; onBack: () => void; onGoShifts: () => void; onGoAttendanceRecords: () => void; onGoActionLogs?: () => void; onOpenAttendanceRecord?: (target: HRAttendanceTarget) => void; initialSection?: HRWorkspaceSection; teamMode?: boolean; readOnly?: boolean }) {
   const [data, setData] = useState<Dataset | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
   const [locationEditor, setLocationEditor] = useState<HRLocation | "new" | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [changeReason, setChangeReason] = useState("");
   const [section, setSection] = useState<Section>(["schedule_items", "assignments", "overrides"].includes(initialSection) ? "schedules" : initialSection);
-  const group = groupForSection(section, teamMode);
+  const group = groupForSection(section);
   const schedulingGroup = group === "scheduling" || group === "rosters";
-  const SchedulingPage = teamMode ? TeamShiftPage : ShiftPage;
+  const SchedulingPage = ShiftPage;
+  const visibleSections = group === "scheduling"
+    ? ["shifts", "shift_templates"]
+    : group === "rosters" ? ["schedules", "designs"]
+    : workGroups.find(g => g.id === group)?.sections ?? [];
   const [query, setQuery] = useState("");
   const [field, setField] = useState("");
   const [department, setDepartment] = useState("");
@@ -93,9 +96,6 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [scheduleForm, setScheduleForm] = useState({ schedule_code: "", schedule_name: "", period_type: "WEEK", period_count: "1", design_type: "FIXED", period_start: "", period_end: "", repeat_enabled: true, repeat_interval: "1" });
-  const [days, setDays] = useState(emptyDays);
-  const [assignment, setAssignment] = useState({ target_scope: "EMPLOYEE", target_id: "", schedule_id: "", effective_from: today(), effective_to: "", checkin_location_type: "UNREGISTERED", checkout_location_type: "UNREGISTERED", checkin_location_id: "", checkout_location_id: "", reason: "" });
   const reload = useCallback(async () => {
     setWorkspaceLoading(true);
     try { setData(await api.get<Dataset>(teamMode ? "/team-schedules/workspace" : "/hr/workspace")); setError(""); }
@@ -124,7 +124,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
   const pagination = <TablePagination total={tableTotal} page={safePage} pageSize={pageSize}
     onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />;
   const openEmployee = async (employee: Employee, mode: "view" | "edit") => {
-    setEmployeeViewOnly(mode === "view");
+    setEmployeeViewOnly(readOnly || mode === "view" || !employee.can_update);
     setError(""); setEditing({ ...employee }); setEmployeeDetail(null);
     setShowDeactivation(false); setDeactivationReason("");
     try {
@@ -156,8 +156,6 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
     finally { setBusy(false); }
   };
   // The shared Shift controller still expects these callbacks; scheduling is now handled by PlanningPage.
-  const saveSchedule = async () => { setError("กรุณาจัดการตารางงานในเมนู Schedules"); };
-  const saveAssignment = saveSchedule;
   if (group === "attendance") return <AttendancePanel
     empCode={empCode}
     displayName={displayName}
@@ -166,18 +164,18 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
     embedded={false}
   />;
 
-  return <main className={`${styles.page} ${styles.hrWorkspace}`}>
+  return <main className={`${styles.page} ${styles.hrWorkspace} ${group === "rosters" ? styles.rosterPage : ""}`}>
     <Header empCode={empCode} displayName={displayName} centerUserCard />
     <div className={styles.shell}>
       {group !== "locations" && <div className={styles.heading}>
-        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? (teamMode ? "กะงานและตารางงาน" : "กะงานและแม่แบบ") : group === "rosters" ? "ตารางงานพนักงาน" : "นโยบายและสิทธิ์"}</h1>
+        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "กะงานและแม่แบบกะ" : group === "rosters" ? "ตารางงานและแม่แบบตารางงาน" : "นโยบายและสิทธิ์"}</h1>
       </div>}
-      {group !== "audit" && group !== "locations" && group !== "rosters" && <nav className={`${styles.subTabs} ${group === "scheduling" ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
-        {sections.filter(item => workGroups.find(g => g.id === group)?.sections.includes(item.id) && (teamMode || item.id !== "schedules")).map(item => {
+      {group !== "audit" && group !== "locations" && <nav className={`${styles.subTabs} ${schedulingGroup ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
+        {visibleSections.map(id => sections.find(item => item.id === id)!).map(item => {
           const Icon = item.icon;
           return <button key={item.id} type="button" className={`${styles.subTab} ${section === item.id ? styles.subTabActive : ""}`} aria-pressed={section === item.id} onClick={() => {
             setSection(item.id); setError(""); setStatus("");
-          }}><Icon size={16} aria-hidden="true" />{item.text}</button>;
+          }}><Icon size={16} aria-hidden="true" />{item.id === "schedules" ? "ตารางงานพนักงาน" : item.text}</button>;
         })}
       </nav>}
       {error && <p className={styles.error} role="alert">{error}</p>}{status && <p className={styles.success} role="status">{status}</p>}
@@ -189,7 +187,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
         ? <WorkPlaceLocation locations={[]} loading onCreate={() => setLocationEditor("new")} onEdit={setLocationEditor} />
         : <p>กำลังโหลดข้อมูล...</p>)}
       {data && group !== "audit" && <section
-        className={`${styles.panel} ${(["shifts", "designs", "schedules", "schedule_items", "assignments", "overrides"] as Section[]).includes(section) ? styles.scheduleFlatPanel : ""}`}
+        className={`${styles.panel} ${(["shifts", "shift_templates", "designs", "schedules", "schedule_items", "assignments", "overrides"] as Section[]).includes(section) ? styles.scheduleFlatPanel : ""}`}
         aria-label={sectionTitle}
         style={section === "employees" || section === "locations" ? {
           background: "transparent",
@@ -200,19 +198,18 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoShifts, 
         } : undefined}
       >
         {section === "employees" && <EmployeesPanel
+          readOnly={readOnly}
           employees={sliceRows(employees)} startIndex={(safePage - 1) * pageSize} pagination={pagination} total={employees.length} fields={data.fields} departments={data.departments} divisions={data.divisions} positions={data.positions}
           query={query} setQuery={setQuery} field={field} setField={value => { setField(value); setDepartment(""); setDivision(""); }}
           department={department} setDepartment={value => { setDepartment(value); setDivision(""); }} division={division} setDivision={setDivision} position={position} setPosition={setPosition}
           openEmployee={openEmployee}
         />}
+        {section === "shift_templates" && <ShiftTemplates userCode={empCode} teamMode={teamMode} />}
         {section === "designs" && <PlanPage key={`designs-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload}/>}
         {section === "schedules" && <SchedulePage key={`schedules-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload}/>}
         {section === "shifts" &&
           <SchedulingPage currentUserCode={empCode} section="shifts" teamMode={teamMode}
-            data={data} sliceRows={sliceRows} pagination={pagination} onGoShifts={onGoShifts} scheduleForm={scheduleForm} setScheduleForm={setScheduleForm}
-            days={days} setDays={setDays} busy={busy} saveSchedule={saveSchedule}
-            changeReason={changeReason} setChangeReason={setChangeReason} setBusy={setBusy} setError={setError} error={error}
-            reload={reload} assignment={assignment} setAssignment={setAssignment} saveAssignment={saveAssignment}
+            data={data} error={error} setError={setError} reload={reload}
           />}
         {section === "locations" && (locationEditor
           ? <SingleWorkPlaceLocation

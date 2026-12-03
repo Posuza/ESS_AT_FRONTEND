@@ -45,29 +45,130 @@
 @media(max-width:460px) { .fields { grid-template-columns:1fr; } .patternRow { grid-template-columns:1fr; } .tabs button { font-size:12px; padding:6px 10px; } }
 
 
-/* Two equal AM/PM cells inside one rounded weekday badge. The inner
-   edges stay square and a white separator is always visible. */
+/* Compact calendar cells: continuous full-day fill and distinct AM/PM halves. */
 .weekSummary { display:inline-grid; grid-template-columns:repeat(7, 23px); gap:3px; width:max-content; max-width:100%; overflow-x:auto; vertical-align:middle; }
+.calendarGrid { width: 100%; max-width: 280px; overflow: visible; }
 .weekDay { display:grid; min-width:0; }
 .weekBadge {
   display:flex; align-items:center; justify-content:center; min-height:24px; padding:2px;
-  box-sizing:border-box; border:1px solid #dbe4ee; border-radius:4px;
-  color:#64748b; font-size:10px; white-space:nowrap;
-  --work-fill:#b6d2e8; --empty-fill:#edf2f7; --am-fill:var(--empty-fill); --pm-fill:var(--empty-fill);
+  box-sizing:border-box; border:1px solid #c5d5e5; border-radius:3px;
+  color:#40536d; font-size:10px; white-space:nowrap;
+  --work-fill:#90b9d0; --empty-fill:#f6f8fa; --am-fill:var(--empty-fill); --pm-fill:var(--empty-fill);
   background:linear-gradient(to right,
-    var(--am-fill) 0 calc(50% - 1px),
-    #fff calc(50% - 1px) calc(50% + 1px),
-    var(--pm-fill) calc(50% + 1px) 100%);
+    var(--am-fill) 0 50%,
+    var(--pm-fill) 50% 100%);
 }
-.weekBadge[data-kind="WORK"] { color:#1e5079; border-color:#d3e2ef; font-weight:600; }
+.weekBadge[data-kind="WORK"] { color:#253d55; border-color:#b5cddd; font-weight:500; }
 .weekBadge[data-kind="WORK"][data-fill="none"] { border-style:dashed; --empty-fill:#e3edf6; }
-.weekBadge[data-kind="OFF"], .weekBadge[data-kind="HOLIDAY"] { color:#52627c; --empty-fill:#eff2f6; }
-.weekBadge[data-kind="UNKNOWN"] { border-style:dashed; --empty-fill:#fff; }
+.weekBadge[data-kind="OFF"], .weekBadge[data-kind="HOLIDAY"] { color:#52627c; --empty-fill:#f6f8fa; }
+.weekBadge[data-kind="OFF"][data-fill="none"] { border-style:dashed; border-color:#c5d5e5; }
+.weekBadge[data-kind="UNKNOWN"] { border-style:dashed; border-color:#c5d5e5; --empty-fill:#f6f8fa; }
 .weekBadge[data-fill="full"], .weekBadge[data-fill="split"] { --am-fill:var(--work-fill); --pm-fill:var(--work-fill); }
 .weekBadge[data-fill="morning"] { --am-fill:var(--work-fill); }
 .weekBadge[data-fill="afternoon"] { --pm-fill:var(--work-fill); }
-.weekBadge:not([data-fill="none"]) { color:#142b42; font-weight:600; }
+.weekBadge:not([data-fill="none"]) { color:#253d55; font-weight:500; border-style:solid; }
 
 /* In the read-only details popup, calendar, rules and history share one scroll. */
 .detailPatterns { min-width:0; margin-top:18px; padding-top:14px; border-top:1px solid #e0e8f2; }
 @media(max-width:520px) { .detailPatterns { margin-top:12px; padding-top:12px; } }
+
+.patternPreview { display:grid; gap:5px; justify-items:start; width:100%; min-width:0; max-width:100%; color:#34516c; font-size:11px; }
+.previewLine { display:flex; align-items:center; gap:7px; min-width:0; }
+.previewLine button,.previewLine select { font:inherit; color:#1e5079; background:white; border:1px solid #d3e2ef; border-radius:4px; min-height:24px; padding:2px 6px; }
+.previewLine button { min-width:24px; cursor:pointer; font-size:16px; line-height:1; }
+.previewLine button:disabled { opacity:.35; cursor:default; }
+.dayHeading { text-align:center; font-size:10px; color:#64748b; }
+.weekBadge[data-kind="OUTSIDE"] { opacity:.45; border-color:transparent; --empty-fill:#f7f8fa; }
+.weekBadge[data-kind="HOLIDAY"] { --empty-fill:#f2d49a; border-color:#c7a66a; }
+.legend {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px;
+  width:100%; min-width:0; box-sizing:border-box;
+  padding:10px 12px; margin:0; color:#344b65; font-size:13px; font-weight:600; line-height:1.4;
+}
+.legend span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.legend i { flex:0 0 20px; width:20px; height:20px; min-height:20px; padding:0; }
+@media(max-width:520px) { .legend { gap:8px 12px; font-size:12px; padding:8px 0; } }
+
+.dailyPreview { gap:6px; width:100%; align-items:stretch; }
+.dailyTime { color:#1e5079; font-weight:700; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.dailyStatus { color:#40536d; font-size:11px; }
+.dailyPreview small { color:#40536d; font-size:10px; }
+.calendarPreview { justify-items:stretch; }
+.calendarNav { display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:center; gap:8px; width:100%; max-width:220px; }
+.navButton { min-width:32px !important; min-height:32px !important; padding:0 !important; border-radius:8px !important; font-size:20px !important; font-weight:700; line-height:1; }
+.navLabel { display:block; width:100%; text-align:center; color:#34516c; font-size:13px; white-space:nowrap; }
+@media(max-width:520px) { .calendarNav { max-width:240px; } }
+
+
+.dailyPreview :global(.span) { width: 100%; min-width: 0; max-width: none; }
+
+/* Borderless month navigation; preserve keyboard focus and disabled state. */
+.calendarNav .navButton { border:0; background:transparent; box-shadow:none; }
+.calendarNav .navButton:not(:disabled):hover { background:#e8eff6; }
+.calendarNav .navButton:focus-visible { outline:2px solid #4e8cb5; outline-offset:2px; }
+
+/* Compact legend at the mobile-card breakpoint. */
+@media (max-width:700px) {
+  .legend { font-size:11px; font-weight:500; gap:6px 10px; padding:6px 0; }
+  .legend span { gap:4px; }
+  .legend i { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
+}
+@container (max-width:700px) {
+  .legend { font-size:11px; font-weight:500; gap:6px 10px; padding:6px 0; }
+  .legend span { gap:4px; }
+  .legend i { flex:0 0 16px; width:16px; height:16px; min-height:16px; }
+}
+
+/* Compact daily time and recurrence on one line when space allows. */
+.dailyPreview { gap:4px; }
+.dailyMeta { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; width:100%; min-width:0; }
+.dailyMeta .dailyTime { font-size:11px; font-weight:600; }
+.dailyPreview .dailyMeta .dailyStatus { font-size:10px; font-weight:400; white-space:nowrap; }
+
+/* Match the detailed calendar: each cell represents midnight to midnight. */
+.weekBadge.hourBadge {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:transparent; border:1px solid #d5dfea;
+  color:#253d5c; font-weight:400;
+}
+.weekBadge.hourBadge[data-kind="OFF"],
+.weekBadge.hourBadge[data-kind="UNKNOWN"] { border-style:dashed; color:#64748b; }
+.weekBadge.hourBadge[data-kind="HOLIDAY"] { background:#f2d49a; border-color:#c7a66a; }
+.weekBadge.hourBadge[data-kind="OUTSIDE"] { opacity:.45; border-color:transparent; background:#f7f8fa; }
+.weekBadge.hourBadge[data-has-work="true"] { border-style:solid; border-color:#d5dfea; opacity:1; }
+.hourShade { position:absolute; inset-block:0; background:#b3d0e4; z-index:-1; pointer-events:none; }
+.hourText { position:relative; z-index:0; }
+
+.legend .weekBadge { --work-fill:#b3d0e4; }
+
+/* Legend matches hour-based calendar cells; unknown is visually distinct. */
+.legend .hourBadge { background:#fff; }
+.legend .hourBadge[data-kind="UNKNOWN"] { background:#f0f3f7; }
+.legend .hourBadge[data-kind="HOLIDAY"] { background:#f2d49a; }
+.legend .hourBadge .hourShade { display:block; }
+
+/* Week wrapper retained for arrow navigation. */
+.cycleWeek { display:grid; gap:4px; min-width:0; max-width:100%; }
+/* Match the detail calendar header and align with the seven day cells. */
+.patternPreview .calendarNav {
+  box-sizing:border-box;
+  width:100%; max-width:179px; min-width:0;
+  grid-template-columns:24px minmax(0,1fr) 24px;
+  gap:0; padding:0; margin:0;
+  background:#1e5079; border-radius:4px;
+  justify-self:start;
+}
+.patternPreview .calendarNav .navLabel { color:#fff; font-size:10px; font-weight:600; line-height:1; align-self:center; margin:0; }
+.patternPreview .calendarNav .navButton {
+  color:#fff; background:transparent; border:0; border-radius:4px !important;
+  width:24px; min-width:0 !important; min-height:24px !important; height:24px;
+  display:grid; place-items:center; font-size:14px !important; line-height:1 !important; margin:0;
+}
+.patternPreview .calendarNav .navButton:not(:disabled):hover { background:rgba(255,255,255,.16); }
+.patternPreview .calendarNav .navButton:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
+.patternPreview .calendarNav .navButton:disabled { opacity:.35; }
+
+/* Compact navigation: geometrically center chevrons instead of font glyph baselines. */
+.patternPreview .calendarNav .navButton { position:relative; font-size:0 !important; }
+.patternPreview .calendarNav .navButton::after { content:""; position:absolute; top:50%; left:50%; width:5px; height:5px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:translate(-60%,-50%) rotate(45deg); }
+.patternPreview .calendarNav .navButton:first-child::after { transform:translate(-40%,-50%) rotate(-135deg); }

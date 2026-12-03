@@ -13,11 +13,12 @@ type Props = {
   onGoCheckpoint: () => void;
   onGoOrganization: () => void;
   onGoReport: () => void;
-  onGoTeamSchedule: () => void;
   onGoTeamLocations: () => void;
   onGoAttendanceRecords: () => void;
   onGoReadinessList: () => void;
   onGoPersonal: () => void;
+  onGoTeamShifts?: () => void;
+  onGoTeamSchedules?: () => void;
 };
 
 function WalkingClockIcon({ size }: { size: number; strokeWidth?: number }) {
@@ -36,20 +37,21 @@ function AttendanceCalendarIcon({ size }: { size: number; strokeWidth?: number }
 
 export default function ManagementMenu({
   role, empCode, displayName, onGoAdmin,
-  onGoTeamSchedule, onGoTeamLocations, onGoAttendanceRecords, onGoReadinessList, onGoPersonal,
+  onGoTeamLocations, onGoAttendanceRecords, onGoReadinessList, onGoPersonal, onGoTeamShifts, onGoTeamSchedules,
 }: Props) {
   const isAdmin = role === "admin" || role === "super_admin";
   // HR operations use the same guarded workspace for HR and system administrators.
-  // Managers retain only their authorized read-only team screens.
+  // Team scheduling is available only when guarded navigation callbacks are supplied.
   const managementItems = [
     { label: "รายงานการลงเวลา", icon: AttendanceCalendarIcon, onClick: onGoAttendanceRecords },
     { label: "สถานที่", icon: GrMapLocation, onClick: onGoTeamLocations },
-    { label: "กะงานและตารางงาน", icon: Calendars, onClick: onGoTeamSchedule },
   ];
 
   const items = isAdmin
     ? [{ label: "เมนูผู้ดูแลระบบ", icon: ShieldCheck, onClick: onGoAdmin }, ...managementItems]
     : managementItems;
+  if (onGoTeamShifts) items.push({ label: "กะงานและแม่แบบกะ", icon: Clock3, onClick: onGoTeamShifts });
+  if (onGoTeamSchedules) items.push({ label: "ตารางงานและแม่แบบตารางงาน", icon: Calendars, onClick: onGoTeamSchedules });
   items.unshift({ label: "รายงาทีมงาพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
   return <main className={styles.page}>
     <section className={styles.shell} aria-label="เมนูจัดการ">
