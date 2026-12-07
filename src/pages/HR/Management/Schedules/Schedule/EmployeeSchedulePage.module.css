@@ -1098,3 +1098,8 @@ button.dailyEdit .dailyEditAxis {padding:0;}
 .bulkPanel .generatorBody > .bulkPunchGrid {align-items:start;}
 .bulkPanel .bulkPunchGrid > div {align-self:start;}
 .bulkPanel .bulkPunchGrid select {pointer-events:auto;}
+
+/* ESS_WIZARD_LOCATION_DROPDOWN_V3 */
+.bulkPanel .generatorBody > .bulkPunchGrid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+.bulkPanel .bulkPunchGrid > .bulkModeField {max-width:none;}
+@media(max-width:767px){.bulkPanel .generatorBody > .bulkPunchGrid {grid-template-columns:minmax(0,1fr);}}
