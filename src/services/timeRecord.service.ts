@@ -206,34 +206,6 @@ export const timeRecordService = {
   },
 
   /**
-   * ใช้กับเมนู "ตารางงานสายตรวจ"
-   *
-   * Backend จะหา time_record ผ่าน checkpoint_assignment.time_record_id
-   * โดยใช้ assignment_id ที่เลือกจากตารางงานสายตรวจ
-   *
-   * Endpoint จริงหลังผ่าน api.ts:
-   * GET /api/time-records/open/checkpoint/{employee_code}/{assignment_id}
-   */
-  async getOpenCheckpointTimeRecordByEmployeeCode(
-    employeeCode: string,
-    assignmentId: string,
-  ): Promise<TimeRecordResponse | null> {
-    try {
-      return await api.get<TimeRecordResponse>(
-        `${BASE_PATH}/open/checkpoint/${encodeURIComponent(
-          employeeCode,
-        )}/${assignmentId}`,
-      );
-    } catch (error) {
-      if (isNotFoundError(error)) {
-        return null;
-      }
-
-      throw error;
-    }
-  },
-
-  /**
    * ฟังก์ชันเดิม
    *
    * ให้ชี้ไปที่ attendance
