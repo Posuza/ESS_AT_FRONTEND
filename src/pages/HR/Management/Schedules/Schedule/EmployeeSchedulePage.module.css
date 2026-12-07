@@ -1093,3 +1093,8 @@ button.dailyEdit .dailyEditAxis {padding:0;}
   .previewDayDetail[data-split="true"] .previewPunchDetail { padding-inline:8px; }
   .previewDayDetail[data-split="true"] .previewPunchDetail + .previewPunchDetail { border-left:1px solid #cbd5e1; }
 }
+
+/* ESS_WIZARD_LOCATION_SELECTION_V1 */
+.bulkPanel .generatorBody > .bulkPunchGrid {align-items:start;}
+.bulkPanel .bulkPunchGrid > div {align-self:start;}
+.bulkPanel .bulkPunchGrid select {pointer-events:auto;}
