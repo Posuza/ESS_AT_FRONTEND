@@ -1,12 +1,13 @@
 import { IoChevronBackOutline } from "react-icons/io5";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { Clock3, Info } from "lucide-react";
+import { Clock3, Info, X } from "lucide-react";
 import ShiftFormModal, { type ShiftFormValues } from "@/components/Management/Modal/ShiftFormModal";
 import styles from "./SingleShift.module.css";
 
 type Props = {
   existingNames?: string[];
+  dialogMode?: boolean;
   initialCreateType?: "WORK" | "OFF" | "HOLIDAY";
   title: string;
   rows: [string, string][];
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export default function SingleShift({
-  title, rows, onBack, editValues, onSave, existingNames, initialCreateType,
+  title, rows, onBack, editValues, onSave, existingNames, initialCreateType, dialogMode = false,
   createMode = false, allowTemplates = false, teamMode = false, templateMode = false, busy = false, error
 }: Props) {
   const [templates, setTemplates] = useState<Array<ShiftFormValues & { shift_id: string }>>([]);
@@ -59,6 +60,7 @@ export default function SingleShift({
     data-schedule-detail="true"
   >
     <header className={styles.header}>
+      {!dialogMode && (
       <button
         type="button"
         className={styles.back}
@@ -68,6 +70,7 @@ export default function SingleShift({
       >
         <IoChevronBackOutline size={26} aria-hidden="true" />
       </button>
+      )}
       <span className={styles.icon}>
         <Clock3 size={21} />
       </span>
@@ -75,6 +78,7 @@ export default function SingleShift({
         <h2>{createMode ? `เพิ่ม${recordLabel}` : editing ? `แก้ไข${cleanTitle}` : cleanTitle}</h2>
         <p>{createMode ? `สร้างข้อมูล${recordLabel}ใหม่` : editing ? `แก้ไขข้อมูล${recordLabel}` : `รายละเอียด${recordLabel}`}</p>
       </div>
+      {dialogMode && <button type="button" aria-label="ปิด" title="ปิด" disabled={busy} onClick={onBack} style={{marginLeft:"auto",flex:"none",width:36,height:36,display:"grid",placeItems:"center",border:"1px solid #d5dfe8",borderRadius:7,background:"#fff",color:"#205570",cursor:busy?"default":"pointer"}}><X size={20}/></button>}
     </header>
 
     {error && <p className={styles.error} role="alert">{error}</p>}
