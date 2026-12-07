@@ -19,13 +19,16 @@ export function loadEdit(s:ExistingSchedule):InitialEdit|null {
  if(!validDate(start)||design==="Weekly"&&s.period_start&&weekday(validDate(start)!)!==1)return null;
  const rules:Rules={}; const keys=keysFor(c);
  if(design==="Daily"){
-  const first=ruleOf(items[0]);
-  if(s.repeat_enabled?(items.length!==7||!items.every(i=>i.match_type==="WEEKDAY"&&JSON.stringify(ruleOf(i))===JSON.stringify(first))):(items.length!==1||!allDate||items[0].specific_date!==s.period_start))return null;
-  rules.daily=first;
+  const group=s.repeat_enabled?items.filter(i=>i.weekday===1):items;
+  if(!group.length)return null;
+  if(s.repeat_enabled){
+   if(items.some(i=>i.match_type!=="WEEKDAY")||Array.from({length:7},(_,n)=>n+1).some(n=>JSON.stringify(items.filter(i=>i.weekday===n).map(ruleOf))!==JSON.stringify(group.map(ruleOf))))return null;
+  }else if(!allDate||items.some(i=>i.specific_date!==s.period_start))return null;
+  rules.daily={...ruleOf(group[0]),additional:group.slice(1).map(ruleOf)};
  }else for(const i of items){
   const fallback=mixedMonthly&&i.match_type==="WEEKDAY"; const key=fallback?`fallback:${i.weekday}`:keyOf(i);const match=fallback?"WEEKDAY":exact(design)?"DATE":design==="Monthly"||c.weeks>1?"CYCLE_DAY":"WEEKDAY";
-  if(!key||!keys.includes(key)||rules[key]||i.match_type!==match)return null;
-  rules[key]=ruleOf(i);
+  if(!key||!keys.includes(key)||i.match_type!==match)return null;
+  if(rules[key]){if(rules[key].type!=="WORK"||i.type!=="WORK")return null;rules[key].additional=[...(rules[key].additional??[]),ruleOf(i)];}else rules[key]=ruleOf(i);
  }
  if(design==="Yearly"&&(s.period_start!==`${c.year}-01-01`||s.period_end!==`${c.year}-12-31`))return null;
  return {config:c,rules};
