@@ -46,3 +46,14 @@
 @media(max-width:599px){.pagePanel .picker,.pagePanel .details,.loadingGrid{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1000px){.pagePanel .picker,.pagePanel .details,.loadingGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1500px){.pagePanel .picker,.pagePanel .details,.loadingGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.memberPanel{margin:16px 0;padding:12px;border:1px solid #d4e0ec;border-radius:9px;background:#f8fafc}
+.memberHeader{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pagePanel .memberHeader h3{display:flex;align-items:center;gap:7px;margin:0;flex:1;min-width:180px}
+.memberHeader button{border:1px solid #bdcedf;border-radius:6px;background:white;color:#24547c;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.memberPanel>small{color:#617187;font-size:12px}
+.assignmentDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0;max-width:560px}
+.assignmentDates>div{display:grid;gap:5px;border:1px solid #d4e0ec;border-radius:7px;padding:10px 12px}
+.assignmentDates small{color:#617187;font-size:12px}
+.assignmentDates strong{font-size:14px}
+@media(max-width:599px){.assignmentDates{grid-template-columns:minmax(0,1fr)}}
