@@ -355,3 +355,23 @@
 .page .body .yearMonth .tile{min-height:25px;padding:3px 0}
 .yearMonth .tileStatus,.yearMonth .tileTime{display:none}
 @container plan-editor (max-width:599px){.page .body .tile{min-height:58px}.tileStatus,.tileTime{font-size:9px}}
+
+/* Final review: read-only schedule cards, consistent with employee schedule matrix. */
+.reviewCalendarCell{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:82px;padding:5px;border:1px solid #dce5ed;border-radius:4px;background:#fff}
+.reviewCalendarCell>strong{font-size:12px;color:#253d5c;text-align:center}
+.reviewShiftCard{display:grid;gap:4px;min-width:0;padding:7px 5px;border-radius:4px;background:#dcebf5;color:#253d5c;overflow-wrap:anywhere;line-height:1.35;font-size:12px}
+.reviewShiftCard>span{font-weight:600}
+.reviewShiftCard>small{font-size:11px;font-variant-numeric:tabular-nums}
+.reviewShiftCard[data-kind="OFF"]{background:#e4e5eb;color:#475569}
+.reviewShiftCard[data-kind="HOLIDAY"]{background:#faedcf;color:#80551e}
+.reviewShiftCard[data-kind="UNKNOWN"]{background:#f8fafc;border:1px dashed #c5d5e5;color:#718096}
+.reviewShiftCard[data-kind="OUTSIDE"]{background:transparent;color:#a4aebb}
+.reviewCalendarCell[data-kind="OUTSIDE"]{background:#f6f8fa}
+.yearPreview .reviewCalendarCell{min-height:28px;padding:2px;gap:0}
+.yearPreview .reviewCalendarCell>strong{font-size:10px}
+.yearPreview .reviewCalendarCell[data-kind="WORK"]{background:#dcebf5}
+.yearPreview .reviewCalendarCell[data-kind="OFF"]{background:#e4e5eb}
+.yearPreview .reviewCalendarCell[data-kind="HOLIDAY"]{background:#faedcf}
+.yearPreview .reviewShiftCard{display:none}
+.singlePreview{padding:6px}
+@container plan-editor (max-width:599px){.reviewCalendarCell{min-height:66px;padding:2px}.reviewShiftCard{padding:3px 2px;font-size:10px}.reviewShiftCard>small{font-size:9px}}
