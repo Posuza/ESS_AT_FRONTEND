@@ -30,13 +30,13 @@ import type {
 import type { ManagementRole } from "@/utils/adminAccess";
 import styles from "./UserMenu.module.css";
 
-type PatrolAreaInfo = {
+type OrganizationInfoInfo = {
   fieldName: string;
   divisionName: string;
   routeName: string;
 };
 
-type EmployeePatrolAreaResponse = {
+type EmployeeOrganizationInfoResponse = {
   field_name?: string | null;
   division_name?: string | null;
   route_name?: string | null;
@@ -60,13 +60,13 @@ type Props = {
    * Home.tsx โหลดข้อมูลเสร็จแล้วส่งค่ากลับไป App.tsx
    * เพื่อให้ App.tsx ส่งต่อไปหน้า Checkpoint
    */
-  onPatrolAreaLoaded?: (patrolArea: PatrolAreaInfo) => void;
+  onOrganizationInfoLoaded?: (organizationInfo: OrganizationInfoInfo) => void;
 
   onLogout: () => void;
   onGoCheckInOut: (context?: {workDate: string; sessionId: string | null}) => void;
-  onGoOrganizationInfo: () => void;
-  onGoCheckpoint: () => void;
-  onGoPatrolReport: () => void;
+
+
+
   onGoLeaveShifts: () => void;
   onGoAllowedLocations: () => void;
   onGoAttendanceRecords: () => void;
@@ -102,9 +102,9 @@ function formatThaiPunch(value: string | null, fallbackDate: string): string {
  * Home เป็นหน้าแรก:
  * ดึงข้อมูล ภาค / เขต / เส้นทาง ตั้งแต่เข้าหน้า Home
  */
-async function getEmployeePatrolArea(
+async function getEmployeeOrganizationInfo(
   employeeCode: string,
-): Promise<PatrolAreaInfo> {
+): Promise<OrganizationInfoInfo> {
   const cleanEmployeeCode = employeeCode.trim();
 
   if (!cleanEmployeeCode) {
@@ -115,7 +115,7 @@ async function getEmployeePatrolArea(
     };
   }
 
-  const data = await api.get<EmployeePatrolAreaResponse>(
+  const data = await api.get<EmployeeOrganizationInfoResponse>(
     `/employees/${encodeURIComponent(cleanEmployeeCode)}`,
   );
 
@@ -145,7 +145,7 @@ export default function UserMenu({
   fieldName,
   divisionName,
   routeName,
-  onPatrolAreaLoaded,
+  onOrganizationInfoLoaded,
   onLogout,
   onGoCheckInOut,
   onGoLeaveShifts,
@@ -157,7 +157,7 @@ export default function UserMenu({
   /**
    * เก็บค่าที่ Home โหลดจาก API ไว้แสดงเองทันที
    */
-  const [loadedPatrolArea, setLoadedPatrolArea] = useState<PatrolAreaInfo>({
+  const [loadedOrganizationInfo, setLoadedOrganizationInfo] = useState<OrganizationInfoInfo>({
     fieldName: "",
     divisionName: "",
     routeName: "",
@@ -361,53 +361,53 @@ export default function UserMenu({
     const cleanEmployeeCode = empCode.trim();
 
     if (!cleanEmployeeCode) {
-      const emptyPatrolArea = {
+      const emptyOrganizationInfo = {
         fieldName: "",
         divisionName: "",
         routeName: "",
       };
 
-      onPatrolAreaLoaded?.(emptyPatrolArea);
+      onOrganizationInfoLoaded?.(emptyOrganizationInfo);
       return;
     }
 
     let cancelled = false;
 
-    async function loadPatrolAreaFromHome() {
+    async function loadOrganizationInfoFromHome() {
       try {
-        const patrolArea = await getEmployeePatrolArea(cleanEmployeeCode);
+        const organizationInfo = await getEmployeeOrganizationInfo(cleanEmployeeCode);
 
         if (cancelled) return;
 
-        setLoadedPatrolArea(patrolArea);
+        setLoadedOrganizationInfo(organizationInfo);
 
         /**
          * ส่งข้อมูลกลับไป App.tsx
          * แล้ว App.tsx จะส่งต่อไป Checkpoint
          */
-        onPatrolAreaLoaded?.(patrolArea);
+        onOrganizationInfoLoaded?.(organizationInfo);
       } catch (error) {
         console.error("[Home] load patrol area error:", error);
 
         if (cancelled) return;
 
-        const emptyPatrolArea = {
+        const emptyOrganizationInfo = {
           fieldName: "",
           divisionName: "",
           routeName: "",
         };
 
-        setLoadedPatrolArea(emptyPatrolArea);
-        onPatrolAreaLoaded?.(emptyPatrolArea);
+        setLoadedOrganizationInfo(emptyOrganizationInfo);
+        onOrganizationInfoLoaded?.(emptyOrganizationInfo);
       }
     }
 
-    void loadPatrolAreaFromHome();
+    void loadOrganizationInfoFromHome();
 
     return () => {
       cancelled = true;
     };
-  }, [empCode, onPatrolAreaLoaded]);
+  }, [empCode, onOrganizationInfoLoaded]);
 
   /**
    * ใช้ค่าที่ Home โหลดเองก่อน
@@ -416,16 +416,16 @@ export default function UserMenu({
   const organizationValues = useMemo(
     () =>
       getOrganizationValues(
-        loadedPatrolArea.fieldName || fieldName,
-        loadedPatrolArea.divisionName || divisionName,
-        loadedPatrolArea.routeName || routeName,
+        loadedOrganizationInfo.fieldName || fieldName,
+        loadedOrganizationInfo.divisionName || divisionName,
+        loadedOrganizationInfo.routeName || routeName,
       ),
     [
       divisionName,
       fieldName,
-      loadedPatrolArea.divisionName,
-      loadedPatrolArea.fieldName,
-      loadedPatrolArea.routeName,
+      loadedOrganizationInfo.divisionName,
+      loadedOrganizationInfo.fieldName,
+      loadedOrganizationInfo.routeName,
       routeName,
     ],
   );
