@@ -10,7 +10,8 @@ import { SchedulePatternSummary, SchedulePatternLegend } from "@/components/Mana
 import { designKind } from "@/utils/schedules/designType.utils";
 import type { Schedule as PatternSchedule } from "@/utils/schedules/scheduleCalendar.utils";
 import api from "@/lib/api";
-import ShiftFormModal, { type ShiftFormValues } from "@/components/Management/Modal/ShiftFormModal";
+import type { ShiftFormValues } from "@/components/Management/Modal/ShiftFormModal";
+import SingleShift from "@/pages/HR/Management/Schedules/Shift/SingleShift";
 import { useAppDialogs } from "@/components/Management/Modal/AppDialogProvider";
 import type { EditPayload } from "@/utils/schedules/planEdit.utils";
 import { type build } from "@/utils/schedules/planBuilder.utils";
@@ -45,12 +46,13 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  const [typeFilter,setTypeFilter]=useState("all");
  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20);
  const [shiftOpen,setShiftOpen]=useState(false),[shiftBusy,setShiftBusy]=useState(false),[shiftError,setShiftError]=useState("");
+ const [shiftKind,setShiftKind]=useState<"WORK"|"OFF"|"HOLIDAY">("WORK");
  const shiftCallback=useRef<((id:string)=>void)|null>(null);
  const refresh=async()=>{await loadScheduleTemplates(base);};
  useEffect(()=>{const controller=new AbortController();setLoading(true);setError("");loadScheduleTemplates(base,controller.signal).catch(e=>{if(!controller.signal.aborted)setError(errorText(e));}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[base,kind,teamMode,loadScheduleTemplates]);
  useEffect(()=>{syncPlanningShifts(data.shifts);},[data.shifts,syncPlanningShifts]);
- const addShift=(callback:(id:string)=>void)=>{shiftCallback.current=callback;setShiftError("");setShiftOpen(true);};
- const saveShift=async(v:ShiftFormValues)=>{if(shiftBusy)return;setShiftBusy(true);setShiftError("");try{const sh=await api.post<{shift_code:string;shift_name:string;start_time:string;end_time:string;is_active:boolean;shift_type?:string;crosses_midnight?:boolean;break_minutes?:number;break_start_time?:string|null;break_end_time?:string|null}>(teamMode?"/team-schedules/shift-templates":"/shift-templates/",{...v,created_by:currentUserCode});if(!sh.shift_code)throw Error("Shift saved but ID was not returned. Reload shift list.");const next={id:sh.shift_code,code:sh.shift_code,name:sh.shift_name,start:sh.start_time,end:sh.end_time,is_active:sh.is_active,shift_type:sh.shift_type??v.shift_type??"WORK",crosses_midnight:sh.crosses_midnight,break_minutes:sh.break_minutes,break_start_time:sh.break_start_time,break_end_time:sh.break_end_time};upsertPlanningShift(next);if(next.shift_type==="WORK")shiftCallback.current?.(next.id);setShiftOpen(false);try{await reload();}catch{/* new shift is already saved */}}catch(e){setShiftError(errorText(e));}finally{setShiftBusy(false);}};
+ const addShift=(callback:(id:string)=>void,kind:"WORK"|"OFF"|"HOLIDAY")=>{setShiftKind(kind);shiftCallback.current=callback;setShiftError("");setShiftOpen(true);};
+ const saveShift=async(v:ShiftFormValues)=>{if(shiftBusy)return;setShiftBusy(true);setShiftError("");try{const sh=await api.post<{shift_code:string;shift_name:string;start_time:string;end_time:string;is_active:boolean;shift_type?:string;crosses_midnight?:boolean;break_minutes?:number;break_start_time?:string|null;break_end_time?:string|null}>(teamMode?"/team-schedules/shift-templates":"/shift-templates/",{...v,created_by:currentUserCode});if(!sh.shift_code)throw Error("Shift saved but ID was not returned. Reload shift list.");const next={id:sh.shift_code,code:sh.shift_code,name:sh.shift_name,start:sh.start_time,end:sh.end_time,is_active:sh.is_active,shift_type:sh.shift_type??v.shift_type??"WORK",crosses_midnight:sh.crosses_midnight,break_minutes:sh.break_minutes,break_start_time:sh.break_start_time,break_end_time:sh.break_end_time};upsertPlanningShift(next);if(next.shift_type===shiftKind)shiftCallback.current?.(next.id);setShiftOpen(false);try{await reload();}catch{/* new shift is already saved */}}catch(e){setShiftError(errorText(e));}finally{setShiftBusy(false);}};
  const close=()=>{setView("list");setError("");};
  const cancel=async()=>{if(await askConfirm("ต้องการทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่?",{title:"ออกจากหน้านี้",appearance:"auth",confirmLabel:"ทิ้งการเปลี่ยนแปลง",cancelLabel:"แก้ไขต่อ"}))close();};
  const persist=async(fn:()=>Promise<unknown>)=>{setBusy(true);setError("");try{await fn();setView("list");await refresh();await reload();}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}};
@@ -115,7 +117,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  </div>:kind==="designs"?<SinglePlanPage mode={view} busy={busy} onBack={()=>void cancel()} design={selectedDesign} shifts={shifts} codes={designs.map(d=>d.code)} existingNames={designs.filter(d=>d.id!==selectedDesign?.id).map(d=>d.name)} onSave={saveDesign} onAddShift={teamMode?undefined:addShift}/>:null}
  {detail?.kind==="designs"&&<PlanningDetailDialog detail={detail} data={data} shifts={shifts} designs={designs} onClose={()=>setDetail(null)}/>}
  <SuccessModal open={createdDesign!==null} title="สร้างแม่แบบตารางงานสำเร็จ" message={createdDesign?`#${createdDesign.code} — ${createdDesign.name}`:""} onOk={()=>setCreatedDesign(null)} onClose={()=>setCreatedDesign(null)}/>
- {shiftOpen&&<div className={c.modal} role="dialog" aria-modal="true" aria-label="Add shift"><div className={c.modalBody}>{shiftError&&<p className={c.error} role="alert">{shiftError}</p>}<fieldset disabled={shiftBusy}><ShiftFormModal inline isOpen templateMode mode="create" onClose={()=>{if(!shiftBusy)setShiftOpen(false);}} onSubmit={v=>void saveShift(v)}/></fieldset>{shiftBusy&&<p>Saving shift…</p>}</div></div>}
+ {shiftOpen&&<div className={c.modal} role="dialog" aria-modal="true" aria-label="Add shift"><div className={c.modalBody}>{shiftError&&<p className={c.error} role="alert">{shiftError}</p>}<fieldset disabled={shiftBusy} style={{border:0,padding:0,margin:0,minWidth:0}}><SingleShift title="แม่แบบกะ" rows={[]} createMode templateMode busy={shiftBusy} initialCreateType={shiftKind} existingNames={shifts.map(x=>x.name)} onBack={()=>{if(!shiftBusy)setShiftOpen(false);}} onSave={v=>void saveShift(v)}/></fieldset>{shiftBusy&&<p>Saving shift…</p>}</div></div>}
  </article>;
 }
 
