@@ -1,6 +1,6 @@
 import { add, date, iso, validDate, weekday } from "@/utils/schedules/scheduleCalendar.utils";
 export type Design = "Daily" | "Weekly" | "Monthly" | "Yearly" | "Custom";
-export type DayRule = { type: "WORK" | "OFF" | "HOLIDAY"; shift_code: string | null; work_mode: "ONSITE" | "WFH" | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null };
+export type DayRule = { type: "WORK" | "OFF" | "HOLIDAY"; shift_code: string | null; work_mode: "ONSITE" | "WFH" | null; reason?: string | null; planned_start_time?: string | null; planned_end_time?: string | null; additional?: DayRule[] };
 export type Rules = Record<string, DayRule>;
 export type Config = { design: Design; weeks: number; start: string; end: string; repeat: "regular" | "once" | "custom"; interval: string; year: number; rangeStart: string; rangeEnd: string; weekdayFallback?: boolean };
 export const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -34,14 +34,16 @@ export function build(c:Config,rules:Rules,code:string,name:string,allowSparse=f
   if(end&&(!validDate(end)||!start||end<start)) throw Error("End date must be on or after the start date.");
   if(keys.some(k=>(!allowSparse&&!rules[k])||(rules[k]?.type==="WORK"&&!rules[k].shift_code))) throw Error("Configure every pattern day and select a shift for each working day.");
   const items=keys.filter(k=>!!rules[k]).flatMap<{day_type:DayRule["type"];shift_code:string|null;work_mode:DayRule["work_mode"];match_type:string;specific_date:string|null;weekday:number|null;cycle_week:number|null;reason:string|null;planned_start_time:string|null;planned_end_time:string|null}>(k=>{
-    const r=rules[k]; const fields={day_type:r.type,shift_code:r.shift_code,work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
+    return [rules[k],...(rules[k].additional??[])].flatMap(r=>{ const fields={day_type:r.type,shift_code:r.shift_code,work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
     if(isExact||c.design==="Daily"&&c.repeat==="once") return [{...fields,match_type:"DATE",specific_date:isExact?k:start,weekday:null,cycle_week:null}];
     if(c.design==="Daily") return Array.from({length:7},(_,i)=>({...fields,match_type:"WEEKDAY",specific_date:null,weekday:i+1,cycle_week:null}));
     if(k.startsWith("fallback:")) return [{...fields,match_type:"WEEKDAY",specific_date:null,weekday:Number(k.split(":")[1]),cycle_week:null}];
     const [week,day]=k.split(":").map(Number);
     const cycle=c.design==="Monthly"||c.weeks>1;
     return [{...fields,match_type:cycle?"CYCLE_DAY":"WEEKDAY",specific_date:null,weekday:day,cycle_week:cycle?week:null}];
+    });
   });
+  if(keys.some(k=>rules[k]?.additional?.some(r=>r.type!=="WORK"||!r.shift_code)||rules[k]?.additional?.length&&rules[k].type!=="WORK")) throw Error("Additional shifts require working day templates.");
   if(!items.length) throw Error("Configure at least one day pattern.");
   return {schedule_code:code.trim(),schedule_name:name.trim(),period_type:({Daily:"DAY",Weekly:"WEEK",Monthly:"MONTH",Yearly:"YEAR",Custom:"DAY"})[c.design],period_count:c.design==="Weekly"?c.weeks:1,design_type:isExact?"CUSTOM":"FIXED",period_start:start,period_end:end,repeat_enabled:!isExact&&c.repeat!=="once",repeat_type:!isExact&&c.repeat!=="once"?({Daily:"DAILY",Weekly:"WEEKLY",Monthly:"MONTHLY",Yearly:null,Custom:null})[c.design]:null,repeat_interval:isExact?1:interval,items};
 }
