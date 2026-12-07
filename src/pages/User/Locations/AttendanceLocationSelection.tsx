@@ -22,6 +22,34 @@ type Props = {
   onBack: () => void;
 };
 
+type GpsFix = { latitude: number; longitude: number; timestamp: number };
+const GPS_MAX_AGE = 15000;
+
+function locationDistance(location: AttendanceAllowedLocation, fix: GpsFix): number | null {
+  const {latitude, longitude} = location;
+  if (latitude == null || longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude)>90 || Math.abs(longitude)>180) return null;
+  const rad = Math.PI / 180;
+  const a = Math.sin((latitude-fix.latitude)*rad/2)**2
+    + Math.cos(fix.latitude*rad)*Math.cos(latitude*rad)*Math.sin((longitude-fix.longitude)*rad/2)**2;
+  return 2*6371000*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a))));
+}
+
+function gpsState(location: AttendanceAllowedLocation, fix: GpsFix | null, failed: boolean) {
+  if (!fix || Date.now()-fix.timestamp > GPS_MAX_AGE) return failed ? "unavailable" : "pending";
+  if (location.location_type === "UNSPECIFIED") return "inside";
+  const distance = locationDistance(location,fix);
+  const radius = location.radius_meter ?? 0;
+  const grace = location.grace_meter ?? 0;
+  if (distance == null || !Number.isFinite(radius) || !Number.isFinite(grace) || radius<0 || grace<0) return "invalid";
+  return distance <= radius+grace ? "inside" : "outside";
+}
+
+function validFix(position: GeolocationPosition): GpsFix | null {
+  const {latitude,longitude} = position.coords;
+  return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude)<=90 && Math.abs(longitude)<=180
+    ? {latitude,longitude,timestamp:position.timestamp} : null;
+}
+
 export default function AttendanceLocationSelection({
   empCode,
   displayName,
@@ -37,6 +65,28 @@ export default function AttendanceLocationSelection({
   const [loadingLocationKey, setLoadingLocationKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const locationRequestId = useRef(0);
+  const [gps, setGps] = useState<GpsFix | null>(null);
+  const [gpsFailed, setGpsFailed] = useState(false);
+  const [gpsAttempt, setGpsAttempt] = useState(0);
+
+  useEffect(() => {
+    setGps(null);
+    setGpsFailed(false);
+    if (!navigator.geolocation) { setGpsFailed(true); return; }
+    let active = true;
+    const refresh = () => navigator.geolocation.getCurrentPosition(position => {
+      if (!active) return;
+      const fix = validFix(position);
+      setGps(fix);
+      setGpsFailed(!fix);
+    }, () => {
+      if (active) { setGps(null); setGpsFailed(true); }
+    }, {enableHighAccuracy:true, maximumAge:0, timeout:10000});
+    refresh();
+    const timer = window.setInterval(refresh, 12000);
+    const expiry = window.setInterval(() => setGps(previous => previous && Date.now()-previous.timestamp > GPS_MAX_AGE ? null : previous), 1000);
+    return () => { active = false; window.clearInterval(timer); window.clearInterval(expiry); };
+  }, [gpsAttempt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +129,7 @@ export default function AttendanceLocationSelection({
   const canPunch = context?.status === "WORK" && (action === "CHECKIN" ? eligibility?.can_checkin === true : eligibility?.can_checkout === true);
   const eligibleLocations = context?.allowed_locations.filter(location => location.allowed_actions.includes(action)) ?? [];
   const chooseLocation = async (location: AttendanceAllowedLocation) => {
-    if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || location.assignment_status === "ABNORMAL") return;
+    if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || location.assignment_status === "ABNORMAL" || gpsState(location,gps,gpsFailed) !== "inside") return;
     setSubmitting(true);
     setError("");
     try {
@@ -91,6 +141,14 @@ export default function AttendanceLocationSelection({
       const site = fresh.allowed_locations.find(item => item.location_id === location.location_id && item.location_type === location.location_type && item.allowed_actions.includes(next) && item.assignment_status !== "ABNORMAL");
       if (next !== action || fresh.status !== "WORK" || !site || !(next === "CHECKIN" ? permission.can_checkin : permission.can_checkout)) {
         setError("สิทธิ์หรือช่วงเวลาลงเวลาเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง");
+        return;
+      }
+      const position = await new Promise<GeolocationPosition>((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:10000}));
+      const fix = validFix(position);
+      setGps(fix);
+      setGpsFailed(!fix);
+      if (gpsState(site,fix,!fix) !== "inside") {
+        setError("ไม่สามารถลงเวลาได้ กรุณาตรวจสอบพิกัดและพื้นที่ที่กำหนด");
         return;
       }
       onSelect(site, {workDate:fresh.work_date, sessionId:fresh.schedule_session_id ?? null});
@@ -148,7 +206,10 @@ export default function AttendanceLocationSelection({
               <span role="columnheader">ลงเวลาเข้า / ออก</span>
             </div>
             {!context && !error && <LocationListLoading variant="selection" />}
-            {eligibleLocations.map((location) => (
+            {eligibleLocations.map((location) => {
+              const state = gpsState(location,gps,gpsFailed);
+              const distance = gps && state !== "pending" && state !== "unavailable" ? locationDistance(location,gps) : null;
+              return (
               <div className={styles.row} role="row" key={`${location.location_type}-${location.location_id ?? "any"}`}>
                 <span className={styles.locationName} role="cell">
                   <span className={styles.locationDetails}>
@@ -156,18 +217,19 @@ export default function AttendanceLocationSelection({
                       {location.location_name}
                     </button>
                     {!!location.group_names?.length && <small>{location.group_names.join(" · ")}</small>}
+                    {distance !== null && <small style={{color: state === "outside" ? "#b91c1c" : "#15803d"}}>ระยะห่าง {Math.round(distance).toLocaleString("th-TH")} ม.</small>}
                   </span>
                 </span>
                 <button
                   className={`${styles.selectPunchButton} ${action === "CHECKIN" ? styles.actionIn : styles.actionOut}`}
                   type="button"
-                  disabled={!canPunch || submitting || loadingLocationKey !== null || location.assignment_status === "ABNORMAL"}
+                  disabled={!canPunch || submitting || loadingLocationKey !== null || location.assignment_status === "ABNORMAL" || state !== "inside"}
                   onClick={() => void chooseLocation(location)}
                 >
-                  <span>{action === "CHECKIN" ? "เข้างาน" : "ออกงาน"}</span>
+                  <span>{location.assignment_status === "ABNORMAL" ? "ไม่อนุญาต" : state === "outside" ? "นอกพื้นที่" : state === "pending" ? "ตรวจสอบ GPS" : state === "unavailable" ? "ไม่พบพิกัด" : state === "invalid" ? "พิกัดไม่ถูกต้อง" : action === "CHECKIN" ? "เข้างาน" : "ออกงาน"}</span>
                 </button>
               </div>
-            ))}
+            ); })}
           </div>
 
           {context && eligibleLocations.length === 0 && (
@@ -178,6 +240,7 @@ export default function AttendanceLocationSelection({
           )}
 
           {context?.status === "WORK" && !canPunch && <p className={styles.hint} role="status">{(action === "CHECKIN" ? eligibility?.checkin_reason : eligibility?.checkout_reason) || "กำลังตรวจสอบสิทธิ์และช่วงเวลาลงเวลา"}</p>}
+          {gpsFailed && <button type="button" className={styles.locationLink} onClick={() => setGpsAttempt(n => n+1)}>ลองตรวจสอบพิกัดอีกครั้ง</button>}
           <p className={styles.hint}>เลือกสถานที่ลงเวลา ระบบจะตรวจสอบพิกัดและช่วงเวลาอีกครั้งก่อนบันทึก</p>
           <div className={styles.bottom}>
             <BackButton onClick={onBack} className={styles.compactBack} />
