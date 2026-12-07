@@ -128,6 +128,9 @@ export type AttendanceContext = {
   grace_out_minutes?: number;
   checkin_open: string | null;
   checkin_close: string | null;
+  normal_checkin_close?: string | null;
+  normal_checkout_open?: string | null;
+  normal_checkout_close?: string | null;
   checkout_open: string | null;
   checkout_close: string | null;
   checkin: string | null;
@@ -181,3 +184,5 @@ export type AttendanceSummaryResponse = {
 // ESS_INNOVATION_SELECTION_V1
 
 // ESS_ATTENDANCE_WINDOW_CONTROLS_V1
+
+// ESS_ATTENDANCE_RECORDING_V5

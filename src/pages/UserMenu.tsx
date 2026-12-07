@@ -658,7 +658,7 @@ export default function UserMenu({
                     {attendanceContext.status === "WORK" && (
                       <ul>
                         <li style={{color: checkinWindowOpen ? undefined : "#64748b"}}>
-                          เข้างานได้{" "}
+                          บันทึกเข้างานได้{" "}
                           {attendanceContext.checkin_open?.slice(11, 16) ??
                             "--:--"}{" "}
                           –{" "}
@@ -667,7 +667,7 @@ export default function UserMenu({
                           น.
                         </li>
                         <li style={{color: checkoutWindowOpen ? undefined : "#64748b"}}>
-                          ออกงานได้{" "}
+                          บันทึกออกงานได้{" "}
                           {attendanceContext.checkout_open?.slice(11, 16) ??
                             "--:--"}{" "}
                           –{" "}
@@ -677,6 +677,7 @@ export default function UserMenu({
                         </li>
                       </ul>
                     )}
+                    {attendanceContext.status === "WORK" && attendanceContext.normal_checkin_close && <p style={{fontSize:"0.85em",color:"#64748b"}}>เวลาเข้างานปกติถึง {attendanceContext.normal_checkin_close.slice(11,16)} น. · ลงเวลาสายได้ตามช่วงที่อนุญาต</p>}
                     {attendanceContext.status === "WORK" && !checkinWindowOpen && !checkoutWindowOpen && <p role="status" style={{color:"#64748b",fontSize:"0.85em"}}>ยังไม่อยู่ในช่วงเวลาที่อนุญาตให้ลงเวลา</p>}
                     <div className={styles.lastPunches}>
                       <div className={styles.punchRow}>
@@ -894,3 +895,5 @@ export default function UserMenu({
 }
 
 // ESS_ATTENDANCE_WINDOW_CONTROLS_V1
+
+// ESS_ATTENDANCE_RECORDING_V5

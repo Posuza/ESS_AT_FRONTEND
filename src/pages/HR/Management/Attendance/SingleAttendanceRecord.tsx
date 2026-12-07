@@ -589,7 +589,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     const minutes = checkin ? record.late_minutes : record.early_minutes;
     const issue = checkin ? "เข้าสาย" : "ออกก่อนเวลา";
     const TimeTag = mobile ? "strong" : "span";
-    const normal = mobile && record.day_type === "WORK" && Boolean(value) && Boolean(record.scheduled_start && record.scheduled_end) && !lateOrEarly && !missing;
+    const normal = record.day_type === "WORK" && Boolean(value) && Boolean(record.scheduled_start && record.scheduled_end) && !lateOrEarly && !missing;
     const detail = record.time_record_id === null ? undefined : details[record.time_record_id];
     const hasPhoto = (checkin ? detail?.images_checkin : detail?.images_checkout)?.some(Boolean);
     return <div className={styles.punchCell}>
@@ -597,11 +597,11 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         <div className={styles.punchTimeRow}>
           {mobile && smallScreen && value ? <>
             <TimeTag className={lateOrEarly ? checkin ? styles.latePunch : styles.earlyPunch : missing ? styles.missingPunchText : undefined}>{displayPunch(value, record.work_date)}</TimeTag>
-            {lateOrEarly && <span className={styles.punchIssue}>{issue}</span>}
+            {lateOrEarly && <span className={styles.punchIssue}>{issue}{minutes > 0 ? ` ${minutes} นาที` : ""}</span>}
             {normal && <span className={styles.punchNormal}>ปกติ</span>}
           </> : record.time_record_id !== null && value ? <button type="button" className={styles.punchTimeButton} onClick={(event) => openRemark(record, kind, event.currentTarget)} aria-label={`ดูหมายเหตุ${checkin ? "เวลาเข้า" : "เวลาออก"} ${displayPunch(value, record.work_date)}${lateOrEarly ? ` ${issue} ${minutes} นาที` : normal ? " ปกติ" : ""}`}>
             <TimeTag className={lateOrEarly ? checkin ? styles.latePunch : styles.earlyPunch : missing ? styles.missingPunchText : undefined}>{displayPunch(value, record.work_date)}</TimeTag>
-            {lateOrEarly && <span className={styles.punchIssue}>{issue}</span>}
+            {lateOrEarly && <span className={styles.punchIssue}>{issue}{minutes > 0 ? ` ${minutes} นาที` : ""}</span>}
             {normal && <span className={styles.punchNormal}>ปกติ</span>}
           </button> : <TimeTag className={mobile && !value ? styles.punchTimeMissing : missing ? styles.missingPunchText : undefined}>{mobile && !value ? "--:--" : displayPunch(value, record.work_date)}</TimeTag>}
         </div>
@@ -837,3 +837,5 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
 // ESS_HR_FULL_PAGE_PLAN_V1
 
 // ESS_HR_CREATE_V1
+
+// ESS_ATTENDANCE_RECORDING_V5
