@@ -4,12 +4,8 @@ export const ROUTE_CONFIG = {
   login: { restorable: false },
   home: { restorable: true },
   dashboard: { restorable: false },
-  checkpoint: { restorable: true },
   checkInOut: { restorable: true },
   attendanceLocationSelection: { restorable: true },
-  patrolReport: { restorable: true },
-  patrolAreaInfo: { restorable: true },
-  faceVerify: { restorable: false },
   attendanceFaceVerify: { restorable: false },
   shifts: { restorable: true },
   adminEmployees: { restorable: false },
@@ -81,7 +77,7 @@ export function getRouteArea(pathname: string): RouteArea {
   return "user";
 }
 
-export function loadInitialCheckInOutMode(): "attendance" | "checkpoint" {
+export function loadInitialCheckInOutMode(): "attendance" {
   return "attendance";
 }
 
@@ -196,9 +192,6 @@ export function syncRoutePath(area: RouteArea, route: Route): void {
     hrWorkspace: ROUTE_PATHS.workspaceHR,
     hrAttendanceRecord: ROUTE_PATHS.workspaceHRAttendanceRecord,
     attendanceRecords: ROUTE_PATHS.workspaceAttendanceRecords,
-    checkpoint: ROUTE_PATHS.workspaceCheckpoint,
-    patrolAreaInfo: ROUTE_PATHS.workspaceOrganization,
-    patrolReport: ROUTE_PATHS.workspaceReport,
   };
   const path =
     route === "login"
