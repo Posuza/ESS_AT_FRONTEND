@@ -12,7 +12,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 );
 
 // Register service worker to make the app installable (PWA) on supported browsers
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && import.meta.env.DEV) {
+  void navigator.serviceWorker.getRegistrations().then(registrations => Promise.all(registrations.map(registration => registration.unregister()))).catch(console.warn);
+}
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register("/sw.js")
