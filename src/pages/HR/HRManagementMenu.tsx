@@ -12,9 +12,9 @@ type Props = {
   empCode: string;
   displayName: string;
   onGoAdmin: () => void;
-  onGoCheckpoint: () => void;
-  onGoOrganization: () => void;
-  onGoReport: () => void;
+
+
+
   onGoOverview: () => void;
   onGoHRWorkspace: (section?: HRWorkspaceSection) => void;
   onGoAttendanceRecords: () => void;
