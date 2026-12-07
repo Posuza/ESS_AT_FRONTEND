@@ -342,3 +342,16 @@
 @container plan-editor (min-width:760px){.yearPreview{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container plan-editor (min-width:1100px){.yearPreview{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container plan-editor (max-width:479px){.yearPreview{grid-template-columns:minmax(0,1fr)}.monthPreview .previewDay{min-height:46px}.previewDay small{font-size:9px}.previewOverview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Distinguish configured rest days from unconfigured days, with compact shift labels. */
+.page .body .tile{min-height:70px;gap:3px;padding:6px 3px}
+.page .body .tile[data-kind="OFF"]{background:#e8edf1;border:1px solid #c4cfd8;color:#475569}
+.page .body .tile[data-kind="HOLIDAY"]{background:#faedcf;border:1px solid #dfc18b;color:#80551e}
+.page .body .tile[data-kind="UNKNOWN"]{background:#f8fafc;border:1px dashed #c5d5e5;color:#718096}
+.tileStatus,.tileTime{position:relative;max-width:100%;overflow-wrap:anywhere;line-height:1.2;font-size:10px}
+.tileStatus{font-weight:600}
+.tileTime{font-variant-numeric:tabular-nums}
+.page .body .tile[aria-pressed="true"]{border:1px solid #1e5079;box-shadow:inset 0 0 0 1px #1e5079}
+.page .body .yearMonth .tile{min-height:25px;padding:3px 0}
+.yearMonth .tileStatus,.yearMonth .tileTime{display:none}
+@container plan-editor (max-width:599px){.page .body .tile{min-height:58px}.tileStatus,.tileTime{font-size:9px}}
