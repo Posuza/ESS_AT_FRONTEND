@@ -10,42 +10,15 @@ import {
 
 import Header from "@/layout/Header";
 import BackButton from "@/components/BackButton";
-import CheckInOutModal from "@/components/Attendance/Modal/CheckInOutModal";
 import TimingMessagePopUp from "@/components/Popup/TimingMessagePopUp";
 import { timeRecordService } from "@/services/timeRecord.service";
 import type { AttendanceEligibility } from "@/services/timeRecord.service";
 
 import styles from "./UserCheckInOut.module.css";
 
-export type CheckInOutMode = "attendance" | "checkpoint";
-
-export type PassedLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-};
-
+export type CheckInOutMode = "attendance";
 export type CheckInOutPayload = {
   mode: CheckInOutMode;
-  assignmentId?: string | null;
-  unitName?: string | null;
-  passedLocation?: PassedLocation | null;
-
-  /**
-   * ข้อความจากหน้า Checkpoint เช่น
-   * ["ภาค 2", "เขต 2.1", "เส้นทางที่ 1"]
-   *
-   * แสดงบนหน้า CheckInOut โดยไม่ fix หัวข้อ
-   */
-  patrolAreaValues?: string[] | null;
-
-  /**
-   * ใช้เฉพาะกรณีมาจากหน้า Checkpoint
-   * - checkpoint: ต้องมี shiftId เพื่อบันทึกลง time_record.shift_id
-   * - attendance: ไม่ต้องส่ง shiftId / ส่งเป็น null
-   */
-  shiftId?: string | null;
-
   sessionId?: string | null;
   workDate?: string | null;
 };
@@ -75,20 +48,7 @@ type Props = {
   sessionId?: string | null;
   workDate?: string | null; // YYYY-MM-DD
 
-  /**
-   * ใช้เฉพาะ mode checkpoint
-   */
-  assignmentId?: string | null;
   unitName?: string | null;
-  passedLocation?: PassedLocation | null;
-
-  /**
-   * รับจาก App.tsx เมื่อเข้ามาจากหน้าตารางงานสายตรวจ
-   * เช่น ภาค 2 / เขต 2.1 / เส้นทางที่ 1
-   */
-  patrolAreaValues?: string[] | null;
-
-  shiftId?: string | null;
 
   lastInAt?: string | null;
   lastOutAt?: string | null;
@@ -130,14 +90,6 @@ function toLocalYmd(d: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function isSameLocalYmd(value: string | null | undefined, ymd: string) {
-  const d = safeDate(value);
-
-  if (!d) return false;
-
-  return toLocalYmd(d) === ymd;
-}
-
 function resolveWorkDate(params: {
   now: Date;
   workDate?: string | null;
@@ -155,14 +107,9 @@ export default function UserCheckInOut({
   fieldName = null,
   divisionName = null,
   routeName = null,
-  mode = "attendance",
   workDate = null,
   sessionId = null,
-  assignmentId = null,
   unitName = null,
-  passedLocation = null,
-  patrolAreaValues = null,
-  shiftId = null,
   lastInAt,
   lastOutAt,
   onBack,
@@ -174,13 +121,11 @@ export default function UserCheckInOut({
   const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
   const [eligibilityError, setEligibilityError] = useState("");
   const [eligibilityLoading, setEligibilityLoading] = useState(true);
-  const [checkInOutModalOpen, setCheckInOutModalOpen] = useState(false);
   const [messageDialog, setMessageDialog] = useState<string | null>(null);
 
   const showMessage = (message: string) => {
     setMessageDialog(message.trim() || "กรุณาลองอีกครั้ง");
   };
-  const isCheckpointMode = mode === "checkpoint";
 
   /**
    * แสดงข้อความแนวสายตรวจโดยไม่ fix คำว่า ภาค / เขต / เส้นทาง
@@ -189,9 +134,7 @@ export default function UserCheckInOut({
    * - ตัดข้อความว่างและข้อความซ้ำ
    */
   const visiblePatrolAreaValues = useMemo(() => {
-    const sourceValues = isCheckpointMode
-      ? patrolAreaValues
-      : [fieldName, divisionName, routeName];
+    const sourceValues = [fieldName, divisionName, routeName];
 
     if (!Array.isArray(sourceValues)) {
       return [];
@@ -215,8 +158,6 @@ export default function UserCheckInOut({
   }, [
     divisionName,
     fieldName,
-    isCheckpointMode,
-    patrolAreaValues,
     routeName,
   ]);
 
@@ -240,21 +181,14 @@ export default function UserCheckInOut({
 
   // Keep the original check-in and latest checkout visible after every event.
   // The parent reloads today's main record (including completed records).
-  const visibleLastInAt = isCheckpointMode
-    ? lastInAt ?? null
-    : (isSameLocalYmd(lastInAt, workDateForOpenRecord) ? lastInAt : null);
-  const visibleLastOutAt = isCheckpointMode
-    ? lastOutAt ?? null
-    : (lastOutAt ?? null);
+  const visibleLastInAt = lastInAt ?? null;
+  const visibleLastOutAt = lastOutAt ?? null;
 
   const lastIn = useMemo(() => safeDate(visibleLastInAt), [visibleLastInAt]);
   const lastOut = useMemo(() => safeDate(visibleLastOutAt), [visibleLastOutAt]);
 
-  const hasCheckedIn = Boolean(lastIn);
-  const hasCheckedOut = Boolean(lastOut);
 
   useEffect(() => {
-    if (isCheckpointMode) { setEligibilityLoading(false); return; }
     let alive = true;
     const load = async () => {
       try {
@@ -268,7 +202,7 @@ export default function UserCheckInOut({
     void load();
     const timer = window.setInterval(() => void load(), 30000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [empCode, workDateForOpenRecord, isCheckpointMode, sessionId]);
+  }, [empCode, workDateForOpenRecord, sessionId]);
 
   const showUnavailableReason = (action: "checkin" | "checkout", current = eligibility) => {
     const isIn = action === "checkin";
@@ -287,39 +221,13 @@ export default function UserCheckInOut({
     showMessage(`${reason || title}${windowText}`);
   };
 
-  const canCheckIn = !busy && (isCheckpointMode ? !hasCheckedIn : (!eligibilityLoading && eligibility?.can_checkin === true));
-  const canCheckOut = !busy && (isCheckpointMode ? hasCheckedIn && !hasCheckedOut : (!eligibilityLoading && eligibility?.can_checkout === true));
+  const canCheckIn = !busy && !eligibilityLoading && eligibility?.can_checkin === true;
+  const canCheckOut = !busy && !eligibilityLoading && eligibility?.can_checkout === true;
   const checkOutStatus = eligibilityError || eligibility?.checkout_reason || "ยังไม่สามารถออกงานได้";
 
   const checkInOutPayload = useMemo<CheckInOutPayload>(
-    () => ({
-      mode,
-      assignmentId,
-      unitName,
-      passedLocation,
-      patrolAreaValues: isCheckpointMode ? visiblePatrolAreaValues : null,
-
-      /**
-       * สำคัญ:
-       * ถ้ามาจาก checkpoint ให้ส่ง shiftId ต่อไป
-       * ถ้ามาจาก attendance ปกติ ไม่ส่ง shiftId ไปบันทึก
-       */
-      shiftId: isCheckpointMode ? shiftId : null,
-
-      workDate: workDateForOpenRecord,
-      sessionId,
-    }),
-    [
-      mode,
-      assignmentId,
-      unitName,
-      passedLocation,
-      visiblePatrolAreaValues,
-      shiftId,
-      isCheckpointMode,
-      workDateForOpenRecord,
-      sessionId,
-    ],
+    () => ({mode: "attendance", workDate: workDateForOpenRecord, sessionId}),
+    [workDateForOpenRecord, sessionId],
   );
 
   const nowDate = fmtThaiDate(now);
@@ -331,91 +239,28 @@ export default function UserCheckInOut({
     onBack();
   }
 
-  async function handleCheckInClick() {
+  async function handlePunch(action: "checkin" | "checkout") {
     if (busy) return;
-
-    if (!canCheckIn) {
-      if (isCheckpointMode && hasCheckedIn) setCheckInOutModalOpen(true);
-      else showUnavailableReason("checkin");
+    if (!(action === "checkin" ? canCheckIn : canCheckOut)) {
+      showUnavailableReason(action);
       return;
     }
-
-    if (isCheckpointMode && !assignmentId) {
-      showMessage("ไม่พบข้อมูลจุดงานสายตรวจ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
-    if (isCheckpointMode && !shiftId) {
-      showMessage("ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
-    if (isCheckpointMode && !passedLocation) {
-      showMessage("ไม่พบข้อมูลพิกัดที่ผ่านการตรวจสอบ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
     setBusy(true);
-
     try {
-      if (isCheckpointMode) {
-        onCheckIn(checkInOutPayload);
-        return;
-      }
-
       const fresh = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
       setEligibility(fresh);
-      if (!fresh.can_checkin) { showUnavailableReason("checkin", fresh); return; }
-      onCheckIn({...checkInOutPayload,sessionId:fresh.schedule_session_id ?? null});
+      if (!(action === "checkin" ? fresh.can_checkin : fresh.can_checkout)) {
+        showUnavailableReason(action, fresh);
+        return;
+      }
+      const payload = {...checkInOutPayload, sessionId: fresh.schedule_session_id ?? null};
+      if (action === "checkin") onCheckIn(payload);
+      else onCheckOut(payload);
     } catch (error) {
-      console.error("handleCheckInClick error:", error);
-      showMessage(
-        error instanceof Error
-          ? error.message
-          : "ตรวจสอบข้อมูลการเข้างานไม่สำเร็จ กรุณาลองใหม่",
-      );
+      showMessage(error instanceof Error ? error.message : "ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง");
     } finally {
       setBusy(false);
     }
-  }
-
-  async function handleCheckOutClick() {
-    if (busy) return;
-
-    if (isCheckpointMode && !assignmentId) {
-      showMessage("ไม่พบข้อมูลจุดงานสายตรวจ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
-    if (isCheckpointMode && !shiftId) {
-      showMessage("ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
-    if (isCheckpointMode && !passedLocation) {
-      showMessage("ไม่พบข้อมูลพิกัดที่ผ่านการตรวจสอบ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน");
-      return;
-    }
-
-    if (!canCheckOut) {
-      if (isCheckpointMode && !hasCheckedIn) showMessage("ไม่พบข้อมูลเข้างาน กรุณาเข้างานก่อนออกงาน");
-      else if (isCheckpointMode && hasCheckedOut) showMessage("รายการนี้ออกงานแล้ว");
-      else showUnavailableReason("checkout");
-      return;
-    }
-
-    if (!isCheckpointMode) {
-      setBusy(true);
-      try {
-        const fresh = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
-        setEligibility(fresh);
-        if (!fresh.can_checkout) { showUnavailableReason("checkout", fresh); return; }
-        onCheckOut({...checkInOutPayload,sessionId:fresh.schedule_session_id ?? null});
-        return;
-      } catch { setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ออกงานได้"); showMessage("ไม่สามารถตรวจสอบสิทธิ์ออกงานได้ กรุณาลองอีกครั้ง"); return; }
-      finally { setBusy(false); }
-    }
-    onCheckOut(checkInOutPayload);
   }
 
   return (
@@ -442,7 +287,7 @@ export default function UserCheckInOut({
             </div>
           ) : null}
 
-          {isCheckpointMode && unitName ? (
+          {unitName ? (
             <div className={styles.unitNameText}>หน่วยงาน: {unitName}</div>
           ) : null}
 
@@ -494,7 +339,7 @@ export default function UserCheckInOut({
             <button
               type="button"
               className={`${styles.btn} ${styles.btnIn}`}
-              onClick={() => void handleCheckInClick()}
+              onClick={() => void handlePunch("checkin")}
               disabled={busy}
               aria-disabled={!canCheckIn}
               title={!canCheckIn ? "แตะเพื่อดูเหตุผลที่ไม่สามารถเข้างานได้" : "กดเข้างาน"}
@@ -521,17 +366,11 @@ export default function UserCheckInOut({
             <button
               type="button"
               className={`${styles.btn} ${styles.btnOut}`}
-              onClick={handleCheckOutClick}
+              onClick={() => void handlePunch("checkout")}
               disabled={busy}
               aria-disabled={!canCheckOut}
               style={!canCheckOut ? { opacity: 0.55, cursor: busy ? "wait" : "pointer" } : undefined}
-              title={
-                isCheckpointMode && !hasCheckedIn
-                  ? "กรุณาเข้างานก่อนออกงาน"
-                  : isCheckpointMode && hasCheckedOut
-                    ? "รายการนี้ออกงานแล้ว"
-                    : !canCheckOut ? "แตะเพื่อดูเหตุผลที่ไม่สามารถออกงานได้" : "กดออกงาน"
-              }
+              title={!canCheckOut ? "แตะเพื่อดูเหตุผลที่ไม่สามารถออกงานได้" : "กดออกงาน"}
             >
               <span className={styles.btnText}>
                 <span className={styles.btnSub}>กดออกงาน</span>
@@ -542,7 +381,7 @@ export default function UserCheckInOut({
               </span>
             </button>
 
-            {!isCheckpointMode && !eligibilityLoading && !canCheckOut && !busy && (
+            {!eligibilityLoading && !canCheckOut && !busy && (
               <p className={styles.actionReason}>ออกงาน: {checkOutStatus}</p>
             )}
 
@@ -553,10 +392,6 @@ export default function UserCheckInOut({
         </section>
       </div>
 
-      <CheckInOutModal
-        open={checkInOutModalOpen}
-        onClose={() => setCheckInOutModalOpen(false)}
-      />
       <TimingMessagePopUp
         open={messageDialog !== null}
         variant="warning"
