@@ -379,3 +379,24 @@
 .weekHeader{display:flex;align-items:center;justify-content:center;text-align:center;background:transparent;border:0;border-radius:0;color:#53667b;padding:6px 2px;font-size:12px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 
 .previewDay[data-auto-off="true"]{background:#e4e5eb;color:#475569;border:1px solid #c4cfd8}
+
+/* Keep all dates equally sized; yearly overview conveys status through color only. */
+.page .body .monthPreview .seven{grid-auto-rows:70px;grid-template-rows: auto}
+.page .body .monthPreview .seven:has(>.weekHeader),.page .body .monthPreview .seven:has(>.calendarWeekday){grid-template-rows: auto}
+.page .body .monthPreview .seven>.tile,
+.page .body .monthPreview .seven>.outside,
+.page .body .monthPreview .seven>.reviewCalendarCell,
+.page .body .monthPreview .seven>.previewDay{height:70px;min-height:70px;box-sizing:border-box;align-self:stretch}
+.page .body .monthPreview .seven>.outside{display:grid;place-items:center}
+.page .body .yearPreview .seven{grid-auto-rows:28px;grid-template-rows:26px}
+.page .body .yearPreview .seven>.tile,
+.page .body .yearPreview .seven>.outside,
+.page .body .yearPreview .seven>.reviewCalendarCell,
+.page .body .yearPreview .seven>.previewDay{height:28px;min-height:28px;padding:2px;gap:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.page .body .yearPreview .tileStatus,.page .body .yearPreview .tileTime,.page .body .yearPreview .reviewShiftCard,.page .body .yearPreview .previewDay small,.page .body .yearPreview .tileShade{display:none}
+.page .body .yearPreview .tile[data-kind="WORK"]{background:#dcebf5}
+.page .body .yearPreview .tile[data-kind="OFF"]{background:#e4e5eb}
+.page .body .yearPreview .tile[data-kind="HOLIDAY"]{background:#faedcf}
+.page .body .yearPreview .tile[data-kind="UNKNOWN"]{background:#f8fafc}
+.page .body .yearPreview .weekHeader{background:transparent;border:0;padding:2px;color:#53667b}
+.page .body .yearPreview .tile strong,.page .body .yearPreview .reviewCalendarCell>strong{font-size:11px}
