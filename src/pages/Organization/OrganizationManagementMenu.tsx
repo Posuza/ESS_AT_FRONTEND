@@ -10,9 +10,9 @@ type Props = {
   empCode: string;
   displayName: string;
   onGoAdmin: () => void;
-  onGoCheckpoint: () => void;
-  onGoOrganization: () => void;
-  onGoReport: () => void;
+
+
+
   onGoTeamLocations: () => void;
   onGoAttendanceRecords: () => void;
   onGoReadinessList: () => void;
