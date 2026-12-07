@@ -57,3 +57,29 @@
 .assignmentDates small{color:#617187;font-size:12px}
 .assignmentDates strong{font-size:14px}
 @media(max-width:599px){.assignmentDates{grid-template-columns:minmax(0,1fr)}}
+
+.groupLink{color:#205570;background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left;text-decoration:underline;cursor:pointer}
+.groupLink:disabled{color:#64748b;cursor:default;text-decoration:none}
+.ruleSection{display:grid;gap:12px;min-width:0}
+.ruleSection h3{display:flex;align-items:center;gap:8px}
+.ruleLocation{border:1px solid #d4e0ec;border-radius:9px;overflow:visible;background:#fff}
+.ruleHeading{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-radius:9px;background:#f3f7fb;color:#205570;text-align:left;font:inherit;cursor:pointer}
+.ruleHeading>span{flex:1;min-width:0;display:grid;gap:3px}
+.ruleHeading small,.rulePerson small{display:block;font-size:11px;color:#617187}
+.ruleBody{padding:12px;min-width:0}
+.ruleTableHead,.ruleRow{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(100px,.75fr) repeat(2,minmax(140px,1fr));gap:10px;align-items:center}
+.ruleTableHead{padding:9px 8px;background:#edf3f8;color:#205570;font-size:12px;font-weight:700;border-radius:6px}
+.ruleRow{padding:10px 8px;border-bottom:1px solid #e2e8f0}
+.ruleRow>*{min-width:0}
+.rulePerson{display:flex;align-items:center;gap:7px;color:#253d5c;font-size:13px;overflow-wrap:anywhere}
+.rulePerson input,.rulePerson svg{flex:none;accent-color:#205570}
+.ruleStatus{display:grid;gap:4px}
+.ruleStatus>span{display:none}
+.ruleStatus select{width:100%;min-width:0;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#253d5c;font:inherit;font-size:13px}
+.ruleActions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:10px}
+.ruleActions button,.ruleHistory{border:1px solid #b9cddd;border-radius:6px;background:#fff;color:#205570;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}
+.ruleActions button:disabled{opacity:.5;cursor:not-allowed}
+.ruleSection> .ruleActions button{background:#205570;color:white}
+.ruleHistory{display:flex;align-items:center;gap:7px;margin:6px 0;text-align:left}
+@media(max-width:850px){.ruleTableHead{display:none}.ruleRow{grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #d4e0ec;border-radius:8px;margin:8px 0;padding:10px;align-items:start}.rulePerson{grid-column:1/-1}.ruleStatus{grid-column:1/-1}.ruleStatus>span{display:block;font-size:12px;color:#52647b}}
+@media(max-width:360px){.ruleRow{grid-template-columns:minmax(0,1fr)}}
