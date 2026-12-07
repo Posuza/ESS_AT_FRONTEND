@@ -10,7 +10,7 @@ import RowActionsMenu from "@/components/Management/RowActionsMenu";
 import styles from "@/components/Management/Workspace.module.css";
 import modalStyles from "./WorkPlaceLocation.module.css";
 import LocationAssignments from "./LocationAssignments";
-import { Users, CalendarRange } from "lucide-react";
+import { Users } from "lucide-react";
 export type HRLocation = { id: number; location_code?: string | null; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 const shortCreatedDate = (value?: string) => {
   if (!value) return "—";
@@ -44,7 +44,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   const auditMetaCell = (person?: string | null, date?: string | null) => <span className={modalStyles.auditMetaCell}><strong>{person?.trim() || "—"}</strong><small>{shortCreatedDate(date ?? undefined)}</small></span>;
   const mayEdit = (location: HRLocation) => !readOnly && (!canEditLocation || canEditLocation(location));
   const locationActions = (l: HRLocation) => <RowActionsMenu label="เปิดเมนูจัดการรายการ" compact><button type="button" onClick={() => setView(l)}><CircleAlert size={15} aria-hidden="true" />ดูรายละเอียด</button><button type="button" disabled={!mayEdit(l)} title={!mayEdit(l) ? "แก้ไขได้เฉพาะสถานที่ที่คุณสร้าง" : undefined} onClick={() => onEdit(l)}><Pencil size={15} aria-hidden="true" />แก้ไข</button></RowActionsMenu>;
-  const tabs = canManageAssignments && !readOnly ? <nav className={styles.subTabs} aria-label="จัดการสถานที่และกลุ่มพนักงาน">{([{id:"locations",label:"สถานที่",Icon:MapPin},{id:"groups",label:"กลุ่มพนักงาน",Icon:Users},{id:"assignments",label:"กำหนดสิทธิ์สถานที่",Icon:CalendarRange}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={locationTab===id} className={`${styles.subTab} ${locationTab===id?styles.subTabActive:""}`} onClick={()=>setLocationTab(id)}><Icon size={16}/>{label}</button>)}</nav> : null;
+  const tabs = canManageAssignments && !readOnly ? <nav className={styles.subTabs} aria-label="จัดการสถานที่และกลุ่มพนักงาน">{([{id:"locations",label:"สถานที่",Icon:MapPin},{id:"groups",label:"กลุ่มและสิทธิ์สถานที่",Icon:Users}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={locationTab===id} className={`${styles.subTab} ${locationTab===id?styles.subTabActive:""}`} onClick={()=>setLocationTab(id)}><Icon size={16}/>{label}</button>)}</nav> : null;
   if(canManageAssignments&&!readOnly&&locationTab!=="locations") return <LocationAssignments key={locationTab} mode={locationTab} locations={locations} tabs={tabs} onEditorPageChange={onEditorPageChange}/>;
   return <>{tabs}
           <div className={`${styles.sectionHead} ${modalStyles.locationHeading}`}><h2 className={modalStyles.locationTitle}>จัดการสถานที่ลงเวลา</h2></div>
