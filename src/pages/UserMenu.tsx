@@ -30,7 +30,7 @@ import type {
 import type { ManagementRole } from "@/utils/adminAccess";
 import styles from "./UserMenu.module.css";
 
-type OrganizationInfoInfo = {
+type OrganizationInfo = {
   fieldName: string;
   divisionName: string;
   routeName: string;
@@ -60,7 +60,7 @@ type Props = {
    * Home.tsx โหลดข้อมูลเสร็จแล้วส่งค่ากลับไป App.tsx
    * เพื่อให้ App.tsx ส่งต่อไปหน้า Checkpoint
    */
-  onOrganizationInfoLoaded?: (organizationInfo: OrganizationInfoInfo) => void;
+  onOrganizationInfoLoaded?: (organizationInfo: OrganizationInfo) => void;
 
   onLogout: () => void;
   onGoCheckInOut: (context?: {workDate: string; sessionId: string | null}) => void;
@@ -104,7 +104,7 @@ function formatThaiPunch(value: string | null, fallbackDate: string): string {
  */
 async function getEmployeeOrganizationInfo(
   employeeCode: string,
-): Promise<OrganizationInfoInfo> {
+): Promise<OrganizationInfo> {
   const cleanEmployeeCode = employeeCode.trim();
 
   if (!cleanEmployeeCode) {
@@ -157,7 +157,7 @@ export default function UserMenu({
   /**
    * เก็บค่าที่ Home โหลดจาก API ไว้แสดงเองทันที
    */
-  const [loadedOrganizationInfo, setLoadedOrganizationInfo] = useState<OrganizationInfoInfo>({
+  const [loadedOrganizationInfo, setLoadedOrganizationInfo] = useState<OrganizationInfo>({
     fieldName: "",
     divisionName: "",
     routeName: "",
