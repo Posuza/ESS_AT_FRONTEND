@@ -46,64 +46,6 @@ import {
 
 type PunchType = "in" | "out";
 
-type CheckpointActionMode = "checkin" | "checkout";
-
-type CheckpointAreaSelection = {
-  divisionId: number;
-  routeId: number;
-};
-
-type PassedLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-};
-
-type SelectedCheckpoint = {
-  assignmentId: string;
-  unitName: string;
-
-  /**
-   * ข้อความแนวสายตรวจที่รับมาจากหน้า Checkpoint
-   * ตัวอย่าง: ["ภาค 2", "เขต 2.1", "เส้นทางที่ 1"]
-   *
-   * ใช้แสดงบนหน้า CheckInOut โดยไม่ fix หัวข้อ
-   */
-  patrolAreaValues: string[];
-
-  mode: CheckpointActionMode;
-  passedLocation: PassedLocation;
-
-  /**
-   * ใช้เฉพาะกรณีมาจากหน้า Checkpoint / ตารางงานสายตรวจ
-   * ใช้ส่งต่อเพื่อบันทึกลง time_record.shift_id
-   */
-  shiftId: string;
-
-  workDate?: string | null;
-};
-
-type GoCheckInOutPayload = {
-  assignmentId: string;
-  unitName: string;
-
-  /**
-   * รับมาจากหน้า Checkpoint / ตารางงานสายตรวจ
-   * เช่น ["ภาค 2", "เขต 2.1", "เส้นทางที่ 1"]
-   */
-  patrolAreaValues: string[];
-
-  mode: CheckpointActionMode;
-  passedLocation: PassedLocation;
-
-  /**
-   * รับมาจากหน้า Checkpoint / ตารางงานสายตรวจ
-   */
-  shiftId: string;
-
-  workDate?: string | null;
-};
-
 type LocationCoords = {
   latitude: number;
   longitude: number;
@@ -243,18 +185,8 @@ export default function App() {
    */
   const submittingRef = useRef(false);
 
-  const [selectedCheckpoint, setSelectedCheckpoint] =
-    useState<SelectedCheckpoint | null>(null);
   const [selectedAttendanceLocationName, setSelectedAttendanceLocationName] =
     useState<string | null>(null);
-
-  /**
-   * จำเขต / เส้นทางที่ผู้ใช้เลือกในหน้า Checkpoint
-   * หลัง Check-in / Check-out แล้วกลับมา ให้ยังคงพื้นที่เดิม
-   * หากต้องการกลับพื้นที่ประจำ ผู้ใช้เลือกจาก Dropdown ตามเดิม
-   */
-  const [checkpointAreaSelection, setCheckpointAreaSelection] =
-    useState<CheckpointAreaSelection | null>(null);
 
   const reset = (r: Route) => setStack([r]);
 
@@ -288,18 +220,6 @@ export default function App() {
     setOpenTimeRecord(null);
     setLastInAt(null);
     setLastOutAt(null);
-  }
-
-  /**
-   * ใช้ล้างค่าชั่วคราวหลังจบ Flow สายตรวจ
-   * ห้ามล้างข้อมูลใน DB เพราะ time_record บันทึกเรียบร้อยแล้ว
-   */
-  function clearCheckpointFlowState() {
-    sessionStorage.removeItem(APP_CHECK_IN_OUT_MODE_KEY);
-    setSelectedCheckpoint(null);
-    setSelectedAttendanceLocationName(null);
-    clearCheckInOutTimeState();
-    setPunchType("in");
   }
 
   function makeAttendanceTimeContext(params?: {
@@ -346,7 +266,7 @@ export default function App() {
     setAttendanceTimeContext(context ?? null);
 
     void loadOpenAttendanceTimeRecord(empCode, context);
-  }, [route, empCode, selectedCheckpoint]);
+  }, [route, empCode, attendanceTimeContext?.workDate, attendanceTimeContext?.sessionId]);
 
   useEffect(() => {
     if (!empCode) return;
@@ -389,8 +309,7 @@ export default function App() {
 
     setAttendanceTimeContext(context ?? null);
     clearCheckInOutTimeState();
-    setSelectedCheckpoint(null);
-    setCheckpointAreaSelection(null);
+
     setPunchType("in");
 
     const nextRoute = routeAfterLogin(
@@ -430,31 +349,6 @@ export default function App() {
     }
   }
 
-  async function loadOpenCheckpointTimeRecord(
-    employeeCode: string,
-    assignmentId: string,
-  ) {
-    try {
-      const record =
-        await timeRecordService.getOpenCheckpointTimeRecordByEmployeeCode(
-          employeeCode,
-          assignmentId,
-        );
-
-      if (!record) {
-        clearCheckInOutTimeState();
-        return;
-      }
-
-      setOpenTimeRecord(record);
-      setLastInAt(record.checkin ?? null);
-      setLastOutAt(record.checkout ?? null);
-    } catch (error) {
-      console.error("loadOpenCheckpointTimeRecord error:", error);
-      clearCheckInOutTimeState();
-    }
-  }
-
   async function onLogout() {
     const logoutCode = authEmployee?.employee_code || empCode || sessionStorage.getItem(EMP_CODE_KEY) || "";
     const logoutRequest = useStore.getState().logout(logoutCode);
@@ -471,9 +365,9 @@ export default function App() {
     });
     setAttendanceTimeContext(null);
     clearCheckInOutTimeState();
-    setSelectedCheckpoint(null);
+
     setSelectedAttendanceLocationName(null);
-    setCheckpointAreaSelection(null);
+
     setPunchType("in");
 
     window.history.replaceState(null, "", pathAfterLogout(ROUTE_AREA, authEmployee?.role_name));
@@ -488,7 +382,7 @@ export default function App() {
      * - ไม่มี assignment_id
      * - ไม่ส่ง shift_id
      */
-    setSelectedCheckpoint(null);
+
     sessionStorage.setItem(APP_CHECK_IN_OUT_MODE_KEY, "attendance");
 
     const active = pinned ?? await attendanceService.getContext(undefined, true).then(x => ({workDate:x.work_date,sessionId:x.schedule_session_id ?? null}));
@@ -502,36 +396,6 @@ export default function App() {
 
   async function goCheckpoint() {
     await goDirectCheckInOut();
-  }
-
-  async function goCheckInOut(payload: GoCheckInOutPayload) {
-    sessionStorage.setItem(APP_CHECK_IN_OUT_MODE_KEY, "checkpoint");
-
-    /**
-     * กรณีมาจากหน้า Checkpoint / ตารางงานสายตรวจ:
-     * - ต้องเก็บ assignmentId
-     * - ต้องเก็บ shiftId
-     * - ใช้ส่ง shift_id ไปบันทึกลง time_record
-     */
-    setSelectedCheckpoint({
-      assignmentId: payload.assignmentId,
-      unitName: payload.unitName,
-      patrolAreaValues: Array.isArray(payload.patrolAreaValues)
-        ? payload.patrolAreaValues
-        : [],
-      mode: payload.mode,
-      passedLocation: payload.passedLocation,
-      shiftId: payload.shiftId,
-      workDate: payload.workDate ?? formatWorkDate(),
-    });
-
-    if (payload.mode === "checkout") {
-      await loadOpenCheckpointTimeRecord(empCode, payload.assignmentId);
-    } else {
-      clearCheckInOutTimeState();
-    }
-
-    push("checkInOut");
   }
 
   function goShifts() {
@@ -559,7 +423,7 @@ export default function App() {
      * - ไม่มี assignment_id
      * - ไม่ส่ง shift_id
      */
-    setSelectedCheckpoint(null);
+
 
     const context = makeAttendanceTimeContext({
       workDate: payload?.workDate ?? null,
@@ -568,61 +432,6 @@ export default function App() {
     setAttendanceTimeContext({...context, sessionId:payload?.sessionId ?? null});
     setPunchType(type);
     push("attendanceFaceVerify");
-  }
-
-  function goFaceVerify(
-    type: PunchType,
-    payload?: {
-      assignmentId?: string | null;
-      unitName?: string | null;
-      passedLocation?: PassedLocation | null;
-
-      /**
-       * รับต่อจากหน้า CheckInOut
-       * เช่น ["ภาค 2", "เขต 2.1", "เส้นทางที่ 1"]
-       */
-      patrolAreaValues?: string[] | null;
-
-      shiftId?: string | null;
-      workDate?: string | null;
-    },
-  ) {
-    if (payload?.assignmentId) {
-      const passedLocation =
-        payload.passedLocation ?? selectedCheckpoint?.passedLocation ?? null;
-
-      if (!passedLocation) {
-        showAlert(
-          "ไม่พบข้อมูลพิกัดที่ผ่านการตรวจสอบ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน",
-        );
-        return;
-      }
-
-      const resolvedShiftId = payload.shiftId ?? selectedCheckpoint?.shiftId;
-
-      if (!resolvedShiftId) {
-        showAlert("ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน");
-        return;
-      }
-
-      const resolvedWorkDate =
-        payload.workDate ?? selectedCheckpoint?.workDate ?? formatWorkDate();
-
-      setSelectedCheckpoint({
-        assignmentId: payload.assignmentId,
-        unitName: payload.unitName ?? "",
-        patrolAreaValues: Array.isArray(payload.patrolAreaValues)
-          ? payload.patrolAreaValues
-          : selectedCheckpoint?.patrolAreaValues ?? [],
-        mode: type === "in" ? "checkin" : "checkout",
-        passedLocation,
-        shiftId: resolvedShiftId,
-        workDate: resolvedWorkDate,
-      });
-    }
-
-    setPunchType(type);
-    push("faceVerify");
   }
 
   async function onVerifyFaceOnly(): Promise<void> {
@@ -754,151 +563,6 @@ export default function App() {
     }
   }
 
-  async function onFaceConfirm(
-    photoDataUrl: string,
-    type: PunchType,
-    _embedding: number[],
-    location: LocationCoords,
-  ) {
-    if (submittingRef.current || isSubmitting) {
-      throw new Error("ระบบกำลังบันทึกอยู่ กรุณารอสักครู่");
-    }
-
-    if (!location.assignmentId) {
-      throw new Error(
-        "ไม่พบ assignment_id ของจุดรักษาการณ์ กรุณากลับไปเลือกจุดจากตารางงานสายตรวจก่อน",
-      );
-    }
-
-    const checkpointShiftId = selectedCheckpoint?.shiftId ?? null;
-
-    if (!checkpointShiftId) {
-      throw new Error(
-        "ไม่พบข้อมูลผลัด กรุณากลับไปเลือกผลัดจากตารางงานสายตรวจก่อน",
-      );
-    }
-
-    submittingRef.current = true;
-    setIsSubmitting(true);
-
-    try {
-      const now = new Date();
-      const nowText = formatCheckTime(now);
-
-      const workDate = selectedCheckpoint?.workDate ?? formatWorkDate(now);
-
-      if (type === "in") {
-        const existingOpen =
-          await timeRecordService.getOpenCheckpointTimeRecordByEmployeeCode(
-            empCode,
-            location.assignmentId,
-          );
-
-        if (existingOpen) {
-          setOpenTimeRecord(existingOpen);
-          setLastInAt(existingOpen.checkin ?? null);
-          setLastOutAt(existingOpen.checkout ?? null);
-          throw new Error("มีการลงเวลาเข้างานค้างไว้แล้วในระบบ");
-        }
-
-        /**
-         * Checkpoint / ตารางงานสายตรวจ:
-         * - ส่ง assignment_id
-         * - ส่ง shift_id
-         * - Backend บันทึกลง time_record.shift_id
-         */
-        const createPayload = {
-          employee_code: empCode,
-          work_date: workDate,
-
-          assignment_id: location.assignmentId,
-          shift_id: checkpointShiftId,
-
-          current_latitude: location.latitude,
-          current_longitude: location.longitude,
-          gps_accuracy: location.accuracy ?? null,
-
-          checkin: nowText,
-          checkin_lat: location.latitude,
-          checkin_lng: location.longitude,
-          images_checkin_1: photoDataUrl,
-          images_checkin_2: null,
-
-          created_by: empCode,
-        } as Parameters<typeof timeRecordService.createTimeRecord>[0] & {
-          assignment_id: string;
-          shift_id: string;
-          current_latitude: number;
-          current_longitude: number;
-          gps_accuracy: number | null;
-        };
-
-        const created = await timeRecordService.createTimeRecord(createPayload);
-
-        setOpenTimeRecord(created);
-        setLastInAt(created.checkin ?? null);
-        setLastOutAt(created.checkout ?? null);
-      } else {
-        const record =
-          await timeRecordService.getOpenCheckpointTimeRecordByEmployeeCode(
-            empCode,
-            location.assignmentId,
-          );
-
-        if (!record) {
-          throw new Error("ไม่พบข้อมูลการเข้างานเพื่อทำการออกงาน");
-        }
-
-        /**
-         * Checkpoint / ตารางงานสายตรวจ:
-         * - ส่ง assignment_id
-         * - ส่ง shift_id
-         * - Backend อัปเดต time_record.shift_id
-         */
-        const updatePayload = {
-          assignment_id: location.assignmentId,
-          shift_id: checkpointShiftId,
-
-          current_latitude: location.latitude,
-          current_longitude: location.longitude,
-          gps_accuracy: location.accuracy ?? null,
-
-          checkout: nowText,
-          checkout_lat: location.latitude,
-          checkout_lng: location.longitude,
-          images_checkout_1: photoDataUrl,
-          images_checkout_2: null,
-
-          updated_by: empCode,
-        } as Parameters<typeof timeRecordService.updateTimeRecord>[1] & {
-          assignment_id: string;
-          shift_id: string;
-          current_latitude: number;
-          current_longitude: number;
-          gps_accuracy: number | null;
-        };
-
-        const updated = await timeRecordService.updateTimeRecord(
-          record.time_record_id,
-          updatePayload,
-        );
-
-        setOpenTimeRecord(null);
-        setLastInAt(updated.checkin ?? null);
-        setLastOutAt(updated.checkout ?? null);
-      }
-    } catch (error) {
-      console.error("onFaceConfirm error:", error);
-
-      throw error instanceof Error
-        ? error
-        : new Error("การบันทึกเวลาล้มเหลว");
-    } finally {
-      submittingRef.current = false;
-      setIsSubmitting(false);
-    }
-  }
-
   /**
    * ใช้หลังลงเวลา attendance สำเร็จ แล้วกด "ตกลง"
    * ต้องกลับหน้า Home และเคลียร์สถานะปุ่ม disabled
@@ -911,7 +575,7 @@ export default function App() {
    */
   function goHomeAfterAttendancePunch() {
     sessionStorage.removeItem(APP_CHECK_IN_OUT_MODE_KEY);
-    setSelectedCheckpoint(null);
+
     setSelectedAttendanceLocationName(null);
 
     const context = makeAttendanceTimeContext();
@@ -924,48 +588,10 @@ export default function App() {
   }
 
   function goCheckInOutFromFaceVerify() {
-    if (!selectedCheckpoint) {
-      goHomeAfterAttendancePunch();
-      return;
-    }
-
-    setStack((s) => {
-      const prev = s[s.length - 2];
-
-      if (prev === "checkInOut") return s.slice(0, -1);
-
-      return [...s.slice(0, -1), "checkInOut"];
-    });
+    goHomeAfterAttendancePunch();
   }
 
-  function goCheckpointFromFaceVerify() {
-    /**
-     * กรณี Checkpoint / ตารางงานสายตรวจ
-     * หลังบันทึก time_record สำเร็จและกดตกลงใน SuccessModal:
-     * - ล้าง selectedCheckpoint
-     * - ล้าง open record / เวลาเข้า / เวลาออก
-     * - reset punchType
-     * - กลับหน้า Checkpoint เพื่อโหลดสถานะใหม่
-     */
-    clearCheckpointFlowState();
-
-    setStack((s) => {
-      const checkpointIndex = s.lastIndexOf("checkpoint");
-
-      if (checkpointIndex >= 0) {
-        return s.slice(0, checkpointIndex + 1);
-      }
-
-      return [...s.slice(0, -1), "checkpoint"];
-    });
-  }
-
-  const isCheckpointCheckout = selectedCheckpoint?.mode === "checkout";
-  const checkInOutMode = "attendance" as const;
-
-  const checkInOutWorkDate = selectedCheckpoint
-    ? selectedCheckpoint.workDate ?? null
-    : attendanceTimeContext?.workDate ?? null;
+  const checkInOutWorkDate = attendanceTimeContext?.workDate ?? null;
 
   return (
     <RouteView route={route} area={ROUTE_AREA} onLoginSuccess={handleLoginSuccess}>
@@ -1007,45 +633,19 @@ export default function App() {
           fieldName={patrolArea.fieldName}
           divisionName={patrolArea.divisionName}
           routeName={patrolArea.routeName}
-          mode={checkInOutMode}
+          mode="attendance"
           workDate={checkInOutWorkDate}
           sessionId={attendanceTimeContext?.sessionId}
-          assignmentId={selectedCheckpoint?.assignmentId ?? null}
-          unitName={selectedCheckpoint?.unitName ?? selectedAttendanceLocationName}
-          passedLocation={selectedCheckpoint?.passedLocation ?? null}
-          patrolAreaValues={selectedCheckpoint?.patrolAreaValues ?? null}
-          shiftId={selectedCheckpoint?.shiftId ?? null}
-          lastInAt={
-            selectedCheckpoint
-              ? isCheckpointCheckout
-                ? lastInAt
-                : null
-              : lastInAt
-          }
-          lastOutAt={
-            selectedCheckpoint
-              ? isCheckpointCheckout
-                ? lastOutAt
-                : null
-              : lastOutAt
-          }
+
+          unitName={selectedAttendanceLocationName}
+
+
+
+          lastInAt={lastInAt}
+          lastOutAt={lastOutAt}
           onBack={back}
-          onCheckIn={(payload) => {
-            if (payload.mode === "attendance") {
-              goAttendanceFaceVerify("in", payload);
-              return;
-            }
-
-            goFaceVerify("in", payload);
-          }}
-          onCheckOut={(payload) => {
-            if (payload.mode === "attendance") {
-              goAttendanceFaceVerify("out", payload);
-              return;
-            }
-
-            goFaceVerify("out", payload);
-          }}
+          onCheckIn={(payload) => goAttendanceFaceVerify("in", payload)}
+          onCheckOut={(payload) => goAttendanceFaceVerify("out", payload)}
         />
       )}
 
