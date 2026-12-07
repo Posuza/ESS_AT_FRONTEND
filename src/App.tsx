@@ -59,7 +59,7 @@ type AttendanceTimeContext = {
   sessionId?: string | null;
 };
 
-type PatrolAreaInfo = {
+type OrganizationInfoInfo = {
   fieldName: string;
   divisionName: string;
   routeName: string;
@@ -144,26 +144,26 @@ export default function App() {
 
   /**
    * Home.tsx จะดึงข้อมูล ภาค / เขต / เส้นทาง จาก API
-   * แล้วส่งค่ากลับมาผ่าน onPatrolAreaLoaded
+   * แล้วส่งค่ากลับมาผ่าน onOrganizationInfoLoaded
    *
    * App.tsx เก็บค่าไว้ เพื่อส่งต่อไปหน้า Checkpoint
    * หลังผู้ใช้กดเมนู "ตารางงานสายตรวจ"
    */
-  const [patrolArea, setPatrolArea] = useState<PatrolAreaInfo>({
+  const [organizationInfo, setOrganizationInfo] = useState<OrganizationInfoInfo>({
     fieldName: "",
     divisionName: "",
     routeName: "",
   });
 
-  const handlePatrolAreaLoaded = useCallback(
-    (nextPatrolArea: PatrolAreaInfo) => {
-      setPatrolArea((currentPatrolArea) => {
+  const handleOrganizationInfoLoaded = useCallback(
+    (nextOrganizationInfo: OrganizationInfoInfo) => {
+      setOrganizationInfo((currentOrganizationInfo) => {
         const isSameValue =
-          currentPatrolArea.fieldName === nextPatrolArea.fieldName &&
-          currentPatrolArea.divisionName === nextPatrolArea.divisionName &&
-          currentPatrolArea.routeName === nextPatrolArea.routeName;
+          currentOrganizationInfo.fieldName === nextOrganizationInfo.fieldName &&
+          currentOrganizationInfo.divisionName === nextOrganizationInfo.divisionName &&
+          currentOrganizationInfo.routeName === nextOrganizationInfo.routeName;
 
-        return isSameValue ? currentPatrolArea : nextPatrolArea;
+        return isSameValue ? currentOrganizationInfo : nextOrganizationInfo;
       });
     },
     [],
@@ -299,7 +299,7 @@ export default function App() {
 
     setEmpCode(cleanEmpCode);
     setDisplayName(safeDisplayName);
-    setPatrolArea({
+    setOrganizationInfo({
       fieldName: "",
       divisionName: "",
       routeName: "",
@@ -358,7 +358,7 @@ export default function App() {
 
     setEmpCode("");
     setDisplayName("");
-    setPatrolArea({
+    setOrganizationInfo({
       fieldName: "",
       divisionName: "",
       routeName: "",
@@ -394,20 +394,8 @@ export default function App() {
     push("checkInOut");
   }
 
-  async function goCheckpoint() {
-    await goDirectCheckInOut();
-  }
-
   function goShifts() {
     push("shifts");
-  }
-
-  function goPatrolReport() {
-    push("attendanceRecords");
-  }
-
-  function goPatrolAreaInfo() {
-    push("attendanceRecords");
   }
 
   function goAttendanceFaceVerify(
@@ -602,17 +590,14 @@ export default function App() {
           canManageTeam={authEmployee?.can_manage_team}
           canViewHR={authEmployee?.can_view_hr}
           displayName={displayName}
-          fieldName={patrolArea.fieldName}
-          divisionName={patrolArea.divisionName}
-          routeName={patrolArea.routeName}
-          onPatrolAreaLoaded={handlePatrolAreaLoaded}
+          fieldName={organizationInfo.fieldName}
+          divisionName={organizationInfo.divisionName}
+          routeName={organizationInfo.routeName}
+          onOrganizationInfoLoaded={handleOrganizationInfoLoaded}
           onLogout={onLogout}
           onGoCheckInOut={(context) => {setAttendanceTimeContext(context ?? null); push("attendanceLocationSelection");}}
-          onGoCheckpoint={() => {
-            void goCheckpoint();
-          }}
-          onGoOrganizationInfo={goPatrolAreaInfo}
-          onGoPatrolReport={goPatrolReport}
+
+
           onGoLeaveShifts={goShifts}
           onGoAllowedLocations={() => push("allowedLocations")}
           onGoAttendanceRecords={() => push("attendanceRecords")}
@@ -630,9 +615,9 @@ export default function App() {
         <UserCheckInOut
           empCode={empCode}
           displayName={displayName}
-          fieldName={patrolArea.fieldName}
-          divisionName={patrolArea.divisionName}
-          routeName={patrolArea.routeName}
+          fieldName={organizationInfo.fieldName}
+          divisionName={organizationInfo.divisionName}
+          routeName={organizationInfo.routeName}
           mode="attendance"
           workDate={checkInOutWorkDate}
           sessionId={attendanceTimeContext?.sessionId}
@@ -654,9 +639,9 @@ export default function App() {
         <UserAttendanceFaceVerify
           empCode={empCode}
           displayName={displayName}
-          fieldName={patrolArea.fieldName}
-          divisionName={patrolArea.divisionName}
-          routeName={patrolArea.routeName}
+          fieldName={organizationInfo.fieldName}
+          divisionName={organizationInfo.divisionName}
+          routeName={organizationInfo.routeName}
           punchType={punchType}
           workDate={attendanceTimeContext?.workDate}
           sessionId={attendanceTimeContext?.sessionId}
@@ -687,9 +672,8 @@ export default function App() {
               empCode={empCode}
               displayName={displayName}
               onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
-              onGoCheckpoint={() => { void goCheckpoint(); }}
-              onGoOrganization={goPatrolAreaInfo}
-              onGoReport={goPatrolReport}
+
+
               onGoOverview={() => push("managementOverview")}
               onGoHRWorkspace={(section = "employees") => {
                 setHrSection(section);
@@ -724,9 +708,8 @@ export default function App() {
           empCode={empCode}
           displayName={displayName}
           onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
-          onGoCheckpoint={() => { void goCheckpoint(); }}
-          onGoOrganization={goPatrolAreaInfo}
-          onGoReport={goPatrolReport}
+
+
           onGoTeamLocations={() => push("teamLocations")}
           onGoAttendanceRecords={() => push("teamAttendanceRecords")}
           onGoReadinessList={() => push("teamReadiness")}
@@ -838,9 +821,8 @@ export default function App() {
           empCode={empCode}
           displayName={displayName}
           onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
-          onGoCheckpoint={() => { void goCheckpoint(); }}
-          onGoOrganization={goPatrolAreaInfo}
-          onGoReport={goPatrolReport}
+
+
           onGoOverview={() => push("managementOverview")}
           onGoHRWorkspace={(section = "employees") => { setHrSection(section); push("hrWorkspace"); }}
           onGoAttendanceRecords={() => push("attendanceRecords")}
@@ -855,9 +837,8 @@ export default function App() {
           empCode={empCode}
           displayName={displayName}
           onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
-          onGoCheckpoint={() => { void goCheckpoint(); }}
-          onGoOrganization={goPatrolAreaInfo}
-          onGoReport={goPatrolReport}
+
+
           onGoTeamLocations={() => push("teamLocations")}
           onGoAttendanceRecords={() => push("attendanceRecords")}
           onGoReadinessList={() => push("managementReadiness")}
