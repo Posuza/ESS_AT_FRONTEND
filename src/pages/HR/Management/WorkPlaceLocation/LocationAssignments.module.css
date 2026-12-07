@@ -83,3 +83,20 @@
 .ruleHistory{display:flex;align-items:center;gap:7px;margin:6px 0;text-align:left}
 @media(max-width:850px){.ruleTableHead{display:none}.ruleRow{grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #d4e0ec;border-radius:8px;margin:8px 0;padding:10px;align-items:start}.rulePerson{grid-column:1/-1}.ruleStatus{grid-column:1/-1}.ruleStatus>span{display:block;font-size:12px;color:#52647b}}
 @media(max-width:360px){.ruleRow{grid-template-columns:minmax(0,1fr)}}
+
+.ruleToolbar{display:flex;align-items:flex-end;gap:10px;min-width:0}
+.ruleToolbar>div{flex:1;min-width:0}
+.ruleToolbar>button{flex:none}
+.ruleHeadingWrap{display:flex;align-items:center;background:#f3f7fb;border-radius:9px;padding-right:8px}
+.ruleHeadingWrap .ruleHeading{flex:1;min-width:0}
+.ruleRemove{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #e3caca;border-radius:7px;background:#fff;color:#b42318;cursor:pointer;justify-self:center}
+.ruleRemove:disabled{opacity:.5;cursor:not-allowed}
+.rulePickerItem{display:flex;align-items:center;gap:8px;width:100%;padding:9px 6px;border:0;border-bottom:1px solid #dce5ed;background:transparent;text-align:left;color:#205570;font:inherit;font-size:13px;cursor:pointer}
+.rulePickerItem span{flex:1;min-width:0;overflow-wrap:anywhere}
+.rulePickerItem svg{flex:none}
+.ruleBulk{padding:12px;margin-top:14px;border:1px solid #d4e0ec;border-radius:8px;background:#f8fafc;color:#205570}
+.ruleBulkFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:end}
+.ruleBulkFields .ruleStatus>span{display:block;font-size:12px}
+@media(min-width:851px){.ruleTableHead,.ruleRow{grid-template-columns:minmax(150px,1.4fr) minmax(90px,.75fr) repeat(2,minmax(130px,1fr)) 48px}}
+@media(max-width:850px){.ruleBulkFields{grid-template-columns:repeat(2,minmax(0,1fr))}.ruleRow>.ruleRemove{grid-column:1/-1;justify-self:end}}
+@media(max-width:360px){.ruleBulkFields{grid-template-columns:minmax(0,1fr)}}
