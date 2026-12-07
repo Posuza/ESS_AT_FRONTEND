@@ -4,12 +4,13 @@ import DatePicker from "@/components/DatePicker/DatePicker";
 import api from "@/lib/api";
 import type { HRLocation } from "./WorkPlaceLocation";
 import ui from "./LocationAssignments.module.css";
+import pageStyle from "@/pages/Organization/Management/WorkPlaceLocation/SingleWorkPlaceLocation.module.css";
 import styles from "./WorkPlaceLocation.module.css";
 
 type Assignment = {assignment_code:string;group_code:string;start_date:string;end_date:string;location_codes:string[];employee_codes:string[];status:string;permission_status?:"NORMAL"|"ABNORMAL"};
 type Group = {group_code:string;name:string;employee_codes:string[]};
 type Rule = {location_code:string;employee_code:string;source_code:string|null;start_date:string;end_date:string;permission_status:"NORMAL"|"ABNORMAL";enabled:boolean};
-type Props = {group:Group;assignments:Assignment[];locations:HRLocation[];employeeName:(code:string)=>string;today:string;onSaved:()=>Promise<void>;onHistory:(code:string)=>void;readOnly?:boolean};
+type Props = {group:Group;assignments:Assignment[];locations:HRLocation[];employeeName:(code:string)=>string;today:string;onSaved:()=>Promise<void>;onCancel:()=>void;onHistory:(code:string)=>void;readOnly?:boolean};
 const key=(r:Rule)=>JSON.stringify([r.source_code,r.location_code,r.employee_code]);
 function initialRules(p:Props):Rule[]{
  const rules:Rule[]=[];
@@ -55,7 +56,7 @@ export default function IndividualLocationRules(p:Props){
     {!p.readOnly&&<div className={ui.ruleActions}><button type="button" disabled={busy} onClick={()=>setRules(old=>old.map(r=>r.location_code===code&&p.group.employee_codes.includes(r.employee_code)?{...r,enabled:true}:r))}>เลือกทั้งหมด</button></div>}
    </div>}
   </article>})}
-  {!p.readOnly&&<><label className={ui.field}>เหตุผลในการดำเนินการ *<textarea value={reason} maxLength={1000} rows={3} onChange={e=>setReason(e.target.value)}/></label><div className={ui.ruleActions}><button type="button" disabled={busy||!changed.length||!reason.trim()||changed.some(r=>r.enabled&&(!r.start_date||!r.end_date||r.end_date<r.start_date||r.end_date<p.today))} onClick={()=>void save()}>{busy?"กำลังบันทึก":"บันทึกสิทธิ์สถานที่"} ({changed.length})</button></div></>}
+  {!p.readOnly&&<><label className={ui.field}>เหตุผลในการดำเนินการ *<textarea value={reason} maxLength={1000} rows={3} onChange={e=>setReason(e.target.value)}/></label><div className={`${pageStyle.actions} ${ui.pageFooter}`}><button type="button" className={pageStyle.cancel} disabled={busy} onClick={p.onCancel}>ยกเลิก</button><button type="button" className={pageStyle.save} disabled={busy||!changed.length||!reason.trim()||changed.some(r=>r.enabled&&(!r.start_date||!r.end_date||r.end_date<r.start_date||r.end_date<p.today))} onClick={()=>void save()}>{busy?"กำลังบันทึก":"ยืนยันการแก้ไข"}</button></div></>}
   <details><summary>ประวัติการกำหนดสิทธิ์ ({history.length})</summary>{history.map(a=><button key={a.assignment_code} type="button" className={ui.ruleHistory} onClick={()=>p.onHistory(a.assignment_code)}><History size={14}/> {a.assignment_code} · {a.start_date} – {a.end_date} · {a.status}</button>)}</details>
  </section>
 }
