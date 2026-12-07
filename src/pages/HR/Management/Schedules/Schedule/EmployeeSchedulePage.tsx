@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleUser } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useMemo, useState, useRef, useLayoutEffect, type FormEvent, type ReactNode } from "react";
-import { Calendar1, Calendars, CalendarDays, CalendarOff, CalendarRange, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check, ClipboardCheck, LayoutTemplate, Settings2, CalendarPlus, RefreshCw, Info, Search, UserRound, Users, X, LogIn, LogOut, MapPin, PartyPopper, Trash2, Eye, Pencil, Undo2, Redo2, RotateCcw, Copy, ArrowLeftRight } from "lucide-react";
+import { Calendar1, Calendars, CalendarDays, CalendarOff, CalendarRange, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Check, ClipboardCheck, LayoutTemplate, Settings2, CalendarPlus, Info, Search, UserRound, Users, X, LogIn, LogOut, MapPin, PartyPopper, Trash2, Eye, Pencil, Undo2, Redo2, RotateCcw, Copy, ArrowLeftRight } from "lucide-react";
 import DatePicker from "@/components/DatePicker/DatePicker";
 import api from "@/lib/api";
 import { useAppDialogs } from "@/components/Management/Modal/AppDialogProvider";
@@ -489,7 +489,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
     (!divisionId || String(employee.division_id) === divisionId) && `${employee.employee_code} ${employee.first_name} ${employee.last_name}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
   ), [employees, fieldId, departmentId, divisionId, search]);
   const rangeDays = useMemo(() => draft ? datesBetween(draft.startDate, draft.endDate) : [], [draft?.startDate, draft?.endDate]);
-  const effective = draft?.startDate ?? "";
+  const effective = draft?.effectiveDate && draft.effectiveDate >= draft.startDate && draft.effectiveDate <= draft.endDate ? draft.effectiveDate : draft?.startDate ?? "";
   const days = rangeDays.filter(value => value >= effective);
   const selectedCodes = draft?.employeeCodes.join(",") ?? "";
   useEffect(() => {
@@ -497,7 +497,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
     let live = true;
     setExistingBusy(true); setExistingError("");
     void api.post<{ rows: ExistingShift[] }>(`/schedule-planning/${teamMode ? "team" : "hr"}/employee-shifts/schedule/existing`, {
-      employee_codes: selectedCodes.split(","), start_date: draft.startDate, end_date: draft.endDate,
+      employee_codes: selectedCodes.split(","), start_date: rangeISO(new Date(rangeDate(draft.startDate).getTime()-86400000)), end_date: rangeISO(new Date(rangeDate(draft.endDate).getTime()+86400000)),
     }).then(result => { if (live) setExisting(result.rows.filter(row => row.status === "ACTIVE")); }).catch(caught => { if (live) { setExisting([]); setExistingError(errorText(caught)); } }).finally(() => { if (live) setExistingBusy(false); });
     return () => { live = false; };
   }, [teamMode, step, selectedCodes, draft?.startDate, draft?.endDate, rangeDays.length]);
@@ -655,7 +655,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
   const planTargets = visibleMatrixKeys.filter(key=>planSelection.includes(key));
   const planSlotsFor = (key:string, source:EmployeeScheduleDraft=draft) => source.overrides[key] ?? source.shared[key.split("|")[1]] ?? [];
   const planSignature = (items:EmployeeScheduleSlot[]) => JSON.stringify(items.map(slotKey));
-  const planProtected = (key:string) => existing.some(row=>overrideKey(row.employee_code,row.work_date)===key && (Boolean(row.locked)||row.status==="ACTIVE"));
+  const planProtected = (key:string) => existing.some(row=>overrideKey(row.employee_code,row.work_date)===key && row.shift_type!=="WORK");
   const planCanAct = !busy&&!existingBusy&&!existingError&&planTargets.length>0&&!planTargets.some(planProtected);
   const closePlanAction = () => {setPlanAction("");setPlanAddingShift(false);setPlanCopySlot(null);setPlanActionError("");};
   const openPlanAction = (action:"add"|"custom"|"copy") => {
@@ -670,6 +670,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
     const fail=(message:string)=>{setPlanActionError(message);};
     for(const key of keys){
       const items=updates[key];const [code,date]=key.split("|");
+      if(items.some(x=>x.kind!=="WORK")&&existing.some(row=>row.employee_code===code&&row.work_date===date)){fail(`${code} · ${dayLabel(date)}: มีกะงานเดิม ไม่สามารถเพิ่มวันหยุดได้`);return;}
       if(items.length>12|| (items.some(x=>x.kind!=="WORK")&&items.length>1)){fail(`${dayLabel(date)}: ประเภทวันหรือจำนวนกะไม่ถูกต้อง`);return;}
       if(items.some(x=>x.kind==="WORK"&&!findShift(data,x.templateCode))){fail("กรุณาเลือกแม่แบบกะงาน");return;}
       const work=items.filter(x=>x.kind==="WORK");
@@ -731,9 +732,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
   };
   const existingByCell = new Map<string, ExistingShift[]>(); existing.forEach(row => { const key = overrideKey(row.employee_code,row.work_date); existingByCell.set(key,[...(existingByCell.get(key) ?? []),row]); });
   const calendarNonWork = (value: string): "OFF" | "HOLIDAY" | undefined => {
-    const kinds = selected.flatMap(code => value < effective
-      ? (existingByCell.get(overrideKey(code, value)) ?? []).map(row => row.shift_type)
-      : (draft.overrides[overrideKey(code, value)] ?? draft.shared[value] ?? []).map(slot => slot.kind));
+    const kinds = selected.flatMap(code => [...(existingByCell.get(overrideKey(code,value))??[]).map(row=>row.shift_type), ...(value<effective?[]:(draft.overrides[overrideKey(code,value)]??draft.shared[value]??[]).map(slot=>slot.kind))]);
     if (kinds.includes("WORK")) return undefined;
     return kinds.includes("HOLIDAY") ? "HOLIDAY" : kinds.includes("OFF") ? "OFF" : undefined;
   };
@@ -761,9 +760,10 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
       {step === "effective" && <>
       <Section title="สร้างแผนอัตโนมัติ" description="ใช้แม่แบบตารางงานที่มีอยู่ หรือกำหนดการหมุนเวียนกะเอง">
         <div className={s.generatorPanel}>
+        <div className={s.generatorBody}><DatePicker label="วันที่เริ่มมีผล" minDate={draft.startDate} maxDate={draft.endDate} value={effective} onChange={value=>{if(value<draft.startDate||value>draft.endDate)return;change(old=>({...old,effectiveDate:value,activeDate:value,shared:{},overrides:{}}));setPreview(null);setPicked([]);}}/></div>
         <div className={s.sourceTabs}><button type="button" aria-pressed={planSource === "design"} onClick={() => setPlanSource("design")}><LayoutTemplate size={15} aria-hidden="true"/>ใช้แม่แบบ</button><button type="button" aria-pressed={planSource === "rotation"} onClick={() => setPlanSource("rotation")}><Settings2 size={15} aria-hidden="true"/>กำหนดเอง</button></div>
-        <div className={s.generatorBody}>
-        {planSource === "design" ? <><div className={s.designSource}><TemplateSearch options={designs.filter(item => item.is_active)} value={designCode} onChange={setDesignCode} loading={designLoading} disabled={busy}/><button type="button" className={button.primary} disabled={!designCode || busy || designLoading || !designs.some(item => item.is_active && item.code === designCode)} onClick={() => void applyDesign()}><span aria-hidden="true">{hasDraft ? <RefreshCw size={15}/> : <CalendarPlus size={15}/>}</span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div>{designError && <p role="alert" className={s.error}>{designError}</p>}{!designLoading && !designError && designs.filter(item => item.is_active).length === 0 && <p className={s.draftHint}>ยังไม่มีแม่แบบตารางงาน เลือก “กำหนดเอง” เพื่อจัดกะได้</p>}</> : <><div className={editor.fields}>
+        <div className={s.generatorBody} key={planSource}>
+        {planSource === "design" ? <><div className={s.designSource}><TemplateSearch options={designs.filter(item => item.is_active)} value={designCode} onChange={setDesignCode} loading={designLoading} disabled={busy}/><button type="button" className={button.primary} disabled={!designCode || busy || designLoading || !designs.some(item => item.is_active && item.code === designCode)} onClick={() => void applyDesign()}><span aria-hidden="true"><CalendarPlus size={15}/></span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div>{designError && <p role="alert" className={s.error}>{designError}</p>}{!designLoading && !designError && designs.filter(item => item.is_active).length === 0 && <p className={s.draftHint}>ยังไม่มีแม่แบบตารางงาน เลือก “กำหนดเอง” เพื่อจัดกะได้</p>}</> : <><div className={editor.fields}>
           <label>รูปแบบวัน<select value={pattern} onChange={event => setPattern(event.target.value as typeof pattern)}><option value="all">ทุกวัน</option><option value="weekdays">จันทร์–ศุกร์ (เสาร์–อาทิตย์เป็นวันหยุด)</option><option value="custom">เลือกวันเอง</option></select></label>
           <label>ประเภทแม่แบบ<select value={lengthFilter} onChange={event => { setLengthFilter(event.target.value as typeof lengthFilter); setRotationChoice(""); }}><option value="all">ทั้งหมด</option><option value="full">เต็มวัน (มากกว่า 6 ชั่วโมง)</option><option value="half">ครึ่งวัน (ไม่เกิน 6 ชั่วโมง)</option></select></label>
           <label>แม่แบบกะงาน<select value={rotationChoice} onChange={event => setRotationChoice(event.target.value)}><option value="">เลือกแม่แบบ</option>{filteredTemplates.map(shift => <option key={shift.id} value={shift.id}>{shift.name} · {shift.start}–{shift.end}</option>)}</select></label>
@@ -771,7 +771,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
         </div>
         {pattern === "custom" && <div className={s.customDays}>{days.map(value => <label key={value}><input type="checkbox" checked={customDays.includes(value)} onChange={() => setCustomDays(old => old.includes(value) ? old.filter(item => item !== value) : [...old, value])}/>{dayLabel(value)}</label>)}</div>}
         <div className={s.rotation}>{rotation.map((code, index) => <button type="button" key={`${index}-${code}`} onClick={() => setRotation(old => old.filter((_, i) => i !== index))}>{index + 1}. {data.shifts.find(shift => shift.id === code)?.name ?? code} ×</button>)}{rotation.length === 0 && <span>เพิ่มแม่แบบเพื่อสร้างแผน</span>}</div>
-        <div className={s.generatorFooter}><button type="button" className={button.primary} disabled={busy || !rotation.length || (pattern === "custom" && !customDays.length)} onClick={() => void applyPattern()}><span aria-hidden="true">{hasDraft ? <RefreshCw size={15}/> : <CalendarPlus size={15}/>}</span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div></>}
+        <div className={s.generatorFooter}><button type="button" className={button.primary} disabled={busy || !rotation.length || (pattern === "custom" && !customDays.length)} onClick={() => void applyPattern()}><span aria-hidden="true"><CalendarPlus size={15}/></span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div></>}
         </div>
         </div>
         <p className={`${s.draftHint} ${s.draftNotice}`}><Info size={14} aria-hidden="true"/>แผนกะงานเป็นฉบับร่าง ยังไม่ได้บันทึก</p>
@@ -798,17 +798,15 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
             {calendarTool==="assign"&&picked.length>0&&(!addingShift?<div role="button" tabIndex={0} className={s.addCalendarShiftFrame} onClick={()=>{setAddingShift(true);setAssignment("");setAssignIncluded(true);setAssignExpanded(true);}} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.currentTarget.click();}}}><CalendarPlus size={20} aria-hidden="true"/> เพิ่มกะงาน</div>:<section className={`${s.generatorPanel} ${s.bulkPanel}`}><header className={s.bulkHeader}><input className={s.shiftInclude} type="checkbox" aria-label="รวมกะงานนี้" checked={assignIncluded} onChange={e=>setAssignIncluded(e.target.checked)}/><span>{findShift(data,assignment)?.name||"เพิ่มกะงาน"}<small>{picked.length} วัน</small></span><button type="button" className={s.shiftExpand} aria-label="ขยายหรือย่อกะงาน" aria-expanded={assignExpanded} onClick={()=>setAssignExpanded(v=>!v)}>{assignExpanded?<ChevronUp size={16}/>:<ChevronDown size={16}/>}</button></header><div hidden={!assignExpanded} className={s.calendarAssignment}><label>แม่แบบกะงาน<select disabled={!assignIncluded||busy} value={assignment} onChange={e=>setAssignment(e.target.value)}><option value="">เลือกกะงาน</option>{data.shifts.filter(x=>x.is_active&&(x.shift_type??'WORK')==='WORK').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label><button type="button" className={button.secondary} onClick={()=>setAddingShift(false)}>ยกเลิก</button><button type="button" className={button.primary} disabled={!assignIncluded||!candidate||assignmentBlocked||busy} onClick={()=>{if(!candidate||assignmentBlocked)return;editPicked(slots=>appendCopiedShift(slots,candidate));setAddingShift(false);setAssignment("");}}>อัปเดต</button>{assignmentBlocked&&<small role="alert">ไม่สามารถเพิ่มกะที่ซ้อนกัน หรือเพิ่มในวันหยุดได้</small>}</div></section>)}
           </>}
 
-        </div> ) : undefined} editDates={editMode?picked:undefined} onEditDate={hasDraft&&editMode?value=>{if(busy||!days.includes(value))return;if(calendarTool==="copy"&&copySource){pasteCopiedShift(value);return;}setPicked(v=>v.includes(value)?v.filter(d=>d!==value):[...v,value]);}:undefined} start={draft.startDate} end={draft.endDate} effective={hasDraft ? effective : undefined} details={hasDraft ? value => value < effective ? existing.filter(row=>row.work_date===value && selected.includes(row.employee_code)).map(row=>({name:row.shift_name??row.shift_type,kind:row.shift_type,employee:row.employee_code,start:row.planned_start_at?.slice(11,16),end:row.planned_end_at?.slice(11,16)})) : (selected.length?selected:[""]).flatMap(employee=>(draft.overrides[overrideKey(employee,value)]??draft.shared[value]??[]).map(slot=>{const template=findShift(data, slot.templateCode); return {...template,...slot.adjustment,name:String(slot.adjustment?.shift_name ?? (template?.name??(slot.kind==="WORK"?"ทำงาน":slot.kind==="OFF"?"วันหยุด":"นักขัตฤกษ์"))),kind:slot.kind,employee,checkinLocationName:((slot.checkinLocation===MULTI_GROUP_PREVIEW||isGroupLocation(slot.checkinLocation))?"ตามกลุ่มผู้ใช้":data.locations.find(l=>String(l.id)===slot.checkinLocation)?.name),checkoutLocationName:((slot.checkoutLocation===MULTI_GROUP_PREVIEW||isGroupLocation(slot.checkoutLocation))?"ตามกลุ่มผู้ใช้":data.locations.find(l=>String(l.id)===slot.checkoutLocation)?.name),crosses_midnight:slot.plannedStart||slot.plannedEnd?((slot.plannedEnd||template?.end||"")<=(slot.plannedStart||template?.start||"")):(template as TimelineInput|undefined)?.crosses_midnight,start:slot.plannedStart||template?.start,end:slot.plannedEnd||template?.end};})) : undefined} indicators={hasDraft ? value => {
+        </div> ) : undefined} editDates={editMode?picked:undefined} onEditDate={hasDraft&&editMode?value=>{if(busy||!days.includes(value))return;if(calendarTool==="copy"&&copySource){pasteCopiedShift(value);return;}setPicked(v=>v.includes(value)?v.filter(d=>d!==value):[...v,value]);}:undefined} start={draft.startDate} end={draft.endDate} effective={hasDraft ? effective : undefined} details={hasDraft ? value => value < effective ? existing.filter(row=>row.work_date===value && selected.includes(row.employee_code)).map(row=>({name:`เดิม: ${row.shift_name??row.shift_type}`,kind:row.shift_type,employee:row.employee_code,start:row.planned_start_at?.slice(11,16),end:row.planned_end_at?.slice(11,16)})) : (selected.length?selected:[""]).flatMap(employee=>(draft.overrides[overrideKey(employee,value)]??draft.shared[value]??[]).map(slot=>{const template=findShift(data, slot.templateCode); return {...template,...slot.adjustment,name:String(slot.adjustment?.shift_name ?? (template?.name??(slot.kind==="WORK"?"ทำงาน":slot.kind==="OFF"?"วันหยุด":"นักขัตฤกษ์"))),kind:slot.kind,employee,checkinLocationName:((slot.checkinLocation===MULTI_GROUP_PREVIEW||isGroupLocation(slot.checkinLocation))?"ตามกลุ่มผู้ใช้":data.locations.find(l=>String(l.id)===slot.checkinLocation)?.name),checkoutLocationName:((slot.checkoutLocation===MULTI_GROUP_PREVIEW||isGroupLocation(slot.checkoutLocation))?"ตามกลุ่มผู้ใช้":data.locations.find(l=>String(l.id)===slot.checkoutLocation)?.name),crosses_midnight:slot.plannedStart||slot.plannedEnd?((slot.plannedEnd||template?.end||"")<=(slot.plannedStart||template?.start||"")):(template as TimelineInput|undefined)?.crosses_midnight,start:slot.plannedStart||template?.start,end:slot.plannedEnd||template?.end};})) : undefined} indicators={hasDraft ? value => {
           if (!rangeDays.includes(value)) return [];
           const segments: Segment[] = [];
           for (let back = 1; back >= 0; back--) {
             const source = rangeISO(new Date(rangeDate(value).getTime() - back * 86400000));
-            const timelines = source < effective
-              ? existing.filter(row => row.work_date === source && row.shift_type === "WORK" && selected.includes(row.employee_code)).map(row => buildShiftTimeline({start: row.planned_start_at?.slice(11,16), end: row.planned_end_at?.slice(11,16)}))
-              : (selected.length?selected:[""]).flatMap(code => draft.overrides[overrideKey(code,source)] ?? draft.shared[source] ?? []).filter(slot => slot.kind === "WORK").map(slot => {
+            const timelines = [...existing.filter(row => row.work_date === source && row.shift_type === "WORK" && selected.includes(row.employee_code)).map(row => buildShiftTimeline({start: row.planned_start_at?.slice(11,16), end: row.planned_end_at?.slice(11,16)})), ...(source < effective ? [] : (selected.length?selected:[""]).flatMap(code => draft.overrides[overrideKey(code,source)] ?? draft.shared[source] ?? []).filter(slot => slot.kind === "WORK").map(slot => {
                   const template = findShift(data, slot.templateCode);
                   return buildShiftTimeline({...template,...slot.adjustment,start: slot.plannedStart || template?.start, end: slot.plannedEnd || template?.end});
-                });
+                }))];
             for (const timeline of timelines) segments.push(...clipSegments(timeline.segments.filter(segment => segment.kind === "work"), back * 1440));
           }
           const merged: Segment[] = [];
