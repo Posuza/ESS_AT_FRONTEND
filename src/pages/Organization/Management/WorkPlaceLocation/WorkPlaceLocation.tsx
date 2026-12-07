@@ -13,6 +13,7 @@ type Props = { empCode: string; displayName: string; onBack: () => void; role?: 
 function toLocation(site: SiteLocation): HRLocation {
   return {
     id: site.location_id ?? site.site_location_id ?? 0,
+    location_code: site.location_code,
     contract_code: "",
     name: site.location_name,
     latitude: Number(site.latitude),

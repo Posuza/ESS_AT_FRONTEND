@@ -64,7 +64,7 @@ export default function WorkPlaceLocationDetailModal({ location, statusColor, on
 
           <section className={styles.infoPanel} aria-label="ข้อมูลสถานที่">
             <dl>
-              <div><dt>รหัสสถานที่</dt><dd>#{location.id}</dd></div>
+              <div><dt>รหัสสถานที่</dt><dd>{location.location_code ?? `#${location.id}`}</dd></div>
               <div><dt>ชื่อสถานที่</dt><dd className={styles.locationName}>{location.name}</dd></div>
               <div><dt>สถานะ</dt><dd className={styles.badgeValue}><span className={`${styles.activeBadge} ${location.is_active ? styles.active : styles.inactive}`}>
                 {location.is_active ? "ใช้งาน" : "ปิดใช้งาน"}

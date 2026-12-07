@@ -1,5 +1,6 @@
 export type SiteLocation = {
   location_id?: number;
+  location_code?: string | null;
   site_location_id?: number;
 
   location_name: string;

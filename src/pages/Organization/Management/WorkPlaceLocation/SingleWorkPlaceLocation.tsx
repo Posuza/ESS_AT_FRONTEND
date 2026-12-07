@@ -69,7 +69,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
       </button>
       <div className={styles.headingText}>
         <h1>{location ? "แก้ไขสถานที่" : "เพิ่มสถานที่ใหม่"}</h1>
-        <p>{location ? `รหัส #${location.id} · ${location.name}` : "สร้างสถานที่ลงเวลาพร้อมกำหนดพิกัดและรัศมี"}</p>
+        <p>{location ? `รหัส ${location.location_code ?? `#${location.id}`} · ${location.name}` : "สร้างสถานที่ลงเวลา (ระบบสร้างรหัส SL อัตโนมัติเมื่อบันทึก)"}</p>
       </div>
     </div>
     <form className={styles.form} onSubmit={event => void save(event)}>
