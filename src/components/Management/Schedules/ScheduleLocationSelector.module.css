@@ -1,0 +1,11 @@
+.field { display:grid; gap:8px; min-width:0; align-content:start; }
+.field label { display:grid; gap:5px; min-width:0; font-size:inherit; }
+.field select { width:100%; min-width:0; min-height:38px; border:1px solid #d5dbe2; border-radius:7px; padding:8px; background:#fff; color:inherit; font:inherit; }
+.field select:disabled { background:#edf1f5; color:#64748b; }
+.field small { font-size:.82em; }
+.preview { border:1px solid #d5dbe2; border-radius:7px; padding:10px; background:#f8fafc; display:grid; gap:8px; overflow-wrap:anywhere; }
+.preview section { display:grid; gap:4px; }
+.preview strong { color:#205570; }
+.preview ul { margin:0; padding-inline-start:18px; font-size:.88em; }
+.normal { color:#15803d; }
+.abnormal { color:#b91c1c; }

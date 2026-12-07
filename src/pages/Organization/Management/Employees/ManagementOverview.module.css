@@ -260,3 +260,15 @@
  transition: none;
  }
 }
+
+
+/* Match the HR workspace's compact typography and table styling. */
+.content h1 { font-size:18px; }
+.content > p { font-size:13px; }
+.search { height:42px; min-height:42px; padding:0 12px; border-radius:7px; border-color:#cbd5e1; font-size:13px; }
+.tabs button { min-height:36px; padding:7px 12px; border-radius:7px; font-size:13px; }
+.tableWrap { border-color:#e5eaf0; border-radius:6px; }
+.table th { background:#245579; height:40px; box-sizing:border-box; padding:8px 10px; font-size:12px; }
+.table td { padding:8px 10px; font-size:13px; border-top-color:#e9edf1; }
+@media (min-width:768px) and (max-width:1023px) { .search { height:38px; min-height:38px; } }
+@media (max-width:767px) { .search { height:36px; min-height:36px; font-size:12px; } .table th { height:36px; font-size:11px; } .table td { font-size:12px; } }

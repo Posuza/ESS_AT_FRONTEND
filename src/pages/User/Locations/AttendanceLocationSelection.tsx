@@ -5,6 +5,7 @@ import LocationMapModal from "@/components/Modal/LocationMapModal";
 import Header from "@/layout/Header";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
 import { attendanceService } from "@/services/attendance.service";
+import { timeRecordService, type AttendanceEligibility } from "@/services/timeRecord.service";
 import type {
   AttendanceAllowedLocation,
   AttendanceContext,
@@ -29,6 +30,8 @@ export default function AttendanceLocationSelection({
   sessionId,
   onBack,
 }: Props) {
+  const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [context, setContext] = useState<AttendanceContext | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<AttendanceAllowedLocation | null>(null);
   const [loadingLocationKey, setLoadingLocationKey] = useState<string | null>(null);
@@ -52,14 +55,48 @@ export default function AttendanceLocationSelection({
     };
   }, [workDate, sessionId]);
 
-  // A completed pair is historical information, not a lock on future punches.
-  // The employee chooses CHECKIN or CHECKOUT on the next screen, where the
-  // server validates the action and shift window each time.
-  const canPunch = context?.status === "WORK";
-  const eligibleLocations = context?.allowed_locations.filter((location) =>
-    location.allowed_actions.includes("CHECKIN") ||
-    location.allowed_actions.includes("CHECKOUT"),
-  ) ?? [];
+  // Server eligibility is authoritative; location status is separate from action color.
+  useEffect(() => {
+    setEligibility(null);
+    if (!context) return;
+    let alive = true;
+    let running = false;
+    const refresh = async () => {
+      if (running) return;
+      running = true;
+      try {
+        const result = await timeRecordService.getAttendanceEligibility(empCode, context.work_date, context.schedule_session_id);
+        if (alive) setEligibility(result);
+      } catch { if (alive) setEligibility(null); }
+      finally { running = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 5000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [empCode, context]);
+
+  const action = context?.checkin ? "CHECKOUT" : "CHECKIN";
+  const canPunch = context?.status === "WORK" && (action === "CHECKIN" ? eligibility?.can_checkin === true : eligibility?.can_checkout === true);
+  const eligibleLocations = context?.allowed_locations.filter(location => location.allowed_actions.includes(action)) ?? [];
+  const chooseLocation = async (location: AttendanceAllowedLocation) => {
+    if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || location.assignment_status === "ABNORMAL") return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const fresh = await attendanceService.getContext(context.work_date, true, context.schedule_session_id);
+      const permission = await timeRecordService.getAttendanceEligibility(empCode, fresh.work_date, fresh.schedule_session_id);
+      setContext(fresh);
+      setEligibility(permission);
+      const next = fresh.checkin ? "CHECKOUT" : "CHECKIN";
+      const site = fresh.allowed_locations.find(item => item.location_id === location.location_id && item.location_type === location.location_type && item.allowed_actions.includes(next) && item.assignment_status !== "ABNORMAL");
+      if (next !== action || fresh.status !== "WORK" || !site || !(next === "CHECKIN" ? permission.can_checkin : permission.can_checkout)) {
+        setError("สิทธิ์หรือช่วงเวลาลงเวลาเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง");
+        return;
+      }
+      onSelect(site, {workDate:fresh.work_date, sessionId:fresh.schedule_session_id ?? null});
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "ตรวจสอบสิทธิ์ลงเวลาไม่สำเร็จ"); }
+    finally { setSubmitting(false); }
+  };
 
   const openLocation = async (location: AttendanceAllowedLocation) => {
     const requestId = ++locationRequestId.current;
@@ -115,18 +152,19 @@ export default function AttendanceLocationSelection({
               <div className={styles.row} role="row" key={`${location.location_type}-${location.location_id ?? "any"}`}>
                 <span className={styles.locationName} role="cell">
                   <span className={styles.locationDetails}>
-                    <button className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
+                    <button style={location.assignment_status === "NORMAL" ? {color: "#15803d"} : location.assignment_status === "ABNORMAL" ? {color: "#dc2626"} : undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
                       {location.location_name}
                     </button>
+                    {!!location.group_names?.length && <small>{location.group_names.join(" · ")}</small>}
                   </span>
                 </span>
                 <button
-                  className={styles.selectPunchButton}
+                  className={`${styles.selectPunchButton} ${action === "CHECKIN" ? styles.actionIn : styles.actionOut}`}
                   type="button"
-                  disabled={!canPunch || loadingLocationKey !== null}
-                  onClick={() => {if(context) onSelect(location,{workDate:context.work_date,sessionId:context.schedule_session_id ?? null});}}
+                  disabled={!canPunch || submitting || loadingLocationKey !== null || location.assignment_status === "ABNORMAL"}
+                  onClick={() => void chooseLocation(location)}
                 >
-                  <span>ดำเนินการต่อ</span>
+                  <span>{action === "CHECKIN" ? "เข้างาน" : "ออกงาน"}</span>
                 </button>
               </div>
             ))}
@@ -139,7 +177,8 @@ export default function AttendanceLocationSelection({
             <p className={styles.empty}>วันนี้เป็นวันหยุดหรือไม่มีตารางปฏิบัติงาน</p>
           )}
 
-          <p className={styles.hint}>เลือกพื้นที่เพื่อบันทึกเข้า–ออกได้หลายครั้ง ระบบจะตรวจสอบสิทธิ์และช่วงเวลาในขั้นตอนถัดไป</p>
+          {context?.status === "WORK" && !canPunch && <p className={styles.hint} role="status">{(action === "CHECKIN" ? eligibility?.checkin_reason : eligibility?.checkout_reason) || "กำลังตรวจสอบสิทธิ์และช่วงเวลาลงเวลา"}</p>}
+          <p className={styles.hint}>เลือกสถานที่ลงเวลา ระบบจะตรวจสอบพิกัดและช่วงเวลาอีกครั้งก่อนบันทึก</p>
           <div className={styles.bottom}>
             <BackButton onClick={onBack} className={styles.compactBack} />
           </div>
@@ -151,3 +190,7 @@ export default function AttendanceLocationSelection({
     </main>
   );
 }
+
+// ESS_INNOVATION_SELECTION_V1
+
+/* ESS_LOCATION_ACTIONS_V1 */

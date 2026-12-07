@@ -669,7 +669,7 @@ export default function App() {
         const createPayload = {
           employee_code: empCode,
           work_date: workDate,
-          schedule_session_id: session?.sessionId ?? undefined,
+          emp_shift_code: session?.sessionId ?? undefined,
 
           current_latitude: location.latitude,
           current_longitude: location.longitude,
@@ -904,7 +904,7 @@ export default function App() {
   }
 
   /**
-   * ใช้หลังออกงาน attendance สำเร็จ แล้วกด "ตกลง"
+   * ใช้หลังลงเวลา attendance สำเร็จ แล้วกด "ตกลง"
    * ต้องกลับหน้า Home และเคลียร์สถานะปุ่ม disabled
    *
    * ผลลัพธ์:
@@ -913,7 +913,7 @@ export default function App() {
    * - ล้าง open record
    * - พอกดเมนูลงเวลาอีกครั้ง จะขึ้นหน้าเริ่มต้น
    */
-  function goHomeAfterAttendanceCheckout() {
+  function goHomeAfterAttendancePunch() {
     sessionStorage.removeItem(APP_CHECK_IN_OUT_MODE_KEY);
     setSelectedCheckpoint(null);
     setSelectedAttendanceLocationName(null);
@@ -928,13 +928,8 @@ export default function App() {
   }
 
   function goCheckInOutFromFaceVerify() {
-    /**
-     * กรณีเมนู "ลงเวลา เข้า-ออกงาน" ปกติ
-     * หลังออกงานสำเร็จและกดตกลงใน SuccessModal
-     * ให้กลับหน้า Home ไม่กลับหน้า CheckInOut
-     */
-    if (!selectedCheckpoint && punchType === "out") {
-      goHomeAfterAttendanceCheckout();
+    if (!selectedCheckpoint) {
+      goHomeAfterAttendancePunch();
       return;
     }
 
@@ -1208,7 +1203,7 @@ export default function App() {
       )}
       {(route === "teamShifts" || route === "teamSchedules") && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <HRWorkspace key={route} teamMode empCode={empCode} displayName={displayName}
-          initialSection={route === "teamShifts" ? "shifts" : "schedules"}
+          initialSection={route === "teamShifts" ? "shift_templates" : "schedules"}
           onBack={() => reset("teamDashboard")} onGoShifts={() => reset("teamShifts")}
           onGoAttendanceRecords={() => reset("teamAttendanceRecords")} />
       )}

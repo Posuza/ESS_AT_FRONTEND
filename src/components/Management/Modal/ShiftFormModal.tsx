@@ -1,8 +1,12 @@
+import TemplateLocationFields from "./TemplateLocationFields";
 import { shiftDurationLabel } from "../shiftTableFormat";
 import { HiOutlineAdjustments } from "react-icons/hi";
 import ShiftRuleModal from "./ShiftRuleModal";
 // SHIFT_RULE_MODAL_V1
-import { Save } from "lucide-react";
+import { Save, LogIn, LogOut, MapPin } from "lucide-react";
+import ShiftClockSelect from "./ShiftClockSelect";
+import restStyles from "./ShiftFormModal.module.css";
+import timelineStyles from "./ShiftFormTimeline.module.css";
 import {
   useEffect,
   useMemo,
@@ -12,6 +16,14 @@ import {
 } from "react";
 
 export type ShiftFormValues = {
+  // ESS_TEMPLATE_LOCATIONS_V1
+  checkin_location_type?: string | null;
+  checkin_location_id?: number | null;
+  checkin_group_code?: string | null;
+  checkout_location_type?: string | null;
+  checkout_location_id?: number | null;
+  checkout_group_code?: string | null;
+  shift_type?: "WORK" | "OFF" | "HOLIDAY" | "OTHER";
   template_id?: string;
   shift_code: string;
   shift_name: string;
@@ -55,6 +67,14 @@ function normalizeDateInput(value?: string | null) {
 
 function getDefaultValues(): ShiftFormValues {
   return {
+    shift_type: "WORK",
+    checkin_location_type: "UNSPECIFIED",
+    checkin_location_id: null,
+    checkin_group_code: null,
+    checkout_location_type: "UNSPECIFIED",
+    checkout_location_id: null,
+    checkout_group_code: null,
+
     shift_code: "",
     shift_name: "",
     start_time: "",
@@ -216,6 +236,7 @@ export default function ShiftFormModal({
   inline = false,
 }: ShiftFormModalProps) {
   const [form, setForm] = useState<ShiftFormValues>(() => getDefaultValues());
+  const isRest = templateMode && (form.shift_type === "OFF" || form.shift_type === "HOLIDAY");
   const [validationError, setValidationError] = useState("");
   const [nameFocused, setNameFocused] = useState(false);
   const nameQuery = form.shift_name.trim().toLowerCase();
@@ -377,6 +398,18 @@ export default function ShiftFormModal({
     setValidationError("");
   };
 
+  // Rest templates use the existing shift interval and break fields as one interval.
+  const setRestInterval = (start: string, end: string, overnight: boolean) => {
+    setEndDraft(null);
+    setExtendedMode(overnight);
+    setBreakMode("SCHEDULED");
+    setForm(prev => ({...prev, start_time: start, end_time: end, crosses_midnight: overnight,
+      break_start_time: start || null, break_end_time: end || null,
+      break_minutes: isValidTimeFormat(start) && isValidTimeFormat(end) ? Math.max(0, toMinutes(end) + (overnight ? 1440 : 0) - toMinutes(start)) : 0,
+      work_minutes: 0, overtime_mode: "NONE", overtime_start_time: null, overtime_end_time: null,
+      grace_in_minutes: 0, grace_out_minutes: 0, checkin_open_before_minutes: 0, checkin_open_after_minutes: 0,
+      checkout_open_before_minutes: 0, checkout_open_after_minutes: 0 }));
+  };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setValidationError("");
@@ -400,6 +433,17 @@ export default function ShiftFormModal({
       effective_to: normalizeDateInput(form.effective_to) || null,
     };
 
+    if (isRest) {
+      const a = toMinutes(normalizedForm.start_time), b = toMinutes(normalizedForm.end_time);
+      const duration = b + (normalizedForm.crosses_midnight ? 1440 : 0) - a;
+      if (!isValidTimeFormat(normalizedForm.start_time) || !isValidTimeFormat(normalizedForm.end_time) || duration <= 0 || duration > 1440) {
+        setValidationError("ระยะเวลาหยุดพักต้องมากกว่า 0 และไม่เกิน 24 ชั่วโมง"); return;
+      }
+      Object.assign(normalizedForm, { break_start_time: normalizedForm.start_time, break_end_time: normalizedForm.end_time,
+        break_minutes: duration, work_minutes: 0, overtime_mode: "NONE", overtime_start_time: null, overtime_end_time: null,
+        grace_in_minutes: 0, grace_out_minutes: 0, checkin_open_before_minutes: 0, checkin_open_after_minutes: 0,
+        checkout_open_before_minutes: 0, checkout_open_after_minutes: 0 });
+    }
     setForm(normalizedForm);
 
     if (mode === "edit" && (!normalizedForm.shift_code || normalizedForm.shift_code.length > 32)) {
@@ -435,7 +479,7 @@ export default function ShiftFormModal({
       return;
     }
 
-    if (normalizedForm.crosses_midnight && toMinutes(normalizedForm.end_time) >= toMinutes(normalizedForm.start_time)) {
+    if (normalizedForm.crosses_midnight && (toMinutes(normalizedForm.end_time) > toMinutes(normalizedForm.start_time) || (!isRest && toMinutes(normalizedForm.end_time) === toMinutes(normalizedForm.start_time)))) {
       setValidationError("กะข้ามวันต้องมีเวลาสิ้นสุดก่อนเวลาเริ่มงาน");
       return;
     }
@@ -498,6 +542,17 @@ export default function ShiftFormModal({
       return;
     }
 
+    for (const k of (["checkin", "checkout"] as const)) {
+      const tk=`${k}_location_type` as const, ik=`${k}_location_id` as const, gk=`${k}_group_code` as const;
+      if (!templateMode) { delete normalizedForm[tk]; delete normalizedForm[ik]; delete normalizedForm[gk]; continue; }
+      if (isRest) { normalizedForm[tk]="UNSPECIFIED"; normalizedForm[ik]=null; normalizedForm[gk]=null; continue; }
+      const mode=normalizedForm[tk]??"UNSPECIFIED";
+      if ((mode==="SPECIFIED"&&!normalizedForm[ik])||(mode==="GROUP_ASSIGNMENT"&&!normalizedForm[gk])) {setValidationError("กรุณาเลือกสถานที่หรือกลุ่มผู้ใช้");return;}
+      normalizedForm[tk]=mode;
+      if(mode!=="SPECIFIED")normalizedForm[ik]=null;
+      if(mode!=="GROUP_ASSIGNMENT")normalizedForm[gk]=null;
+    }
+    if (!templateMode) delete normalizedForm.shift_type;
     onSubmit({
       ...normalizedForm,
       work_minutes: calculateWorkMinutes({
@@ -523,6 +578,7 @@ export default function ShiftFormModal({
 
         {/* SHIFT_TIMING_WINDOW_CONTROL_V1 */}
 <form onSubmit={handleSubmit} style={inline ? { ...formStyle, maxHeight: "none" } : formStyle}>
+          {templateMode&&!isRest&&<TemplateLocationFields form={form} onChange={v=>setForm(prev=>({...prev,...v}))}/>}
           <div style={inline ? { ...contentStyle, overflowY: "visible", padding: "16px" } : contentStyle}>
             <section style={sectionStyle}>
               <h3 style={{
@@ -545,7 +601,7 @@ export default function ShiftFormModal({
                 )}
               </h3>
 
-              <div className="shift-basic-identity-grid" style={{ ...grid2Style, gridTemplateColumns: "minmax(0, 35fr) minmax(0, 65fr)" }}>
+              <div className={templateMode ? restStyles.templateIdentityGrid : "shift-basic-identity-grid"} style={templateMode ? undefined : { ...grid2Style, gridTemplateColumns: "minmax(0, 35fr) minmax(0, 65fr)" }}>
                 <div style={fieldStyle}>
                   <label style={labelStyle}>{templateMode ? "รหัสแม่แบบ" : "รหัสกะ"}</label>
                   <input
@@ -558,6 +614,22 @@ export default function ShiftFormModal({
                     readOnly
                   />
                 </div>
+
+                {templateMode && <>
+              <div className={restStyles.shiftTypeField} style={fieldStyle}><label style={labelStyle}>ประเภทกะงาน</label>
+              <select style={inputStyle} value={form.shift_type ?? "WORK"} onChange={e => {
+                const type = e.target.value as ShiftFormValues["shift_type"];
+                if (type === "OFF" || type === "HOLIDAY") {
+                  const start = isValidTimeFormat(form.start_time) ? form.start_time : "08:00";
+                  const end = isValidTimeFormat(form.end_time) ? form.end_time : "20:00";
+                  setRestInterval(start, end, toMinutes(end) <= toMinutes(start));
+                  setForm(prev => ({...prev, shift_type: type}));
+                } else {
+                  if (isRest) { setBreakMode("NONE"); setForm(prev => ({...prev, shift_type: type, break_minutes: 0, break_start_time: null, break_end_time: null})); }
+                  else setForm(prev => ({...prev, shift_type: type}));
+                }
+              }}><option value="WORK">วันทำงาน</option><option value="OFF">วันหยุด</option><option value="HOLIDAY">วันหยุดนักขัตฤกษ์</option>{form.shift_type === "OTHER" && <option value="OTHER">อื่น ๆ</option>}</select></div>
+            </>}
 
                 <div style={fieldStyle}>
                   <label style={labelStyle} htmlFor="shift-name-input">{templateMode ? "ชื่อแม่แบบ" : "ชื่อกะ"}</label>
@@ -618,6 +690,29 @@ export default function ShiftFormModal({
               </div>
             </section>
 
+            {isRest ? <section style={sectionStyle}>
+              <h3 style={sectionTitleStyle}>เวลาหยุดพัก</h3>
+              <div className={restStyles.restMode}>
+                <span style={labelStyle}>Overnight</span>
+                <label style={toggleStyle}>
+                  <input style={hiddenSwitchInputStyle} type="checkbox" aria-label="Overnight" checked={extendedMode} onChange={e => {
+                    const enabled = e.target.checked;
+                    if (!enabled && form.crosses_midnight) setRestInterval(form.start_time, form.end_time, false);
+                    setExtendedMode(enabled);
+                  }} />
+                  <span style={sliderStyle(extendedMode)}><span style={sliderKnobStyle(extendedMode)} /></span>
+                </label>
+              </div>
+              <div className={restStyles.restFields}>
+                <div style={fieldStyle}><label style={labelStyle}>เริ่มพัก</label><ShiftClockSelect style={timeInputStyle} value={form.start_time} onChange={e => {setRestInterval(e.target.value, form.end_time, form.crosses_midnight); setExtendedMode(extendedMode);}} /></div>
+                <div style={fieldStyle}><label style={labelStyle}>สิ้นสุดพัก</label><ShiftClockSelect style={timeInputStyle} value={displayEnd} extended={extendedMode} onChange={e => {
+                  const value = e.target.value; const hour = Number(value.slice(0,2));
+                  setRestInterval(form.start_time, `${String(hour % 24).padStart(2,"0")}:${value.slice(3)}`, hour >= 24);
+                  setExtendedMode(extendedMode);
+                }} /></div>
+                <div style={fieldStyle}><label style={labelStyle}>เวลาพัก (นาที)</label><input style={inputStyle} readOnly value={form.break_minutes} /></div>
+              </div>
+            </section> : <>
             <section style={sectionStyle}>
               <h3 style={sectionTitleStyle}>เวลาทำงาน</h3>
 
@@ -626,12 +721,9 @@ export default function ShiftFormModal({
                   <label style={labelStyle}>เวลาเข้า</label>
                   {inline ? (
                       <div className="shift-rule-time-combined">
-                        <input
+                        <ShiftClockSelect
                     style={timeInputStyle}
-                    type="text"
-                    inputMode="numeric"
                     placeholder="เช่น 08:00"
-                    maxLength={5}
                     value={form.start_time}
                     onChange={(e) => handleTimeChange("start_time", e.target.value)}
                     onBlur={() => handleTimeBlur("start_time")}
@@ -647,12 +739,9 @@ export default function ShiftFormModal({
                           <span>กติกา</span>
                         </button>
                       </div>
-                    ) : (<input
+                    ) : (<ShiftClockSelect
                     style={timeInputStyle}
-                    type="text"
-                    inputMode="numeric"
                     placeholder="เช่น 08:00"
-                    maxLength={5}
                     value={form.start_time}
                     onChange={(e) => handleTimeChange("start_time", e.target.value)}
                     onBlur={() => handleTimeBlur("start_time")}
@@ -663,13 +752,10 @@ export default function ShiftFormModal({
                   <label style={labelStyle}>เวลาออก</label>
                   {inline ? (
                       <div className="shift-rule-time-combined">
-                        <input
+                        <ShiftClockSelect
                     style={timeInputStyle}
-                    type="text"
-                    inputMode="numeric"
                     placeholder="เช่น 17:00"
-                    maxLength={5}
-                    value={displayEnd}
+                    value={displayEnd} extended={extendedMode}
                     onChange={(e) => changeExtendedEnd(e.target.value)}
                     onBlur={() => {
                       if (/^\d{1,2}$/.test(displayEnd)) changeExtendedEnd(displayEnd.padStart(2, "0") + "00");
@@ -686,12 +772,9 @@ export default function ShiftFormModal({
                           <span>กติกา</span>
                         </button>
                       </div>
-                    ) : (<input
+                    ) : (<ShiftClockSelect
                     style={timeInputStyle}
-                    type="text"
-                    inputMode="numeric"
                     placeholder="เช่น 17:00"
-                    maxLength={5}
                     value={form.end_time}
                     onChange={(e) => handleTimeChange("end_time", e.target.value)}
                     onBlur={() => handleTimeBlur("end_time")}
@@ -771,10 +854,10 @@ export default function ShiftFormModal({
     เริ่มพัก / สิ้นสุดพัก (ถ้ามี)
   </label>
   <div className="shift-break-time-pair">
-    <input style={timeInputStyle} type="text" inputMode="numeric" placeholder={breakMode === "NONE" ? "ไม่มี" : breakMode === "FLEX" ? "เวลาใดก็ได้" : "เช่น 12:00"} maxLength={5}
+    <ShiftClockSelect clearable style={timeInputStyle} placeholder={breakMode === "NONE" ? "ไม่มี" : breakMode === "FLEX" ? "เวลาใดก็ได้" : "เช่น 12:00"}
                     value={breakMode === "SCHEDULED" ? (form.break_start_time ?? "") : ""} onChange={(event) => handleTimeChange("break_start_time", event.target.value)}
                     onBlur={() => handleTimeBlur("break_start_time")}  disabled={breakMode !== "SCHEDULED"} />
-    <input style={timeInputStyle} type="text" inputMode="numeric" placeholder={breakMode === "NONE" ? "ไม่มี" : breakMode === "FLEX" ? "เวลาใดก็ได้" : "เช่น 13:00"} maxLength={5}
+    <ShiftClockSelect clearable style={timeInputStyle} placeholder={breakMode === "NONE" ? "ไม่มี" : breakMode === "FLEX" ? "เวลาใดก็ได้" : "เช่น 13:00"}
                     value={breakMode === "SCHEDULED" ? (form.break_end_time ?? "") : ""} onChange={(event) => handleTimeChange("break_end_time", event.target.value)}
                     onBlur={() => handleTimeBlur("break_end_time")}  disabled={breakMode !== "SCHEDULED"} />
   </div>
@@ -798,172 +881,7 @@ export default function ShiftFormModal({
                   </label>
                 </div>
 
-  {(() => {
-    const startMinute = isValidTimeFormat(form.start_time) ? toMinutes(form.start_time) : null;
-    const endMinute = isValidTimeFormat(form.end_time) ? toMinutes(form.end_time) + (form.crosses_midnight ? 1440 : 0) : null;
-    const total = startMinute !== null && endMinute !== null ? endMinute - startMinute : null;
-    const valid = total !== null && total > 0;
-    const formatClock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-    const segments: {
-      from: number;
-      to: number;
-      type: "rest" | "ot";
-    }[] = [];
-
-    if (valid && startMinute !== null && endMinute !== null) {
-      if (
-        breakMode === "SCHEDULED" &&
-        form.break_start_time &&
-        form.break_end_time &&
-        isValidTimeFormat(form.break_start_time) &&
-        isValidTimeFormat(form.break_end_time)
-      ) {
-        let restStart = toMinutes(form.break_start_time);
-        let restEnd = toMinutes(form.break_end_time);
-
-        if (restStart < startMinute) restStart += 1440;
-        if (restEnd < restStart) restEnd += 1440;
-
-        if (
-          restStart >= startMinute &&
-          restEnd <= endMinute &&
-          restEnd > restStart
-        ) {
-          segments.push({
-            from: restStart,
-            to: restEnd,
-            type: "rest"
-          });
-        }
-      }
-
-      if (
-        form.overtime_mode === "FIXED" &&
-        form.overtime_start_time &&
-        form.overtime_end_time &&
-        isValidTimeFormat(form.overtime_start_time) &&
-        isValidTimeFormat(form.overtime_end_time)
-      ) {
-        let otStart = toMinutes(form.overtime_start_time);
-        let otEnd = toMinutes(form.overtime_end_time);
-
-        if (form.crosses_midnight && otStart < startMinute) {
-          otStart += 1440;
-        }
-
-        if (otEnd < otStart) otEnd += 1440;
-
-        if (otEnd > otStart) {
-          segments.push({
-            from: otStart,
-            to: otEnd,
-            type: "ot"
-          });
-        }
-      }
-    }
-
-
-    let legendOT: number | null = 0;
-
-    if (form.overtime_mode === "FIXED") {
-      const start = form.overtime_start_time;
-      const end = form.overtime_end_time;
-
-      if (start && end &&
-          isValidTimeFormat(start) &&
-          isValidTimeFormat(end)) {
-        legendOT = (
-          toMinutes(end) - toMinutes(start) + 1440
-        ) % 1440;
-      }
-    } else if (form.overtime_mode === "ADDITIONAL") {
-      legendOT = null;
-
-      if (additionalEndFixed &&
-          isValidTimeFormat(form.end_time) &&
-          isValidTimeFormat(additionalEndTime)) {
-        legendOT = (
-          toMinutes(additionalEndTime) -
-          toMinutes(form.end_time) + 1440
-        ) % 1440;
-      }
-    }
-
-
-    // Flexible breaks have a duration, but no known time range to draw.
-
-    const days = (inline ? extendedMode : form.crosses_midnight) ? [0, 1] : [0];
-    return (
-      <div className="shift-overnight-preview">
-        {days.map(index => {
-          const base = index * 1440;
-          const from = valid && startMinute !== null ? Math.max(0, Math.min(1440, startMinute - base)) : 0;
-          const to = valid && endMinute !== null ? Math.max(0, Math.min(1440, endMinute - base)) : 0;
-          const width = Math.max(0, to - from);
-          const name = index === 0 ? "วันนี้" : "วันถัดไป";
-          const range = width > 0 ? `${formatClock(from)}–${formatClock(to)}` : "—";
-          return (
-            <div className="shift-day-row" key={index}>
-              <div className="shift-day-heading"><strong>{name}</strong><span>{range}</span></div>
-              <div className="shift-day-track" role="img" aria-label={`${name} ${range}`}>
-                {width > 0 && <span className="shift-day-active" style={{ left: `${from / 1440 * 100}%`, width: `${width / 1440 * 100}%` }} />}
-                {segments.map((segment, segmentIndex) => {
-                  const left = Math.max(segment.from, base);
-                  const right = Math.min(segment.to, base + 1440);
-
-                  if (right <= left) return null;
-
-                  return (
-                    <span
-                      key={segmentIndex}
-                      className={`shift-day-active shift-day-${segment.type}`}
-                      style={{
-                        left: `${(left - base) / 1440 * 100}%`,
-                        width: `${(right - left) / 1440 * 100}%`
-                      }}
-                    />
-                  );
-                })}
-
-              </div>
-              <div className="shift-day-axis">
-                {[0, 6, 12, 18, 24].map(hour => (
-                  <span className="shift-day-tick" key={hour}>
-                    <span>{String(hour).padStart(2, "0")}:00</span>
-                    {index === 1 && <small className="shift-day-extended">({hour + 24}:00)</small>}
-                  </span>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-        
-        
-        <div className="shift-day-legend">
-          <span className="shift-legend-item">
-            <i className="shift-legend-work" />
-            {`${shiftDurationLabel(calculateWorkMinutes(form))} - `}
-            เวลาทำงาน
-          </span>
-
-          <span className="shift-legend-item">
-            <i className="shift-legend-rest" />
-            {`${Number(form.break_minutes || 0)} นาที - `}
-            เวลาพัก
-          </span>
-
-          <span className="shift-legend-item">
-            <i className="shift-legend-ot" />
-            {`${legendOT === null ? "ตามจริง" : shiftDurationLabel(legendOT)} - `}
-            OT
-          </span>
-        </div>
-        {total === null ? <p className="shift-day-hint">กรุณาระบุเวลาเริ่มงานและสิ้นสุดงาน</p> : total <= 0 ? <p className="shift-day-hint" role="alert">เวลาสิ้นสุดงานต้องมากกว่าเวลาเริ่มงาน</p> : total >= 1440 ? <p className="shift-day-hint" role="alert" style={{ color: "#9b2c22" }}>ระยะเวลากะต้องน้อยกว่า 24 ชั่วโมง</p> : null}
-      </div>
-    );
-  })()}
             </div>
 </section>
 
@@ -988,7 +906,7 @@ export default function ShiftFormModal({
               <div style={grid2Style}>
                 <div style={fieldStyle}>
                   <label style={labelStyle}>{form.overtime_mode === "ADDITIONAL" ? "เริ่ม OT (หลังกะ)" : "เริ่ม OT"}</label>
-                  <input style={timeInputStyle} type="text" inputMode="numeric" placeholder="เช่น 17:00" maxLength={5}
+                  <ShiftClockSelect style={timeInputStyle} placeholder="เช่น 17:00"
                     value={form.overtime_mode === "ADDITIONAL" ? form.end_time : (form.overtime_start_time ?? "")}
                     onChange={(event) => handleTimeChange("overtime_start_time", event.target.value)}
                     onBlur={() => handleTimeBlur("overtime_start_time")}  readOnly={form.overtime_mode === "ADDITIONAL"} disabled={form.overtime_mode === "NONE"} />
@@ -1043,10 +961,7 @@ export default function ShiftFormModal({
         <option value="FIX">กำหนด</option>
       </select>
 
-      <input
-        type="text"
-        inputMode="numeric"
-        maxLength={5}
+      <ShiftClockSelect
         aria-label="เวลาสิ้นสุด OT"
         placeholder={
           additionalEndFixed
@@ -1079,7 +994,7 @@ export default function ShiftFormModal({
 ) : (
 <div style={fieldStyle}>
                   <label style={labelStyle}>{form.overtime_mode === "ADDITIONAL" ? "สิ้นสุด OT (หลังกะ)" : "สิ้นสุด OT"}</label>
-                  <input style={timeInputStyle} type="text" inputMode="numeric" placeholder="เช่น 20:00" maxLength={5} disabled={form.overtime_mode !== "FIXED"}
+                  <ShiftClockSelect style={timeInputStyle} placeholder="เช่น 20:00" disabled={form.overtime_mode !== "FIXED"}
                     value={form.overtime_end_time ?? ""}
                     onChange={(event) => handleTimeChange("overtime_end_time", event.target.value)}
                     onBlur={() => handleTimeBlur("overtime_end_time")} />
@@ -1310,6 +1225,171 @@ export default function ShiftFormModal({
                 </div>
               </div>
 
+            </section>
+
+            </>}
+            <section style={sectionStyle}>
+              <h3 style={sectionTitleStyle}>ตัวอย่างกะงาน</h3>
+  {(() => {
+    const startMinute = isValidTimeFormat(form.start_time) ? toMinutes(form.start_time) : null;
+    const endMinute = isValidTimeFormat(form.end_time) ? toMinutes(form.end_time) + (form.crosses_midnight ? 1440 : 0) : null;
+    const total = startMinute !== null && endMinute !== null ? endMinute - startMinute : null;
+    const valid = total !== null && total > 0;
+    const formatClock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+    const segments: {
+      from: number;
+      to: number;
+      type: "rest" | "ot";
+    }[] = [];
+
+    if (valid && startMinute !== null && endMinute !== null) {
+      if (
+        breakMode === "SCHEDULED" &&
+        form.break_start_time &&
+        form.break_end_time &&
+        isValidTimeFormat(form.break_start_time) &&
+        isValidTimeFormat(form.break_end_time)
+      ) {
+        let restStart = toMinutes(form.break_start_time);
+        let restEnd = toMinutes(form.break_end_time);
+
+        if (restStart < startMinute) restStart += 1440;
+        if (restEnd < restStart || (isRest && restEnd === restStart && form.break_minutes === 1440)) restEnd += 1440;
+
+        if (
+          restStart >= startMinute &&
+          restEnd <= endMinute &&
+          restEnd > restStart
+        ) {
+          segments.push({
+            from: restStart,
+            to: restEnd,
+            type: "rest"
+          });
+        }
+      }
+
+      if (
+        form.overtime_mode === "FIXED" &&
+        form.overtime_start_time &&
+        form.overtime_end_time &&
+        isValidTimeFormat(form.overtime_start_time) &&
+        isValidTimeFormat(form.overtime_end_time)
+      ) {
+        let otStart = toMinutes(form.overtime_start_time);
+        let otEnd = toMinutes(form.overtime_end_time);
+
+        if (form.crosses_midnight && otStart < startMinute) {
+          otStart += 1440;
+        }
+
+        if (otEnd < otStart) otEnd += 1440;
+
+        if (otEnd > otStart) {
+          segments.push({
+            from: otStart,
+            to: otEnd,
+            type: "ot"
+          });
+        }
+      }
+    }
+
+
+    let legendOT: number | null = 0;
+
+    if (form.overtime_mode === "FIXED") {
+      const start = form.overtime_start_time;
+      const end = form.overtime_end_time;
+
+      if (start && end &&
+          isValidTimeFormat(start) &&
+          isValidTimeFormat(end)) {
+        legendOT = (
+          toMinutes(end) - toMinutes(start) + 1440
+        ) % 1440;
+      }
+    } else if (form.overtime_mode === "ADDITIONAL") {
+      legendOT = null;
+
+      if (additionalEndFixed &&
+          isValidTimeFormat(form.end_time) &&
+          isValidTimeFormat(additionalEndTime)) {
+        legendOT = (
+          toMinutes(additionalEndTime) -
+          toMinutes(form.end_time) + 1440
+        ) % 1440;
+      }
+    }
+
+
+    // Flexible breaks have a duration, but no known time range to draw.
+
+    const windows = !isRest && valid && startMinute !== null && endMinute !== null ? [
+      { name: "เข้างาน", from: startMinute - Number(form.checkin_open_before_minutes), to: startMinute + Number(form.checkin_open_after_minutes), grace: form.grace_in_minutes, color: "#0284c7", Icon: LogIn },
+      { name: "ออกงาน", from: endMinute - Number(form.checkout_open_before_minutes), to: endMinute + Number(form.checkout_open_after_minutes), grace: form.grace_out_minutes, color: "#8b5cf6", Icon: LogOut },
+    ].filter(w => Number.isFinite(w.from) && Number.isFinite(w.to) && w.to >= w.from) : [];
+    const firstDay = Math.min(0, ...windows.map(w => Math.floor(w.from / 1440)));
+    const lastDay = Math.max(isRest ? Math.max(extendedMode ? 1 : 0, Math.ceil((endMinute ?? 0)/1440)-1) : (inline ? extendedMode : form.crosses_midnight) ? 1 : 0,
+      ...windows.map(w => Math.floor(w.to / 1440)), ...segments.map(w => Math.floor((w.to - 1) / 1440)));
+    const days = Array.from({ length: lastDay - firstDay + 1 }, (_, i) => firstDay + i);
+    const absoluteClock = (minute: number) => {
+      const day = Math.floor(minute / 1440);
+      return `${formatClock(minute - day * 1440)}${day ? ` (${day > 0 ? "+" : ""}${day} วัน)` : ""}`;
+    };
+    return (
+      <div className={timelineStyles.card}>
+        {days.map(index => {
+          const base = index * 1440;
+          const clip = (from: number, to: number) => {
+            const left = Math.max(from, base), right = Math.min(to, base + 1440);
+            return right > left ? { left: `${(left-base)/14.4}%`, width: `${(right-left)/14.4}%` } : null;
+          };
+          const work = valid && startMinute !== null && endMinute !== null ? clip(startMinute, endMinute) : null;
+          const name = index === 0 ? "วันนี้" : index === 1 ? "วันถัดไป" : index === -1 ? "วันก่อนหน้า" : `${index > 0 ? "+" : ""}${index} วัน`;
+          return <div className={timelineStyles.day} key={index}>
+            <div className={timelineStyles.heading}><strong>{name}</strong><span>{work && startMinute !== null && endMinute !== null ? `${formatClock(Math.max(0,startMinute-base))} – ${formatClock(Math.min(1440,endMinute-base))}` : ""}</span></div>
+            <div className={timelineStyles.plot}>
+              <div className={timelineStyles.track}>
+                {work && <span className={timelineStyles.segment} style={{...work, background: isRest ? (form.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : "#245779"}}/>}
+                {segments.map((segment,i) => { const style = clip(segment.from,segment.to); return style && <span key={i} className={timelineStyles.segment} style={{...style,background:segment.type === "rest" ? (isRest ? (form.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : "#f59e0b") : "#16a34a"}}/>; })}
+              </div>
+              {windows.map(w => { const style = clip(w.from,w.to); return <div key={w.name} className={timelineStyles.window}>{style && <span style={{...style,background:w.color}}/>}{w.from === w.to && w.from >= base && w.from < base+1440 && <span style={{left:`${(w.from-base)/14.4}%`,width:2,background:w.color}}/>}</div>; })}
+              {[startMinute,endMinute,...segments.filter(s=>s.type === "ot").map(s=>s.to)].map((m,i)=>m !== null && valid && m>=base && m<=base+1440 ? <span key={i} className={timelineStyles.marker} style={{left:`${(m-base)/14.4}%`}}/> : null)}
+            </div>
+            <div className={timelineStyles.axis}>{[0,6,12,18,24].map(h=><span key={h}>{String(h).padStart(2,"0")}:00</span>)}</div>
+          </div>;
+        })}
+        <div className={timelineStyles.legend}>
+          {!isRest && <span className="shift-legend-item">
+            <i className="shift-legend-work" />
+            {`${shiftDurationLabel(calculateWorkMinutes(form))} - `}
+            เวลาทำงาน
+          </span>}
+
+          <span className="shift-legend-item">
+            <i className="shift-legend-rest" style={isRest ? {background:form.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1"} : undefined} />
+            {`${Number(form.break_minutes || 0)} นาที - `}
+            เวลาพัก{breakMode === "FLEX" && form.break_minutes > 0 ? " (ไม่ระบุช่วงเวลา)" : ""}
+          </span>
+
+          {!isRest && <span className="shift-legend-item">
+            <i className="shift-legend-ot" />
+            {`${legendOT === null ? "ตามจริง" : shiftDurationLabel(legendOT)} - `}
+            OT
+          </span>}
+        </div>
+        <div className={timelineStyles.attendanceGrid} style={isRest ? {display:"none"} : undefined}>
+        {windows.map(w => <details className={timelineStyles.details} key={w.name}>
+          <summary><w.Icon size={15} color={w.color}/><span>{w.name}</span><span className={timelineStyles.time}>{absoluteClock(w.from)} – {absoluteClock(w.to)}</span></summary>
+          <div className={timelineStyles.detailBody}>ผ่อนผัน: {w.grace} นาที<div className={timelineStyles.locationRow}><MapPin size={14} aria-hidden="true" /><span aria-label="ยังไม่ได้กำหนดสถานที่">—</span></div></div>
+        </details>)}
+        </div>
+        {total === null ? <p className="shift-day-hint">กรุณาระบุเวลาเริ่มงานและสิ้นสุดงาน</p> : total <= 0 ? <p className="shift-day-hint" role="alert">เวลาสิ้นสุดงานต้องมากกว่าเวลาเริ่มงาน</p> : (isRest ? total > 1440 : total >= 1440) ? <p className="shift-day-hint" role="alert" style={{ color: "#9b2c22" }}>{isRest ? "ระยะเวลาหยุดพักต้องไม่เกิน 24 ชั่วโมง" : "ระยะเวลากะต้องน้อยกว่า 24 ชั่วโมง"}</p> : null}
+      </div>
+    );
+  })()}
             </section>
 
             {inline && <section style={sectionStyle}>

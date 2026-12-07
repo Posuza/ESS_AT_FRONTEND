@@ -94,3 +94,11 @@
 }
 
 /* ATTENDANCE_ROW_COMPACT_END */
+
+.selectPunchButton.actionIn { background: #218347; }
+.selectPunchButton.actionOut { background: #c62828; }
+.selectPunchButton.actionIn:hover:not(:disabled) { background: #176b39; }
+.selectPunchButton.actionOut:hover:not(:disabled) { background: #a51f1f; }
+.selectPunchButton.actionIn:disabled, .selectPunchButton.actionOut:disabled { background: #aab4c0; cursor: not-allowed; }
+
+/* ESS_LOCATION_ACTIONS_V1 */

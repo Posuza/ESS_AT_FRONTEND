@@ -1,10 +1,13 @@
+import RowActionsMenu from "@/components/Management/RowActionsMenu";
+import { Pencil, History, Trash2 } from "lucide-react";
+import AttendanceCorrectionPage from "./AttendanceCorrectionPage";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, CircleEllipsis, CircleSlash, CircleX, ImageOff, MapPin, MapPinOff, X, CalendarX2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, CircleEllipsis, CircleSlash, CircleX, ImageOff, MapPin, MapPinOff, X } from "lucide-react";
 import CalendarDateIcon from "@/components/DatePicker/CalendarDateIcon";
 import LocationMapModal from "@/components/Modal/LocationMapModal";
 import Header from "@/layout/Header";
-import { API_ORIGIN } from "@/lib/api";
+import api, { API_ORIGIN } from "@/lib/api";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
 import { attendanceService } from "@/services/attendance.service";
 import { siteLocationService } from "@/services/siteLocation.service";
@@ -19,6 +22,8 @@ import TablePagination from "@/components/TablePagination";
 import AttendanceSelfRecordDetailLoading from "@/components/LoadingLayout/AttendanceSelfRecordDetailLoading";
 import styles from "./SingleAttendanceRecord.module.css";
 
+// ESS_HR_REPORT_UI_V4
+type CancelledAttendance = { emp_shift_code: string; work_date: string; shift_name: string | null; time_record_code: string | null; checkin: string | null; checkout: string | null; is_void: number | null; void_enabled: boolean };
 type Props = {
   empCode: string;
   displayName: string;
@@ -94,13 +99,13 @@ function resultCellClass(record: AttendanceRecord): string {
 }
 
 function recordKey(record: AttendanceRecord): string {
-  return `${record.employee_code}-${record.work_date}-${record.time_record_id ?? "schedule"}`;
+  return `${record.employee_code}-${record.work_date}-${record.time_record_id ?? record.emp_shift_code ?? "schedule"}`;
 }
 
 function siteForPopup(site: SiteLocation, fallback: AttendanceAllowedLocation): AttendanceAllowedLocation {
   return {
     location_id: site.location_id ?? site.site_location_id ?? fallback.location_id,
-    location_type: "REGISTERED",
+    location_type: "SPECIFIED",
     location_name: site.location_name,
     latitude: Number(site.latitude),
     longitude: Number(site.longitude),
@@ -133,25 +138,17 @@ function cardBadge(record: AttendanceRecord): CardBadge | null {
   return null;
 }
 
-function displayScheduleNote(note: string | null | undefined): string | undefined {
-  const value = note?.trim();
-  return value?.toLowerCase() === "demonstration day" ? "หยุดประจำสัปดาห์" : value;
-}
-
+// ESS_ACTUAL_SHIFT_REPORT_CLEANUP_V1
 function scheduleLabel(record: AttendanceRecord): string {
-  if (record.day_type === "OFF") {
-    const scheduleName = record.schedule_name?.trim();
-    return `วันหยุดประจำสัปดาห์${scheduleName ? ` (${scheduleName})` : ""}`;
-  }
-  if (record.day_type === "HOLIDAY") return displayScheduleNote(record.schedule_note) || "วันหยุดบริษัท";
-  return record.scheduled_start && record.scheduled_end
-    ? `${record.scheduled_start}–${record.scheduled_end}`
-    : "—";
+  const times = record.scheduled_start && record.scheduled_end
+    ? `${record.scheduled_start}–${record.scheduled_end}` : "";
+  return [record.shift_name, times].filter(Boolean).join(" · ") || "—";
 }
 
 function noteLabel(record: AttendanceRecord, includeCheckout = true): string {
   const notes = new Map<string, string[]>();
   for (const [source, value] of [
+    ["HR", record.hr_remark],
     ["เข้า", record.checkin_remark],
     ["ออก", includeCheckout ? record.checkout_remark : null],
   ] as const) {
@@ -217,25 +214,6 @@ function displayWeekday(workDate: string): string {
 function displayReportDate(workDate: string): string {
   const [year, month, day] = workDate.split("-").map(Number);
   return `${day}-${reportMonths[month - 1]}-${String((year + 543) % 100).padStart(2, "0")}`;
-}
-
-// ESS_SCHEDULE_BOUNDARIES_V1: reuse the existing compact divider style.
-type ScheduleBoundary = { date: string; name: string; kind: "start" | "end" | "no-next" };
-
-function ScheduleDivider({ date, name, kind }: ScheduleBoundary) {
-  if (kind === "no-next") {
-    return <div className={styles.scheduleDivider} role="separator" aria-label="ไม่พบตารางงานถัดไปในช่วงวันที่เลือก">
-      <span className={styles.scheduleDividerLine} aria-hidden="true" />
-      <span className={styles.scheduleDividerLabel}><CalendarX2 size={14} aria-hidden="true" style={{ verticalAlign: "middle", marginRight: 5 }} />ไม่มีตารางงานถัดไป</span>
-      <span className={styles.scheduleDividerLine} aria-hidden="true" />
-    </div>;
-  }
-  const action = kind === "end" ? "สิ้นสุด" : "เริ่มใช้";
-  return <div className={styles.scheduleDivider} role="separator" aria-label={`${action}ตารางงาน ${name} วันที่ ${displayReportDate(date)}`}>
-    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-    <span className={styles.scheduleDividerLabel}><time dateTime={date}>{displayReportDate(date)}</time> ({name}) · {action}</span>
-    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-  </div>;
 }
 
 function photoUrl(path: string): string {
@@ -345,6 +323,9 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+  // ESS_HR_ATTENDANCE_CORRECTION_V1
+  // ESS_HR_ROW_ACTIONS_V2
+  const [correctionOpen, setCorrectionOpen] = useState<{shift?: string; mode: "create" | "edit" | "history" | "lifecycle" | "recovery"} | null>(null);
   const [dateRange, setDateRange] = useState(() => {
     if (initialDateRange) return initialDateRange;
     const now = new Date();
@@ -355,6 +336,20 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
   });
   const [shiftFilter, setShiftFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [cancelledRows,setCancelledRows]=useState<CancelledAttendance[]>([]);
+  const [cancelledBusy,setCancelledBusy]=useState(false);
+  const [cancelledError,setCancelledError]=useState("");
+  const showCancelled=scope === "authorized" && statusFilter === "VOID";
+  useEffect(()=>{
+    if(!showCancelled || correctionOpen) return;
+    let active=true;
+    setCancelledBusy(true);setCancelledError("");setCancelledRows([]);
+    api.get<CancelledAttendance[]>(`/hr/attendance-corrections/employees/${encodeURIComponent(employeeCode)}`,{from_date:dateRange.from,to_date:dateRange.to},{cache:"no-store"})
+      .then(v=>{if(active)setCancelledRows(v.filter(r=>r.is_void===1 && Boolean(r.time_record_code)));})
+      .catch(e=>{if(active)setCancelledError(e instanceof Error?e.message:String(e));})
+      .finally(()=>{if(active)setCancelledBusy(false);});
+    return ()=>{active=false;};
+  },[showCancelled,employeeCode,dateRange.from,dateRange.to,correctionOpen]);
   const [activeDatePicker, setActiveDatePicker] = useState<DateField | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const fromPickerRef = useRef<HTMLDivElement>(null);
@@ -401,7 +396,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     if (!name) return;
     const fallback: AttendanceAllowedLocation = {
       location_id: null,
-      location_type: kind === "checkin" ? record.checkin_location_type ?? "UNREGISTERED" : record.checkout_location_type ?? "UNREGISTERED",
+      location_type: (kind === "checkin" ? record.checkin_location_id : record.checkout_location_id) != null ? "SPECIFIED" : "UNSPECIFIED",
       location_name: name,
       latitude: null,
       longitude: null,
@@ -421,7 +416,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
             // Try the location name when the saved site ID is unavailable.
           }
         }
-        if (fallback.location_type === "REGISTERED") {
+        if (fallback.location_type === "SPECIFIED") {
           try {
             const matches = await siteLocationService.getSiteLocations({ location_name: name, limit: 1000 });
             const site = matches.find((candidate) => candidate.location_name === name);
@@ -479,7 +474,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [scope, dateRange.from, dateRange.to, employeeCode]);
+  }, [scope, dateRange.from, dateRange.to, employeeCode, correctionOpen]);
 
   useEffect(() => {
     if (!activeDatePicker) return;
@@ -559,96 +554,12 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       || (first.time_record_id ?? "").localeCompare(second.time_record_id ?? "", "en", { numeric: true }));
     return records;
   }, [data, dateRange, shiftFilter, statusFilter]);
+  const filteredCancelled=cancelledRows.filter(r=>!shiftFilter || r.shift_name===shiftFilter);
+  const cancelledPage=Math.min(page,Math.max(1,Math.ceil(filteredCancelled.length/rowsPerPage)));
+  const visibleCancelled=filteredCancelled.slice((cancelledPage-1)*rowsPerPage,cancelledPage*rowsPerPage);
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / rowsPerPage));
   const currentPage = Math.min(page, totalPages);
   const visibleRecords = useMemo(() => filteredRecords.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage), [filteredRecords, currentPage, rowsPerPage]);
-  // A schedule end date is optional; absence means ongoing, NOT expired.
-  // Once the API supplies schedule_effective_to, the end divider appears
-  // after the final visible record belonging to that assignment.
-  const scheduleBoundaries = useMemo(() => {
-    const before = new Map<number, ScheduleBoundary[]>();
-    const after = new Map<number, ScheduleBoundary[]>();
-
-    const assignments = new Map<string, {
-      name: string;
-      start: string | null;
-      end: string | null;
-      firstIndex: number;
-      lastApplicableIndex: number;
-    }>();
-
-    filteredRecords.forEach((record, index) => {
-      const id = record.schedule_assign_id != null ? `assignment-${record.schedule_assign_id}` : record.schedule_id != null ? `schedule-${record.schedule_id}` : null;
-      if (id == null) return;
-      const name = record.schedule_name?.trim() || `#${record.schedule_id ?? record.schedule_assign_id}`;
-      const withEnd = record as AttendanceRecord & { schedule_effective_to?: string | null };
-      const end = withEnd.schedule_effective_to ?? null;
-      const existing = assignments.get(id);
-      if (!existing) {
-        assignments.set(id, {
-          name,
-          start: record.schedule_effective_from ?? null,
-          end,
-          firstIndex: index,
-          lastApplicableIndex: !end || record.work_date <= end ? index : -1,
-        });
-      } else {
-        if (!existing.end && end) existing.end = end;
-        if (!existing.start && record.schedule_effective_from) existing.start = record.schedule_effective_from;
-        if ((!existing.end || record.work_date <= existing.end) && index > existing.lastApplicableIndex) {
-          existing.lastApplicableIndex = index;
-        }
-      }
-    });
-
-    for (const info of assignments.values()) {
-      if (info.start && info.start >= dateRange.from && info.start <= dateRange.to) {
-        before.set(info.firstIndex, [
-          ...(before.get(info.firstIndex) ?? []),
-          { date: info.start, name: info.name, kind: "start" },
-        ]);
-      }
-      // Do not fabricate an end divider from the report's selected end date.
-      if (info.end && info.end >= dateRange.from && info.end <= dateRange.to && info.lastApplicableIndex >= 0) {
-        const nextAssignmentShown = filteredRecords.some((record) =>
-          record.work_date > info.end! &&
-          (record.schedule_assign_id != null || record.schedule_id != null) &&
-          record.schedule_name != null &&
-          (record.schedule_effective_from == null || record.schedule_effective_from <= record.work_date) &&
-          (record.schedule_effective_to == null || record.work_date <= record.schedule_effective_to)
-        );
-        const showNoNextInRange = dateRange.to > info.end &&
-          !shiftFilter && !statusFilter && !nextAssignmentShown;
-        after.set(info.lastApplicableIndex, [
-          ...(after.get(info.lastApplicableIndex) ?? []),
-          { date: info.end, name: info.name, kind: "end" },
-          ...(showNoNextInRange ? [{ date: info.end, name: info.name, kind: "no-next" as const }] : []),
-        ]);
-      }
-    }
-    if (!assignments.size && filteredRecords.length && !shiftFilter && !statusFilter) {
-      after.set(filteredRecords.length - 1, [{date: dateRange.to, name: "", kind: "no-next"}]);
-    }
-    return { before, after };
-  }, [filteredRecords, dateRange.from, dateRange.to, shiftFilter, statusFilter]);
-  // The selected range may begin before the schedule even without earlier punches.
-  const earliestScheduleStart = (data?.records ?? []).reduce<string | null>(
-    (earliest, record) => {
-      const start = record.schedule_effective_from;
-      return start && (!earliest || start < earliest) ? start : earliest;
-    },
-    null
-  );
-
-  const showNoEarlierScheduleNotice =
-    currentPage === 1 &&
-    !reportLoading &&
-    !error &&
-    !shiftFilter && !statusFilter &&
-    (earliestScheduleStart !== null
-      ? dateRange.from < earliestScheduleStart
-      : !(data?.records ?? []).some(record => record.schedule_assign_id != null || record.schedule_id != null));
-
   // The list endpoint returns image_count; the detail endpoint provides the actual file paths.
   // Only load detail for the current page, to avoid fetching hundreds of attendance photos at once.
   useEffect(() => {
@@ -670,6 +581,9 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     const checkin = kind === "checkin";
     const value = checkin ? record.checkin : record.checkout;
     const location = checkin ? record.checkin_location_name : record.checkout_location_name;
+    const locationStatus = checkin ? record.checkin_location_status : record.checkout_location_status;
+    const locationColor = locationStatus === "NORMAL" ? "#15803d" : locationStatus === "WRONG" ? "#b91c1c" : "#6b7280";
+    const locationStatusLabel = locationStatus === "NORMAL" ? "สถานที่ถูกต้อง" : locationStatus === "WRONG" ? "ผิดสถานที่" : "ยังไม่ตรวจสอบ";
     const lateOrEarly = record.attendance_flags?.includes(checkin ? "LATE" : "EARLY");
     const missing = record.attendance_flags?.includes(checkin ? "MISSING_CHECKIN" : "MISSING_CHECKOUT");
     const minutes = checkin ? record.late_minutes : record.early_minutes;
@@ -691,7 +605,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
             {normal && <span className={styles.punchNormal}>ปกติ</span>}
           </button> : <TimeTag className={mobile && !value ? styles.punchTimeMissing : missing ? styles.missingPunchText : undefined}>{mobile && !value ? "--:--" : displayPunch(value, record.work_date)}</TimeTag>}
         </div>
-        {value && location && <button type="button" className={styles.punchLocationButton} onClick={() => void openLocation(record, kind)} aria-label={`ดูสถานที่${checkin ? "เวลาเข้า" : "เวลาออก"} ${location}`}><MapPin size={12} aria-hidden="true" />{location}</button>}
+        {value && location && <button type="button" className={styles.punchLocationButton} onClick={() => void openLocation(record, kind)} aria-label={`ดูสถานที่${checkin ? "เวลาเข้า" : "เวลาออก"} ${location}`}><MapPin size={12} color={locationColor} aria-hidden="true" />{location}<span title={locationStatusLabel} style={{color:locationColor}}> · {locationStatusLabel}</span></button>}
         {mobile && !location && <span className={styles.punchLocationMissing}><MapPinOff size={12} aria-hidden="true" />---------</span>}
       </div>
       {mobile && hasPhoto && punchPhotoFor(record, kind)}
@@ -732,6 +646,24 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     );
   };
 
+  // ESS_HR_RECORD_ONLY_V1
+  function cancelledActions(record: CancelledAttendance) {
+    return <RowActionsMenu label="จัดการบันทึกที่ยกเลิก" compact>
+      <button type="button" onClick={()=>setCorrectionOpen({shift:record.emp_shift_code,mode:"history"})}><History size={15}/>ประวัติการแก้ไข</button>
+
+    </RowActionsMenu>;
+  }
+  function attendanceActions(record: AttendanceRecord) {
+    if (scope !== "authorized" || record.day_type !== "WORK" || !record.emp_shift_code) return null;
+    const shift = record.emp_shift_code;
+    if (record.time_record_id == null) return record.can_create_attendance === true ? <RowActionsMenu label="จัดการข้อมูลลงเวลา" compact><button type="button" onClick={()=>setCorrectionOpen({shift,mode:"create"})}><Pencil size={15}/>เพิ่มข้อมูลลงเวลา</button></RowActionsMenu> : null;
+    return <RowActionsMenu label="จัดการข้อมูลลงเวลา" compact>
+      <button type="button" onClick={()=>setCorrectionOpen({shift,mode:"edit"})}><Pencil size={15}/>แก้ไข</button>
+      <button type="button" onClick={()=>setCorrectionOpen({shift,mode:"history"})}><History size={15}/>ประวัติการแก้ไข</button>
+      <button type="button" onClick={()=>setCorrectionOpen({shift,mode:"lifecycle"})}><Trash2 size={15}/>ลบบันทึก</button>
+    </RowActionsMenu>;
+  }
+  if (correctionOpen?.mode === "edit" || correctionOpen?.mode === "create") return <main className={embedded ? undefined : styles.page}>{!embedded && <Header empCode={empCode} displayName={displayName} centerUserCard />}<AttendanceCorrectionPage employeeCode={employeeCode} employeeName={employeeName} from={dateRange.from} to={dateRange.to} initialShift={correctionOpen.shift} initialMode={correctionOpen.mode} onBack={() => { setDetails({}); setCorrectionOpen(null); }} /></main>;
   return <main className={embedded ? undefined : styles.page} style={embedded ? { minHeight: "auto", padding: 0, background: "transparent" } : undefined}>
     {!embedded && <Header empCode={empCode} displayName={displayName} centerUserCard />}
     <section className={styles.content} style={embedded ? { width: "100%", maxWidth: "none" } : undefined}>
@@ -753,33 +685,22 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
             <select className={styles.filterSelect} value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} aria-label="กรองตามสถานะ"><option value="">ทั้งหมด</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}{(["LATE", "EARLY", "WFH", "MISSING_CHECKOUT", "ON_TIME"] as const).map((flag) => <option key={flag} value={flag}>{attendanceFlagLabels[flag]}</option>)}</select>
           </label>
         </div>
+        {showCancelled ? <>
+          <div className={styles.listMeta} aria-live="polite">{cancelledBusy?"กำลังโหลดรายการ...":`${filteredCancelled.length} รายการ`}</div>
+          {cancelledError && <p role="alert" className={styles.error}>{cancelledError}</p>}
+          <div className={styles.tableWrap}><table className={`${styles.table} ${styles.cancelledTable}`}><thead><tr>{["ลำดับ","วันที่","พนักงาน","ตารางงานหลัก","เวลาเข้าเดิม","เวลาออกเดิม","ผลลงเวลา","จัดการ"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
+          {!cancelledBusy && visibleCancelled.map((r,i)=><tr key={r.time_record_code}><td>{(cancelledPage-1)*rowsPerPage+i+1}</td><td>{displayReportDate(r.work_date)}</td><td>{employeeCode}</td><td>{r.shift_name||"—"}</td><td>{r.checkin?.replace("T"," ")||"—"}</td><td>{r.checkout?.replace("T"," ")||"—"}</td><td>ยกเลิกแล้ว</td><td>{cancelledActions(r)}</td></tr>)}
+          {!cancelledBusy && !visibleCancelled.length && <tr><td colSpan={8} className={styles.empty}>{cancelledError?"โหลดรายการไม่สำเร็จ":"ไม่พบบันทึกที่ยกเลิก"}</td></tr>}
+          </tbody></table></div>
+          <section className={styles.mobileReportSection}><div className={styles.mobileCards}>{!cancelledBusy && visibleCancelled.map(r=><article className={styles.recordCard} key={r.time_record_code}><div className={styles.cardDetailRow}><span>{displayReportDate(r.work_date)}</span>{cancelledActions(r)}</div><div className={styles.cardDetailRow}><span>ตารางงานหลัก</span><strong>{r.shift_name||"—"}</strong></div><div className={styles.cardDetailRow}><span>เวลาเข้าเดิม</span><strong>{r.checkin||"—"}</strong></div><div className={styles.cardDetailRow}><span>เวลาออกเดิม</span><strong>{r.checkout||"—"}</strong></div><div className={styles.cardDetailRow}><span>สถานะ</span><strong>ยกเลิกแล้ว</strong></div></article>)}{!cancelledBusy&&!visibleCancelled.length&&<div className={styles.empty}>{cancelledError?"โหลดรายการไม่สำเร็จ":"ไม่พบบันทึกที่ยกเลิก"}</div>}</div></section>
+          {!cancelledBusy && filteredCancelled.length>0 && <TablePagination total={filteredCancelled.length} page={cancelledPage} pageSize={rowsPerPage} onPageChange={setPage} onPageSizeChange={size=>{setRowsPerPage(size);setPage(1);}} label="รายการ"/>}
+        </> : <>
         <div className={styles.listMeta} aria-live="polite">{reportLoading ? "กำลังโหลดรายการ..." : error ? "โหลดรายการไม่สำเร็จ" : `${filteredRecords.length} รายการ`}</div>
         <div className={`${styles.tableWrap} ${!reportLoading && !error ? styles.resultReveal : ""}`}>
           <table className={styles.table}>
-            <thead><tr><th>ลำดับ</th><th>วันที่</th><th>วัน</th><th>พนักงาน</th><th>ตารางงานหลัก</th><th>ตาราง OT</th><th>ตารางเฉพาะกิจ</th><th>ลา / สับเปลี่ยนวันทำงาน</th><th>รูปเข้า</th><th>เวลาเข้า / สถานที่</th><th>รูปออก</th><th>เวลาออก / สถานที่</th><th>เริ่ม<br />OT</th><th>สิ้นสุด<br />OT</th><th>OT รวม<br />(ชม.)</th><th>ผลลงเวลา</th><th>หมายเหตุ</th></tr></thead>
+            <thead><tr><th>ลำดับ</th><th>วันที่</th><th>วัน</th><th>พนักงาน</th><th>ตารางงานหลัก</th><th>ตาราง OT</th><th>ตารางเฉพาะกิจ</th><th>ลา / สับเปลี่ยนวันทำงาน</th><th>รูปเข้า</th><th>เวลาเข้า / สถานที่</th><th>รูปออก</th><th>เวลาออก / สถานที่</th><th>เริ่ม<br />OT</th><th>สิ้นสุด<br />OT</th><th>OT รวม<br />(ชม.)</th><th className={styles.resultHeading}>ผลลงเวลา</th><th className={styles.noteHeading}>หมายเหตุ</th>{scope === "authorized" && <th className={styles.attendanceActionHead}>จัดการ</th>}</tr></thead>
             <tbody>
-            {showNoEarlierScheduleNotice &&
-              !reportLoading && !error &&
-              visibleRecords.length > 0 && (
-              <tr className={styles.scheduleDividerRow}>
-                <td colSpan={17}>
-                  <div
-                    className={styles.scheduleDivider}
-                    role="separator"
-                    aria-label="ไม่มีตารางงานย้อนหลังเพิ่มเติม"
-                  >
-                    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-                    <span className={styles.scheduleNoEarlierLabel}>
-                      <CalendarX2 size={14} aria-hidden="true"  />
-                      ไม่มีตารางงานย้อนหลังเพิ่มเติม
-                    </span>
-                    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-                  </div>
-                </td>
-              </tr>
-            )}
             {!reportLoading && visibleRecords.map((record, index) => <Fragment key={recordKey(record)}>
-              {scheduleBoundaries.before.get((currentPage - 1) * rowsPerPage + index)?.map((boundary) => <tr key={`start-${boundary.date}-${boundary.name}`} className={styles.scheduleDividerRow}><td colSpan={17}><ScheduleDivider {...boundary} /></td></tr>)}
               <tr className={[
                 record.day_type === "OFF"
                   ? styles.restDay
@@ -796,13 +717,13 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
               
               {/* ESS_MERGED_OFF_DAY_ROW_V2 */}
               {record.day_type === "OFF" ? (
-                <td colSpan={14} className={styles.offDayMerged}>
-                  วันหยุดประจำสัปดาห์{record.schedule_name ? ` (${record.schedule_name})` : ""}
+                <td colSpan={scope === "authorized" ? 15 : 14} className={styles.offDayMerged}>
+                  {scheduleLabel(record)}
                 </td>
               ) : (
                 <>
 <td>{record.employee_code}</td>
-              <td>{scheduleLabel(record)}{record.schedule_name && <small className={styles.secondaryText}>{record.schedule_name}</small>}{record.day_type === "WORK" && record.shift_name && <small className={styles.secondaryText}>{record.shift_name}</small>}</td>
+              <td>{scheduleLabel(record)}</td>
               <td className={styles.otScheduleCell}>{record.ot_schedule ?? "—"}</td>
               <td>{record.work_mode === "WFH" ? "ทำงานที่บ้าน (WFH)" : "—"}</td>
               <td>{"—"}</td>
@@ -813,33 +734,23 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
               <td>{"—"}</td><td>{"—"}</td><td>{"—"}</td>
               <td className={resultCellClass(record)}><span className={styles.resultValue}>{resultLabel(record)}</span></td>
               <td className={styles.noteCell} style={{ verticalAlign: "top", textAlign: "left", paddingTop: "8px" }}>{noteLabel(record) || "—"}</td>
+              {scope === "authorized" && <td className={styles.attendanceActionCell}>{attendanceActions(record)}</td>}
                 </>
               )}
               </tr>
-              {scheduleBoundaries.after.get((currentPage - 1) * rowsPerPage + index)?.map((boundary) => <tr key={`${boundary.kind}-${boundary.date}-${boundary.name}`} className={styles.scheduleDividerRow}><td colSpan={17}><ScheduleDivider {...boundary} /></td></tr>)}
             </Fragment>)}
             {reportLoading && Array.from({ length: 5 }, (_, index) => <BoxItemLoadingLayoutLg key={index} />)}
-            {!reportLoading && visibleRecords.length === 0 && <tr><td colSpan={17} className={styles.empty}>{error ? "โหลดรายการไม่สำเร็จ" : "ไม่พบบันทึกลงเวลา"}</td></tr>}</tbody>
+            {!reportLoading && visibleRecords.length === 0 && <tr><td colSpan={scope === "authorized" ? 18 : 17} className={styles.empty}>{error ? "โหลดรายการไม่สำเร็จ" : "ไม่พบบันทึกลงเวลา"}</td></tr>}</tbody>
           </table>
         </div>
         <section className={`${styles.mobileReportSection} ${!reportLoading && !error ? styles.resultReveal : ""}`} aria-label="รายการรายงานมือถือ">
-          {showNoEarlierScheduleNotice && !reportLoading && !error && <section className={styles.schedulePreview} aria-label="ไม่มีตารางงานย้อนหลังเพิ่มเติม">
-            <span className={styles.scheduleDividerLine} aria-hidden="true" />
-            <span className={styles.schedulePreviewBody}>
-              <CalendarX2 size={14} strokeWidth={1.8} aria-hidden="true"  />
-              <span>ไม่มีตารางงานย้อนหลังเพิ่มเติม</span>
-            </span>
-            <span className={styles.scheduleDividerLine} aria-hidden="true" />
-          </section>}
           <div className={styles.mobileCards}>
           {!reportLoading && visibleRecords.map((record, index) => {
             const key = recordKey(record);
             const expanded = expandedRecordId === key;
             const badge = cardBadge(record);
             const employeeName = record.employee_name?.trim() || (record.employee_code === empCode ? displayName : "");
-            const boundaryIndex = (currentPage - 1) * rowsPerPage + index;
             return <Fragment key={key}>
-              {scheduleBoundaries.before.get(boundaryIndex)?.map((boundary) => <ScheduleDivider key={`start-${boundary.date}-${boundary.name}`} {...boundary} />)}
               <article className={`${styles.recordCard} ${record.day_type === "OFF" ? styles.restDay : record.day_type === "HOLIDAY" || record.work_mode === "WFH" ? styles.specialDay : ""} ${record.status === "UPCOMING" ? styles.waitingCard : ""} ${record.status === "UPCOMING" && record.work_date === today ? styles.todayCard : ""} ${record.status === "UPCOMING" && record.work_date > today ? styles.futureCard : ""} ${record.status === "MISSING_PUNCH" ? styles.missingCard : ""} ${record.status === "OPEN" ? styles.openCard : ""}`}>
               <button type="button" className={styles.cardHeading} aria-expanded={expanded} aria-controls={expanded ? `attendance-report-detail-${key}` : undefined} onClick={() => void toggleRecord(record, key, expanded)}>
                 <span className={styles.cardIcon}>
@@ -859,10 +770,10 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
                 {expandedLoadingKey === key ? <AttendanceSelfRecordDetailLoading /> : <>
                 <div className={styles.cardDetailRow}><span>พนักงาน</span><strong>{record.employee_code}{employeeName && ` · ${employeeName}`}</strong></div>
                 {(record.position_name || (record.employee_code === empCode && authEmployee?.position_name)) && <div className={styles.cardDetailRow}><span>ตำแหน่ง</span><strong>{record.position_name || authEmployee?.position_name}</strong></div>}
-                <div className={styles.cardDetailRow}><span>ตารางงานหลัก</span><strong>{scheduleLabel(record)}{record.day_type !== "OFF" && record.schedule_name && <small className={styles.secondaryText}>{record.schedule_name}</small>}</strong></div>
+                <div className={styles.cardDetailRow}><span>ตารางงานหลัก</span><strong>{scheduleLabel(record)}</strong></div>
                 {(record.day_type !== "OFF" || record.ot_schedule) && <div className={styles.cardDetailRow}><span>ตาราง OT</span><strong>{record.ot_schedule ?? "—"}</strong></div>}
                 {record.work_mode === "WFH" && <div className={styles.cardDetailRow}><span>ตารางเฉพาะกิจ</span><strong>ทำงานที่บ้าน (WFH)</strong></div>}
-                {record.day_type === "WORK" && record.shift_name && <div className={styles.cardDetailRow}><span>ผลัด</span><strong>{record.shift_name}</strong></div>}
+                
                 {/* ESS_HIDE_FUTURE_ATTENDANCE_DETAILS_V1 */}
                 {!(record.status === "UPCOMING" && record.work_date > today) && <>
                 {(record.day_type !== "OFF" || record.checkin) && <div className={styles.cardDetailRow}><span>เวลาเข้า</span>{punchCellFor(record, "checkin", true)}</div>}
@@ -884,11 +795,11 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
             : styles.mobileStatusText
 }>{resultLabel(record)}</strong></div>}
                 {noteLabel(record, !smallScreen) && <div className={`${styles.cardDetailRow} ${styles.cardNoteRow}`}><span>หมายเหตุ</span><strong>{noteLabel(record, !smallScreen)}</strong></div>}
-                {record.time_record_id !== null && <button type="button" className={styles.viewDetail} onClick={() => setSelectedRecordId(record.time_record_id)}><CircleAlert size={15} aria-hidden="true" /> ดูรายละเอียด</button>}
+                {/* ESS_ATTENDANCE_COMPACT_DIALOG_V1 */}
+                {(record.time_record_id != null || (scope === "authorized" && record.can_create_attendance === true)) && <div className={styles.attendanceCardFooter}><div className={styles.attendanceDetailSlot}>{record.time_record_id !== null && <button type="button" className={styles.viewDetail} onClick={() => setSelectedRecordId(record.time_record_id)}><CircleAlert size={15} aria-hidden="true" /> ดูรายละเอียด</button>}</div><div className={styles.attendanceCardActions}>{attendanceActions(record)}</div></div>}
                 </>}
               </div>}
               </article>
-              {scheduleBoundaries.after.get(boundaryIndex)?.map((boundary) => <ScheduleDivider key={`${boundary.kind}-${boundary.date}-${boundary.name}`} {...boundary} />)}
             </Fragment>;
           })}
           {reportLoading && Array.from({ length: 4 }, (_, index) => <BoxItemLoadingLayoutSm key={index} />)}
@@ -910,11 +821,19 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
             label="รายการ"
           />
         )}
+        </>}
       <button type="button" className={styles.back} onClick={onBack}>กลับรายชื่อพนักงาน</button>
     </section>
+    {correctionOpen && <AttendanceCorrectionPage employeeCode={employeeCode} employeeName={employeeName} from={dateRange.from} to={dateRange.to} initialShift={correctionOpen.shift} initialMode={correctionOpen.mode} onBack={() => { setDetails({}); setCorrectionOpen(null); }} />}
     {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} scope={scope} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
     {remarkPopup && <PunchRemarkPopover popup={remarkPopup} onClose={closeRemarkPopup} />}
     {photoPreview && <PunchPhotoPreview src={photoPreview.src} alt={photoPreview.alt} onClose={() => setPhotoPreview(null)} />}
     {locationPopup && <LocationMapModal location={locationPopup.location} loading={locationPopup.loading} error={locationPopup.error} onClose={() => setLocationPopup(null)} />}
   </main>;
 }
+
+// ESS_HR_METADATA_V1
+
+// ESS_HR_FULL_PAGE_PLAN_V1
+
+// ESS_HR_CREATE_V1

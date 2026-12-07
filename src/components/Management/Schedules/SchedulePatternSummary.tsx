@@ -29,8 +29,8 @@ export function SchedulePatternSummary({schedule, shifts = []}: {schedule: Sched
   const [month,setMonth]=useState(()=>monthStart(first));
   const [cycle,setCycle]=useState(1);
   const shiftMap=new Map(shifts.map(sh=>[sh.id,sh]));
-  const time=(item?:Item)=>item?.type==="WORK"?patternTime(item,shiftMap.get(item.shift_code??"")):null;
-  const label=(kind:string,item?:Item)=>`${kinds[kind]??kind}${item?.type==="WORK"?` · ${shiftMap.get(item.shift_code??"")?.name??""} ${time(item)?.label??"ไม่ระบุเวลา"}`:""}`;
+  const time=(item?:Item)=>item?.shift_code?patternTime(item,shiftMap.get(item.shift_code??"")):null;
+  const label=(kind:string,item?:Item)=>`${kinds[kind]??kind}${item?.shift_code?` · ${shiftMap.get(item.shift_code??"")?.name??""} ${time(item)?.label??"ไม่ระบุเวลา"}`:""}`;
   type Cell={key:string;title:string;text:string;kind:string;item?:Item};
   const badges=(cells:Cell[],previous?:Item,wrap=false)=>{
     const timeline=(item?:Item)=>{

@@ -1,5 +1,6 @@
 // src/lib/api.ts
-import { getStoredAuthToken as readStoredAuthToken } from "./authSession";
+import { AUTH_EMPLOYEE_KEY, clearAuthSession, getStoredAuthToken as readStoredAuthToken } from "./authSession";
+import { getRouteArea, pathAfterLogout, ROUTE_PATHS } from "../routeConfig";
 
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
 
@@ -39,6 +40,26 @@ export type RequestOptions = Omit<RequestInit, "body"> & {
 };
 
 const IS_DEV = import.meta.env.DEV;
+let authRedirectStarted = false;
+
+function redirectToLogin(): void {
+  const pathname = window.location.pathname;
+  let roleName: string | null = null;
+  try {
+    const employee = JSON.parse(sessionStorage.getItem(AUTH_EMPLOYEE_KEY) || "null") as { role_name?: unknown } | null;
+    if (typeof employee?.role_name === "string") roleName = employee.role_name;
+  } catch {
+    // A malformed stored session is still invalid and should be cleared.
+  }
+  const loginPath = pathname.startsWith("/super-admin/")
+    ? ROUTE_PATHS.superAdminLogin
+    : pathAfterLogout(getRouteArea(pathname), roleName);
+  clearAuthSession();
+  if (!authRedirectStarted && pathname !== loginPath) {
+    authRedirectStarted = true;
+    window.location.replace(loginPath);
+  }
+}
 
 export function getStoredAuthToken(): string | null {
   return readStoredAuthToken();
@@ -208,6 +229,11 @@ async function request<T>(
     });
   }
 
+  if (response.status === 401 && !isPublicAuthPath(path)) {
+    redirectToLogin();
+    throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง");
+  }
+
   if (typeof responseData === "string" && responseData.trim().startsWith("<")) {
     throw new Error(
       "API returned HTML instead of JSON. ตรวจสอบ backend, tunnel หรือ VITE_API_BASE_URL",
@@ -222,10 +248,6 @@ async function request<T>(
         ? (responseData as Record<string, unknown>).detail
         : responseData,
     );
-
-    if (response.status === 401) {
-      throw new Error(errorMessage || "Unauthorized หรือ session หมดอายุ");
-    }
 
     throw new Error(errorMessage || `HTTP ${response.status}`);
   }

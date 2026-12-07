@@ -153,6 +153,18 @@
   box-sizing: border-box;
 }
 
+.outsideBack {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.outsideBack .outsideBackButton.outsideBackButton {
+  width: 100% !important;
+  max-width: none !important;
+}
+
 .nowBig {
   text-align: center;
   margin: 12px 0;

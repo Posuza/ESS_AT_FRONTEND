@@ -52,8 +52,8 @@ export default function ManagementMenu({
     { label: "การลงเวลา", icon: AttendanceCalendarIcon, onClick: () => onGoHRWorkspace("attendance") },
     { label: "พนักงาน", icon: Users, onClick: () => onGoHRWorkspace("employees") },
     { label: "สถานที่", icon: GrMapLocation, onClick: () => onGoHRWorkspace("locations") },
-    { label: "กะงานและแม่แบบกะ", icon: Calendars, onClick: () => onGoHRWorkspace("shifts") },
-    { label: "ตารางงานและแม่แบบตารางงาน", icon: CalendarDays, onClick: () => onGoHRWorkspace("schedules") },
+    { label: "แม่แบบกะและตารางงาน", icon: Calendars, onClick: () => onGoHRWorkspace("shift_templates") },
+    { label: "กะงานพนักงาน", icon: CalendarDays, onClick: () => onGoHRWorkspace("schedules") },
     { label: "นโยบายและสิทธิ์", icon: ShieldCheck, onClick: () => onGoHRWorkspace("policies") },
   ];
   const items = readOnlyHR
@@ -61,7 +61,7 @@ export default function ManagementMenu({
     : isAdmin
     ? [{ label: "เมนูผู้ดูแลระบบ", icon: ShieldCheck, onClick: onGoAdmin }, ...hrGroups]
     : isHR ? hrGroups : managementItems;
-  items.unshift({ label: "รายงาทีมงาพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
+  items.unshift({ label: "รายงานความพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
   return <main className={styles.page}>
     <section className={styles.shell} aria-label="เมนูทรัพยากรบุคคล">
       <Header empCode={empCode} displayName={displayName} centerUserCard />

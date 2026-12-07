@@ -26,7 +26,7 @@ const dateLabel=(v?:string|null)=>v&&/^\d{4}-\d{2}-\d{2}/.test(v)?`${v.slice(8,1
 const employeeName=(code:string,data:Data)=>{const e=data.employees.find(x=>x.employee_code===code);return e?`${code} · ${e.first_name} ${e.last_name}`:code;};
 function targetName(p:Plan,data:Data){if(p.target_scope==="EMPLOYEE")return employeeName(String(p.target_id),data);const collection=p.target_scope==="FIELD"?data.fields:p.target_scope==="DEPARTMENT"?data.departments:p.target_scope==="DIVISION"?data.divisions:[];return collection.find(x=>String(x.id)===String(p.target_id))?.name??String(p.target_id);}
 function locationName(value:Locations,which:"checkin"|"checkout",data:Data,...fallbacks:(Locations|undefined)[]):string{
- for(const source of [value,...fallbacks]){const type=source?.[`${which}_location_type`];if(!type)continue;if(type==="UNREGISTERED")return "ไม่ลงทะเบียน";const id=source?.[`${which}_location_id`];return data.locations.find(l=>l.id===id)?.name??(id!=null?`#${id}`:"ไม่ระบุ");}
+ for(const source of [value,...fallbacks]){const type=source?.[`${which}_location_type`];if(!type)continue;if(type==="UNSPECIFIED")return "ไม่ลงทะเบียน";const id=source?.[`${which}_location_id`];return data.locations.find(l=>l.id===id)?.name??(id!=null?`#${id}`:"ไม่ระบุ");}
  return "ไม่ระบุ";
 }
 function Field({label,children}:{label:string;children:ReactNode}){return <div className={c.field}><dt>{label}</dt><dd>{children??"—"}</dd></div>;}

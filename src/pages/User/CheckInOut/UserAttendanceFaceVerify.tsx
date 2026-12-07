@@ -554,6 +554,9 @@ export default function UserAttendanceFaceVerify({
         : serverNow < end - (context.grace_out_minutes ?? 0) * 60000;
       setReasonRequired(required);
       setPreviewReady(true);
+      if (required && !reason.trim() && !confirmed) {
+        setReasonOpen(true);
+      }
       if (!confirmed || (required && !reason.trim())) {
         setLocHint("ตรวจสอบภาพก่อนยืนยันลงเวลา");
         return;
@@ -1299,13 +1302,9 @@ export default function UserAttendanceFaceVerify({
               </>
             )}
 
-            <div className={`guts-fv-bottom ${styles.fvBottom}`}>
-              <BackButton
-                onClick={handleBackClick}
-                disabled={isNavigationLocked}
-                className={styles.fvBackBtn}
-              />
-            </div>
+          </div>
+          <div className={styles.outsideBack}>
+            <BackButton onClick={handleBackClick} disabled={isNavigationLocked} className={styles.outsideBackButton} />
           </div>
         </section>
       </div>

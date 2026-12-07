@@ -1,4 +1,14 @@
 export type AttendanceRecord = {
+  emp_shift_code?: string | null;
+  // ESS_HR_CREATE_V1
+  can_create_attendance?: boolean;
+  // ESS_LOCATION_OT_V2
+  checkin_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | null;
+  checkout_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | null;
+  hr_remark?: string | null;
+  checkin_location_allowed?: number | null;
+  checkout_location_allowed?: number | null;
+  // ESS_HR_METADATA_V1
   time_record_id: string | null;
   employee_code: string;
   employee_name: string | null;
@@ -22,8 +32,8 @@ export type AttendanceRecord = {
   checkout_remark: string | null;
   checkin_location_name: string | null;
   checkout_location_name: string | null;
-  checkin_location_type: "REGISTERED" | "UNREGISTERED" | null;
-  checkout_location_type: "REGISTERED" | "UNREGISTERED" | null;
+  checkin_location_type: "SPECIFIED" | "UNSPECIFIED" | "GROUP_ASSIGNMENT" | "OTHER" | null;
+  checkout_location_type: "SPECIFIED" | "UNSPECIFIED" | "GROUP_ASSIGNMENT" | "OTHER" | null;
   checkin_location_id: number | null;
   checkout_location_id: number | null;
   image_count: number;
@@ -81,24 +91,30 @@ export type AttendanceRecordDetail = {
 
 export type AttendanceAllowedLocation = {
   location_id: number | null;
-  location_type: "REGISTERED" | "UNREGISTERED";
+  location_type: "SPECIFIED" | "UNSPECIFIED";
   location_name: string;
   latitude: number | null;
   longitude: number | null;
   radius_meter: number | null;
   grace_meter: number | null;
   location_detail: string | null;
-  radius_status?: string | null;
-  radius_status_color?: string | null;
+ 
+ 
+  assignment_status?: "NORMAL" | "ABNORMAL" | null;
+  group_names?: string[];
   allowed_actions: Array<"CHECKIN" | "CHECKOUT">;
 };
 
 export type AttendanceContext = {
+  emp_shift_code?: string | null;
+  emp_shift_log_code?: string | null;
+  checkin_used_at?: string | null;
+  checkout_used_at?: string | null;
   schedule_session_id?: string | null;
   time_record_id?: string | null;
   employee_code: string;
   work_date: string;
-  status: "WORK" | "OFF" | "HOLIDAY" | "NO_SCHEDULE";
+  status: "WORK" | "OFF" | "HOLIDAY" | "OTHER" | "NO_SCHEDULE";
   schedule_assign_id: string | null;
   schedule_id: string | null;
   schedule_code: string | null;
@@ -126,10 +142,17 @@ export type AttendanceContext = {
   checkout_lng: number | null;
   reason: string | null;
   allowed_locations: AttendanceAllowedLocation[];
+  group_locations?: AttendanceAllowedLocation[];
+  group_location_statuses?: Record<string, "NORMAL" | "ABNORMAL">;
 };
 
 /** Ready to Work is an acknowledgement, not a check-in/time record. */
 export type WorkReadinessStatus = {
+  readiness_window_open: boolean;
+  checkin_window_open: boolean;
+  checkout_window_open: boolean;
+  emp_shift_code?: string | null;
+  emp_shift_log_code?: string | null;
   schedule_session_id?: string | null;
   ready: boolean;
   status: "READY" | "NOT_READY" | "NONE";
@@ -148,7 +171,13 @@ export type AttendanceSummaryParams = {
   shift?: string; location?: string; status?: string; grouping?: string;
 };
 export type AttendanceSummaryResponse = {
-  items: Array<{ employee: import("@/types/users/managementAccess").ManagementEmployee; count: number; days: number; latest: string }>;
+  items: Array<{ employee: import("@/types/users/managementAccess").ManagementEmployee; count: number; shift_count: number; days: number; latest: string }>;
   total: number; page: number; page_size: number;
   filter_options: Record<string, string[]>; effective_filters: Record<string, string>;
 };
+
+// ESS_GROUP_SHIFT_MODE_V1
+
+// ESS_INNOVATION_SELECTION_V1
+
+// ESS_ATTENDANCE_WINDOW_CONTROLS_V1

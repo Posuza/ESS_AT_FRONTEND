@@ -37,7 +37,7 @@ export default function SingleShift({
       const rows: Array<ShiftFormValues & { shift_id: string }> = [];
       for (let skip = 0; ; skip += 100) {
         const batch = await api.get<Array<ShiftFormValues & { shift_id: string }>>(teamMode ? "/team-schedules/shift-templates" : "/shift-templates/", { is_active: true, limit: 100, skip });
-        rows.push(...batch.filter(t => t.is_active));
+        rows.push(...batch.filter(t => t.is_active && (!t.shift_type || t.shift_type === "WORK" || t.shift_type === "OTHER")));
         if (batch.length < 100) break;
       }
       if (live) setTemplates(rows);

@@ -12,10 +12,11 @@ type Props = {
   periodLabel: ReactNode;
   pattern: ReactNode;
   onDetails: () => void;
-  onEdit: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 };
 
-export default function PlanSmItem({ design, index, periodLabel, pattern, onDetails, onEdit }: Props) {
+export default function PlanSmItem({ design, index, periodLabel, pattern, onDetails, onEdit, onDelete }: Props) {
   const auditRows: [string, string][] = [];
   if (design.created_by || design.created_at) auditRows.push(["สร้างโดย / เมื่อ", `${design.created_by || "—"} · ${design.created_at || "—"}`]);
   if (design.updated_by || design.updated_at) auditRows.push(["แก้ไขโดย / เมื่อ", `${design.updated_by || "—"} · ${design.updated_at || "—"}`]);
@@ -35,7 +36,7 @@ export default function PlanSmItem({ design, index, periodLabel, pattern, onDeta
       {auditRows.length>0&&<div className={styles.audit}><ScheduleAuditHistory rows={auditRows}/></div>}
       <div className={styles.actions}>
         <button type="button" onClick={onDetails}><Eye size={15} aria-hidden="true"/> ดูรายละเอียด</button>
-        <button type="button" onClick={onEdit}><Pencil size={15} aria-hidden="true"/> แก้ไขแม่แบบ</button>
+        {onEdit&&<button type="button" onClick={onEdit}><Pencil size={15} aria-hidden="true"/> แก้ไขแม่แบบ</button>}{onDelete&&<button type="button" onClick={onDelete}>ลบแม่แบบ</button>}
       </div>
     </div>
   </details>;

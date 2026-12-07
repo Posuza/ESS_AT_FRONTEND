@@ -34,7 +34,7 @@ export function build(c:Config,rules:Rules,code:string,name:string,allowSparse=f
   if(end&&(!validDate(end)||!start||end<start)) throw Error("End date must be on or after the start date.");
   if(keys.some(k=>(!allowSparse&&!rules[k])||(rules[k]?.type==="WORK"&&!rules[k].shift_code))) throw Error("Configure every pattern day and select a shift for each working day.");
   const items=keys.filter(k=>!!rules[k]).flatMap<{day_type:DayRule["type"];shift_code:string|null;work_mode:DayRule["work_mode"];match_type:string;specific_date:string|null;weekday:number|null;cycle_week:number|null;reason:string|null;planned_start_time:string|null;planned_end_time:string|null}>(k=>{
-    const r=rules[k]; const fields={day_type:r.type,shift_code:r.type==="WORK"?r.shift_code:null,work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
+    const r=rules[k]; const fields={day_type:r.type,shift_code:r.shift_code,work_mode:null,reason:r.reason??null,planned_start_time:r.type==="WORK"?r.planned_start_time??null:null,planned_end_time:r.type==="WORK"?r.planned_end_time??null:null};
     if(isExact||c.design==="Daily"&&c.repeat==="once") return [{...fields,match_type:"DATE",specific_date:isExact?k:start,weekday:null,cycle_week:null}];
     if(c.design==="Daily") return Array.from({length:7},(_,i)=>({...fields,match_type:"WEEKDAY",specific_date:null,weekday:i+1,cycle_week:null}));
     if(k.startsWith("fallback:")) return [{...fields,match_type:"WEEKDAY",specific_date:null,weekday:Number(k.split(":")[1]),cycle_week:null}];

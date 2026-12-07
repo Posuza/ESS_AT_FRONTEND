@@ -375,7 +375,7 @@ export default function ReadinessList({ empCode, displayName, onBack, source = "
                       const { checkin, value, location, savedLocation, image, remark, latitude, longitude } = event;
                       const popupLocation: AttendanceAllowedLocation = {
                         location_id: savedLocation?.location_id ?? null,
-                        location_type: savedLocation?.location_type ?? "UNREGISTERED",
+                        location_type: savedLocation?.location_type ?? "UNSPECIFIED",
                         location_name: location || savedLocation?.location_name || "ไม่ระบุสถานที่",
                         latitude: savedLocation?.latitude ?? latitude ?? null,
                         longitude: savedLocation?.longitude ?? longitude ?? null,

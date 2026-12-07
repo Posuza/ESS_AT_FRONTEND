@@ -47,7 +47,8 @@ export function shiftDurationLabel(minutes: unknown): string {
   return hours ? `${hours} ชม.${remainder ? ` ${remainder} นาที` : ""}` : `${remainder} นาที`;
 }
 
-export function shiftWorkRange(shift: { start?: unknown; end?: unknown; work_minutes?: unknown }): string {
+export function shiftWorkRange(shift: { start?: unknown; end?: unknown; work_minutes?: unknown; shift_type?: unknown }): string {
+  if (shift.shift_type === "OFF" || shift.shift_type === "HOLIDAY") return "—";
   return `${shiftClockRange(shift.start, shift.end)} (${shiftDurationLabel(shift.work_minutes)})`;
 }
 
@@ -74,7 +75,10 @@ export function shiftTypeLabel(shift: {
   start?: unknown;
   end?: unknown;
   crosses_midnight?: boolean | null;
+  shift_type?: unknown;
 }): string {
+  if (shift.shift_type === "OFF") return "วันหยุด";
+  if (shift.shift_type === "HOLIDAY") return "นักขัตฤกษ์";
   const start = clockMinutes(shift.start);
   const end = clockMinutes(shift.end);
   if (start === null || end === null) return "--";

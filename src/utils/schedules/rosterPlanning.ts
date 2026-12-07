@@ -8,7 +8,7 @@ export type Published = {day_item_code:string;employee_code:string;work_date:str
 export const formatDate=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)?`${v.slice(8,10)}/${v.slice(5,7)}/${v.slice(0,4)}`:v||'—';
 export const dateTime=(v:string|null)=>v?.replace('T',' ').slice(0,16)??'—';
 export const dayLabel=(v:string|null)=>v==='WORK'?'ทำงาน':v==='OFF'?'วันหยุด':v==='HOLIDAY'?'นักขัตฤกษ์':'ยังไม่กำหนด';
-export const siteLabel=(name:string|null,type:string|null)=>name??(type==='UNREGISTERED'?'ไม่ลงทะเบียน':'—');
+export const siteLabel=(name:string|null,type:string|null)=>name??(type==='UNSPECIFIED'?'ไม่ลงทะเบียน':'—');
 function shiftInterval(slot:Slot,shifts:Data['shifts']):{start:number;end:number}|null{
  if(slot.day_type!=='WORK')return null;
  const shift=shifts.find(s=>s.id===slot.shift_code);
@@ -39,7 +39,7 @@ export function rosterReview(p:Roster,data:Data,designVersion?:number,designName
  let invalidItems=0, invalidShifts=0;
  const shiftMap=new Map(data.shifts.map(s=>[s.id,s]));
  const sites=new Set(data.locations.filter(l=>l.is_active).map(l=>l.id));
- const validLoc=(kind:string|null,id:number|null)=>kind==='UNREGISTERED'?id===null:kind==='REGISTERED'&&id!==null&&sites.has(id);
+ const validLoc=(kind:string|null,id:number|null)=>kind==='UNSPECIFIED'?id===null:kind==='SPECIFIED'&&id!==null&&sites.has(id);
  if(!validLoc(p.checkin_location_type,p.checkin_location_id)||!validLoc(p.checkout_location_type,p.checkout_location_id))errors.push('ตรวจสอบสถานที่เริ่มต้นทั้งเช็กอินและเช็กเอาต์');
  for(const i of p.items){const m=i.employee_code?members.get(i.employee_code):undefined;
   if(!valid.has(i.work_date)||i.employee_code&&(!m||i.work_date<m.effective_from||i.work_date>m.effective_to))invalidItems++;

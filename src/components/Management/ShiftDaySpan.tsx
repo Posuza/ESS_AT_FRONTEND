@@ -5,6 +5,7 @@ type ShiftDaySpanProps = {
   end: string | null | undefined;
   crossesMidnight?: boolean | null;
   fullWidth?: boolean;
+  shiftType?: string | null;
   compactLabels?: boolean;
 };
 
@@ -24,7 +25,7 @@ function clockLabel(minutes: number): string {
 
 /** Two equal 24-hour tracks. Blue represents the scheduled start-to-end
  * interval (including any breaks), not paid working minutes or overtime. */
-export default function ShiftDaySpan({ start, end, crossesMidnight, fullWidth = false, compactLabels = false }: ShiftDaySpanProps) {
+export default function ShiftDaySpan({ start, end, crossesMidnight, fullWidth = false, compactLabels = false, shiftType }: ShiftDaySpanProps) {
   const from = clockMinutes(start);
   const endClock = clockMinutes(end);
   if (from === null || endClock === null) {
@@ -47,7 +48,7 @@ export default function ShiftDaySpan({ start, end, crossesMidnight, fullWidth = 
           <div className={styles.day} key={day} aria-hidden="true">
             <span className={styles.dayLabel}>{day === 0 ? "วัน1" : "วัน2"}</span>
             <span className={styles.track}>
-              {active && <span className={styles.fill} style={{ left: `${(segmentStart - offset) / DAY * 100}%`, width: `${(segmentEnd - segmentStart) / DAY * 100}%` }} />}
+              {active && <span className={styles.fill} style={{ background: shiftType === "OFF" ? "#8795a1" : shiftType === "HOLIDAY" ? "#b7791f" : undefined, left: `${(segmentStart - offset) / DAY * 100}%`, width: `${(segmentEnd - segmentStart) / DAY * 100}%` }} />}
             </span>
           </div>
         );

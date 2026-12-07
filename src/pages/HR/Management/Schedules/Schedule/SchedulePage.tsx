@@ -1,7 +1,3 @@
-import PlanningWorkspace from "@/components/Management/Schedules/PlanningWorkspace";
+import EmployeeShiftWorkspace from "@/components/Management/Schedules/EmployeeShiftWorkspace";
 import type { Props } from "@/utils/schedules/planning.types";
-import styles from "./SchedulePage.module.css";
-
-export default function SchedulePage(props: Omit<Props, "kind">) {
-  return <div className={styles.page}><PlanningWorkspace {...props} kind="schedules" /></div>;
-}
+export default function SchedulePage(props: Omit<Props,"kind"> & {readOnly?:boolean}) {return <EmployeeShiftWorkspace teamMode={props.teamMode} data={props.data} readOnly={props.readOnly}/>;}

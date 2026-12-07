@@ -9,6 +9,14 @@ import shell from "./WorkPlaceLocationDetailModal.module.css";
 import styles from "./ShiftDetailDialog.module.css";
 
 export type ShiftDetailRecord = TimelineInput & {
+  // ESS_TEMPLATE_LOCATIONS_V1
+  checkin_location_type?: string | null;
+  checkin_location_id?: number | null;
+  checkin_group_code?: string | null;
+  checkout_location_type?: string | null;
+  checkout_location_id?: number | null;
+  checkout_group_code?: string | null;
+
   id: string; code: string; name: string; is_active: boolean;
   work_minutes?: number; grace_in_minutes?: number; grace_out_minutes?: number;
   checkin_open_before_minutes?: number; checkin_open_after_minutes?: number;
@@ -21,6 +29,7 @@ function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
 }
 function minutes(value?: number | null) { return value == null ? "—" : `${value} นาที`; }
 function Timeline({ shift }: { shift: ShiftDetailRecord }) {
+  const isRest = shift.shift_type === "OFF" || shift.shift_type === "HOLIDAY";
   const t = buildShiftTimeline(shift);
   const breakDuration = shift.break_minutes === 0 ? "0 นาที"
     : typeof shift.break_minutes === "number" && Number.isInteger(shift.break_minutes) && shift.break_minutes > 0
@@ -36,15 +45,15 @@ function Timeline({ shift }: { shift: ShiftDetailRecord }) {
       <div className={styles.track} role="img" aria-label={`วัน${day + 1} ช่วงเวลากะ พัก และ OT`}>
         {t.segments.map((s, index) => {
           const left = Math.max(s.from, day * 1440), right = Math.min(s.to, (day + 1) * 1440);
-          return right > left ? <span key={index} className={`${styles.segment} ${styles[s.kind]}`} style={{ left: `${(left - day * 1440) / 14.4}%`, width: `${(right - left) / 14.4}%` }} /> : null;
+          return right > left ? <span key={index} className={`${styles.segment} ${styles[s.kind]}`} style={{ left: `${(left - day * 1440) / 14.4}%`, width: `${(right - left) / 14.4}%`, background: isRest ? (shift.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : undefined }} /> : null;
         })}
       </div>
       <div className={styles.axis}>{["00:00", "06:00", "12:00", "18:00", "24:00"].map(x => <span key={x}>{x}</span>)}</div>
     </div>)}
     <div className={styles.legend}>
-      <span><i className={styles.work} aria-hidden="true" /><span>{shiftDurationLabel(shift.work_minutes)} - เวลาทำงาน</span></span>
-      <span><i className={styles.rest} aria-hidden="true" /><span>{breakDuration} - เวลาพัก</span></span>
-      <span><i className={styles.ot} aria-hidden="true" /><span>{otDuration} - OT</span></span>
+      {!isRest && <span><i className={styles.work} aria-hidden="true" /><span>{shiftDurationLabel(shift.work_minutes)} - เวลาทำงาน</span></span>}
+      <span><i className={styles.rest} aria-hidden="true" style={isRest ? {background:shift.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1"} : undefined} /><span>{breakDuration} - เวลาพัก</span></span>
+      {!isRest && <span><i className={styles.ot} aria-hidden="true" /><span>{otDuration} - OT</span></span>}
     </div>
     {shift.overtime_mode === "ADDITIONAL" && <p className={styles.note}><Info size={14} />OT ตามเวลาออกงานจริง ไม่แสดงช่วงเวลาล่วงหน้าบนแถบเวลา</p>}
     {shift.overtime_mode === "FIXED" && !t.otPlaced && <p className={styles.note}><Info size={14} />ไม่สามารถแสดงช่วง OT ที่กำหนดได้</p>}
@@ -67,6 +76,7 @@ export default function ShiftDetailDialog({ shift, onClose, templateMode = false
     document.addEventListener("keydown", key);
     return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", key); if (previous instanceof HTMLElement && previous.isConnected) previous.focus(); };
   }, []);
+  const isRest = shift.shift_type === "OFF" || shift.shift_type === "HOLIDAY";
   const t = buildShiftTimeline(shift);
   const otModeLabel = shift.overtime_mode === "FIXED" ? "ช่วงเวลาคงที่"
     : shift.overtime_mode === "ADDITIONAL" ? "ตามจริง"
@@ -87,16 +97,18 @@ export default function ShiftDetailDialog({ shift, onClose, templateMode = false
           <div className={styles.identity}><div><p>{shift.code ? `#${shift.code.replace(/^#+/, "")}` : "—"}</p><h3>{shift.name || "—"}</h3></div><span className={styles.identityStatus}><StatusBadge value={shift.is_active} /></span></div>
         </section>
         <section className={styles.section}>
-          <h3>เวลาทำงาน ({t.overnight ? "ข้ามวัน" : "วันเดียว"})</h3>
+          <h3>{isRest ? (shift.shift_type === "OFF" ? "วันหยุด" : "นักขัตฤกษ์") : "เวลาทำงาน"} ({t.overnight ? "ข้ามวัน" : "วันเดียว"})</h3>
           <Timeline shift={shift} />
           <dl className={styles.timeGrid}>
-            <Field label="เวลาเข้า | เวลาออก">{shiftWorkRange(shift)}</Field>
+            {!isRest && <Field label="เวลาเข้า | เวลาออก">{shiftWorkRange(shift)}</Field>}
             <Field label="เวลาพัก">{shiftBreakRange(shift)}</Field>
-            <Field label={<span className={styles.inlineLabel}>ช่วงเวลา OT <StatusBadge value={shift.overtime_mode} label={otModeLabel} tone={shift.overtime_mode === "FIXED" || shift.overtime_mode === "ADDITIONAL" ? "active" : "muted"} /></span>}>{shiftOvertimeRange(shift)}</Field>
+            {!isRest && <Field label={<span className={styles.inlineLabel}>ช่วงเวลา OT <StatusBadge value={shift.overtime_mode} label={otModeLabel} tone={shift.overtime_mode === "FIXED" || shift.overtime_mode === "ADDITIONAL" ? "active" : "muted"} /></span>}>{shiftOvertimeRange(shift)}</Field>}
           </dl>
         </section>
-        <section className={styles.section}>
+        {!isRest && <section className={styles.section}>
           <h3>กฎการลงเวลา</h3>
+          {templateMode&&<dl className={styles.responsiveGrid}>{(["checkin","checkout"] as const).map(k=><Field key={k} label={k==="checkin"?"สถานที่เข้างาน":"สถานที่ออกงาน"}>{shift[`${k}_location_type`]==="GROUP_ASSIGNMENT"?`ตามกลุ่มผู้ใช้ · ${shift[`${k}_group_code`]??"—"}`:shift[`${k}_location_type`]==="SPECIFIED"?`ระบุสถานที่ · #${shift[`${k}_location_id`]??"—"}`:"ไม่ระบุสถานที่"}</Field>)}</dl>}
+
           <dl className={styles.responsiveGrid}>
             <Field label="ผ่อนผันเข้า">{minutes(shift.grace_in_minutes)}</Field>
             <Field label="เปิดเช็กอินก่อนเริ่ม">{minutes(shift.checkin_open_before_minutes)}</Field>
@@ -106,6 +118,7 @@ export default function ShiftDetailDialog({ shift, onClose, templateMode = false
             <Field label="เปิดเช็กเอาต์หลังสิ้นสุด">{minutes(shift.checkout_open_after_minutes)}</Field>
           </dl>
         </section>
+        }
         <section className={styles.section}><h3>ประวัติรายการ</h3><ScheduleAuditHistory rows={auditRows} /></section>
       </div>
     </section>

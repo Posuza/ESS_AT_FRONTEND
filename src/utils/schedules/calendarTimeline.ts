@@ -22,7 +22,7 @@ export function dateSegments(day: Date, get: (d: Date) => {kind:string;item?:Ite
   const result: Segment[] = [];
   for (let back = 2; back >= 0; back--) {
     const entry = get(add(day, -back));
-    if (entry.kind !== 'WORK') continue;
+    if (!entry.item?.shift_code && entry.kind !== 'WORK') continue;
     const shift = shifts.find(s => s.id === entry.item?.shift_code);
     result.push(...clipSegments(itemTimeline(entry.item, shift).segments, back * DAY_MINUTES));
   }
@@ -41,7 +41,7 @@ export function shiftTimeLabel(item: Item | undefined, shift: CalendarShift | un
 // different day's shift. A flexible break still reduces net working minutes.
 export function calendarLegend(kind: string, timeline: ReturnType<typeof itemTimeline>) {
   const knownOff = kind === 'OFF' || kind === 'HOLIDAY';
-  if (kind !== 'WORK') return { work: knownOff ? 0 : null, rest: knownOff ? 0 : null, ot: knownOff ? 0 : null, actualOT: false };
+  if (kind !== 'WORK') return { work: knownOff ? 0 : null, rest: knownOff ? timeline.gross : null, ot: knownOff ? 0 : null, actualOT: false };
   const configured = timeline.input.break_minutes;
   const fixedBreak = timeline.segments.find(s => s.kind === 'rest');
   const rest = typeof configured === 'number' && Number.isInteger(configured) && configured >= 0

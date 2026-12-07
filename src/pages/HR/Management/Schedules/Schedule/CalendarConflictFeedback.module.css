@@ -1,0 +1,6 @@
+ .cell { position: relative; }
+.flash { position: absolute; inset: 0; border: 1px solid #dc2626; border-radius: inherit; pointer-events: none; z-index: 5; animation: conflictFade 4s linear forwards; }
+@keyframes conflictFade { 0%,75% { opacity: 1; } 100% { opacity: 0; } }
+.toast { position: fixed; right: 16px; bottom: 16px; z-index: 10000; display: flex; align-items: center; gap: 12px; max-width: min(420px, calc(100vw - 32px)); padding: 12px; background: #fff; color: #20516b; border: 1px solid #dc2626; border-radius: 4px; box-shadow: 0 4px 16px #0002; font-size: 13px; animation: conflictFade 4s linear forwards; }
+.toast button { flex: none; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .flash, .toast { animation: none; } }

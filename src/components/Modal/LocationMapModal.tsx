@@ -7,6 +7,10 @@ import type { AttendanceAllowedLocation } from "@/types/users/attendance";
 
 import styles from "./LocationMapModal.module.css";
 
+function assignmentMapColor(location: AttendanceAllowedLocation): string {
+  return location.assignment_status === "NORMAL" ? "#15803d" : location.assignment_status === "ABNORMAL" ? "#dc2626" : "#1e5079";
+}
+
 function actionLabel(actions: AttendanceAllowedLocation["allowed_actions"]): string {
   if (actions.includes("CHECKIN") && actions.includes("CHECKOUT")) {
     return "เข้าและออกงาน";
@@ -72,7 +76,7 @@ function GoogleRadiusPreview({ location, children }: { location: AttendanceAllow
     Math.abs(latitude) <= 85 && Math.abs(longitude) <= 180;
   const radiusMeters = Math.max(0, Number(location.radius_meter ?? 0) || 0);
   const graceMeters = Math.max(0, Number(location.grace_meter ?? 0) || 0);
-  const radiusColor = resolveMapColor(location.radius_status_color ?? location.radius_status ?? "Green");
+  const radiusColor = resolveMapColor(assignmentMapColor(location));
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [satelliteView, setSatelliteView] = useState(true);
   const lastWheelZoomRef = useRef(0);
@@ -369,7 +373,7 @@ export default function LocationMapModal({ location, onClose, loading = false, e
         <header className={styles.modalHeader}>
           <button className={styles.close} type="button" onClick={onClose} aria-label="ปิด"><X /></button>
           <div className={styles.headerTitleRow}>
-            <span className={styles.headerIcon}><MapPin size={21} strokeWidth={2.2} aria-hidden="true" /></span>
+            <span className={styles.headerIcon} style={location.assignment_status ? {color: assignmentMapColor(location), background: location.assignment_status === "NORMAL" ? "#e5f5e9" : "#fee9e9"} : undefined}><MapPin size={21} strokeWidth={2.2} aria-hidden="true" /></span>
             <div className={styles.headerText}>
               <h2 id="location-title" className={styles.title}>ข้อมูลหน่วยงาน</h2>
               <p className={styles.description}>(แสดงพิกัด รัศมีที่กำหนด และรายละเอียดสถานที่ของหน่วยงาน)</p>

@@ -1,6 +1,8 @@
 // src/types/users/timeRecord.ts
 
 export type TimeRecord = {
+  emp_shift_code?: string | null;
+  emp_shift_log_code?: string | null;
   schedule_session_id?: string | null;
   time_record_id: string;
   employee_code: string;
@@ -14,7 +16,7 @@ export type TimeRecord = {
   shift_id?: string | null;
 
   checkin?: string | null;
-  checkin_location_type?: "REGISTERED" | "UNREGISTERED" | null;
+  checkin_location_type?: "SPECIFIED" | "UNSPECIFIED" | "GROUP_ASSIGNMENT" | "OTHER" | null;
   checkin_location_id?: number | null;
   checkin_lat?: number | null;
   checkin_lng?: number | null;
@@ -23,7 +25,7 @@ export type TimeRecord = {
   images_checkin_2?: string | null;
 
   checkout?: string | null;
-  checkout_location_type?: "REGISTERED" | "UNREGISTERED" | null;
+  checkout_location_type?: "SPECIFIED" | "UNSPECIFIED" | "GROUP_ASSIGNMENT" | "OTHER" | null;
   checkout_location_id?: number | null;
   checkout_lat?: number | null;
   checkout_lng?: number | null;
@@ -38,6 +40,7 @@ export type TimeRecord = {
 };
 
 export type TimeRecordCheckIn = {
+  emp_shift_code?: string | null;
   schedule_session_id?: string | null;
   employee_code: string;
   work_date: string;

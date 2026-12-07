@@ -1,0 +1,886 @@
+/* Only employee-shift-specific additions. Base table/filter/detail styles are shared. */
+.root{display:grid;gap:12px;min-width:0}
+.listMeta{display:flex;justify-content:space-between;gap:8px;color:#64748b;font-size:12px;padding:3px 0}
+.dayHeading,.inline,.status{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dayHeading small{font-size:11px;font-weight:500;color:#64748b;margin-left:auto}
+.root .dayRow th{background:#eaf1f7;color:#254566;padding:8px 12px;border-bottom:1px solid #d5e1ed;text-align:left;white-space:normal}
+.code{display:inline-block;width:fit-content;max-width:100%;font-size:11px;color:#31536f;background:#e8eff6;border-radius:5px;padding:2px 6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mobileDay{display:grid;gap:7px;min-width:0}.mobileDayHeading{background:#eaf1f7;color:#254566;border-radius:6px;padding:8px 10px}.mobilePlan{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px}
+.heading{flex:1}.form{display:grid;gap:12px;min-width:0}.fields{border:0;margin:0;padding:12px 16px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label,.cancelBox label{display:grid;gap:5px;font-size:12px;font-weight:600;color:#344b65;min-width:0}.fields input,.fields select,.fields textarea,.cancelBox textarea{width:100%;min-width:0;box-sizing:border-box;background:white;border:1px solid #c8d7e7;border-radius:7px;padding:9px 10px;color:#1b2b4a;font:inherit;min-height:39px}.fields input:disabled,.fields select:disabled{background:#f4f7fa;color:#64748b}.fields textarea,.cancelBox textarea{min-height:75px;resize:vertical}.wide{grid-column:1/-1}.dateField{min-width:0}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.primary,.secondary,.danger{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;min-height:36px;font:inherit;font-weight:700;border:1px solid #1e5079;border-radius:7px;background:#1e5079;color:#fff;cursor:pointer}.secondary{background:white;color:#1e5079;border-color:#c8d7e7}.danger{background:#fff;color:#aa302a;border-color:#e7b9b5}.primary:hover:not(:disabled){background:#143e64}.secondary:hover:not(:disabled){background:#eff5fb}.danger:hover:not(:disabled){background:#fff0ee}.primary:disabled,.secondary:disabled,.danger:disabled{opacity:.5;cursor:not-allowed}.primary:focus-visible,.secondary:focus-visible,.danger:focus-visible{outline:3px solid #7cb0d8;outline-offset:2px}
+.history{padding:8px 16px 12px}.history>p{color:#64748b}.event{border-bottom:1px solid #e2eaf2}.event:last-child{border-bottom:0}.event>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;cursor:pointer;color:#253d5c}.event>summary span:first-child{display:grid;gap:3px}.event>summary span:first-child strong:before{content:'▸';margin-right:6px;color:#64748b}.event[open]>summary span:first-child strong:before{content:'▾'}.event small,.actor{font-size:11px;color:#64748b}.eventBody{padding:4px 0 12px 14px;overflow-wrap:anywhere}.eventBody p{margin:4px 0 8px}.eventBody details{padding:5px 0}.eventBody pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;background:#f5f8fb;padding:8px;border-radius:5px;font-size:11px}.cancelBox{display:grid;gap:10px;padding:12px 16px}.cancelBox button{justify-self:end}
+@container(max-width:600px){.fields{grid-template-columns:1fr;padding:10px}.history,.cancelBox{padding:8px 10px}.primary,.secondary,.danger{font-size:12px;padding:7px 10px}.listMeta{font-size:11px}.actor{max-width:40%;overflow-wrap:anywhere}}
+/* Calendar uses the original ESS navigation, status badges and table palette. */
+.viewTabs{max-width:360px}.viewTabs button{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13px;font-weight:600}
+.calendarWorkspace{display:grid;gap:10px;min-width:0}.calendarTabs{max-width:460px}.calendarTabs button{font:inherit;font-size:13px;font-weight:600;min-width:0}.calendarToolbar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}.calendarNav{flex:1 1 280px;min-width:0}.calendarNav strong{text-align:center;font-size:13px;color:#253d5c}.calendarNav button{flex:none}.calendarJump{display:flex;align-items:end;gap:6px;flex-wrap:wrap;min-width:0}.calendarJump>div{min-width:0;flex:1}.calendarJump>button{white-space:nowrap}
+.calendarScroll{max-width:100%;min-width:0;overflow:auto;max-height:65vh;isolation:isolate;border:1px solid #d5e1ed;border-radius:7px;background:#fff;overscroll-behavior:contain}.calendarScroll:focus-visible{outline:2px solid #4e8cb5;outline-offset:2px}.calendarTable{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px;table-layout:auto}.calendarTable th,.calendarTable td{border-right:1px solid #dce5ef;border-bottom:1px solid #dce5ef;padding:7px;vertical-align:top}.calendarTable th:last-child,.calendarTable td:last-child{border-right:0}.calendarTable tbody tr:last-child>*{border-bottom:0}.calendarTable thead th{position:sticky;top:0;z-index:3;background:#245579;color:white;text-align:center;vertical-align:middle;white-space:nowrap}.calendarTable .employeeSticky{position:sticky;left:0;z-index:2;min-width:155px;width:155px;max-width:155px;background:#f7fafd;color:#253d5c;box-shadow:2px 0 3px #253d5c12;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}.calendarTable thead .employeeSticky{z-index:4;background:#245579;color:white;text-align:left}.employeeSticky strong,.employeeSticky small{display:block}.employeeSticky small{margin-top:3px;color:#64748b;font-weight:400}.calendarTable .dateColumn{min-width:126px}.calendarTable[data-period=day] .dateColumn{min-width:190px}.calendarTable[data-period=year] .dateColumn{min-width:110px}.calendarTable thead th[data-today=true]{background:#143e64;box-shadow:inset 0 -3px #83b8d8}.calendarTable td[data-today=true]{background:#f3f8fc}.shiftStack{display:grid;gap:5px;min-width:0}.calendarShift,.monthSummary,.emptyShift{width:100%;box-sizing:border-box;text-align:left;display:grid;gap:4px;min-width:0;padding:7px;border:1px solid #d5e1ed;border-radius:6px;background:#edf4fa;color:#253d5c;font:inherit;cursor:pointer}.calendarShift strong{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;font-size:12px;overflow-wrap:anywhere}.calendarShift strong svg{flex:none}.calendarShift>span{font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.calendarShift[data-kind=OFF]{background:#f1f4f7;border-style:dashed}.calendarShift[data-kind=HOLIDAY]{background:#fcebd6;color:#8d5d25}.calendarShift[data-cancelled=true]{background:#f5f6f8;color:#64748b}.calendarShift:hover,.monthSummary:hover,.emptyShift:hover{border-color:#1e5079;background:#e1edf7}.calendarShift:focus-visible,.monthSummary:focus-visible,.emptyShift:focus-visible{outline:2px solid #4e8cb5;outline-offset:1px}.monthSummary{text-align:center;min-height:50px;align-content:center}.monthSummary small{color:#64748b;font-size:10px}.emptyShift{background:transparent;border-style:dashed;place-items:center;min-height:46px;color:#64748b}.emptyCell{display:grid;place-items:center;min-height:46px;color:#94a3b8}.calendarEmpty{padding:16px;text-align:center;color:#64748b;font-size:13px}
+@media(max-width:600px){.calendarTable .employeeSticky{min-width:96px;width:96px;max-width:96px}.calendarTable .dateColumn{min-width:110px}.calendarTable th,.calendarTable td{padding:5px}.calendarShift{padding:5px}.calendarToolbar{gap:7px}.calendarJump{width:100%}.calendarTabs,.viewTabs{max-width:none}.calendarScroll{max-height:60vh}.calendarNav strong{font-size:12px}}
+.timelineBody{padding:12px 16px 0;min-width:0}.attendanceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.punchSummary{display:grid;gap:5px;padding:13px 16px;background:#f7fafd;border-bottom:1px solid #e2eaf2}.punchSummary small{color:#64748b;font-size:12px}.punchSummary strong{color:#64748b;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.punchSummary strong[data-used=true]{color:#286446}.attendanceGrid section{min-width:0}@media(max-width:520px){.attendanceGrid{grid-template-columns:1fr}.timelineBody{padding:10px 10px 0}.punchSummary{padding:10px 12px}}
+
+/* V5.3 — one management surface, controls aligned to the table, compact day rows. */
+.managementPanel{background:#fff;border:1px solid #d5e1ed;border-radius:9px;gap:0;min-width:0;container:emp-shift-panel / inline-size}
+.managementToolbar{display:flex;align-items:end;gap:10px 14px;padding:12px;flex-wrap:wrap;min-width:0;border-bottom:1px solid #dce5ef;background:#f7fafd;border-radius:9px 9px 0 0}
+.managementToolbar .viewTabs{flex:0 0 auto;max-width:none;gap:3px;background:#e9eff5;border:1px solid #d5e1ed;border-radius:7px;padding:3px;align-self:end;box-sizing:border-box}
+.managementToolbar .viewTabs button{white-space:nowrap;border:0;background:transparent;padding:6px 10px;min-height:29px;font-size:12px;border-radius:4px}
+.managementToolbar .viewTabs button[aria-pressed=true]{background:#1e5079;color:white}
+.root .managementToolbar .compactFilters[data-period-filters]{flex:1 1 350px;min-width:0;display:grid;grid-template-columns:minmax(120px,.75fr) minmax(0,1.8fr);gap:7px 10px;--control-height:36px}
+.root .managementToolbar .compactFilters[data-period-filters][data-dates=true]{flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}
+.root .managementToolbar .compactFilters[data-period-filters]>div{grid-column:auto;min-width:0}
+.root .managementToolbar .compactFilters[data-period-filters] .searchRow{--control-height:36px;gap:6px}
+.managementPanel .calendarWorkspace{gap:0}
+.calendarControls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;min-width:0;border-bottom:1px solid #dce5ef}
+.calendarControls .calendarTabs{flex:0 0 auto;max-width:none;gap:3px;background:#e9eff5;border-radius:6px;padding:3px}
+.calendarControls .calendarTabs button{min-height:30px;padding:5px 11px;border:0;border-radius:4px;background:transparent;white-space:nowrap;font-size:12px}
+.calendarControls .calendarTabs button[aria-pressed=true]{background:#1e5079;color:white}
+.calendarControls .calendarNav{flex:1 1 240px;justify-content:center;gap:8px}
+.calendarControls .calendarNav button{width:32px;height:32px;padding:0;background:#fff;border-color:#d5e1ed;flex:none}
+.calendarControls .calendarNav strong{flex:0 1 auto;min-width:0;max-width:100%;font-size:12px;line-height:1.4}
+.calendarControls .calendarJump{width:auto;flex:0 0 auto;align-items:center;flex-wrap:nowrap;gap:5px}
+.calendarControls .calendarJump>div>div>button{height:36px;min-width:0;padding:0 9px;font-size:12px;gap:5px}
+.calendarControls .calendarJump>button{min-height:36px;padding:5px 8px;font-size:12px}
+.calendarMeta{display:flex;justify-content:flex-start;align-items:center;gap:6px 14px;flex-wrap:wrap;background:#f7fafd;padding:8px 12px;font-size:11px;border-bottom:1px solid #dce5ef}
+.calendarMeta strong{font-size:13px;color:#253d5c;font-variant-numeric:tabular-nums}
+.scrollHint{margin-left:auto}
+.managementPanel .calendarScroll{border:0;border-radius:0;max-height:65vh}
+.managementPanel .calendarTable .employeeSticky{width:185px;min-width:185px;max-width:185px}
+.managementPanel .calendarTable th,.managementPanel .calendarTable td{padding:6px 9px;vertical-align:middle}
+.managementPanel .calendarTable td[data-today=true]{background:#f8fbfd}
+.managementPanel .calendarTable thead .employeeSticky{background:#245579}
+.managementPanel .emptyShift{display:inline-flex;justify-content:center;align-items:center;gap:4px;min-height:29px;width:auto;max-width:100%;padding:4px 8px;border:1px dashed #c5d5e3;color:#31536f;background:#fff;justify-self:center;font-size:11px;white-space:nowrap}
+.managementPanel .emptyShift:hover{background:#e5eff8;border-color:#1e5079}
+.managementPanel .emptyCell{min-height:29px}
+.managementPanel .calendarTable[data-period=day] .shiftStack{justify-items:start}
+.managementPanel .calendarTable[data-period=day] .emptyShift{justify-self:start}
+.managementPanel .calendarTable[data-period=day] .calendarShift{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:34px;width:fit-content;max-width:100%;padding:5px 9px}
+.managementPanel .calendarTable[data-period=day] .calendarShift strong{min-width:100px;justify-content:flex-start;align-items:center}
+.managementPanel .calendarTable[data-period=day] td{padding-left:12px}
+.managementPanel .calendarTable:not([data-period=day]) .emptyShift span{display:none}
+.managementPanel .calendarTable:not([data-period=day]) .emptyShift{width:30px;padding:4px}
+.managementPanel .calendarWorkspace> :last-child{margin:0;padding:8px 12px;border-top:1px solid #dce5ef}
+.managementPanel[data-view=list]>div:not(.managementToolbar){padding:8px 12px 12px}
+@container emp-shift-panel (max-width:730px){
+ .managementToolbar{gap:8px;padding:9px}
+ .managementToolbar .viewTabs{flex:1 1 100%;align-self:auto}
+ .root .managementToolbar .compactFilters[data-period-filters]{flex:1 1 100%;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px}
+ .root .managementToolbar .compactFilters[data-period-filters][data-dates=true]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .calendarControls{gap:7px;padding:8px 9px}
+ .calendarControls .calendarTabs{flex:1 1 100%;width:100%}
+ .calendarControls .calendarNav{flex:1 1 100%;justify-content:space-between}
+ .calendarControls .calendarJump{flex:1 1 100%;width:100%}
+ .calendarControls .calendarJump>div{flex:1;min-width:0}
+ .calendarMeta{padding:7px 9px;gap:4px 10px}
+ .scrollHint{display:none}
+ .managementPanel .calendarTable .employeeSticky{width:108px;min-width:108px;max-width:108px}
+ .managementPanel .calendarTable th,.managementPanel .calendarTable td{padding:5px}
+ .managementPanel .calendarTable[data-period=day] td{padding-left:7px}
+ .managementPanel .calendarTable[data-period=day] .dateColumn{min-width:145px}
+ .managementPanel .calendarTable[data-period=day] .calendarShift strong{min-width:0}
+}
+@container emp-shift-panel (max-width:340px){.root .managementToolbar .compactFilters[data-period-filters]{grid-template-columns:1fr}.root .managementToolbar .compactFilters[data-period-filters][data-dates=true]{grid-template-columns:repeat(2,minmax(0,1fr))}.root .managementToolbar .compactFilters[data-period-filters][data-dates=true]>div:last-child{grid-column:1/-1}}
+
+/* V5.4: flat calendar, natural page height, direct actions in each date cell. */
+.managementPanel[data-view=calendar]{background:transparent;border:0;border-radius:0;gap:8px;box-shadow:none}
+.managementPanel[data-view=calendar] .managementToolbar{background:transparent;border:0;border-radius:0;padding:0;gap:8px}
+.root .managementPanel[data-view=calendar] .compactFilters[data-period-filters]{flex:1 1 100%;grid-template-columns:minmax(130px,230px) minmax(0,1fr)}
+.managementPanel[data-view=calendar] .calendarWorkspace{gap:7px}
+.managementPanel[data-view=calendar] .calendarControls{padding:0;border:0;background:transparent}
+.managementPanel[data-view=calendar] .calendarMeta{background:transparent;border:0;padding:2px 0}
+.managementPanel[data-view=calendar] .calendarScroll{height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;border:1px solid #d5e1ed;border-radius:6px;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+.managementPanel[data-view=calendar] .calendarTable thead th{position:static;top:auto}
+.managementPanel[data-view=calendar] .calendarTable thead .employeeSticky{position:sticky;left:0;z-index:4}
+.managementPanel[data-view=calendar] .calendarWorkspace> :last-child{border:0;padding:2px 0;margin:0}
+.managementPanel[data-view=calendar] .calendarShift{display:flex;align-items:center;gap:4px;padding:4px 5px;cursor:default}
+.managementPanel[data-view=calendar] .calendarShift:hover{background:#edf4fa;border-color:#d5e1ed}
+.managementPanel[data-view=calendar] .calendarShift[data-kind=OFF]:hover,.managementPanel[data-view=calendar] .calendarShift[data-cancelled=true]:hover{background:#f1f4f7}
+.managementPanel[data-view=calendar] .calendarShift[data-kind=HOLIDAY]:hover{background:#fcebd6}
+.shiftDetailButton{display:grid;gap:3px;justify-items:start;text-align:left;flex:1;min-width:0;padding:2px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.shiftDetailButton>span{font-size:11px;font-variant-numeric:tabular-nums}
+.shiftDetailButton:hover>strong{text-decoration:underline;text-underline-offset:2px}
+.cellActions{display:flex;flex:none;align-self:flex-start;align-items:center;justify-content:center}
+.cellAction,.cellLock{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;border-radius:4px;color:#31536f}
+.cellAction{border:1px solid #c8d7e7;background:#fff;padding:0;cursor:pointer}
+.cellAction:hover{background:#dfeaf4;border-color:#1e5079}
+.cellAction:focus-visible,.shiftDetailButton:focus-visible{outline:2px solid #4e8cb5;outline-offset:1px}
+.cellLock{color:#64748b}
+.managementPanel[data-view=calendar] .calendarTable[data-period=day] .calendarShift{width:100%;max-width:none;min-height:0}
+.managementPanel[data-view=calendar] .calendarTable[data-period=day] .shiftDetailButton{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
+.managementPanel[data-view=calendar] .calendarTable[data-period=day] .cellActions{align-self:center}
+@container emp-shift-panel (max-width:600px){.root .managementPanel[data-view=calendar] .compactFilters[data-period-filters]{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.managementPanel[data-view=calendar] .calendarTable .dateColumn{min-width:132px}.managementPanel[data-view=calendar] .calendarTable[data-period=day] .dateColumn{min-width:145px}}
+@container emp-shift-panel (max-width:340px){.root .managementPanel[data-view=calendar] .compactFilters[data-period-filters]{grid-template-columns:1fr}}
+
+.emptyPeriodNotice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;color:#64748b;font-size:11px;padding:2px 0}
+.periodShortcut{display:inline-flex;align-items:center;gap:3px;font:inherit;font-weight:600;color:#245579;background:transparent;border:0;padding:4px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.periodShortcut:focus-visible{outline:2px solid #4e8cb5;outline-offset:1px}
+
+/* V5.10: anchor the indicator to the actual 17px icon, not the outer button. */
+.calendarControls .calendarNav .periodArrow{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;box-sizing:border-box}
+.calendarControls .calendarNav .periodIconAnchor{position:relative;display:grid;place-items:center;width:17px;height:17px;overflow:visible}
+.calendarControls .calendarNav .periodIconAnchor>button:first-child{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:32px;height:32px;min-width:32px;min-height:32px;box-sizing:border-box;padding:0;margin:0}
+.calendarControls .calendarNav .periodIconAnchor>button:first-child>svg{display:block;flex:none;width:17px;height:17px;pointer-events:none}
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot{position:absolute;left:50%;bottom:calc(100% - 3px);transform:translateX(-50%);z-index:1;width:17px;height:7px;min-width:0;min-height:0;display:grid;place-items:center;margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:4px;cursor:pointer}
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:#1e5079;pointer-events:none}
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot:hover::after{background:#387baa}
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot:focus-visible{outline:2px solid #1e5079;outline-offset:0}
+
+/* V5.11: bring the dot closer to the chevron and follow its direction. */
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot[data-direction="previous"]{left:calc(50% - 1.5px)}
+.calendarControls .calendarNav .periodIconAnchor>.periodRecordDot[data-direction="next"]{left:calc(50% + 1.5px)}
+
+/* V5.12 — compact, full-width calendar cells across all periods. */
+.managementPanel[data-view=calendar] .calendarTable td{padding:3px;vertical-align:middle;border-right-color:#e4e9ee;border-bottom-color:#e4e9ee}
+.managementPanel[data-view=calendar] .calendarTable tbody th{padding:5px 7px;border-right-color:#e4e9ee;border-bottom-color:#e4e9ee}
+.managementPanel[data-view=calendar] .shiftStack{width:100%;justify-items:stretch;gap:3px}
+.managementPanel[data-view=calendar] .calendarShift{width:100%;max-width:none;min-height:0;padding:4px 5px;gap:4px;border-color:transparent;border-radius:4px}
+.managementPanel[data-view=calendar] .calendarShift:hover{border-color:#d5e1ed}
+.managementPanel[data-view=calendar] .shiftDetailButton{padding:1px;gap:2px}
+.managementPanel[data-view=calendar] .cellAction{width:25px;height:25px;border-color:#e0e7ee;border-radius:4px}
+.managementPanel[data-view=calendar] .cellLock{width:25px;height:25px}
+.managementPanel[data-view=calendar] .emptyShift{width:100%;max-width:none;justify-self:stretch;min-height:30px;border-color:transparent;border-radius:4px;background:transparent;padding:3px}
+.managementPanel[data-view=calendar] .emptyShift:hover,.managementPanel[data-view=calendar] .emptyShift:focus-visible{border-color:#b9cadb;background:#e5eff8}
+.managementPanel[data-view=calendar] .emptyCell{min-height:30px}
+.managementPanel[data-view=calendar] .monthSummary{width:100%;min-height:34px;padding:4px;border-color:transparent;border-radius:4px}
+.managementPanel[data-view=calendar] .monthSummary:hover{border-color:#d5e1ed}
+.managementPanel[data-view=calendar] .calendarScroll{border-color:#e0e7ee;border-radius:5px}
+
+/* V6.1 — fill the actual table cell, including taller multi-shift rows. */
+.root .managementPanel[data-view=calendar] .calendarTable tbody td{padding:5px;vertical-align:top;height:1px;border-right-color:#e8edf1;border-bottom-color:#e8edf1}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .shiftStack{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;min-height:100%;gap:2px;box-sizing:border-box}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .calendarShift{flex:1 0 auto;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:none;min-height:0;margin:0;padding:4px 6px;box-sizing:border-box;border:0;border-radius:3px}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton{flex:1 1 auto;align-self:stretch;display:grid;align-content:center;justify-content:start;justify-items:start;gap:2px;margin:0;padding:0;min-height:0;border:0;background:transparent;box-shadow:none;text-align:left}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .cellActions{align-self:flex-start}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .cellAction{width:25px;height:25px;min-height:0;padding:0;border:1px solid transparent;background:transparent;box-shadow:none}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .cellAction:hover{background:#dfeaf4;border-color:#c8d7e7}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift,.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyCell{flex:1 0 auto;display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:30px;margin:0;padding:3px;border:0;border-radius:3px;box-sizing:border-box}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift{background:transparent;box-shadow:none}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift:hover{background:#e5eff8}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary{width:100%;height:100%;min-height:34px;margin:0;border:0;box-sizing:border-box}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftDetailButton{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+
+/* V6.3 — employee code first, name secondary. */
+.root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky { padding: 5px 6px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size: 13px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size: 11px; }
+}
+
+/* V6.5 — outer cell spacing only; retain original card padding. */
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody td { padding: 4px; }
+}
+
+/* V6.6: date-relative column tones; shift card status colours remain unchanged. */
+.root .managementPanel[data-view=calendar] .calendarTable thead th[data-date-state=past]{background:#526779;color:#fff}
+.root .managementPanel[data-view=calendar] .calendarTable thead th[data-date-state=today]{background:#143e64;color:#fff;box-shadow:inset 0 -3px #83b8d8}
+.root .managementPanel[data-view=calendar] .calendarTable thead th[data-date-state=future]{background:#245579;color:#fff}
+.root .managementPanel[data-view=calendar] .calendarTable tbody td[data-date-state=past]{background:#f0f2f5}
+.root .managementPanel[data-view=calendar] .calendarTable tbody td[data-date-state=today]{background:#e6f1fa}
+.root .managementPanel[data-view=calendar] .calendarTable tbody td[data-date-state=future]{background:#fff}
+
+/* V6.7 — yearly summaries: empty months retain the date column background. */
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] .monthSummary {
+  gap: 2px; padding: 5px 4px; background: #e8f1f8; color: #245579;
+}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] .monthSummary[data-summary-state=empty] {
+  background: transparent; color: #94a3b8;
+}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] .monthSummary[data-summary-state=complete] {
+  background: #e8f4ed; color: #21603c;
+}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] .monthSummary:hover {
+  background: #dceaf5;
+}
+.monthSummary .monthEmpty { font-size: 12px; font-weight: 400; }
+.monthSummary .monthCompleted { color: #21603c; font-weight: 500; }
+.monthSummary .monthInProgress { color: #945a12; font-weight: 500; }
+.monthSummary .monthUnused { color: #64748b; font-weight: 400; }
+.monthSummary .monthCancelled { color: #a13b3b; font-weight: 400; }
+
+/* V6.9 — reuse the original schedule calendar icon selector. */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs {
+  display: flex; flex: 0 0 auto; width: max-content; max-width: 100%;
+  gap: 4px; padding: 0; background: transparent; border: 0;
+}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  min-height: 36px; padding: 0; border: 1px solid #d5e1ed; border-radius: 3px;
+  color: #476781; background: #f1f5f9; box-sizing: border-box;
+}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button:hover:not([aria-pressed=true]) { background: #e5edf6; border-color: #a9c2d9; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button[aria-pressed=true] { background: #1e5079; border-color: #1e5079; color: #fff; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button > svg { display: block; width: 20px; height: 20px; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button:focus-visible { outline: 2px solid #1e5079; outline-offset: 2px; }
+
+/* V6.10: summary beside period icons, including narrow screens. */
+.calendarPeriodGroup { display:flex; align-items:center; flex:0 1 auto; gap:8px; min-width:0; }
+.calendarInlineMeta { white-space:nowrap; font-size:11px; color:#64748b; line-height:1.3; }
+.calendarInlineMeta strong { font-size:13px; color:#253d5c; font-variant-numeric:tabular-nums; }
+@media (max-width:600px) {
+ .calendarPeriodGroup { flex:1 1 100%; gap:6px; }
+ .calendarInlineMeta { font-size:10px; }
+ .calendarInlineMeta strong { font-size:11px; }
+}
+
+/* V6.11 — keep period navigation together at the right edge. */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav {
+  display: flex; flex: 0 1 auto; width: auto; max-width: 100%;
+  margin-left: auto; justify-content: flex-end; align-items: center; gap: 8px;
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav {
+    flex: 0 1 auto; width: auto; margin-left: auto; justify-content: flex-end;
+  }
+}
+
+/* V6.12 — distinguish the current month column from populated summary cards. */
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td[data-date-state=today]{background:#f0f7fc;box-shadow:inset 1px 0 #d5e5f1,inset -1px 0 #d5e5f1}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td .monthSummary{background:#dceaf5}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td[data-date-state=today] .monthSummary{background:#cfe3f3}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td .monthSummary[data-summary-state=complete]{background:#dceee3;color:#21603c}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td .monthSummary[data-summary-state=empty]{background:transparent;color:#94a3b8}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td .monthSummary:not([data-summary-state=empty]):hover{box-shadow:inset 0 0 0 1px #9dbbd3}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] tbody td .monthSummary[data-summary-state=empty]:hover{background:#dceaf5}
+
+/* V6.13 — subtle calendar grid and taller column headers. */
+.root .managementPanel[data-view=calendar] .calendarScroll {
+  border-color: #e8edf2;
+}
+.root .managementPanel[data-view=calendar] .calendarTable tbody > tr > th,
+.root .managementPanel[data-view=calendar] .calendarTable tbody > tr > td {
+  border-right-color: rgba(82, 103, 121, 0.065);
+  border-bottom-color: rgba(82, 103, 121, 0.065);
+}
+.root .managementPanel[data-view=calendar] .calendarTable thead > tr > th {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 9px 9px;
+  vertical-align: middle;
+  border-right-color: rgba(255, 255, 255, 0.20);
+  border-bottom-color: rgba(82, 103, 121, 0.10);
+}
+@container emp-shift-panel (max-width:730px) {
+  .root .managementPanel[data-view=calendar] .calendarTable thead > tr > th {
+    height: 36px;
+    padding: 7px 5px;
+  }
+}
+
+/* V6.14 — responsive pinned employee column; wrap names without truncation. */
+.root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+  box-sizing: border-box;
+  width: 165px; min-width: 165px; max-width: 165px;
+}
+.root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small {
+  white-space: normal; overflow-wrap: anywhere; word-break: normal;
+  text-overflow: clip; overflow: visible;
+}
+@media (max-width: 1024px) {
+  .root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+    width: 135px; min-width: 135px; max-width: 135px;
+  }
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+    width: 94px; min-width: 94px; max-width: 94px;
+  }
+}
+@container emp-shift-panel (max-width: 900px) {
+  .root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+    width: 135px; min-width: 135px; max-width: 135px;
+  }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+    width: 94px; min-width: 94px; max-width: 94px;
+  }
+}
+
+
+/* V6.15 — compact responsive calendar typography, desktop unchanged. */
+@media (max-width:1024px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size:12px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size:11px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead > tr > th { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > strong { font-size:11px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > span { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > .calendarUsage { font-size:10px; padding:2px 5px; line-height:1.3; white-space:normal; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > strong { font-size:12px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > small { font-size:10px; line-height:1.3; }
+}
+@container emp-shift-panel (max-width:900px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size:12px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size:11px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead > tr > th { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > strong { font-size:11px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > span { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > .calendarUsage { font-size:10px; padding:2px 5px; line-height:1.3; white-space:normal; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > strong { font-size:12px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > small { font-size:10px; line-height:1.3; }
+}
+@media (max-width:600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead > tr > th { font-size:10px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > strong { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > span { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > .calendarUsage { font-size:9px; padding:2px 5px; line-height:1.3; white-space:normal; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > strong { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > small { font-size:9px; line-height:1.3; }
+}
+@container emp-shift-panel (max-width:600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead > tr > th { font-size:10px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > strong { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > span { font-size:10px; line-height:1.3; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton > .calendarUsage { font-size:9px; padding:2px 5px; line-height:1.3; white-space:normal; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > strong { font-size:11px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody .monthSummary > small { font-size:9px; line-height:1.3; }
+}
+
+/* V6.16 — keep shift cards compact and aligned at the top of multi-shift rows. */
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody td { height:auto; vertical-align:top; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .shiftStack { height:auto; min-height:0; justify-content:flex-start; gap:4px; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift { flex:0 0 auto; align-items:flex-start; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .shiftDetailButton { align-self:flex-start; align-content:start; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .cellActions { align-self:flex-start; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody th.employeeSticky { vertical-align:top; }
+
+/* V6.17 — separate day-column tones from shift cards; consistent compact status pills. */
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody td[data-date-state=past] { background:#f2f4f6; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody td[data-date-state=today] { background:#eef6fc; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift { background:#e1edf7; color:#243c53; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-kind=OFF] { background:#e4e7ec; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-kind=HOLIDAY] { background:#f8ebd7; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-cancelled=true] { background:#eee9ea; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift:hover { box-shadow:inset 0 0 0 1px #bacbd9; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .shiftDetailButton > strong { color:#243c53; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .shiftDetailButton > .shiftTime { color:#42576b; font-weight:400; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .shiftDetailButton > .calendarUsage { padding:1px 5px; border-radius:4px; font-weight:500; line-height:1.4; margin:0; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage="out"] .shiftDetailButton > .calendarUsage { background:#d4ebdd; color:#205b38; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage="in"] .shiftDetailButton > .calendarUsage { background:#ffebc2; color:#80500b; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage="unused"] .shiftDetailButton > .calendarUsage { background:#f5f7fa; color:#48596b; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage="linked"] .shiftDetailButton > .calendarUsage { background:#dce3eb; color:#43546a; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage="CANCELLED"] .shiftDetailButton > .calendarUsage { background:#f6dfe1; color:#902f38; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .cellLock { color:#607387; }
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .cellAction { color:#245579; }
+
+/* V6.18 — equal date tracks, explicit status styling, stable day layout. */
+.root .managementPanel[data-view=calendar] .calendarTable {
+  --employee-track:165px; --date-track:126px;
+  table-layout:fixed; width:100%;
+  min-width:calc(var(--employee-track) + var(--date-count) * var(--date-track));
+}
+.root .managementPanel[data-view=calendar] .calendarTable .employeeCol { width:var(--employee-track); }
+.root .managementPanel[data-view=calendar] .calendarTable .dateColumn { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=year] { --date-track:110px; }
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] { --date-track:190px; }
+@media(max-width:1024px){.root .managementPanel[data-view=calendar] .calendarTable{--employee-track:135px;}}
+@media(max-width:600px){.root .managementPanel[data-view=calendar] .calendarTable{--employee-track:94px;}}
+@container emp-shift-panel (max-width:900px){.root .managementPanel[data-view=calendar] .calendarTable{--employee-track:135px;}}
+@container emp-shift-panel (max-width:600px){.root .managementPanel[data-view=calendar] .calendarTable{--employee-track:94px;--date-track:132px;}}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .shiftDetailButton {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .shiftTime {color:#42576b; font-weight:400; white-space:normal;overflow-wrap:anywhere;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift .shiftDetailButton > .calendarUsage {border-radius:4px;padding:2px 5px;font-weight:500;line-height:1.4;white-space:normal;justify-self:start;align-self:start;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=out] .shiftDetailButton > .calendarUsage {background:#d4ebdd;color:#205b38;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=in] .shiftDetailButton > .calendarUsage {background:#ffebc2;color:#80500b;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=unused] .shiftDetailButton > .calendarUsage {background:#f5f7fa;color:#48596b;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=linked] .shiftDetailButton > .calendarUsage {background:#dce3eb;color:#43546a;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=CANCELLED] .shiftDetailButton > .calendarUsage {background:#f6dfe1;color:#902f38;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftDetailButton {display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,1.3fr) minmax(75px,1fr);align-items:center;align-self:center;justify-content:stretch;gap:6px 12px;width:100%;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftDetailButton > strong {min-width:0;grid-column:1;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftTime {grid-column:2;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .calendarUsage {grid-column:3;align-self:center;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .cellActions {align-self:center;flex:none;}
+@container emp-shift-panel (max-width:600px){
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftDetailButton {grid-template-columns:minmax(0,1fr);gap:3px;}
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftDetailButton > strong,.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .shiftTime,.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .calendarUsage {grid-column:1;}
+}
+
+/* V6.19 — invalid punch sequence is distinct from completed usage. */
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-usage=invalid] .shiftDetailButton > .calendarUsage {background:#f6dfe1;color:#902f38;}
+
+/* V6.20 — narrower equal date tracks on tablet and mobile. */
+@media (max-width:1024px) {
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=week],
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=month] { --date-track:110px; }
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=year] { --date-track:96px; }
+}
+@container emp-shift-panel (max-width:900px) {
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=week],
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=month] { --date-track:110px; }
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=year] { --date-track:96px; }
+}
+@media (max-width:600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=week],
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=month] { --date-track:96px; }
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=year] { --date-track:84px; }
+}
+@container emp-shift-panel (max-width:600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=week],
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=month] { --date-track:96px; }
+  .root .managementPanel[data-view=calendar] .calendarTable[data-period=year] { --date-track:84px; }
+}
+
+/* V6.22: compact additional shift action beneath existing cards. */
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift[data-additional=true]{flex:0 0 auto;min-height:24px;padding:2px;opacity:.85}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift[data-additional=true]:hover,.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift[data-additional=true]:focus-visible{opacity:1}
+
+/* V6.24 — softer dashed add-shift outline. */
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift,
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift[data-additional=true] {
+  border: 1px dashed #d5dee7;
+  border-radius: 5px;
+  background: transparent;
+  color: #245579;
+  opacity: 1;
+}
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift:hover,
+.root .managementPanel[data-view=calendar] .calendarTable tbody .emptyShift:focus-visible {
+  border-color: #9fb3c8;
+  background: #e5eff8;
+}
+
+.organizationFilters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+.organizationFilters label { display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:600; }
+.organizationFilters select { width:100%; min-width:0; min-height:40px; border:1px solid #d5dee7; border-radius:7px; background:#fff; color:#243c53; padding:8px 10px; font:inherit; font-weight:400; }
+@media(max-width:767px){ .organizationFilters {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .organizationFilters label {font-size:12px;} }
+
+.root .managementToolbar .organizationFilters { flex:1 1 100%; min-width:0; width:100%; }
+
+/* V6.27 — match AttendanceRecordManagement and readiness filter controls. */
+.root .managementPanel[data-view=calendar] .managementToolbar {
+  --shift-filter-height:42px;
+  --shift-filter-gap:10px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:end;
+  gap:var(--shift-filter-gap);
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .organizationFilters,
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters][data-dates=false] {
+  display:contents;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .organizationFilters > label,
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {
+  grid-column:span 1; min-width:0;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {
+  grid-column:span 3; min-width:0;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar label {
+  display:grid; gap:4px; min-width:0; font-size:12px; font-weight:800; color:#475467;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar select {
+  box-sizing:border-box; width:100%; min-width:0; min-height:0; height:var(--shift-filter-height);
+  padding:0 12px; border:1px solid #cbd5e1; border-radius:7px;
+  background:#fff; color:#0f172a; font:inherit; font-size:13px; font-weight:500;
+  box-shadow:0 1px 2px #0f172a0a;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] > div:last-child {
+  gap:4px;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] form {
+  height:var(--shift-filter-height); min-height:0; box-sizing:border-box;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] > div:last-child > div {
+  --control-height:var(--shift-filter-height); gap:8px; align-items:center;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] input {
+  min-height:0; font-size:13px;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] button {
+  min-height:0; height:var(--shift-filter-height); width:var(--shift-filter-height); box-sizing:border-box;
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] form button {height:100%;}
+@media(max-width:900px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {--shift-filter-height:38px;--shift-filter-gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:span 1;}
+  .root .managementPanel[data-view=calendar] .managementToolbar label {font-size:11px;}
+  .root .managementPanel[data-view=calendar] .managementToolbar select,.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] input {font-size:12px;}
+}
+@media(max-width:650px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {--shift-filter-height:36px;--shift-filter-gap:7px;}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child,
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:1/-1;}
+  .root .managementPanel[data-view=calendar] .managementToolbar select {padding-inline:8px;}
+}
+@container (max-width:900px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {--shift-filter-height:38px;--shift-filter-gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:span 1;}
+  .root .managementPanel[data-view=calendar] .managementToolbar label {font-size:11px;}
+  .root .managementPanel[data-view=calendar] .managementToolbar select,.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-period-filters] input {font-size:12px;}
+}
+@container (max-width:650px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {--shift-filter-height:36px;--shift-filter-gap:7px;}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child,
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:1/-1;}
+  .root .managementPanel[data-view=calendar] .managementToolbar select {padding-inline:8px;}
+}
+
+/* V6.28: reserve icon space only on title line. */
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .calendarShift {position:relative;display:block;padding:5px 6px;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .shiftDetailButton {width:100%;max-width:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;gap:3px;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .shiftDetailButton > strong {padding-inline-end:22px;width:100%;box-sizing:border-box;overflow-wrap:anywhere;min-height:16px;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .cellActions {position:absolute;top:5px;right:5px;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .cellAction, .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .cellLock {width:20px;height:20px;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .shiftDetailButton > .shiftTime {white-space:normal;overflow-wrap:normal;word-break:normal;}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .calendarShift .shiftDetailButton > .calendarUsage {max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:normal;padding:2px 4px;}
+
+/* V6.29 — compact pinned identity column; keep track and cells synchronized. */
+@media (max-width: 1024px) {
+  .root .managementPanel[data-view=calendar] .calendarTable { --employee-track: 105px; }
+}
+@container emp-shift-panel (max-width: 900px) {
+  .root .managementPanel[data-view=calendar] .calendarTable { --employee-track: 105px; }
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable { --employee-track: 72px; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable { --employee-track: 72px; }
+}
+.root .managementPanel[data-view=calendar] .calendarTable .employeeSticky {
+  width: var(--employee-track); min-width: var(--employee-track); max-width: var(--employee-track);
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky { padding: 5px 4px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size: 9px; line-height: 1.25; overflow-wrap: anywhere; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size: 11px; white-space: nowrap; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead th.employeeSticky { padding-inline: 4px; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky { padding: 5px 4px; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > small { font-size: 9px; line-height: 1.25; overflow-wrap: anywhere; }
+  .root .managementPanel[data-view=calendar] .calendarTable tbody th.employeeSticky > strong { font-size: 11px; white-space: nowrap; }
+  .root .managementPanel[data-view=calendar] .calendarTable thead th.employeeSticky { padding-inline: 4px; }
+}
+
+
+/* V6.30 — anchor every shift action to its own card, not its content. */
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift {
+  position: relative;
+  --shift-action-size: 20px;
+  --shift-action-inset: 5px;
+  min-height: calc(var(--shift-action-size) + 2 * var(--shift-action-inset));
+}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions {
+  position: absolute;
+  inset: var(--shift-action-inset) var(--shift-action-inset) auto auto;
+  width: var(--shift-action-size);
+  height: var(--shift-action-size);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  z-index: 1;
+}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions > :is(.cellAction,.cellLock) {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transform: none;
+}
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions svg {
+  display: block;
+  flex: none;
+  margin: 0;
+  transform: none;
+}
+/* Keep the title clear of the action, while times and statuses retain full width. */
+.root .managementPanel[data-view=calendar] .calendarTable:is([data-period=week],[data-period=month]) tbody .calendarShift > .shiftDetailButton > strong {
+  padding-inline-end: calc(var(--shift-action-size) + 4px);
+}
+/* Day view retains horizontal content columns; reserve space at the far right. */
+.root .managementPanel[data-view=calendar] .calendarTable[data-period=day] tbody .calendarShift > .shiftDetailButton {
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline-end: calc(var(--shift-action-size) + var(--shift-action-inset) + 4px);
+}
+
+/* V6.31 — smaller action glyphs and tighter top/right offsets on MD and SM. */
+@media (max-width: 1024px) {
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift { --shift-action-size: 18px; --shift-action-inset: 3px; }
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions svg { width: 14px; height: 14px; }
+}
+@container emp-shift-panel (max-width: 900px) {
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift { --shift-action-size: 18px; --shift-action-inset: 3px; }
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions svg { width: 14px; height: 14px; }
+}
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift { --shift-action-size: 16px; --shift-action-inset: 2px; }
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions svg { width: 12px; height: 12px; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift { --shift-action-size: 16px; --shift-action-inset: 2px; }
+  .root .managementPanel[data-view=calendar] .calendarTable:is([data-period=day],[data-period=week],[data-period=month]) tbody .calendarShift > .cellActions svg { width: 12px; height: 12px; }
+}
+
+/* V6.32: one responsive organization/status/search grid. */
+.root .managementPanel[data-view=calendar] .managementToolbar {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 2;}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:span 2;min-width:0;}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child > div {min-width:0;}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] form {min-width:0;flex:1 1 0;}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] input {min-width:0;}
+@container emp-shift-panel (max-width:900px) {
+  .root .managementPanel[data-view=calendar] .managementToolbar {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 1;}
+}
+@container emp-shift-panel (max-width:650px) {
+  .root .managementPanel[data-view=calendar] .managementToolbar {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 1;}
+}
+@media(max-width:900px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 1;}
+}
+@media(max-width:650px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 1;}
+}
+/* Container width wins when a narrow workspace sits inside a wide viewport. */
+@container emp-shift-panel (max-width:650px){
+  .root .managementPanel[data-view=calendar] .managementToolbar {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* V6.34 — status occupies one track; search + add occupy three on LG/MD, two on SM. */
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:first-child {grid-column:span 1;}
+.root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:span 3;min-width:0;}
+@media (max-width:650px) {
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:1/-1;}
+}
+@container emp-shift-panel (max-width:650px) {
+  .root .managementPanel[data-view=calendar] .managementToolbar .compactFilters[data-dates=false] > div:last-child {grid-column:1/-1;}
+}
+
+/* V6.36: inline summary at icon baseline; full-width SM navigation. */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { align-items: flex-end; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { align-self: flex-end; padding-bottom: 2px; white-space: nowrap; }
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav { flex: 0 0 100%; width: 100%; margin-left: 0; justify-content: space-between; box-sizing: border-box; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { flex: 1 1 0; text-align: center; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { flex: 1 1 100%; gap: 6px; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav { flex: 0 0 100%; width: 100%; margin-left: 0; justify-content: space-between; box-sizing: border-box; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { flex: 1 1 0; text-align: center; }
+}
+
+/* V6.37 — summary immediately before right-hand date navigation; on SM it follows the period selector. */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { flex: 0 0 auto; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start: auto; align-self: flex-end; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav { margin-inline-start: 0; }
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { flex: 0 0 auto; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start: 0; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { flex: 0 0 auto; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start: 0; }
+}
+
+/* V6.38 — compact period label; right-align the summary on the mobile selector row. */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 11px; }
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start: auto; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 10px; }
+}
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start: auto; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 10px; }
+}
+
+/* V6.40: open the day manager from any date cell. */
+.dayCellOpen{width:100%;min-height:28px;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;}
+.dayCellOpen:hover{background:#e8f0f7;border-radius:4px;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody td{cursor:pointer;}
+.root .managementPanel[data-view=calendar] .calendarTable:not([data-period=year]) tbody .calendarShift[data-editable=true] > .shiftDetailButton > strong{padding-inline-end:0;}
+
+/* V6.60: summary stays beside calendar selectors; clipboard mode */
+.root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup { flex:1 1 auto; align-items:flex-end; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta { margin-inline-start:0; }
+@media(max-width:600px){.root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup{flex:1 1 100%;}.root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta{margin-inline-start:auto;}}
+@container emp-shift-panel (max-width:600px){.root .managementPanel[data-view=calendar] .calendarControls .calendarPeriodGroup{flex:1 1 100%;}.root .managementPanel[data-view=calendar] .calendarControls .calendarInlineMeta{margin-inline-start:auto;}}
+.copyBar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#e1edf7;color:#245579;border-radius:5px;font-size:12px;margin-bottom:6px;}.copyBar span{flex:1;min-width:0;overflow-wrap:anywhere;}.copyBar button{display:grid;place-items:center;border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;}.copyError{color:#a13b3b;font-size:12px;}.copyBar button:disabled,.emptyShift:disabled{opacity:.45;cursor:not-allowed;}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta {
+  margin-inline-start: 10px;
+  align-self: center;
+  padding-bottom: 0;
+}
+
+.root .managementPanel[data-view=calendar] .calendarControls {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarTabs > button > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav { gap: 4px; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta { margin-inline-start: 2px; }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav { gap: 4px; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta { margin-inline-start: 2px; }
+}
+
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 13px; }
+.root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta strong { font-size: 11px; }
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 14px; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta strong { font-size: 10px; }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav > strong { font-size: 14px; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav .calendarInlineMeta strong { font-size: 10px; }
+}
+
+.root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 150px;
+}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary > strong {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary .calendarInlineMeta {
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary .calendarInlineMeta strong {
+  font-weight: 500;
+  line-height: inherit;
+}
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary { flex: 1 1 0; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary > strong { font-size: 13px; }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary { flex: 1 1 0; }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary > strong { font-size: 13px; }
+}
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls { row-gap: 12px; }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls { row-gap: 12px; }
+}
+
+@container emp-shift-panel (min-width: 601px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav {
+    flex: 0 0 auto;
+    width: auto;
+    justify-content: center;
+    gap: 12px;
+  }
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarRangeSummary {
+    flex: 0 0 160px;
+    width: 160px;
+  }
+}
+
+@media (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    justify-content: space-between;
+  }
+}
+
+@container emp-shift-panel (max-width: 600px) {
+  .root .managementPanel[data-view=calendar] .calendarControls .calendarNav {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    justify-content: space-between;
+  }
+}
+
+.createChoiceBackdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: #1b2b4a88; }
+.createChoiceDialog { width: min(100%, 400px); padding: 18px; border: 1px solid #c8d7e7; border-radius: 8px; background: #fff; box-shadow: 0 14px 36px #1b2b4a30; color: #253d5c; outline: none; }
+.createChoiceHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.createChoiceHead h2 { margin: 0; font-size: 17px; }
+.createChoiceHead button { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #c8d7e7; border-radius: 6px; background: #fff; color: #253d5c; cursor: pointer; }
+.createChoiceDialog p { margin: 3px 0 14px; font-size: 12px; color: #64748b; }
+.createChoiceActions { display: grid; gap: 9px; }
+.createChoiceActions button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border: 1px solid #c8d7e7; border-radius: 7px; background: #f7fafd; color: #253d5c; cursor: pointer; }
+.createChoiceActions button > svg { flex: none; color: #1e5079; }
+.createChoiceActions button > span { display: grid; gap: 3px; }
+.createChoiceActions button:hover { border-color: #1e5079; background: #eaf2fa; }
+.createChoiceActions button:focus-visible, .createChoiceHead button:focus-visible { outline: 3px solid #7cb0d8; outline-offset: 2px; }
+.createChoiceActions strong { font-size: 14px; }
+.createChoiceActions small { color: #64748b; font-size: 11px; }

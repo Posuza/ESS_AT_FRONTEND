@@ -1,4 +1,5 @@
 export type TimelineInput = {
+  shift_type?: string;
   start?: string | null; end?: string | null; crosses_midnight?: boolean;
   break_start_time?: string | null; break_end_time?: string | null; break_minutes?: number | null;
   overtime_mode?: string | null; overtime_start_time?: string | null; overtime_end_time?: string | null;
@@ -19,6 +20,7 @@ export function buildShiftTimeline(s: TimelineInput) {
   let breakPlaced = false;
   let otPlaced = false;
   if (gross !== null && start !== null && end !== null) {
+    if (s.shift_type === "OFF" || s.shift_type === "HOLIDAY") return {gross, overnight, segments: [{from:start,to:end,kind:"rest" as const}], dayCount:Math.ceil(end/DAY), breakPlaced:true, otPlaced:false};
     segments.push({ from: start, to: end, kind: "work" });
     const bs = clockMinute(s.break_start_time), be = clockMinute(s.break_end_time);
     if (bs !== null && be !== null && s.break_minutes !== 0) {

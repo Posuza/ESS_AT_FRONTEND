@@ -9,14 +9,9 @@ import WorkPlaceLocationDetailModal from "@/components/Management/Modal/WorkPlac
 import RowActionsMenu from "@/components/Management/RowActionsMenu";
 import styles from "@/components/Management/Workspace.module.css";
 import modalStyles from "./WorkPlaceLocation.module.css";
-export type HRLocation = { id: number; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; radius_status?: string | null; radius_status_color?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
-const radiusStatusColors: Record<string, string> = {
-  Green: "#16a34a", Yellow: "#eab308", Orange: "#f97316", Red: "#dc2626",
-};
-const radiusStatusColor = (location: HRLocation) =>
-  location.radius_status_color && /^#[0-9a-fA-F]{6}$/.test(location.radius_status_color)
-    ? location.radius_status_color
-    : radiusStatusColors[location.radius_status ?? ""] ?? "#94a3b8";
+import LocationAssignments from "./LocationAssignments";
+import { Users, CalendarRange } from "lucide-react";
+export type HRLocation = { id: number; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 const shortCreatedDate = (value?: string) => {
   if (!value) return "—";
   const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/);
@@ -25,7 +20,8 @@ const shortCreatedDate = (value?: string) => {
   const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   return `${Number(day)} ${months[Number(month) - 1]} ${String(Number(year) + 543).slice(-2)}${time ? ` · ${time}` : ""}`;
 };
-export default function WorkPlaceLocation({locations, loading = false, readOnly = false, canEditLocation, onCreate, onEdit}: {locations: HRLocation[]; loading?: boolean; readOnly?: boolean; canEditLocation?: (location: HRLocation) => boolean; onCreate: () => void; onEdit: (location: HRLocation) => void}) {
+export default function WorkPlaceLocation({locations, loading = false, readOnly = false, canManageAssignments = false, canEditLocation, onCreate, onEdit, onEditorPageChange}: {locations: HRLocation[]; loading?: boolean; readOnly?: boolean; canManageAssignments?: boolean; canEditLocation?: (location: HRLocation) => boolean; onCreate: () => void; onEdit: (location: HRLocation) => void; onEditorPageChange?: (open:boolean)=>void}) {
+  const [locationTab,setLocationTab]=useState<"locations"|"groups"|"assignments">("locations");
   const [search,setSearch] = useState("");
   const [statusFilter,setStatusFilter] = useState("all");
   const [radiusFilter,setRadiusFilter] = useState("all");
@@ -48,9 +44,11 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   const auditMetaCell = (person?: string | null, date?: string | null) => <span className={modalStyles.auditMetaCell}><strong>{person?.trim() || "—"}</strong><small>{shortCreatedDate(date ?? undefined)}</small></span>;
   const mayEdit = (location: HRLocation) => !readOnly && (!canEditLocation || canEditLocation(location));
   const locationActions = (l: HRLocation) => <RowActionsMenu label="เปิดเมนูจัดการรายการ" compact><button type="button" onClick={() => setView(l)}><CircleAlert size={15} aria-hidden="true" />ดูรายละเอียด</button><button type="button" disabled={!mayEdit(l)} title={!mayEdit(l) ? "แก้ไขได้เฉพาะสถานที่ที่คุณสร้าง" : undefined} onClick={() => onEdit(l)}><Pencil size={15} aria-hidden="true" />แก้ไข</button></RowActionsMenu>;
-  return <>
+  const tabs = canManageAssignments && !readOnly ? <nav className={styles.subTabs} aria-label="จัดการสถานที่และกลุ่มพนักงาน">{([{id:"locations",label:"สถานที่",Icon:MapPin},{id:"groups",label:"กลุ่มพนักงาน",Icon:Users},{id:"assignments",label:"กำหนดสิทธิ์สถานที่",Icon:CalendarRange}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={locationTab===id} className={`${styles.subTab} ${locationTab===id?styles.subTabActive:""}`} onClick={()=>setLocationTab(id)}><Icon size={16}/>{label}</button>)}</nav> : null;
+  if(canManageAssignments&&!readOnly&&locationTab!=="locations") return <LocationAssignments key={locationTab} mode={locationTab} locations={locations} tabs={tabs} onEditorPageChange={onEditorPageChange}/>;
+  return <>{tabs}
           <div className={`${styles.sectionHead} ${modalStyles.locationHeading}`}><h2 className={modalStyles.locationTitle}>จัดการสถานที่ลงเวลา</h2></div>
-          {loading ? <ManagementListLoading filterLabels={["สถานะ", "รัศมีที่อนุญาต"]} searchLabel="ค้นหาสถานที่" columns={11} label="กำลังโหลดสถานที่ลงเวลา" mobileCards={<LocationDetailCardLoading />} /> : <>
+          {loading ? <ManagementListLoading filterLabels={["สถานะ", "รัศมีที่อนุญาต"]} searchLabel="ค้นหาสถานที่" columns={10} label="กำลังโหลดสถานที่ลงเวลา" mobileCards={<LocationDetailCardLoading />} /> : <>
           <form className={`${modalStyles.locationFilters} ${readOnly ? modalStyles.locationFiltersReadOnly : ""}`} onSubmit={event => {event.preventDefault();setPage(1);}}>
             <label><span>สถานะ</span><select value={statusFilter} onChange={event => {setStatusFilter(event.target.value);setPage(1);}}><option value="all">ทุกสถานะ</option><option value="active">ใช้งาน</option><option value="inactive">ปิดใช้งาน</option></select></label>
             <label><span>รัศมีที่อนุญาต</span><select value={radiusFilter} onChange={event => {setRadiusFilter(event.target.value);setPage(1);}}><option value="all">ทุกรัศมี</option>{radiusOptions.map(radius => <option key={radius} value={radius}>{radius} เมตร</option>)}</select></label>
@@ -63,7 +61,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
               </div>
             </div>
             {!readOnly && <button type="button" className={modalStyles.locationAdd} onClick={onCreate} aria-label="เพิ่มสถานที่ใหม่" title="เพิ่มสถานที่ใหม่"><MapPinPlus size={20} aria-hidden="true" /></button>}
-          </form><div className={`${styles.tableScroll} ${modalStyles.locationTable}`}><table><thead><tr><th>รหัส</th><th>สถานที่</th><th>พิกัด GPS</th><th>รัศมีที่อนุญาต</th><th>ระยะผ่อนผัน</th><th>หมายเหตุ</th><th>หมายเหตุสถานะ</th><th>สร้างโดย</th><th>แก้ไขโดย</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>{sliceFiltered(filteredLocations).map(l => <tr key={l.id}><td>{l.id}</td><td>{l.name}</td><td>{l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}</td><td>{l.radius_meter} เมตร</td><td>{l.grace_meter} เมตร</td><td>{l.remark ?? l.location_detail ?? "—"}</td><td>{l.radius_status ?? "—"}</td><td>{auditMetaCell(l.created_by,l.created_at)}</td><td>{auditMetaCell(l.updated_by,l.updated_at)}</td><td><span className={`${modalStyles.locationStatus} ${l.is_active ? modalStyles.locationStatusActive : modalStyles.locationStatusInactive}`}>{l.is_active ? "ใช้งาน" : "ปิด"}</span></td><td>{locationActions(l)}</td></tr>)}</tbody></table></div>
+          </form><div className={`${styles.tableScroll} ${modalStyles.locationTable}`}><table><thead><tr><th>รหัส</th><th>สถานที่</th><th>พิกัด GPS</th><th>รัศมีที่อนุญาต</th><th>ระยะผ่อนผัน</th><th>หมายเหตุ</th><th>สร้างโดย</th><th>แก้ไขโดย</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>{sliceFiltered(filteredLocations).map(l => <tr key={l.id}><td>{l.id}</td><td>{l.name}</td><td>{l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}</td><td>{l.radius_meter} เมตร</td><td>{l.grace_meter} เมตร</td><td>{l.remark ?? l.location_detail ?? "—"}</td><td>{auditMetaCell(l.created_by,l.created_at)}</td><td>{auditMetaCell(l.updated_by,l.updated_at)}</td><td><span className={`${modalStyles.locationStatus} ${l.is_active ? modalStyles.locationStatusActive : modalStyles.locationStatusInactive}`}>{l.is_active ? "ใช้งาน" : "ปิด"}</span></td><td>{locationActions(l)}</td></tr>)}</tbody></table></div>
           <ul className={modalStyles.locationCards} aria-label="รายการสถานที่ลงเวลา">
             {sliceFiltered(filteredLocations).map((location, index) => <li key={location.id}>
               <details className={modalStyles.locationCard} name="hr-workplace-locations" onToggle={event => {
@@ -103,18 +101,11 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
                     <div><dt>พิกัด GPS</dt><dd>{location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}</dd></div>
                     <div><dt>รัศมีที่อนุญาต</dt><dd>{location.radius_meter} เมตร</dd></div>
                     <div><dt>ระยะผ่อนผัน</dt><dd>{location.grace_meter} เมตร</dd></div>
-                    <div><dt>สถานะรัศมี</dt><dd>{location.radius_status ? <span className={modalStyles.radiusStatusDisplay}>
-                      <span className={modalStyles.radiusStatusCode}>
-                        <span className={modalStyles.radiusStatusSwatch} style={{ backgroundColor: radiusStatusColor(location) }} />
-                        <span>{radiusStatusColor(location).toUpperCase()}</span>
-                      </span>
-                      <span>{location.radius_status}</span>
-                    </span> : "—"}</dd></div>
                   </dl>
                   <div className={modalStyles.locationCardMap}>
                     <MapDisplay latitude={location.latitude} longitude={location.longitude}
                       radiusMeter={location.radius_meter} graceMeter={location.grace_meter}
-                      statusColor={radiusStatusColor(location)} height={220} compact />
+                      statusColor="#1e5079" height={220} compact />
                   </div>
                   <dl>
                     <div><dt>หมายเหตุ</dt><dd>{location.remark ?? location.location_detail ?? "—"}</dd></div>
@@ -128,6 +119,8 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
           {filteredLocations.length === 0 && <p className={modalStyles.locationEmpty}>ไม่พบสถานที่ที่ตรงกับตัวกรอง</p>}
           {pages}
           </>}
-    {view && <WorkPlaceLocationDetailModal location={view} statusColor={radiusStatusColor(view)} onClose={() => setView(null)} />}
+    {view && <WorkPlaceLocationDetailModal location={view} statusColor="#1e5079" onClose={() => setView(null)} />}
   </>;
 }
+
+// ESS_LOCATION_FULL_PAGE_V1

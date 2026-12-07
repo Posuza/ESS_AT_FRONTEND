@@ -21,8 +21,8 @@ function toLocation(site: SiteLocation): HRLocation {
     grace_meter: site.grace_meter,
     location_detail: site.location_detail ?? null,
     remark: site.remark ?? site.location_detail ?? null,
-    radius_status: site.radius_status ?? null,
-    radius_status_color: site.radius_status_color ?? null,
+
+
     is_active: site.is_active,
     created_by: site.created_by ?? undefined,
     updated_by: site.updated_by,
@@ -36,6 +36,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [locationEditorPageOpen,setLocationEditorPageOpen]=useState(false);
   const [editor, setEditor] = useState<HRLocation | "new" | null>(null);
 
   const reload = async (minimumLoadingMs = 0) => {
@@ -69,8 +70,8 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
       /> : <>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         {success && <p role="status" className={styles.success}>{success}</p>}
-        <HRWorkPlaceLocation locations={locations} loading={loading} onCreate={() => { setSuccess(""); setEditor("new"); }} onEdit={(location) => { setSuccess(""); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
-        <div className={styles.back}><BackButton onClick={onBack} /></div>
+        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setSuccess(""); setEditor("new"); }} onEdit={(location) => { setSuccess(""); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
+        {!locationEditorPageOpen && <div className={styles.back}><BackButton onClick={onBack} /></div>}
       </>}
     </div>
   </main>;

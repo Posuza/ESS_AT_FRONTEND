@@ -50,8 +50,8 @@ export default function ManagementMenu({
   const items = isAdmin
     ? [{ label: "เมนูผู้ดูแลระบบ", icon: ShieldCheck, onClick: onGoAdmin }, ...managementItems]
     : managementItems;
-  if (onGoTeamShifts) items.push({ label: "กะงานและแม่แบบกะ", icon: Clock3, onClick: onGoTeamShifts });
-  if (onGoTeamSchedules) items.push({ label: "ตารางงานและแม่แบบตารางงาน", icon: Calendars, onClick: onGoTeamSchedules });
+  if (onGoTeamShifts) items.push({ label: "แม่แบบกะและตารางงาน", icon: Clock3, onClick: onGoTeamShifts });
+  if (onGoTeamSchedules) items.push({ label: "กะงานพนักงาน", icon: Calendars, onClick: onGoTeamSchedules });
   items.unshift({ label: "รายงาทีมงาพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
   return <main className={styles.page}>
     <section className={styles.shell} aria-label="เมนูจัดการ">

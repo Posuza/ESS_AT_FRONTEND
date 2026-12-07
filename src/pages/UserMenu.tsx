@@ -168,28 +168,39 @@ export default function UserMenu({
   const [sessionChoices, setSessionChoices] = useState<import("@/services/attendance.service").AttendanceSessionChoice[]>([]);
   const [chosenSession, setChosenSession] = useState<{workDate: string; sessionId: string} | null>(null);
   const [readiness, setReadiness] = useState<WorkReadinessStatus | null>(null);
+  const [clockSync, setClockSync] = useState<{server: number; local: number} | null>(null);
+  const [clockTick, setClockTick] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setClockTick(performance.now()), 500); return () => window.clearInterval(timer); }, []);
+  const serverNow = clockSync ? clockSync.server + Math.max(0, clockTick - clockSync.local) : NaN;
+  const withinWindow = (start?: string | null, end?: string | null) => {
+    const parse = (v?: string | null) => v ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(v) ? v : v + "+07:00") : NaN;
+    return Number.isFinite(serverNow) && parse(start) <= serverNow && serverNow <= parse(end);
+  };
+  const sameSelection = !chosenSession || (readiness?.work_date === chosenSession.workDate && readiness?.schedule_session_id === chosenSession.sessionId);
+  const checkinWindowOpen = sameSelection && readiness?.checkin_window_open === true && withinWindow(attendanceContext?.checkin_open, attendanceContext?.checkin_close);
+  const checkoutWindowOpen = sameSelection && readiness?.checkout_window_open === true && withinWindow(attendanceContext?.checkout_open, attendanceContext?.checkout_close);
   const isReadyDisplayActive = readiness?.status === "READY";
   const isNotReadyDisplayActive = readiness?.status === "NOT_READY";
   const hasAttendancePunch = Boolean(
     attendanceContext
-    && (attendanceContext.checkin || attendanceContext.checkout)
+    && (attendanceContext.checkin_used_at || attendanceContext.checkout_used_at || attendanceContext.checkin || attendanceContext.checkout)
     && attendanceContext.work_date === readiness?.work_date
-    && (attendanceContext.schedule_session_id ?? null) === (readiness?.schedule_session_id ?? null),
+    && (attendanceContext.emp_shift_code ?? attendanceContext.schedule_session_id ?? null) === (readiness?.emp_shift_code ?? readiness?.schedule_session_id ?? null),
   );
   const canSetReadiness = attendanceContext?.status === "WORK"
     && attendanceContext.employee_code === empCode
-    && attendanceContext.shift_id !== null
+    && Boolean(attendanceContext.emp_shift_code ?? attendanceContext.schedule_session_id)
     && attendanceContext.work_date === readiness?.work_date
-    && (attendanceContext.schedule_session_id ?? null) === (readiness?.schedule_session_id ?? null)
-    && !hasAttendancePunch;
+    && (attendanceContext.emp_shift_code ?? attendanceContext.schedule_session_id ?? null) === (readiness?.emp_shift_code ?? readiness?.schedule_session_id ?? null)
+    && !hasAttendancePunch && checkinWindowOpen && readiness?.readiness_window_open === true;
   const [readinessLoading, setReadinessLoading] = useState(true);
   const [readinessSaving, setReadinessSaving] = useState(false);
   const attendanceActionsReady = isReadyDisplayActive && !readinessLoading && !readinessSaving
     && attendanceContext?.status === "WORK" && attendanceContext.employee_code === empCode
     && attendanceContext.work_date === readiness?.work_date
-    && (attendanceContext.schedule_session_id ?? null) === (readiness?.schedule_session_id ?? null);
-  const canCheckIn = attendanceActionsReady && !attendanceContext?.checkin;
-  const canCheckOut = attendanceActionsReady && Boolean(attendanceContext?.checkin);
+    && (attendanceContext.emp_shift_code ?? attendanceContext.schedule_session_id ?? null) === (readiness?.emp_shift_code ?? readiness?.schedule_session_id ?? null);
+  const canCheckIn = checkinWindowOpen && attendanceActionsReady && !(attendanceContext?.checkin_used_at || attendanceContext?.checkin);
+  const canCheckOut = checkoutWindowOpen && attendanceActionsReady && Boolean(attendanceContext?.checkin_used_at || attendanceContext?.checkin);
   const [readinessError, setReadinessError] = useState("");
   const [notReadyRemark, setNotReadyRemark] = useState("");
   const [showNotReadyRemark, setShowNotReadyRemark] = useState(false);
@@ -212,6 +223,10 @@ export default function UserMenu({
         const choices = await attendanceService.getSessions();
         if (!cancelled) setSessionChoices(choices);
         if (cancelled) return;
+        const server = Date.parse(result.server_time);
+        const local = performance.now();
+        setClockSync(Number.isFinite(server) ? {server, local} : null);
+        setClockTick(local);
         setReadiness(result);
         setReadinessError("");
         setReadinessLoading(false);
@@ -238,6 +253,7 @@ export default function UserMenu({
         }
       } catch (reason) {
         if (cancelled) return;
+        setClockSync(null);
         setReadinessError(
           reason instanceof Error
             ? reason.message
@@ -254,9 +270,10 @@ export default function UserMenu({
       if (document.visibilityState === "visible") void refresh();
     };
     setReadiness(null);
+    setClockSync(null);
     setReadinessLoading(true);
     void refresh();
-    const sessionRefresh = window.setInterval(() => void refresh(), 30000);
+    const sessionRefresh = window.setInterval(() => void refresh(), 5000);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -421,7 +438,7 @@ export default function UserMenu({
       : attendanceContext.checkout_record_location;
     const assignedSite = attendanceContext.allowed_locations.find(
       (site) =>
-        site.location_type === "REGISTERED" &&
+        site.location_type === "SPECIFIED" &&
         site.allowed_actions.includes(checkin ? "CHECKIN" : "CHECKOUT") &&
         site.latitude !== null &&
         site.longitude !== null,
@@ -444,7 +461,7 @@ export default function UserMenu({
       recordedLocationName: name,
       location: location ?? {
         location_id: null,
-        location_type: "UNREGISTERED",
+        location_type: "UNSPECIFIED",
         location_name: name ?? "ไม่ระบุสถานที่",
         latitude: null,
         longitude: null,
@@ -546,7 +563,7 @@ export default function UserMenu({
                         ? "วันนี้เป็นวันหยุด จึงไม่สามารถแจ้งความพร้อมได้"
                         : !attendanceContext
                           ? "กำลังตรวจสอบตารางงานวันนี้..."
-                          : "กดพร้อมทำงานก่อนเริ่มลงเวลาเข้างาน • ความพร้อมแยกตามรอบการทำงาน"}
+                          : !checkinWindowOpen ? "แจ้งความพร้อมได้เมื่อถึงช่วงเวลาเข้างาน" : "กดพร้อมทำงานก่อนเริ่มลงเวลาเข้างาน • ความพร้อมแยกตามรอบการทำงาน"}
                   </p>
                 )}
                 {readinessError && (
@@ -640,7 +657,7 @@ export default function UserMenu({
                     </div>
                     {attendanceContext.status === "WORK" && (
                       <ul>
-                        <li>
+                        <li style={{color: checkinWindowOpen ? undefined : "#64748b"}}>
                           เข้างานได้{" "}
                           {attendanceContext.checkin_open?.slice(11, 16) ??
                             "--:--"}{" "}
@@ -649,7 +666,7 @@ export default function UserMenu({
                             "--:--"}{" "}
                           น.
                         </li>
-                        <li>
+                        <li style={{color: checkoutWindowOpen ? undefined : "#64748b"}}>
                           ออกงานได้{" "}
                           {attendanceContext.checkout_open?.slice(11, 16) ??
                             "--:--"}{" "}
@@ -660,6 +677,7 @@ export default function UserMenu({
                         </li>
                       </ul>
                     )}
+                    {attendanceContext.status === "WORK" && !checkinWindowOpen && !checkoutWindowOpen && <p role="status" style={{color:"#64748b",fontSize:"0.85em"}}>ยังไม่อยู่ในช่วงเวลาที่อนุญาตให้ลงเวลา</p>}
                     <div className={styles.lastPunches}>
                       <div className={styles.punchRow}>
                         <button type="button" className={`${styles.checkinLabel} ${styles.punchActionLabel}`} aria-label="เข้างาน" disabled={!canCheckIn} onClick={() => onGoCheckInOut(attendanceContext ? {workDate:attendanceContext.work_date, sessionId:attendanceContext.schedule_session_id ?? null} : undefined)}>
@@ -874,3 +892,5 @@ export default function UserMenu({
     </main>
   );
 }
+
+// ESS_ATTENDANCE_WINDOW_CONTROLS_V1

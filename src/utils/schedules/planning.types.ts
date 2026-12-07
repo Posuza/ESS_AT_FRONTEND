@@ -1,12 +1,12 @@
 import type { ExistingSchedule } from "@/utils/schedules/planEdit.utils";
 import { bangkokToday, iso } from "@/utils/schedules/scheduleCalendar.utils";
-export type Shift = {id:string; code:string; name:string; start:string; end:string; is_active:boolean};
-export type Employee = {employee_code:string;first_name:string;last_name:string;field_id:number|null;department_id:number|null;division_id:number|null};
+export type Shift = {id:string; code:string; name:string; start:string; end:string; is_active:boolean; shift_type?: string; crosses_midnight?: boolean; break_minutes?: number; break_start_time?: string | null; break_end_time?: string | null};
+export type Employee = {employee_code:string;first_name:string;last_name:string;field_id:number|null;department_id:number|null;division_id:number|null;is_active?:boolean};
 export type Named={id:number;name:string};
 export type Data={shifts:Shift[];employees:Employee[];fields:Named[];departments:Named[];divisions:Named[];locations:(Named&{is_active:boolean})[]};
 export type AuditFields = {created_by?:string|null;created_at?:string|null;updated_by?:string|null;updated_at?:string|null};
 export type Design = ExistingSchedule & AuditFields & {version:number;created_by:string};
-export type LocationType = "REGISTERED"|"UNREGISTERED"|null;
+export type LocationType = "SPECIFIED"|"UNSPECIFIED"|null;
 export type Locations = {checkin_location_type:LocationType;checkin_location_id:number|null;checkout_location_type:LocationType;checkout_location_id:number|null};
 export type Day = Locations & {work_date:string;employee_code:string|null;day_type:"WORK"|"OFF"|"HOLIDAY"|null;shift_code:string|null;work_mode:"ONSITE"|"WFH"|null;reason:string|null;planned_start_time:string|null;planned_end_time:string|null};
 export type Plan = Locations & AuditFields & {id?:string;version?:number;code:string;name:string;start:string;end:string;target_scope:string;target_id:string;source_schedule_template_code:string|null;source_design_version:number|null;is_active:boolean;items:Day[]};
@@ -14,7 +14,7 @@ export type Props={kind:"designs"|"schedules";teamMode:boolean;data:Data;current
 export const today=()=>iso(bangkokToday());
 export const emptyLoc:Locations={checkin_location_type:null,checkin_location_id:null,checkout_location_type:null,checkout_location_id:null};
 export const blank=(d:string):Day=>({...emptyLoc,work_date:d,employee_code:null,day_type:null,shift_code:null,work_mode:null,reason:null,planned_start_time:null,planned_end_time:null});
-export const fresh=():Plan=>({code:"AUTO",name:"",start:today(),end:today(),target_scope:"EMPLOYEE",target_id:"",source_schedule_template_code:null,source_design_version:null,is_active:true,checkin_location_type:"UNREGISTERED",checkin_location_id:null,checkout_location_type:"UNREGISTERED",checkout_location_id:null,items:[]});
+export const fresh=():Plan=>({code:"AUTO",name:"",start:today(),end:today(),target_scope:"EMPLOYEE",target_id:"",source_schedule_template_code:null,source_design_version:null,is_active:true,checkin_location_type:"UNSPECIFIED",checkin_location_id:null,checkout_location_type:"UNSPECIFIED",checkout_location_id:null,items:[]});
 export const shiftLabel=(sh:Shift)=>`${sh.code} · ${sh.name} (${sh.start.slice(0,5)}–${sh.end.slice(0,5)})`;
 export const errorText=(e:unknown)=>e instanceof Error?e.message:String(e);
 

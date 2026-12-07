@@ -93,3 +93,6 @@
   .locationIcon { width: 32px; height: 32px; margin-right: 8px; }
 }
 
+
+.locationRow .locationIcon[data-assignment="NORMAL"] { color: #15803d; background: #e5f5e9; border-color: #bbdfc5; }
+.locationRow .locationIcon[data-assignment="ABNORMAL"] { color: #dc2626; background: #fee9e9; border-color: #fecaca; }

@@ -1,0 +1,15 @@
+ .card{border:1px solid #d6dee7;border-radius:7px;background:#f2f5f9;color:#24364a;min-width:0;width:100%;overflow:hidden;font-size:13px;box-sizing:border-box}.day{padding:8px 10px 4px}.heading{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:12px}.plot{position:relative;background:repeating-linear-gradient(to right,rgba(100,116,139,.13) 0,rgba(100,116,139,.13) 1px,transparent 1px,transparent calc(100% / 24));padding-bottom:3px}.track{position:relative;height:13px;background:#dce3e9;border-radius:3px;overflow:hidden}.segment{position:absolute;top:0;bottom:0}.window{position:relative;height:4px;margin-top:3px}.window span{position:absolute;height:100%;border-radius:3px}.marker{position:absolute;top:0;bottom:0;border-left:1px dashed #245779;pointer-events:none}.axis{display:flex;justify-content:space-between;font-size:11px;margin-top:4px;color:#475569}.legend{display:flex;flex-wrap:wrap;gap:5px 12px;padding:8px 10px;background:#e7edf4}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:9px;height:9px;border-radius:2px;background:#245779}.legend span:nth-child(2) i{background:#f59e0b}.legend span:nth-child(3) i{background:#16a34a}.details{background:#e7edf4;border-top:1px solid #d6dee7;padding:6px 10px}.details summary{display:flex;align-items:center;gap:5px;cursor:pointer;list-style:none}.details summary::-webkit-details-marker{display:none}.details summary:after{content:"⌄"}.details[open] summary:after{content:"⌃"}.time{margin-left:auto;text-align:right;overflow-wrap:anywhere;min-width:0}.detailBody{padding:5px 0 0 20px;color:#475569}@media(max-width:480px){.card{font-size:11px}.day,.legend,.details{padding-left:6px;padding-right:6px}.axis{font-size:9px}.heading{font-size:11px}.track{height:12px}.legend{gap:4px 8px}.details summary{gap:4px}}
+/* The inline shift form flattens the overnight wrapper into its parent grid. */
+.card { grid-column: 1 / -1 !important; order: 1 !important; align-self: start; justify-self: stretch; width: 100%; max-width: 100%; min-width: 0; }
+
+/* Attendance preview: MD and larger side by side; SM stacked. */
+.attendanceGrid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; background: #e7edf4; border-top: 1px solid #d6dee7; }
+.attendanceGrid > .details { min-width: 0; border-top: 0; }
+.attendanceGrid > .details + .details { border-top: 1px solid #d6dee7; }
+@media (min-width: 768px) {
+  .attendanceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attendanceGrid > .details + .details { border-top: 0; border-left: 1px solid #d6dee7; }
+}
+
+.locationRow { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.locationRow svg { flex-shrink: 0; }

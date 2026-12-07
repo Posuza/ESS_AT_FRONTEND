@@ -1994,3 +1994,15 @@
   .searchGroup .employeeSearchInput { padding-inline: 8px; font-size: 12px; }
   .employeeSearchSubmit { flex-basis: 42px; }
 }
+
+
+/* ESS responsive filter alignment */
+.filters { grid-template-columns: repeat(4,minmax(0,1fr)); gap:10px; --org-control:42px; }
+.filters > * { min-width:0; }
+.filters .searchGroup { grid-column:span 2; }
+.filters .filterField select, .filters .employeeSearchControl, .filters > div:not(.searchGroup) button[aria-haspopup="dialog"] { height:var(--org-control); min-height:var(--org-control); box-sizing:border-box; }
+.tableScroll { border-color:#e5eaf0; box-shadow:none; }
+.table th { background:#245579; height:40px; box-sizing:border-box; }
+.table td { border-top-color:#e9edf1; }
+@media (min-width:768px) and (max-width:1023px) { .filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; --org-control:38px; } .filters .searchGroup { grid-column:1/-1; } }
+@media (max-width:767px) { .filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; --org-control:36px; } .filters .searchGroup { grid-column:1/-1; } .table th { height:36px; } }

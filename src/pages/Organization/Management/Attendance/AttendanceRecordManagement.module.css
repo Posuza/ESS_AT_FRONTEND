@@ -496,3 +496,10 @@
   .employeeOverviewWrap .overviewTable tbody td { padding: 8px 7px !important; }
   .employeeOverviewWrap .overviewTable td small { font-size: 10px; line-height: 1.4; }
 }
+
+
+/* Match ESS management table chrome without altering attendance status colors. */
+.overviewTableWrap { border-color:#e5eaf0; box-shadow:none; }
+.employeeOverviewWrap .overviewTable th { background:#245579; height:40px; box-sizing:border-box; padding-block:8px; }
+.employeeOverviewWrap .overviewTable td { border-top-color:#e9edf1; padding-block:8px; }
+@media (max-width:767px) { .employeeOverviewWrap .overviewTable th { height:36px; } }

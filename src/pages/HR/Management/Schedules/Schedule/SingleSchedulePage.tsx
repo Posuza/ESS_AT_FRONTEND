@@ -42,14 +42,14 @@ function PlannedTime({slot,shifts}:{slot:Slot;shifts:Shift[]}){
  </div>;
 }
 function LocationPicker({value,change,locations,inherit=false,disabled=false}:{value:Locations;change:(v:Partial<Locations>)=>void;locations:Data["locations"];inherit?:boolean;disabled?:boolean}){
- return <>{(["checkin","checkout"] as const).map(k=>{const tk=`${k}_location_type` as const,ik=`${k}_location_id` as const;return <label key={k}><span className={styles.fieldLabel}>{k==="checkin"?(inherit?"สถานที่เช็กอิน":"สถานที่เช็กอินเริ่มต้น"):(inherit?"สถานที่เช็กเอาต์":"สถานที่เช็กเอาต์เริ่มต้น")}</span><select disabled={disabled} value={value[tk]===null?"inherit":value[tk]==="UNREGISTERED"?"unregistered":String(value[ik]??"")} onChange={e=>{const v=e.target.value;change({[tk]:v==="inherit"?null:v==="unregistered"?"UNREGISTERED":"REGISTERED",[ik]:Number(v)||null});}}>{inherit&&<option value="inherit">ใช้ค่าตารางหลัก</option>}<option value="unregistered">ไม่ลงทะเบียน</option>{locations.filter(l=>l.is_active||l.id===value[ik]).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>;})}</>;
+ return <>{(["checkin","checkout"] as const).map(k=>{const tk=`${k}_location_type` as const,ik=`${k}_location_id` as const;return <label key={k}><span className={styles.fieldLabel}>{k==="checkin"?(inherit?"สถานที่เช็กอิน":"สถานที่เช็กอินเริ่มต้น"):(inherit?"สถานที่เช็กเอาต์":"สถานที่เช็กเอาต์เริ่มต้น")}</span><select disabled={disabled} value={value[tk]===null?"inherit":value[tk]==="UNSPECIFIED"?"unregistered":String(value[ik]??"")} onChange={e=>{const v=e.target.value;change({[tk]:v==="inherit"?null:v==="unregistered"?"UNSPECIFIED":"SPECIFIED",[ik]:Number(v)||null});}}>{inherit&&<option value="inherit">ใช้ค่าตารางหลัก</option>}<option value="unregistered">ไม่ลงทะเบียน</option>{locations.filter(l=>l.is_active||l.id===value[ik]).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>;})}</>;
 }
 function displayLocation(i:Slot,p:Roster,shared:Slot[],which:"checkin"|"checkout",data:Data):string{
  const tk=`${which}_location_type` as const,ik=`${which}_location_id` as const;
  const base=shared.find(x=>x.shift_sequence===i.shift_sequence);
  const source=[i,base,p].find(x=>x?.[tk]);
  if(!source)return "ไม่ระบุ";
- return source[tk]==="UNREGISTERED"?"ไม่ลงทะเบียน":data.locations.find(l=>l.id===source[ik])?.name??`#${source[ik]??"—"}`;
+ return source[tk]==="UNSPECIFIED"?"ไม่ลงทะเบียน":data.locations.find(l=>l.id===source[ik])?.name??`#${source[ik]??"—"}`;
 }
 function RosterMemberDetails({roster,data}:{roster:Roster;data:Data}){
  const [query,setQuery]=useState("");

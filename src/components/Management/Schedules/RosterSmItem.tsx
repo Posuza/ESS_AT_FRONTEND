@@ -65,7 +65,7 @@ function RosterDetail({ roster, data, designs, teamMode=false }: Pick<Props, "ro
   const target = scope === "EMPLOYEE" ? data.employees.find(e => e.employee_code === String(detail?.target_id)) : undefined;
   const collection = scope === "DEPARTMENT" ? data.departments : scope === "DIVISION" ? data.divisions : scope === "FIELD" ? data.fields : [];
   const targetName = target ? `${target.first_name} ${target.last_name}`.trim() : collection.find(e => String(e.id) === String(detail?.target_id))?.name ?? detail?.target_id ?? "—";
-  const location = (kind: string | null, id: number | null) => kind === "UNREGISTERED" ? "ไม่ลงทะเบียน" : kind === "REGISTERED" ? data.locations.find(l => l.id === id)?.name ?? (id == null ? "—" : `#${id}`) : "—";
+  const location = (kind: string | null, id: number | null) => kind === "UNSPECIFIED" ? "ไม่ลงทะเบียน" : kind === "SPECIFIED" ? data.locations.find(l => l.id === id)?.name ?? (id == null ? "—" : `#${id}`) : "—";
   const rows: [string, string][] = [];
   if (detail) rows.push(
     ["หน่วยงาน / พนักงาน", targetName],

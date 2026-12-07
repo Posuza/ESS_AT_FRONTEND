@@ -546,12 +546,9 @@ export default function UserCheckInOut({
               <p className={styles.actionReason}>ออกงาน: {checkOutStatus}</p>
             )}
 
-            <div className="guts-fv-bottom">
-              <BackButton
-                onClick={handleBackClick}
-                disabled={isNavigationLocked}
-              />
-            </div>
+          </div>
+          <div className={styles.outsideBack}>
+            <BackButton onClick={handleBackClick} disabled={isNavigationLocked} className={styles.outsideBackButton} />
           </div>
         </section>
       </div>

@@ -11,8 +11,8 @@ export type SiteLocation = {
 
   location_detail?: string | null;
   remark?: string | null;
-  radius_status?: string | null;
-  radius_status_color?: string | null;
+ 
+ 
   is_active: boolean;
 
   created_by?: string | null;
@@ -36,8 +36,8 @@ export type SiteLocationFormValues = {
   grace_meter: number;
   location_detail?: string | null;
   remark?: string | null;
-  radius_status?: string | null;
-  radius_status_color?: string | null;
+ 
+ 
   is_active: boolean;
   created_by?: string;
   updated_by?: string;

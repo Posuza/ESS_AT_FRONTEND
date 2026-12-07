@@ -7,7 +7,7 @@ import type {
   WorkReadinessStatus,
 } from "@/types/users/attendance";
 
-export type AttendanceSessionChoice = { session_id: string; work_date: string; shift_name: string; schedule_name: string; planned_start_at: string; planned_end_at: string };
+export type AttendanceSessionChoice = { emp_shift_code?: string; emp_shift_log_code?: string; session_id: string; work_date: string; shift_name: string; schedule_name: string; planned_start_at: string; planned_end_at: string };
 
 export const attendanceService = {
   getSessions: () => api.get<AttendanceSessionChoice[]>("/attendance/sessions", undefined, { cache: "no-store" }),
@@ -15,13 +15,13 @@ export const attendanceService = {
     api.get<AttendanceSummaryResponse>("/attendance/management/summary", {
       ...params, from_date: fromDate, to_date: toDate, team_only: teamOnly || undefined,
     }, { cache: "no-store" }),
-  getReadiness: (workDate?: string, sessionId?: string | null) => api.get<WorkReadinessStatus>("/attendance/readiness", { work_date: workDate, schedule_session_id: sessionId ?? undefined }, { cache: "no-store" }),
-  markReady: (workDate?: string, sessionId?: string | null) => api.post<WorkReadinessStatus>("/attendance/readiness", { status: "READY", work_date: workDate, schedule_session_id: sessionId }),
-  markNotReady: (remark: string, workDate?: string, sessionId?: string | null) => api.post<WorkReadinessStatus>("/attendance/readiness", { status: "NOT_READY", remark, work_date: workDate, schedule_session_id: sessionId }),
+  getReadiness: (workDate?: string, sessionId?: string | null) => api.get<WorkReadinessStatus>("/attendance/readiness", { work_date: workDate, emp_shift_code: sessionId ?? undefined }, { cache: "no-store" }),
+  markReady: (workDate?: string, sessionId?: string | null) => api.post<WorkReadinessStatus>("/attendance/readiness", { status: "READY", work_date: workDate, emp_shift_code: sessionId }),
+  markNotReady: (remark: string, workDate?: string, sessionId?: string | null) => api.post<WorkReadinessStatus>("/attendance/readiness", { status: "NOT_READY", remark, work_date: workDate, emp_shift_code: sessionId }),
   setReadiness: (status: "READY" | "NOT_READY", remark?: string) =>
     api.post<WorkReadinessStatus>("/attendance/readiness", { status, remark }),
   getContext: (workDate?: string, fresh = false, sessionId?: string | null) =>
-    api.get<AttendanceContext>("/attendance/context", { work_date: workDate, schedule_session_id: sessionId ?? undefined }, fresh ? { cache: "no-store" } : undefined),
+    api.get<AttendanceContext>("/attendance/context", { work_date: workDate, emp_shift_code: sessionId ?? undefined }, fresh ? { cache: "no-store" } : undefined),
   getRecords: (scope: "self" | "authorized" | "team" = "self", fromDate?: string, toDate?: string) =>
     api.get<AttendanceRecordsResponse>(scope === "self" ? "/attendance/personal/records" : "/attendance/management/records", {
       from_date: fromDate,

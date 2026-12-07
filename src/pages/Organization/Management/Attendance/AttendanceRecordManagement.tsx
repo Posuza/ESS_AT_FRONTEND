@@ -138,8 +138,8 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
       {data && !loading && !error && <>
 <div className={`${styles.overviewTableWrap} ${styles.employeeOverviewWrap}`}>
           <table className={styles.overviewTable}>
-            <thead><tr><th>ลำดับ</th><th>พนักงาน</th><th>ตำแหน่ง</th><th>จำนวนบันทึก</th><th>บันทึกล่าสุด</th><th>รายละเอียด</th></tr></thead>
-            <tbody>{visibleSummaries.map(({ employee, count, latest }, index) => {
+            <thead><tr><th>ลำดับ</th><th>พนักงาน</th><th>ตำแหน่ง</th><th title="จำนวนกะงานทั้งหมด / จำนวนบันทึกลงเวลา">กะงาน / บันทึก</th><th>บันทึกล่าสุด</th><th>รายละเอียด</th></tr></thead>
+            <tbody>{visibleSummaries.map(({ employee, count, shift_count, latest }, index) => {
               const groupName = grouping === "department" ? employee.department_name || "ไม่ระบุภาค" : grouping === "division" ? employee.division_name || "ไม่ระบุเขต" : "";
               const previous = visibleSummaries[index - 1]?.employee;
               const previousGroup = grouping === "department" ? previous?.department_name || "ไม่ระบุภาค" : grouping === "division" ? previous?.division_name || "ไม่ระบุเขต" : "";
@@ -149,7 +149,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
                   <td>{(currentPage - 1) * rowsPerPage + index + 1}</td>
                   <td><span style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", textDecoration: "none", cursor: "default" }}><strong>{employee.employee_code} · {[employee.first_name, employee.last_name].filter(Boolean).join(" ")}</strong><small>{[employee.field_name, employee.department_name, employee.division_name, employee.route_name].filter(Boolean).join(" / ") || "—"}</small></span></td>
                   <td>{employee.position_name || "—"}</td>
-                  <td><strong>{count}</strong></td><td>{latest ? displayReportDate(latest) : "—"}</td>
+                  <td><strong title="กะงานทั้งหมด / บันทึกลงเวลา">{shift_count ?? "—"}/{count}</strong></td><td>{latest ? displayReportDate(latest) : "—"}</td>
                   <td><button
   type="button"
   className={styles.historyIconButton}
@@ -171,7 +171,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
           </table>
         </div>
         <section className={styles.employeeCards} aria-label="รายชื่อพนักงาน">
-          {visibleSummaries.map(({ employee, count, days, latest }, index) => {
+          {visibleSummaries.map(({ employee, count, shift_count, days, latest }, index) => {
             const code = employee.employee_code;
             const expanded = expandedEmployeeCode === code;
             const name = [employee.first_name, employee.last_name].filter(Boolean).join(" ");
@@ -184,7 +184,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
                 <button type="button" className={styles.employeeCardHeading} aria-expanded={expanded} aria-controls={expanded ? `employee-summary-${code}` : undefined} onClick={() => setExpandedEmployeeCode(expanded ? null : code)}>
                   <span className={styles.employeeCardIcon} aria-hidden="true"><span className={styles.historyCalendarIcon}><FaCalendarAlt size={23} /><IoPersonCircleSharp className={styles.historyPersonBadge} /></span></span>
                   <span className={styles.employeeCardIdentity}><strong>{code}{name ? ` · ${name}` : ""}</strong><span>{employee.position_name || "ไม่ระบุตำแหน่ง"}</span></span>
-                  <span className={styles.employeeCardStats}><strong>{count} <span>บันทึก</span></strong><span>ล่าสุด {latest ? displayReportDate(latest) : "--.-.--:--"}</span></span>
+                  <span className={styles.employeeCardStats}><strong title="กะงานทั้งหมด / บันทึกลงเวลา">{shift_count ?? "—"}/{count} <span>กะงาน / บันทึก</span></strong><span>ล่าสุด {latest ? displayReportDate(latest) : "--.-.--:--"}</span></span>
                   {expanded ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronRight size={17} aria-hidden="true" />}
                 </button>
                 {expanded && <div id={`employee-summary-${code}`} className={styles.employeeCardDetails}>

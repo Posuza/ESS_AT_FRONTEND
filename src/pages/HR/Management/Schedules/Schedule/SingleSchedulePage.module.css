@@ -259,3 +259,7 @@
  .root .header button.headerBack{width:36px;height:36px;min-width:36px;min-height:36px}
  .root .header button.headerBack svg{width:20px;height:20px}
 }
+
+/* ESS published roster day colors */
+.root .matrixDay[data-kind="OFF"], .matrixDay[data-kind="OFF"] { background: #e8edf0; color: #657480; border-style: solid; }
+.root .matrixDay[data-kind="HOLIDAY"], .matrixDay[data-kind="HOLIDAY"] { background: #faf0d8; color: #80601f; border-style: solid; }

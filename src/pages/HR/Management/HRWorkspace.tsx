@@ -1,6 +1,5 @@
 import PlanPage from "./Schedules/Plan/PlanPage";
 import SchedulePage from "./Schedules/Schedule/SchedulePage";
-import ShiftPage from "./Schedules/Shift/ShiftPage";
 import ShiftTemplates from "./Schedules/Shift/ShiftTemplates";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, ClipboardList, Clock3, FileText, History, MapPin, Users, ShieldCheck, ScrollText, KeyRound } from "lucide-react";
@@ -28,7 +27,7 @@ type ScheduleItem = { id?: string; sequence_no: number; match_type: "DATE" | "WE
 type Schedule = {id:string;name:string} & { operational?: boolean; code: string; period_type: "DAY" | "WEEK" | "MONTH" | "YEAR"; period_count: number; design_type: "FIXED" | "CUSTOM"; period_start: string | null; period_end: string | null; repeat_enabled: boolean; repeat_type: string | null; repeat_interval: number; lifecycle_status: string; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string; items: ScheduleItem[] };
 type Assignment = { id: string; scope: string; target_id: string; schedule_id: string; from: string; to: string | null; is_active: boolean; checkin_location_type?: string; checkin_location_id?: number | null; checkout_location_type?: string; checkout_location_id?: number | null; reason?: string | null; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 type ScheduleOverride = { id: string; schedule_assign_id: string; work_date: string; scope: string; target_id: string; day_type: "WORK" | "OFF" | "HOLIDAY"; shift_id: string | null; work_mode: string | null; planned_start_time: string | null; planned_end_time: string | null; priority: number; reason: string; approval_status: string; is_active: boolean; requested_by: string; requested_at: string | null; approved_by: string | null; approved_at: string | null };
-type HRLocation = { id: number; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; radius_status?: string | null; radius_status_color?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
+type HRLocation = { id: number; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 type Dataset = {
   locations: HRLocation[];
   employees: Employee[]; fields: IdName[]; departments: (IdName & { field_id: number })[]; divisions: (IdName & { department_id: number })[]; positions: IdName[];
@@ -64,24 +63,25 @@ const groupForSection = (value: Section): GroupId =>
   value === "attendance" ? "attendance" :
   value === "employees" ? "employees" :
   value === "locations" ? "locations" :
-  ["shifts", "shift_templates"].includes(value) ? "scheduling" :
-  value === "designs" ? "rosters" :
-  ["schedules", "schedule_items", "assignments", "overrides"].includes(value) ? "rosters" : "governance";
+  ["shift_templates", "designs"].includes(value) ? "scheduling" :
+
+  ["shifts", "schedules", "schedule_items", "assignments", "overrides"].includes(value) ? "rosters" : "governance";
 
 
 export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLogs, onOpenAttendanceRecord, initialSection = "employees", teamMode = false, readOnly = false }: { empCode: string; displayName: string; onBack: () => void; onGoShifts: () => void; onGoAttendanceRecords: () => void; onGoActionLogs?: () => void; onOpenAttendanceRecord?: (target: HRAttendanceTarget) => void; initialSection?: HRWorkspaceSection; teamMode?: boolean; readOnly?: boolean }) {
   const [data, setData] = useState<Dataset | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
+  const [locationEditorPageOpen,setLocationEditorPageOpen]=useState(false);
   const [locationEditor, setLocationEditor] = useState<HRLocation | "new" | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [section, setSection] = useState<Section>(["schedule_items", "assignments", "overrides"].includes(initialSection) ? "schedules" : initialSection);
+  const [section, setSection] = useState<Section>(["shifts", "schedule_items", "assignments", "overrides"].includes(initialSection) ? "schedules" : initialSection);
   const group = groupForSection(section);
   const schedulingGroup = group === "scheduling" || group === "rosters";
-  const SchedulingPage = ShiftPage;
+
   const visibleSections = group === "scheduling"
-    ? ["shifts", "shift_templates"]
-    : group === "rosters" ? ["schedules", "designs"]
+    ? ["shift_templates", "designs"]
+    : group === "rosters" ? ["schedules"]
     : workGroups.find(g => g.id === group)?.sections ?? [];
   const [query, setQuery] = useState("");
   const [field, setField] = useState("");
@@ -168,14 +168,14 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
     <Header empCode={empCode} displayName={displayName} centerUserCard />
     <div className={styles.shell}>
       {group !== "locations" && <div className={styles.heading}>
-        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "กะงานและแม่แบบกะ" : group === "rosters" ? "ตารางงานและแม่แบบตารางงาน" : "นโยบายและสิทธิ์"}</h1>
+        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "แม่แบบกะและตารางงาน" : group === "rosters" ? "กะงานพนักงาน" : "นโยบายและสิทธิ์"}</h1>
       </div>}
-      {group !== "audit" && group !== "locations" && <nav className={`${styles.subTabs} ${schedulingGroup ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
+      {group !== "audit" && group !== "locations" && group !== "rosters" && <nav className={`${styles.subTabs} ${schedulingGroup ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
         {visibleSections.map(id => sections.find(item => item.id === id)!).map(item => {
           const Icon = item.icon;
           return <button key={item.id} type="button" className={`${styles.subTab} ${section === item.id ? styles.subTabActive : ""}`} aria-pressed={section === item.id} onClick={() => {
             setSection(item.id); setError(""); setStatus("");
-          }}><Icon size={16} aria-hidden="true" />{item.id === "schedules" ? "ตารางงานพนักงาน" : item.text}</button>;
+          }}><Icon size={16} aria-hidden="true" />{item.id === "schedules" ? "กะงานพนักงาน" : item.text}</button>;
         })}
       </nav>}
       {error && <p className={styles.error} role="alert">{error}</p>}{status && <p className={styles.success} role="status">{status}</p>}
@@ -206,11 +206,8 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
         />}
         {section === "shift_templates" && <ShiftTemplates userCode={empCode} teamMode={teamMode} />}
         {section === "designs" && <PlanPage key={`designs-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload}/>}
-        {section === "schedules" && <SchedulePage key={`schedules-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload}/>}
-        {section === "shifts" &&
-          <SchedulingPage currentUserCode={empCode} section="shifts" teamMode={teamMode}
-            data={data} error={error} setError={setError} reload={reload}
-          />}
+        {section === "schedules" && <SchedulePage key={`schedules-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload} readOnly={readOnly}/>}
+        {section === "shifts" && <SchedulePage key={`shifts-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload} readOnly={readOnly}/>}
         {section === "locations" && (locationEditor
           ? <SingleWorkPlaceLocation
               key={locationEditor === "new" ? "new" : locationEditor.id}
@@ -218,14 +215,14 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
               onBack={() => setLocationEditor(null)}
               onSaved={async () => { await reload(); setLocationEditor(null); setStatus("บันทึกสถานที่แล้ว"); }}
             />
-          : <WorkPlaceLocation locations={data.locations} loading={workspaceLoading} onCreate={() => { setStatus(""); setLocationEditor("new"); }} onEdit={location => { setStatus(""); setLocationEditor(location); }} />)}
+          : <WorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={!teamMode && !readOnly} locations={data.locations} loading={workspaceLoading} onCreate={() => { setStatus(""); setLocationEditor("new"); }} onEdit={location => { setStatus(""); setLocationEditor(location); }} />)}
         {section === "policies" && <Policies />}
         {section === "authorities" && <Authorities />}
         {section === "actions" && <Actions />}
         {section === "policy_assignments" && <PolicyAssignments />}
         {section === "action_logs" && <ActionLogs onOpenAdminLogs={onGoActionLogs} />}
       </section>}
-      {!locationEditor && <div className={`${styles.backFooter} ${
+      {!locationEditor && !(section === "locations" && locationEditorPageOpen) && <div className={`${styles.backFooter} ${
         schedulingGroup ? styles.scheduleBackFooter : ""
       }`}>
         <BackButton onClick={onBack} />

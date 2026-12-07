@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Camera, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, CircleEllipsis, CircleSlash, CircleX, ImageOff, MapPin, MapPinOff, Search, X, CalendarX2 } from "lucide-react";
+import { CalendarDays, Camera, ChevronLeft, ChevronRight, ChevronUp, CircleAlert, CircleCheck, CircleEllipsis, CircleSlash, CircleX, ImageOff, MapPin, MapPinOff, Search, X } from "lucide-react";
 import CalendarDateIcon from "@/components/DatePicker/CalendarDateIcon";
 import LocationMapModal from "@/components/Modal/LocationMapModal";
 import Header from "@/layout/Header";
@@ -90,21 +90,21 @@ function resultCellClass(record: AttendanceRecord): string {
 }
 
 function recordKey(record: AttendanceRecord): string {
-  return `${record.employee_code}-${record.work_date}-${record.time_record_id ?? "schedule"}`;
+  return `${record.employee_code}-${record.work_date}-${record.time_record_id ?? record.emp_shift_code ?? "schedule"}`;
 }
 
 function siteForPopup(site: SiteLocation, fallback: AttendanceAllowedLocation): AttendanceAllowedLocation {
   return {
     location_id: site.location_id ?? site.site_location_id ?? fallback.location_id,
-    location_type: "REGISTERED",
+    location_type: "SPECIFIED",
     location_name: site.location_name,
     latitude: Number(site.latitude),
     longitude: Number(site.longitude),
     radius_meter: site.radius_meter,
     grace_meter: site.grace_meter,
     location_detail: site.location_detail ?? null,
-    radius_status: site.radius_status ?? null,
-    radius_status_color: site.radius_status_color ?? null,
+
+
     allowed_actions: fallback.allowed_actions,
   };
 }
@@ -131,20 +131,11 @@ function cardBadge(record: AttendanceRecord): CardBadge | null {
   return null;
 }
 
-function displayScheduleNote(note: string | null | undefined): string | undefined {
-  const value = note?.trim();
-  return value?.toLowerCase() === "demonstration day" ? "หยุดประจำสัปดาห์" : value;
-}
-
+// ESS_ACTUAL_SHIFT_REPORT_CLEANUP_V1
 function scheduleLabel(record: AttendanceRecord): string {
-  if (record.day_type === "OFF") {
-    const scheduleName = record.schedule_name?.trim();
-    return `วันหยุดประจำสัปดาห์${scheduleName ? ` (${scheduleName})` : ""}`;
-  }
-  if (record.day_type === "HOLIDAY") return displayScheduleNote(record.schedule_note) || "วันหยุดบริษัท";
-  return record.scheduled_start && record.scheduled_end
-    ? `${record.scheduled_start}–${record.scheduled_end}`
-    : "—";
+  const times = record.scheduled_start && record.scheduled_end
+    ? `${record.scheduled_start}–${record.scheduled_end}` : "";
+  return [record.shift_name, times].filter(Boolean).join(" · ") || "—";
 }
 
 function noteLabel(record: AttendanceRecord, includeCheckout = true): string {
@@ -215,25 +206,6 @@ function displayWeekday(workDate: string): string {
 function displayReportDate(workDate: string): string {
   const [year, month, day] = workDate.split("-").map(Number);
   return `${day}-${reportMonths[month - 1]}-${String((year + 543) % 100).padStart(2, "0")}`;
-}
-
-// ESS_SCHEDULE_BOUNDARIES_V1: reuse the existing compact divider style.
-type ScheduleBoundary = { date: string; name: string; kind: "start" | "end" | "no-next" };
-
-function ScheduleDivider({ date, name, kind }: ScheduleBoundary) {
-  if (kind === "no-next") {
-    return <div className={styles.scheduleDivider} role="separator" aria-label="ไม่พบตารางงานถัดไปในช่วงวันที่เลือก">
-      <span className={styles.scheduleDividerLine} aria-hidden="true" />
-      <span className={styles.scheduleDividerLabel}><CalendarX2 size={14} aria-hidden="true" style={{ verticalAlign: "middle", marginRight: 5 }} />ไม่มีตารางงานถัดไป</span>
-      <span className={styles.scheduleDividerLine} aria-hidden="true" />
-    </div>;
-  }
-  const action = kind === "end" ? "สิ้นสุด" : "เริ่มใช้";
-  return <div className={styles.scheduleDivider} role="separator" aria-label={`${action}ตารางงาน ${name} วันที่ ${displayReportDate(date)}`}>
-    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-    <span className={styles.scheduleDividerLabel}><time dateTime={date}>{displayReportDate(date)}</time> ({name}) · {action}</span>
-    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-  </div>;
 }
 
 function photoUrl(path: string): string {
@@ -401,7 +373,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     if (!name) return;
     const fallback: AttendanceAllowedLocation = {
       location_id: null,
-      location_type: kind === "checkin" ? record.checkin_location_type ?? "UNREGISTERED" : record.checkout_location_type ?? "UNREGISTERED",
+      location_type: (kind === "checkin" ? record.checkin_location_id : record.checkout_location_id) != null ? "SPECIFIED" : "UNSPECIFIED",
       location_name: name,
       latitude: null,
       longitude: null,
@@ -421,7 +393,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
             // Try the location name when the saved site ID is unavailable.
           }
         }
-        if (fallback.location_type === "REGISTERED") {
+        if (fallback.location_type === "SPECIFIED") {
           try {
             const matches = await siteLocationService.getSiteLocations({ location_name: name, limit: 1000 });
             const site = matches.find((candidate) => candidate.location_name === name);
@@ -553,89 +525,6 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / rowsPerPage));
   const currentPage = Math.min(page, totalPages);
   const visibleRecords = useMemo(() => filteredRecords.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage), [filteredRecords, currentPage, rowsPerPage]);
-  // A schedule end date is optional; absence means ongoing, NOT expired.
-  // Once the API supplies schedule_effective_to, the end divider appears
-  // after the final visible record belonging to that assignment.
-  const scheduleBoundaries = useMemo(() => {
-    const before = new Map<number, ScheduleBoundary[]>();
-    const after = new Map<number, ScheduleBoundary[]>();
-    if (scope !== "self") return { before, after };
-
-    const assignments = new Map<string, {
-      name: string;
-      start: string | null;
-      end: string | null;
-      firstIndex: number;
-      lastApplicableIndex: number;
-    }>();
-
-    filteredRecords.forEach((record, index) => {
-      const id = record.schedule_assign_id;
-      if (id == null || !record.schedule_name) return;
-      const withEnd = record as AttendanceRecord & { schedule_effective_to?: string | null };
-      const end = withEnd.schedule_effective_to ?? null;
-      const existing = assignments.get(id);
-      if (!existing) {
-        assignments.set(id, {
-          name: record.schedule_name,
-          start: record.schedule_effective_from ?? null,
-          end,
-          firstIndex: index,
-          lastApplicableIndex: !end || record.work_date <= end ? index : -1,
-        });
-      } else {
-        if (!existing.end && end) existing.end = end;
-        if (!existing.start && record.schedule_effective_from) existing.start = record.schedule_effective_from;
-        if ((!existing.end || record.work_date <= existing.end) && index > existing.lastApplicableIndex) {
-          existing.lastApplicableIndex = index;
-        }
-      }
-    });
-
-    for (const info of assignments.values()) {
-      if (info.start && info.start >= dateRange.from && info.start <= dateRange.to) {
-        before.set(info.firstIndex, [
-          ...(before.get(info.firstIndex) ?? []),
-          { date: info.start, name: info.name, kind: "start" },
-        ]);
-      }
-      // Do not fabricate an end divider from the report's selected end date.
-      if (info.end && info.end >= dateRange.from && info.end <= dateRange.to && info.lastApplicableIndex >= 0 &&
-          filteredRecords.some((record) => record.work_date >= info.end!)) {
-        const nextAssignmentShown = filteredRecords.some((record) =>
-          record.work_date > info.end! &&
-          record.schedule_assign_id != null &&
-          record.schedule_name != null &&
-          (record.schedule_effective_from == null || record.schedule_effective_from <= record.work_date)
-        );
-        const showNoNextInRange = dateRange.to > info.end &&
-          !shiftFilter && !statusFilter && !nextAssignmentShown;
-        after.set(info.lastApplicableIndex, [
-          ...(after.get(info.lastApplicableIndex) ?? []),
-          { date: info.end, name: info.name, kind: "end" },
-          ...(showNoNextInRange ? [{ date: info.end, name: info.name, kind: "no-next" as const }] : []),
-        ]);
-      }
-    }
-    return { before, after };
-  }, [filteredRecords, scope, dateRange.from, dateRange.to, shiftFilter, statusFilter]);
-  // The selected range may begin before the schedule even without earlier punches.
-  const earliestScheduleStart = (data?.records ?? []).reduce<string | null>(
-    (earliest, record) => {
-      const start = record.schedule_effective_from;
-      return start && (!earliest || start < earliest) ? start : earliest;
-    },
-    null
-  );
-
-  const showNoEarlierScheduleNotice =
-    scope === "self" &&
-    currentPage === 1 &&
-    !reportLoading &&
-    !error &&
-    earliestScheduleStart !== null &&
-    dateRange.from < earliestScheduleStart;
-
   // The list endpoint returns image_count; the detail endpoint provides the actual file paths.
   // Only load detail for the current page, to avoid fetching hundreds of attendance photos at once.
   useEffect(() => {
@@ -657,6 +546,9 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     const checkin = kind === "checkin";
     const value = checkin ? record.checkin : record.checkout;
     const location = checkin ? record.checkin_location_name : record.checkout_location_name;
+    const locationStatus = checkin ? record.checkin_location_status : record.checkout_location_status;
+    const locationColor = locationStatus === "NORMAL" ? "#15803d" : locationStatus === "WRONG" ? "#b91c1c" : "#6b7280";
+    const locationStatusLabel = locationStatus === "NORMAL" ? "สถานที่ถูกต้อง" : locationStatus === "WRONG" ? "ผิดสถานที่" : "ยังไม่ตรวจสอบ";
     const lateOrEarly = record.attendance_flags?.includes(checkin ? "LATE" : "EARLY");
     const missing = record.attendance_flags?.includes(checkin ? "MISSING_CHECKIN" : "MISSING_CHECKOUT");
     const minutes = checkin ? record.late_minutes : record.early_minutes;
@@ -678,7 +570,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
             {normal && <span className={styles.punchNormal}>ปกติ</span>}
           </button> : <TimeTag className={mobile && !value ? styles.punchTimeMissing : missing ? styles.missingPunchText : undefined}>{mobile && !value ? "--:--" : displayPunch(value, record.work_date)}</TimeTag>}
         </div>
-        {value && location && <button type="button" className={styles.punchLocationButton} onClick={() => void openLocation(record, kind)} aria-label={`ดูสถานที่${checkin ? "เวลาเข้า" : "เวลาออก"} ${location}`}><MapPin size={12} aria-hidden="true" />{location}</button>}
+        {value && location && <button type="button" className={styles.punchLocationButton} onClick={() => void openLocation(record, kind)} aria-label={`ดูสถานที่${checkin ? "เวลาเข้า" : "เวลาออก"} ${location}`}><MapPin size={12} color={locationColor} aria-hidden="true" />{location}<span title={locationStatusLabel} style={{color:locationColor}}> · {locationStatusLabel}</span></button>}
         {mobile && !location && <span className={styles.punchLocationMissing}><MapPinOff size={12} aria-hidden="true" />---------</span>}
       </div>
       {mobile && hasPhoto && punchPhotoFor(record, kind)}
@@ -754,28 +646,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
           <table className={styles.table}>
             <thead><tr><th>ลำดับ</th><th>วันที่</th><th>วัน</th><th>พนักงาน</th><th>ตารางงานหลัก</th><th>ตาราง OT</th><th>ตารางเฉพาะกิจ</th><th>ลา / สับเปลี่ยนวันทำงาน</th><th>รูปเข้า</th><th>เวลาเข้า / สถานที่</th><th>รูปออก</th><th>เวลาออก / สถานที่</th><th>เริ่ม<br />OT</th><th>สิ้นสุด<br />OT</th><th>OT รวม<br />(ชม.)</th><th>ผลลงเวลา</th><th>หมายเหตุ</th></tr></thead>
             <tbody>
-            {showNoEarlierScheduleNotice &&
-              !reportLoading && !error &&
-              visibleRecords.length > 0 && (
-              <tr className={styles.scheduleDividerRow}>
-                <td colSpan={17}>
-                  <div
-                    className={styles.scheduleDivider}
-                    role="separator"
-                    aria-label="ไม่มีตารางงานย้อนหลังเพิ่มเติม"
-                  >
-                    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-                    <span className={styles.scheduleNoEarlierLabel}>
-                      <CalendarX2 size={14} aria-hidden="true"  />
-                      ไม่มีตารางงานย้อนหลังเพิ่มเติม
-                    </span>
-                    <span className={styles.scheduleDividerLine} aria-hidden="true" />
-                  </div>
-                </td>
-              </tr>
-            )}
             {!reportLoading && visibleRecords.map((record, index) => <Fragment key={recordKey(record)}>
-              {scheduleBoundaries.before.get((currentPage - 1) * rowsPerPage + index)?.map((boundary) => <tr key={`start-${boundary.date}-${boundary.name}`} className={styles.scheduleDividerRow}><td colSpan={17}><ScheduleDivider {...boundary} /></td></tr>)}
               <tr className={[
                 record.day_type === "OFF"
                   ? styles.restDay
@@ -793,12 +664,12 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
               {/* ESS_MERGED_OFF_DAY_ROW_V2 */}
               {record.day_type === "OFF" ? (
                 <td colSpan={14} className={styles.offDayMerged}>
-                  วันหยุดประจำสัปดาห์{record.schedule_name ? ` (${record.schedule_name})` : ""}
+                  {scheduleLabel(record)}
                 </td>
               ) : (
                 <>
 <td>{record.employee_code}</td>
-              <td>{scheduleLabel(record)}{record.day_type === "WORK" && record.shift_name && <small className={styles.secondaryText}>{record.shift_name}</small>}</td>
+              <td>{scheduleLabel(record)}</td>
               <td className={styles.otScheduleCell}>{record.ot_schedule ?? "—"}</td>
               <td>{record.work_mode === "WFH" ? "ทำงานที่บ้าน (WFH)" : "—"}</td>
               <td>{"—"}</td>
@@ -812,30 +683,19 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
                 </>
               )}
               </tr>
-              {scheduleBoundaries.after.get((currentPage - 1) * rowsPerPage + index)?.map((boundary) => <tr key={`${boundary.kind}-${boundary.date}-${boundary.name}`} className={styles.scheduleDividerRow}><td colSpan={17}><ScheduleDivider {...boundary} /></td></tr>)}
             </Fragment>)}
             {reportLoading && Array.from({ length: 5 }, (_, index) => <BoxItemLoadingLayoutLg key={index} />)}
             {!reportLoading && visibleRecords.length === 0 && <tr><td colSpan={17} className={styles.empty}>{error ? "โหลดรายการไม่สำเร็จ" : "ไม่พบบันทึกลงเวลา"}</td></tr>}</tbody>
           </table>
         </div>
         <section className={`${styles.mobileReportSection} ${!reportLoading && !error ? styles.resultReveal : ""}`} aria-label="รายการรายงานมือถือ">
-          {showNoEarlierScheduleNotice && !reportLoading && !error && <section className={styles.schedulePreview} aria-label="ไม่มีตารางงานย้อนหลังเพิ่มเติม">
-            <span className={styles.scheduleDividerLine} aria-hidden="true" />
-            <span className={styles.schedulePreviewBody}>
-              <CalendarX2 size={14} strokeWidth={1.8} aria-hidden="true"  />
-              <span>ไม่มีตารางงานย้อนหลังเพิ่มเติม</span>
-            </span>
-            <span className={styles.scheduleDividerLine} aria-hidden="true" />
-          </section>}
           <div className={styles.mobileCards}>
           {!reportLoading && visibleRecords.map((record, index) => {
             const key = recordKey(record);
             const expanded = expandedRecordId === key;
             const badge = cardBadge(record);
             const employeeName = record.employee_name?.trim() || (record.employee_code === empCode ? displayName : "");
-            const boundaryIndex = (currentPage - 1) * rowsPerPage + index;
             return <Fragment key={key}>
-              {scheduleBoundaries.before.get(boundaryIndex)?.map((boundary) => <ScheduleDivider key={`start-${boundary.date}-${boundary.name}`} {...boundary} />)}
               <article className={`${styles.recordCard} ${record.day_type === "OFF" ? styles.restDay : record.day_type === "HOLIDAY" || record.work_mode === "WFH" ? styles.specialDay : ""} ${record.status === "UPCOMING" ? styles.waitingCard : ""} ${record.status === "UPCOMING" && record.work_date === today ? styles.todayCard : ""} ${record.status === "UPCOMING" && record.work_date > today ? styles.futureCard : ""} ${record.status === "MISSING_PUNCH" ? styles.missingCard : ""} ${record.status === "OPEN" ? styles.openCard : ""}`}>
               <button type="button" className={styles.cardHeading} aria-expanded={expanded} aria-controls={expanded ? `attendance-report-detail-${key}` : undefined} onClick={() => void toggleRecord(record, key, expanded)}>
                 <span className={styles.cardIcon}>
@@ -858,7 +718,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
                 <div className={styles.cardDetailRow}><span>ตารางงานหลัก</span><strong>{scheduleLabel(record)}</strong></div>
                 {(record.day_type !== "OFF" || record.ot_schedule) && <div className={styles.cardDetailRow}><span>ตาราง OT</span><strong>{record.ot_schedule ?? "—"}</strong></div>}
                 {record.work_mode === "WFH" && <div className={styles.cardDetailRow}><span>ตารางเฉพาะกิจ</span><strong>ทำงานที่บ้าน (WFH)</strong></div>}
-                {record.day_type === "WORK" && record.shift_name && <div className={styles.cardDetailRow}><span>ผลัด</span><strong>{record.shift_name}</strong></div>}
+                
                 {/* ESS_HIDE_FUTURE_ATTENDANCE_DETAILS_V1 */}
                 {!(record.status === "UPCOMING" && record.work_date > today) && <>
                 {(record.day_type !== "OFF" || record.checkin) && <div className={styles.cardDetailRow}><span>เวลาเข้า</span>{punchCellFor(record, "checkin", true)}</div>}
@@ -884,7 +744,6 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
                 </>}
               </div>}
               </article>
-              {scheduleBoundaries.after.get(boundaryIndex)?.map((boundary) => <ScheduleDivider key={`${boundary.kind}-${boundary.date}-${boundary.name}`} {...boundary} />)}
             </Fragment>;
           })}
           {reportLoading && Array.from({ length: 4 }, (_, index) => <BoxItemLoadingLayoutSm key={index} />)}

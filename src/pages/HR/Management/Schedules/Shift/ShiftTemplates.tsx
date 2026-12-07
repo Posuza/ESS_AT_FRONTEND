@@ -26,7 +26,7 @@ export default function ShiftTemplates({ userCode, teamMode = false }: { userCod
     const rows: Template[] = [];
     const limit = 100;
     for (let skip = 0; ; skip += limit) {
-      const batch = await api.get<Template[]>(endpoint, { skip, limit });
+      const batch = await api.get<Template[]>(endpoint, { skip, limit, ...(teamMode ? { management: true } : {}) });
       rows.push(...batch);
       if (batch.length < limit) break;
     }

@@ -286,3 +286,21 @@
     width: 100%;
   }
 }
+
+/* OFF/HOLIDAY: retain the existing form styling. */
+.shiftTypeField { display:grid; gap:6px; max-width:360px; }
+.restMode { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 14px; }
+.restFields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:12px; }
+.restChoices { display:flex; flex-wrap:wrap; gap:8px; }
+.restChoices button { font:inherit; font-size:13px; color:#344b65; background:#f1f5f9; border:1px solid #d0dbe5; border-radius:7px; padding:7px 12px; cursor:pointer; }
+.restChoices button[aria-pressed="true"] { color:#fff; background:#205570; border-color:#205570; }
+.restChoices button:focus-visible { outline:2px solid #205570; outline-offset:2px; }
+.restHint { margin:12px 0 0; font-size:13px; color:#52627c; }
+@media(max-width:1023px){.restFields{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.restFields{gap:8px}.restChoices button{font-size:11px;padding:6px 8px}.shiftTypeField{max-width:none}}
+
+/* Template identity: code, type, name. */
+.templateIdentityGrid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap:12px; align-items:start; }
+.templateIdentityGrid > div { min-width:0; max-width:none; }
+@media (max-width: 767px) { .templateIdentityGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } .templateIdentityGrid > div:last-child { grid-column:1/-1; } }
+@media (max-width: 480px) { .templateIdentityGrid { grid-template-columns:minmax(0,1fr); } }

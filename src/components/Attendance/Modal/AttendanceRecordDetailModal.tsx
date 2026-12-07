@@ -147,7 +147,7 @@ function LocationCard({ kind, recorded, allowed }: {
 }) {
   const office = allowed ? validCoordinates(allowed.latitude, allowed.longitude) : null;
   const mapCenter = office ?? recorded;
-  const statusColor = allowed?.radius_status_color ?? allowed?.radius_status ?? "Green";
+  const statusColor = "#1e5079";
   return <article className={styles.mapCard} aria-label={`แผนที่${kind === "checkin" ? "เข้างาน" : "ออกงาน"}`}>
     {mapCenter ? <>
       <MapDisplay latitude={mapCenter.lat} longitude={mapCenter.lng}

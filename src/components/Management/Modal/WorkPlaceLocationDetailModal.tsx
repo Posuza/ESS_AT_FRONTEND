@@ -72,11 +72,6 @@ export default function WorkPlaceLocationDetailModal({ location, statusColor, on
               <div><dt>พิกัด GPS</dt><dd>{location.latitude}, {location.longitude}</dd></div>
               <div><dt>รัศมีที่อนุญาต</dt><dd>{location.radius_meter} เมตร</dd></div>
               <div><dt>ระยะผ่อนผัน</dt><dd>{location.grace_meter} เมตร</dd></div>
-              <div><dt>สถานะรัศมี</dt><dd className={styles.radiusStatus}>
-                <span className={styles.swatch} style={{ backgroundColor: statusColor }} />
-                <span className={styles.hex}>{statusColor.toUpperCase()}</span>
-                <span className={styles.statusName}>{location.radius_status || "—"}</span>
-              </dd></div>
               <div className={styles.noteRow}><dt>หมายเหตุ</dt><dd>{location.remark ?? location.location_detail ?? "—"}</dd></div>
             </dl>
           </section>

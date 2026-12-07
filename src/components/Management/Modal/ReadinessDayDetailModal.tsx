@@ -254,7 +254,7 @@ export default function ReadinessDayDetailModal({ employee, workDate, source, on
               const locationName = item.locationName || item.location?.location_name;
               const location: AttendanceAllowedLocation = {
                 location_id: item.location?.location_id ?? null,
-                location_type: item.location?.location_type ?? "UNREGISTERED",
+                location_type: item.location?.location_type ?? "UNSPECIFIED",
                 location_name: locationName || "ไม่ระบุสถานที่",
                 latitude: item.location?.latitude ?? item.lat ?? null,
                 longitude: item.location?.longitude ?? item.lng ?? null,

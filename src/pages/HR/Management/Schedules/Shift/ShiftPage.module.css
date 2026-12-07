@@ -350,3 +350,7 @@
 .creationOption small { color:#64748b; font-size:12px; }
 .creationOption:hover { background:#e8f0f8; }
 .creationCancel { width:100%; border:0; border-radius:8px; background:#edf2f7; padding:12px; color:#475569; font:inherit; cursor:pointer; }
+
+/* Shift-type icons: preserve the original WORK icon and circle. */
+.mobileIcon[data-shift-icon-type="OFF"] { color: #788793; background: #edf0f2; }
+.mobileIcon[data-shift-icon-type="HOLIDAY"] { color: #b7791f; background: #fbf1df; }

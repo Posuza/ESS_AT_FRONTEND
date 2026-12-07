@@ -6,9 +6,10 @@ import LocationListLoading from "@/components/LoadingLayout/LocationListLoading"
 import LocationMapModal from "@/components/Modal/LocationMapModal";
 import Header from "@/layout/Header";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
+import { attendanceService } from "@/services/attendance.service";
 import { siteLocationService } from "@/services/siteLocation.service";
 import type { AttendanceAllowedLocation } from "@/types/users/attendance";
-import type { SiteLocation } from "@/types/admin/siteLocation";
+
 
 import styles from "./AllowedLocations.module.css";
 
@@ -18,18 +19,32 @@ type Props = {
   onBack: () => void;
 };
 
-const archivedDemoLocationIds = new Set([901, 902, 903, 904]);
+
 
 export default function AllowedLocations({ empCode, displayName, onBack }: Props) {
-  const [locations, setLocations] = useState<SiteLocation[] | null>(null);
+  const [locations, setLocations] = useState<AttendanceAllowedLocation[] | null>(null);
   const [selected, setSelected] = useState<AttendanceAllowedLocation | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
-    withMinimumLoadingTime(siteLocationService.getSiteLocations({ limit: 1000 }))
-      .then((result) => {
+    withMinimumLoadingTime(Promise.all([siteLocationService.getActiveSiteLocations(), attendanceService.getContext(undefined, true)]))
+      .then(([sites, result]) => {
         if (!cancelled) {
-          setLocations(result.filter((location) => !archivedDemoLocationIds.has(location.location_id ?? location.site_location_id ?? -1)));
+          if (!result.group_location_statuses) throw new Error("ไม่สามารถโหลดสถานะกลุ่มผู้ใช้ได้");
+          const statuses = result.group_location_statuses;
+          setLocations(sites.filter(site => site.is_active).map(site => {
+            const id = site.location_id ?? site.site_location_id ?? null;
+            return {
+              location_id: id, location_type: "SPECIFIED" as const,
+              location_name: site.location_name,
+              latitude: site.latitude == null ? null : Number(site.latitude),
+              longitude: site.longitude == null ? null : Number(site.longitude),
+              radius_meter: site.radius_meter, grace_meter: site.grace_meter,
+              location_detail: site.location_detail ?? null,
+              assignment_status: statuses[String(id)] ?? null,
+              allowed_actions: [],
+            };
+          }));
           setError("");
         }
       })
@@ -43,21 +58,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
     };
   }, []);
 
-  function showLocation(location: SiteLocation) {
-    setSelected({
-      location_id: location.location_id ?? location.site_location_id ?? null,
-      location_type: "REGISTERED",
-      location_name: location.location_name,
-      latitude: Number(location.latitude),
-      longitude: Number(location.longitude),
-      radius_meter: location.radius_meter,
-      grace_meter: location.grace_meter,
-      location_detail: location.location_detail ?? null,
-      radius_status: location.radius_status ?? null,
-      radius_status_color: location.radius_status_color ?? null,
-      allowed_actions: [],
-    });
-  }
+  function showLocation(location: AttendanceAllowedLocation) { setSelected(location); }
 
   return (
     <main className="guts-bg">
@@ -76,14 +77,14 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
               {locations?.map((location) => (
                 <button
                   className={styles.locationRow}
-                  key={location.location_id ?? location.site_location_id ?? location.location_name}
+                  key={location.location_id ?? location.location_name}
                   onClick={() => showLocation(location)}
                   type="button"
                 >
-                  <span className={styles.locationIcon} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
+                  <span className={styles.locationIcon} data-assignment={location.assignment_status ?? "DEFAULT"} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
                   <span className={styles.locationText}>
                     <span className={styles.locationName}>{location.location_name}</span>
-                    <small>รัศมี {location.radius_meter} เมตร</small>
+                    <small>รัศมี {location.radius_meter} เมตร{location.assignment_status === "NORMAL" ? " · ปกติ" : location.assignment_status === "ABNORMAL" ? " · ไม่ปกติ" : ""}</small>
                   </span>
                 </button>
               ))}
@@ -97,3 +98,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
     </main>
   );
 }
+
+// ESS_GROUP_SHIFT_MODE_V1
+
+// ESS_ALL_LOCATION_MENU_V1

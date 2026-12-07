@@ -137,7 +137,7 @@ export type CheckoutRecord = {
 export const timeRecordService = {
   getLatestAttendanceTimeRecordByEmployeeCode(employeeCode: string, workDate: string, sessionId?: string | null) {
     return api.get<TimeRecordResponse | null>(
-      `${BASE_PATH}/latest/attendance/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&schedule_session_id=${sessionId}`}`,
+      `${BASE_PATH}/latest/attendance/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&emp_shift_code=${encodeURIComponent(sessionId)}`}`,
     );
   },
 
@@ -146,7 +146,7 @@ export const timeRecordService = {
   },
 
   getAttendanceEligibility(employeeCode: string, workDate: string, sessionId?: string | null) {
-    return api.get<AttendanceEligibility>(`${BASE_PATH}/eligibility/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&schedule_session_id=${sessionId}`}`);
+    return api.get<AttendanceEligibility>(`${BASE_PATH}/eligibility/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}${sessionId == null ? "" : `&emp_shift_code=${encodeURIComponent(sessionId)}`}`, undefined, { cache: "no-store" });
   },
 
   /**
@@ -299,3 +299,5 @@ export const timeRecordService = {
     );
   },
 };
+
+/* ESS_LOCATION_ACTIONS_V1 */
