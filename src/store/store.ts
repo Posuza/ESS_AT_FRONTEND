@@ -22,12 +22,6 @@ import { createTeamEmployeesSlice } from "./Slice/teamEmployees";
 import type { TeamEmployeesSlice } from "./Slice/teamEmployees";
 import { createVisiblePoliciesSlice } from "./Slice/visiblePolicies";
 import type { VisiblePoliciesSlice } from "./Slice/visiblePolicies";
-import { createRosterDraftSlice } from "./Slice/schedule/rosterDraft";
-import type { RosterDraftSlice } from "./Slice/schedule/rosterDraft";
-import { createRosterListSlice } from "./Slice/schedule/rosterList";
-import type { RosterListSlice } from "./Slice/schedule/rosterList";
-import { createRosterDetailSlice } from "./Slice/schedule/rosterDetail";
-import type { RosterDetailSlice } from "./Slice/schedule/rosterDetail";
 import { createTemplateListSlice } from "./Slice/schedule/templateList";
 import type { TemplateListSlice } from "./Slice/schedule/templateList";
 import { createShiftCatalogSlice } from "./Slice/schedule/shiftCatalog";
@@ -43,7 +37,7 @@ import type { EmployeeScheduleCalendarEditorSlice } from "./Slice/schedule/emplo
 
 export type { AuthEmployee } from "./Slice/auth";
 
-export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice & RosterDraftSlice & RosterListSlice & RosterDetailSlice & TemplateListSlice & ShiftCatalogSlice & EmployeeScheduleDraftSlice & EmployeeScheduleGeneratorSlice & EmployeeScheduleCalendarEditorSlice;
+export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice & TemplateListSlice & ShiftCatalogSlice & EmployeeScheduleDraftSlice & EmployeeScheduleGeneratorSlice & EmployeeScheduleCalendarEditorSlice;
 
 // set up connect all slice to store
 export const useStore = create<StoreState>()(
@@ -59,9 +53,6 @@ export const useStore = create<StoreState>()(
     ...createManagementAccessSlice(...a),
     ...createTeamEmployeesSlice(...a),
     ...createVisiblePoliciesSlice(...a),
-    ...createRosterDraftSlice(...a),
-    ...createRosterListSlice(...a),
-    ...createRosterDetailSlice(...a),
     ...createTemplateListSlice(...a),
     ...createShiftCatalogSlice(...a),
     ...createEmployeeScheduleDraftSlice(...a),
