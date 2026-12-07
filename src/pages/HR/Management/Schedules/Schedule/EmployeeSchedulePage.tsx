@@ -530,13 +530,13 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
   const configured = days.some(value => (draft.shared[value] ?? []).length > 0) || Object.entries(draft.overrides).some(([value, values]) => selected.includes(value.split("|")[0]) && days.includes(value.split("|")[1]) && values.length > 0);
   const locationDraftValid = [...days.flatMap(d=>draft.shared[d]??[]), ...Object.entries(draft.overrides).filter(([k])=>selected.includes(k.split("|")[0])&&days.includes(k.split("|")[1])).flatMap(([,v])=>v)].every(slot=>slot.kind!=="WORK"||[slot.checkinLocation,slot.checkoutLocation].every(v=>validWizardLocation(v,data.locations)));
   const canPreview = locationDraftValid && selected.length > 0 && draft.startDate >= today && days.length > 0 && configured && draft.reason.trim().length >= 8;
-  const ready = canPreview && draft.reason.trim().length >= 8 && (preview?.revision !== draft.revision || preview.can_submit);
+  const ready = canPreview && preview?.revision === draft.revision && preview.can_submit;
   const base = `/schedule-planning/${teamMode ? "team" : "hr"}/employee-shifts/schedule`;
   const doPreview = async () => { if (!canPreview || busy) return; setBusy(true); setError(""); setPreview(null);
     try { const result = await api.post<Preview>(`${base}/preview`, payload()); setPreview({ ...result, revision: draft.revision }); }
     catch (caught) { setError(errorText(caught)); } finally { setBusy(false); } };
   const submit = async (event: FormEvent) => { event.preventDefault(); if (!ready || busy) return; setBusy(true); setError("");
-    try { await api.post(base, payload()); clear(); onSaved(); } catch (caught) { setPreview(null); setError(errorText(caught)); } finally { setBusy(false); } };
+    try { const checked = await api.post<Preview>(`${base}/preview`, payload()); setPreview({...checked, revision:draft.revision}); if(!checked.can_submit){setError("พบกะงานทับซ้อน กรุณาแก้ไขก่อนบันทึก");return;} await api.post(base, payload()); clear(); onSaved(); } catch (caught) { setPreview(null); setError(errorText(caught)); } finally { setBusy(false); } };
   const toggleEmployee = (code: string) => change(old => ({ ...old, employeeCodes: old.employeeCodes.includes(code) ? old.employeeCodes.filter(value => value !== code) : [...old.employeeCodes, code], selectedEmployee: old.selectedEmployee === code ? "" : old.selectedEmployee }));
   const toggleEmployeePage = () => { const codes = pageEmployees.map(employee => employee.employee_code); change(old => ({ ...old, employeeCodes: pageSelected ? old.employeeCodes.filter(value => !codes.includes(value)) : [...new Set([...old.employeeCodes, ...codes])], selectedEmployee: pageSelected && codes.includes(old.selectedEmployee) ? "" : old.selectedEmployee })); };
   const filteredTemplates = data.shifts.filter(shift => shift.is_active && (lengthFilter === "all" || (lengthFilter === "half" ? shiftDuration(shift) <= 360 : shiftDuration(shift) > 360)));
