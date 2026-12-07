@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronRight, MapPin, UserRound, History, Plus, Search, X, Trash2, UserPlus } from "lucide-react";
+import { ChevronDown, ChevronRight, MapPin, UserRound, Plus, Search, X, Trash2, UserPlus } from "lucide-react";
 import DatePicker from "@/components/DatePicker/DatePicker";
 import api from "@/lib/api";
 import type { HRLocation } from "./WorkPlaceLocation";
@@ -10,7 +10,7 @@ import styles from "./WorkPlaceLocation.module.css";
 type Assignment = {assignment_code:string;group_code:string;start_date:string;end_date:string;location_codes:string[];employee_codes:string[];status:string;permission_status?:"NORMAL"|"ABNORMAL"};
 type Group = {group_code:string;name:string;employee_codes:string[]};
 type Rule = {location_code:string;employee_code:string;source_code:string|null;start_date:string;end_date:string;permission_status:"NORMAL"|"ABNORMAL";enabled:boolean};
-type Props = {group:Group;assignments:Assignment[];locations:HRLocation[];employeeName:(code:string)=>string;today:string;onSaved:()=>Promise<void>;onCancel:()=>void;onHistory:(code:string)=>void;readOnly?:boolean;createName?:string};
+type Props = {group:Group;assignments:Assignment[];locations:HRLocation[];employeeName:(code:string)=>string;today:string;onSaved:()=>Promise<void>;onCancel:()=>void;readOnly?:boolean;createName?:string};
 const key=(r:Rule)=>JSON.stringify([r.source_code,r.location_code,r.employee_code]);
 function initialRules(p:Props):Rule[]{
  const rules:Rule[]=[];
@@ -30,7 +30,6 @@ export default function IndividualLocationRules(p:Props){
  const changed=rules.filter(r=>{const o=original.find(x=>key(x)===key(r));return JSON.stringify(r)!==JSON.stringify(o)&&(r.enabled||r.source_code)});
  const save=async()=>{if(!changed.length||!reason.trim()||busy||(p.createName!==undefined&&!p.createName.trim()))return;setBusy(true);setError("");try{if(p.createName!==undefined){await api.post("/hr/user-location-assignments/groups-with-rules",{name:p.createName.trim(),rules:changed.filter(r=>r.enabled),reason});}else{await api.put("/hr/user-location-assignments/groups/"+encodeURIComponent(p.group.group_code)+"/individual-rules",{rules:changed,reason});}await p.onSaved();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  const codes=visibleCodes.filter(c=>(c+" "+(p.locations.find(l=>l.location_code===c)?.name??"")).toLowerCase().includes(search.toLowerCase()));
- const history=p.assignments.filter(a=>a.group_code===p.group.group_code);
  const addLocation=(code:string)=>{setVisibleCodes(old=>old.includes(code)?old:[...old,code]);setExpanded(old=>old.includes(code)?old:[...old,code]);setLocationPicker(false);setPickerSearch("");setSearch("");};
  const removeLocation=(code:string)=>{setRules(old=>old.map(r=>r.location_code===code?{...r,enabled:false}:r));setVisibleCodes(old=>old.filter(x=>x!==code));setMemberPicker(null);};
  const searchControl=(id:string,value:string,change:(v:string)=>void,label:string)=><div className={styles.locationSearchField}><label htmlFor={id}>{label}</label><div className={styles.locationSearchControl}><input id={id} type="search" value={value} onChange={e=>change(e.target.value)} placeholder="ค้นหารหัสหรือชื่อ"/>{value&&<button type="button" className={styles.locationClear} onClick={()=>change("")} aria-label="ล้าง"><X size={15}/></button>}<button type="button" className={styles.locationSearchButton} onClick={()=>document.getElementById(id)?.focus()} aria-label="ค้นหา"><Search size={20}/></button></div></div>;
@@ -57,6 +56,5 @@ export default function IndividualLocationRules(p:Props){
    </div>}
   </article>})}
   {!p.readOnly&&<><label className={ui.field}>เหตุผลในการดำเนินการ *<textarea value={reason} maxLength={1000} rows={3} onChange={e=>setReason(e.target.value)}/></label><div className={`${pageStyle.actions} ${ui.pageFooter}`}><button type="button" className={pageStyle.cancel} disabled={busy} onClick={p.onCancel}>ยกเลิก</button><button type="button" className={pageStyle.save} disabled={busy||!changed.length||!reason.trim()||(p.createName!==undefined&&!p.createName.trim())||changed.some(r=>r.enabled&&(!r.start_date||!r.end_date||r.end_date<r.start_date||r.end_date<p.today))} onClick={()=>void save()}>{busy?"กำลังบันทึก":p.createName!==undefined?"บันทึก":"ยืนยันการแก้ไข"}</button></div></>}
-  <details><summary>ประวัติการกำหนดสิทธิ์ ({history.length})</summary>{history.map(a=><button key={a.assignment_code} type="button" className={ui.ruleHistory} onClick={()=>p.onHistory(a.assignment_code)}><History size={14}/> {a.assignment_code} · {a.start_date} – {a.end_date} · {a.status}</button>)}</details>
  </section>
 }
