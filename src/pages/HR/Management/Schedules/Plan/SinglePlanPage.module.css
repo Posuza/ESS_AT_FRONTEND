@@ -278,3 +278,27 @@
 .page .body .selectedTimeline > .selectedTimelineClose { position:absolute; top:-7px; right:-7px; z-index:2; display:grid; place-items:center; box-sizing:border-box; width:26px; height:26px; min-height:0; padding:0; border:1px solid #c5d5e5; border-radius:50%; background:#eef3f8; color:#1e5079; cursor:pointer; }
 .page .body .selectedTimeline > .selectedTimelineClose:hover:not(:disabled) { background:#dce7f1; border-color:#91b3cc; }
 .page .body .selectedTimeline > .selectedTimelineClose:focus-visible { outline:2px solid #1e5079; outline-offset:1px; }
+
+/* Employee schedule-inspired template wizard; preserve the existing form and calendar components. */
+.page section[hidden]{display:none!important}
+.wizardHeader{padding:16px;border-bottom:1px solid #dbe5ef}
+.wizardHeader>div{display:flex;align-items:center;justify-content:space-between;color:#253d5c;gap:10px;font-size:14px}
+.wizardHeader small{color:#64748b;font-size:12px}
+.wizardSteps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.wizardSteps:before{content:"";position:absolute;top:21px;left:12.5%;right:12.5%;height:2px;background:#d5e3eb}
+.page .wizardSteps button{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;color:#64748b;font:inherit;font-size:12px;padding:0;min-width:0;cursor:pointer;box-shadow:none}
+.wizardSteps button>span{display:grid;place-items:center;width:42px;height:42px;border:1px solid #d9e4ef;border-radius:50%;background:#edf3f8;color:#205570}
+.wizardSteps button[data-current=true]>span{background:#205570;color:white;box-shadow:0 0 0 4px #e0edf5}
+.wizardSteps button[data-current=true] strong{color:#205570}
+.wizardSteps button[data-complete=true]>span{background:#e6f3ed;color:#24734d;border-color:#b9d8c8}
+.wizardSteps button:disabled{cursor:default}
+.reviewSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reviewSummary>div{display:grid;gap:4px;padding:12px;border:1px solid #dce6ef;border-radius:7px;background:#f8fafc;overflow-wrap:anywhere}
+.reviewSummary small{color:#64748b}
+.reviewList{border:1px solid #dce6ef;border-radius:7px;max-height:440px;overflow:auto}
+.reviewRow{display:grid;grid-template-columns:1.2fr .65fr 1.3fr 1fr;gap:8px;padding:10px;border-bottom:1px solid #e5edf4;align-items:center;overflow-wrap:anywhere}
+.reviewRow:last-child{border-bottom:0}
+.reviewRow span[data-kind=WORK]{color:#205570}
+.reviewRow span[data-kind=OFF],.reviewRow span[data-kind=HOLIDAY]{color:#64748b}
+.page .body .reviewBack{justify-self:end;display:flex;align-items:center;gap:6px;border:1px solid #cbd9e6;border-radius:6px;padding:8px 12px;background:white;color:#205570;cursor:pointer}
+@container plan-editor (max-width:599px){.wizardHeader{padding:12px 8px}.wizardSteps{gap:4px}.wizardSteps button strong{font-size:10px}.reviewSummary{grid-template-columns:1fr}.reviewRow{grid-template-columns:1fr 1fr;font-size:12px}.reviewRow strong{font-size:12px}}
