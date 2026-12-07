@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '@/lib/api';
 type Site = { id: number; name: string; is_active: boolean; location_code?: string | null };
 type Group = { group_code: string; name: string; is_active: number; employee_codes: string[] };
-type Assignment = { group_code: string; start_date: string; end_date: string; employee_codes: string[]; location_ids: number[]; permission_status?: string; status: string };
+type Assignment = { group_code: string; start_date: string; end_date: string; employee_codes: string[]; location_codes: string[]; permission_status?: string; status: string };
 
 export const isGroupLocation = (value: string) => value === 'GROUP_ASSIGNMENT' || value.startsWith('GROUP_ASSIGNMENT:');
 export const groupCodeOf = (value: string) => value.startsWith('GROUP_ASSIGNMENT:') ? value.slice('GROUP_ASSIGNMENT:'.length) : null;
@@ -20,9 +20,9 @@ export function GroupLocationPreview({employeeCodes,dates,sites,selectedGroup,on
  const activeDates=dates.filter(Boolean);
  const rows=data.groups.filter(g=>g.is_active).flatMap(g=>employeeCodes.filter(c=>g.employee_codes.includes(c)).map(c=>({g,c,assignments:data.assignments.filter(a=>a.group_code===g.group_code&&a.status!=='CANCELLED'&&a.employee_codes.includes(c)&&activeDates.some(d=>a.start_date<=d&&d<=a.end_date))}))).filter(r=>r.assignments.length);
  const codes=[...new Set(employeeCodes.filter(Boolean))];
- const eligible=data.groups.filter(g=>g.is_active&&codes.length>0&&activeDates.length>0&&codes.every(c=>g.employee_codes.includes(c)&&activeDates.every(d=>data.assignments.some(a=>a.group_code===g.group_code&&a.status!=='CANCELLED'&&a.permission_status!=='ABNORMAL'&&a.employee_codes.includes(c)&&a.start_date<=d&&d<=a.end_date&&a.location_ids.some(id=>sites.some(site=>site.id===id&&site.is_active)&&!data.assignments.some(deny=>deny.permission_status==='ABNORMAL'&&deny.status!=='CANCELLED'&&deny.employee_codes.includes(c)&&deny.start_date<=d&&d<=deny.end_date&&deny.location_ids.includes(id)))))));
+ const eligible=data.groups.filter(g=>g.is_active&&codes.length>0&&activeDates.length>0&&codes.every(c=>g.employee_codes.includes(c)&&activeDates.every(d=>data.assignments.some(a=>a.group_code===g.group_code&&a.status!=='CANCELLED'&&a.permission_status!=='ABNORMAL'&&a.employee_codes.includes(c)&&a.start_date<=d&&d<=a.end_date&&a.location_codes.some(id=>sites.some(site=>site.location_code===id&&site.is_active)&&!data.assignments.some(deny=>deny.permission_status==='ABNORMAL'&&deny.status!=='CANCELLED'&&deny.employee_codes.includes(c)&&deny.start_date<=d&&d<=deny.end_date&&deny.location_codes.includes(id)))))));
  const shown=rows.filter(r=>selectedGroup&&r.g.group_code===selectedGroup);
- return <div style={{border:'1px solid #d4dce5',borderRadius:6,padding:8,marginTop:6}}>{onGroupChange&&<label>กลุ่มพนักงาน<select required disabled={disabled} value={selectedGroup??""} onChange={e=>onGroupChange(e.target.value||null)}><option value="" disabled>เลือกกลุ่มผู้ใช้</option>{selectedGroup&&!eligible.some(g=>g.group_code===selectedGroup)&&<option value={selectedGroup} disabled>กลุ่มเดิม {selectedGroup} (ไม่พร้อมใช้งาน)</option>}{eligible.map(g=><option key={g.group_code} value={g.group_code}>{g.group_code} · {g.name}</option>)}</select>{eligible.length===0&&<small role="status">ไม่มีกลุ่มเดียวที่ใช้ได้กับพนักงานและวันที่เลือกทั้งหมด กรุณาเลือกพนักงานหรือวันที่แยกกัน</small>}</label>}<small>{selectedGroup||"กรุณาเลือกกลุ่มผู้ใช้"} · แสดงข้อมูลเท่านั้น</small>{!shown.length&&<p>ไม่พบกลุ่มที่ได้รับมอบหมายในวันที่เลือก</p>}{shown.map(({g,c,assignments})=><section key={g.group_code+':'+c}><strong>{g.name} · {c}</strong><ul>{[...new Set(assignments.flatMap(a=>a.location_ids))].map(id=>{const site=sites.find(s=>s.id===id);const denied=assignments.some(a=>a.location_ids.includes(id)&&a.permission_status==='ABNORMAL');return site?.is_active?<li key={id} style={{color:denied?'#b91c1c':'#15803d'}}>{site.location_code ? `${site.location_code} · ` : ""}{site.name} · {denied?'ไม่ปกติ (บางช่วงวันที่)':'ปกติ'}</li>:null;})}</ul></section>)}<small>สิทธิ์จริงขึ้นอยู่กับวันที่ลงเวลาและการตรวจสอบของระบบ</small></div>;
+ return <div style={{border:'1px solid #d4dce5',borderRadius:6,padding:8,marginTop:6}}>{onGroupChange&&<label>กลุ่มพนักงาน<select required disabled={disabled} value={selectedGroup??""} onChange={e=>onGroupChange(e.target.value||null)}><option value="" disabled>เลือกกลุ่มผู้ใช้</option>{selectedGroup&&!eligible.some(g=>g.group_code===selectedGroup)&&<option value={selectedGroup} disabled>กลุ่มเดิม {selectedGroup} (ไม่พร้อมใช้งาน)</option>}{eligible.map(g=><option key={g.group_code} value={g.group_code}>{g.group_code} · {g.name}</option>)}</select>{eligible.length===0&&<small role="status">ไม่มีกลุ่มเดียวที่ใช้ได้กับพนักงานและวันที่เลือกทั้งหมด กรุณาเลือกพนักงานหรือวันที่แยกกัน</small>}</label>}<small>{selectedGroup||"กรุณาเลือกกลุ่มผู้ใช้"} · แสดงข้อมูลเท่านั้น</small>{!shown.length&&<p>ไม่พบกลุ่มที่ได้รับมอบหมายในวันที่เลือก</p>}{shown.map(({g,c,assignments})=><section key={g.group_code+':'+c}><strong>{g.name} · {c}</strong><ul>{[...new Set(assignments.flatMap(a=>a.location_codes))].map(id=>{const site=sites.find(s=>s.location_code===id);const denied=assignments.some(a=>a.location_codes.includes(id)&&a.permission_status==='ABNORMAL');return site?.is_active?<li key={id} style={{color:denied?'#b91c1c':'#15803d'}}>{site.location_code ? `${site.location_code} · ` : ""}{site.name} · {denied?'ไม่ปกติ (บางช่วงวันที่)':'ปกติ'}</li>:null;})}</ul></section>)}<small>สิทธิ์จริงขึ้นอยู่กับวันที่ลงเวลาและการตรวจสอบของระบบ</small></div>;
 }
 export default function ConnectedLocationSelector({label,value,onChange,sites,employeeCodes,dates,disabled=false,emptyValue='',explicitPending=false}:{label:string;value:string;onChange:(v:string)=>void;sites:Site[];employeeCodes:string[];dates:string[];disabled?:boolean;emptyValue?:string;explicitPending?:boolean}) {
  const actual=value===MULTI_GROUP_PREVIEW?MULTI_GROUP_PREVIEW:isGroupLocation(value)?'GROUP_ASSIGNMENT':value&&value!=='none'?'SPECIFIED':'UNSPECIFIED';
@@ -46,19 +46,19 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
  const codes=[...new Set(employeeCodes.filter(Boolean))], days=[...new Set(dates.filter(Boolean))].sort();
  const active=(a:Assignment,c:string,d:string)=>a.status!=='CANCELLED'&&a.employee_codes.includes(c)&&Boolean(a.start_date&&a.end_date&&a.start_date<=d&&d<=a.end_date)&&data.groups.some(g=>Boolean(g.is_active)&&g.group_code===a.group_code&&g.employee_codes.includes(c));
- const denied=(id:number,c:string,d:string)=>data.assignments.some(a=>active(a,c,d)&&a.permission_status==='ABNORMAL'&&a.location_ids.includes(id));
+ const denied=(id:string,c:string,d:string)=>data.assignments.some(a=>active(a,c,d)&&a.permission_status==='ABNORMAL'&&a.location_codes.includes(id));
  const pairs=codes.flatMap(c=>days.map(d=>({c,d})));
  const groups=data.groups.filter(g=>g.is_active&&(!onlyGroup||g.group_code===onlyGroup)).map(g=>{
   const assignments=data.assignments.filter(a=>a.group_code===g.group_code&&pairs.some(({c,d})=>active(a,c,d)));
   const rows=sites.filter(s=>s.is_active).flatMap(s=>{
-   const matches=assignments.filter(a=>a.location_ids.includes(s.id));
+   const matches=assignments.filter(a=>a.location_codes.includes(s.location_code ?? ""));
    const periods=[...new Set(matches.map(a=>JSON.stringify([a.start_date,a.end_date])))];
    return periods.map(key=>{
     const [from,to]=JSON.parse(key) as [string,string];
     const relevant=matches.filter(a=>a.start_date===from&&a.end_date===to);
     const covered=pairs.filter(({c,d})=>relevant.some(a=>active(a,c,d)));
-    const allowed=covered.filter(({c,d})=>relevant.some(a=>active(a,c,d)&&a.permission_status==='NORMAL')&&!denied(s.id,c,d));
-    const blocked=covered.filter(({c,d})=>denied(s.id,c,d));
+    const allowed=covered.filter(({c,d})=>relevant.some(a=>active(a,c,d)&&a.permission_status==='NORMAL')&&!denied(s.location_code ?? "",c,d));
+    const blocked=covered.filter(({c,d})=>denied(s.location_code ?? "",c,d));
     return {s,key,from,to,covered,allowed,blocked};
    });
   });
