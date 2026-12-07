@@ -1,7 +1,5 @@
 name: Attendance frontend validation
 on:
-  push:
-    branches: [retire-patrol-ui]
   workflow_dispatch:
 permissions:
   contents: read
