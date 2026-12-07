@@ -1,4 +1,4 @@
-import { shiftLocationPayload, groupLocationValue } from "./ConnectedLocationSelector";
+import { shiftLocationPayload, groupLocationValue, MULTI_GROUP_PREVIEW } from "./ConnectedLocationSelector";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, Clock3, RefreshCw, X } from "lucide-react";
@@ -28,7 +28,7 @@ export type Form = { custom: Custom; applied_template_code?: string; employee_co
 const blank = (): Form => ({ custom: customFrom(), employee_code: "", work_date: "", shift_template_code: "", work_mode: "ONSITE", checkin_location_id: "", checkout_location_id: "", reason: "", expected_log_code: null });
 const msg = (e: unknown) => e instanceof Error ? e.message : String(e);
 const latestCode = (logs: Log[]) => logs.find(l => l.action !== "LEGACY_DAY_MIGRATED")?.emp_shift_log_code;
-const editForm = (r: Shift, code: string): Form => ({ ...blank(), custom: customFrom(r), employee_code: r.employee_code, work_date: r.work_date, work_mode: r.work_mode ?? "ONSITE", checkin_location_id: r.checkin_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkin_group_code) : String(r.checkin_location_id ?? ""), checkout_location_id: r.checkout_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkout_group_code) : String(r.checkout_location_id ?? ""), expected_log_code: code });
+const editForm = (r: Shift, code: string): Form => ({ ...blank(), custom: customFrom(r), employee_code: r.employee_code, work_date: r.work_date, work_mode: r.work_mode ?? "ONSITE", checkin_location_id: String(r.checkin_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkin_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkin_group_code) : String(r.checkin_location_id ?? ""), checkout_location_id: String(r.checkout_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkout_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkout_group_code) : String(r.checkout_location_id ?? ""), expected_log_code: code });
 
 export default function EmployeeShiftWorkspace(props: { teamMode: boolean; data: Data; readOnly?: boolean }) {
   return <ScopedWorkspace key={props.teamMode ? "team" : "hr"} {...props}/>;
@@ -99,7 +99,7 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
   const applyTemplate = async () => {
     if (!form?.employee_code || !form.work_date || !form.shift_template_code || busy || readOnly) return;
     setBusy(true);setError("");
-    try { const values=await api.get<Partial<Shift>>(`/schedule-planning/${teamMode?"team":"hr"}/employee-shift-template-preview`,{employee_code:form.employee_code,work_date:form.work_date,shift_template_code:form.shift_template_code});setForm(f=>f?{...f,custom:customFrom(values),applied_template_code:form.shift_template_code, checkin_location_id: values.checkin_location_type==="GROUP_ASSIGNMENT" ? groupLocationValue(values.checkin_group_code) : String(values.checkin_location_id??""), checkout_location_id: values.checkout_location_type==="GROUP_ASSIGNMENT" ? groupLocationValue(values.checkout_group_code) : String(values.checkout_location_id??"")}:f); }
+    try { const values=await api.get<Partial<Shift>>(`/schedule-planning/${teamMode?"team":"hr"}/employee-shift-template-preview`,{employee_code:form.employee_code,work_date:form.work_date,shift_template_code:form.shift_template_code});setForm(f=>f?{...f,custom:customFrom(values),applied_template_code:form.shift_template_code, checkin_location_id: String(values.checkin_location_type)===MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : values.checkin_location_type==="GROUP_ASSIGNMENT" ? groupLocationValue(values.checkin_group_code) : String(values.checkin_location_id??""), checkout_location_id: String(values.checkout_location_type)===MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : values.checkout_location_type==="GROUP_ASSIGNMENT" ? groupLocationValue(values.checkout_group_code) : String(values.checkout_location_id??"")}:f); }
     catch(e){setError(msg(e));}finally{setBusy(false);}
   };
   return <section className={`${c.root} ${s.root}`} data-planning-list="true">
