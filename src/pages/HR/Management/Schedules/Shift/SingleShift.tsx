@@ -7,6 +7,7 @@ import styles from "./SingleShift.module.css";
 
 type Props = {
   existingNames?: string[];
+  initialCreateType?: "WORK" | "OFF" | "HOLIDAY";
   title: string;
   rows: [string, string][];
   onBack: () => void;
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export default function SingleShift({
-  title, rows, onBack, editValues, onSave, existingNames,
+  title, rows, onBack, editValues, onSave, existingNames, initialCreateType,
   createMode = false, allowTemplates = false, teamMode = false, templateMode = false, busy = false, error
 }: Props) {
   const [templates, setTemplates] = useState<Array<ShiftFormValues & { shift_id: string }>>([]);
@@ -46,6 +47,7 @@ export default function SingleShift({
     return () => { live = false; };
   }, [createMode, allowTemplates, teamMode]);
   const [copiedValues, setCopiedValues] = useState<Partial<ShiftFormValues> | undefined>();
+  const [initialTypedValues] = useState<Partial<ShiftFormValues> | undefined>(() => initialCreateType ? {shift_type:initialCreateType, ...(initialCreateType==="WORK"?{}:{start_time:"00:00",end_time:"23:59",break_minutes:1439,break_start_time:"00:00",break_end_time:"23:59"})} : undefined);
   const recordLabel = templateMode ? "แม่แบบกะ" : "กะงาน";
   const editing = Boolean(editValues && onSave);
   const formVisible = Boolean((createMode || editing) && onSave);
@@ -126,7 +128,7 @@ export default function SingleShift({
         inline
         mode={createMode ? "create" : "edit"}
         key={`${templateMode ? "template" : "shift"}-${createMode ? (useTemplate ? templateId || "pending" : "custom") : shiftRecordId}`}
-        initialValues={createMode ? copiedValues : editValues}
+        initialValues={createMode ? copiedValues ?? initialTypedValues : editValues}
         onClose={() => { if (!busy) onBack(); }}
         onSubmit={values => {
           if (createMode && allowTemplates && useTemplate && !templateId) {
