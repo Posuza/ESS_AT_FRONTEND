@@ -29,7 +29,7 @@ export default function ConnectedLocationSelector({label,value,onChange,sites,em
  // Selecting a specific mode does not silently choose a workplace.
  const [choosing,setChoosing]=useState(false);
  const mode=choosing&&actual!=='SPECIFIED'?'SPECIFIED':actual;
- return <div><label>{label}<select value={mode} disabled={disabled} onChange={e=>{const next=e.target.value;setChoosing(next==='SPECIFIED');if(next==='SPECIFIED'){if(explicitPending&&actual!=='SPECIFIED')onChange(PENDING_SPECIFIED);}else onChange(next==='GROUP_ASSIGNMENT'||next===MULTI_GROUP_PREVIEW?next:emptyValue);}}><option value="SPECIFIED">ระบุสถานที่</option><option value="UNSPECIFIED">ไม่ระบุสถานที่</option><option value="GROUP_ASSIGNMENT">ตามกลุ่มผู้ใช้</option><option value={MULTI_GROUP_PREVIEW}>ตามกลุ่มผู้ใช้ทั้งหมด</option></select></label>{mode==='SPECIFIED'&&<label>เลือกสถานที่{choosing&&actual!=='SPECIFIED'&&<small>ยังไม่ได้เปลี่ยนสถานที่จนกว่าจะเลือก</small>}<select required disabled={disabled} value={actual==='SPECIFIED'&&value!==PENDING_SPECIFIED?value:''} onChange={e=>{if(e.target.value){onChange(e.target.value);setChoosing(false);}}}><option value="">เลือกสถานที่</option>{actual==='SPECIFIED'&&value!==PENDING_SPECIFIED&&!sites.some(s=>s.is_active&&String(s.id)===value)&&<option value={value} disabled>สถานที่เดิม #{value}</option>}{sites.filter(s=>s.is_active).map(s=><option key={s.id} value={s.id}>{s.location_code ? `${s.location_code} · ` : ""}{s.name}</option>)}</select></label>}{mode===MULTI_GROUP_PREVIEW&&<MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites}/>}{mode==='GROUP_ASSIGNMENT'&&<GroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites} selectedGroup={groupCodeOf(value)} onGroupChange={code=>onChange(groupLocationValue(code))} disabled={disabled}/>}</div>;
+ return <div><label>{label}<select value={mode} disabled={disabled} onChange={e=>{const next=e.target.value;setChoosing(next==='SPECIFIED');if(next==='SPECIFIED'){if(explicitPending&&actual!=='SPECIFIED')onChange(PENDING_SPECIFIED);}else onChange(next==='GROUP_ASSIGNMENT'||next===MULTI_GROUP_PREVIEW?next:emptyValue);}}><option value="SPECIFIED">ระบุสถานที่</option><option value="UNSPECIFIED">ไม่ระบุสถานที่</option>{mode==='GROUP_ASSIGNMENT'&&<option value="GROUP_ASSIGNMENT" disabled>ตามกลุ่มเดิม (ข้อมูลเดิม)</option>}<option value={MULTI_GROUP_PREVIEW}>ตามกลุ่มผู้ใช้</option></select></label>{mode==='SPECIFIED'&&<label>เลือกสถานที่{choosing&&actual!=='SPECIFIED'&&<small>ยังไม่ได้เปลี่ยนสถานที่จนกว่าจะเลือก</small>}<select required disabled={disabled} value={actual==='SPECIFIED'&&value!==PENDING_SPECIFIED?value:''} onChange={e=>{if(e.target.value){onChange(e.target.value);setChoosing(false);}}}><option value="">เลือกสถานที่</option>{actual==='SPECIFIED'&&value!==PENDING_SPECIFIED&&!sites.some(s=>s.is_active&&String(s.id)===value)&&<option value={value} disabled>สถานที่เดิม #{value}</option>}{sites.filter(s=>s.is_active).map(s=><option key={s.id} value={s.id}>{s.location_code ? `${s.location_code} · ` : ""}{s.name}</option>)}</select></label>}{mode===MULTI_GROUP_PREVIEW&&<MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites}/>}{mode==='GROUP_ASSIGNMENT'&&(groupCodeOf(value)?<><MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites} onlyGroup={groupCodeOf(value)}/><small>ใช้สิทธิ์กลุ่มเดิม หากต้องการใช้ทุกกลุ่ม ให้เลือก ตามกลุ่มผู้ใช้</small></>:<small role="alert">ไม่พบรหัสกลุ่มเดิม กรุณาเลือกประเภทสถานที่ใหม่</small>)}</div>;
 }
 
 // ESS_NAMED_GROUP_UI_V1
@@ -38,7 +38,7 @@ export default function ConnectedLocationSelector({label,value,onChange,sites,em
 
 // ESS_MULTI_GROUP_PREVIEW_V1
 export const MULTI_GROUP_PREVIEW = 'MULTI_GROUP_ASSIGNMENT';
-export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst=false}:{employeeCodes:string[];dates:string[];sites:Site[];commonFirst?:boolean}) {
+export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst=false,onlyGroup}:{employeeCodes:string[];dates:string[];sites:Site[];commonFirst?:boolean;onlyGroup?:string|null}) {
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
  useEffect(()=>{let live=true;const base='/hr/user-location-assignments';Promise.all([api.get<Group[]>(base+'/groups'),api.get<Assignment[]>(base+'/assignments')]).then(([groups,assignments])=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
@@ -48,7 +48,7 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  const active=(a:Assignment,c:string,d:string)=>a.status!=='CANCELLED'&&a.employee_codes.includes(c)&&Boolean(a.start_date&&a.end_date&&a.start_date<=d&&d<=a.end_date)&&data.groups.some(g=>Boolean(g.is_active)&&g.group_code===a.group_code&&g.employee_codes.includes(c));
  const denied=(id:number,c:string,d:string)=>data.assignments.some(a=>active(a,c,d)&&a.permission_status==='ABNORMAL'&&a.location_ids.includes(id));
  const pairs=codes.flatMap(c=>days.map(d=>({c,d})));
- const groups=data.groups.filter(g=>g.is_active).map(g=>{
+ const groups=data.groups.filter(g=>g.is_active&&(!onlyGroup||g.group_code===onlyGroup)).map(g=>{
   const assignments=data.assignments.filter(a=>a.group_code===g.group_code&&pairs.some(({c,d})=>active(a,c,d)));
   const rows=sites.filter(s=>s.is_active).flatMap(s=>{
    const matches=assignments.filter(a=>a.location_ids.includes(s.id));
@@ -82,3 +82,5 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  {commonFirst&&partial.length>0&&<details><summary>กลุ่มเฉพาะพนักงาน ({partial.length})</summary>{partial.map(p=><div key={p.g.group_code}><strong>{p.g.name} · {p.g.group_code}</strong><div><small>{p.employees}/{codes.length} พนักงาน · {p.locationCount} สถานที่</small></div></div>)}</details>}<small>สิทธิ์จริงขึ้นอยู่กับพนักงานและวันที่ลงเวลา</small></div>;
 }
 // ESS_AUTO_GROUP_COMPACT_V2
+
+// ESS_INDIVIDUAL_LOCATION_UI_V4
