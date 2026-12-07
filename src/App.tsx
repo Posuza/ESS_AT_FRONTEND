@@ -20,14 +20,10 @@ import AttendanceSelfRecord from "./pages/User/Attendance/AttendanceSelfRecord";
 import AttendanceRecordManagement from "./pages/Organization/Management/Attendance/AttendanceRecordManagement";
 import AllowedLocations from "./pages/User/Locations/AllowedLocations";
 import AttendanceLocationSelection from "./pages/User/Locations/AttendanceLocationSelection";
-import UserCheckpoint from "./pages/User/Checkpoints/UserCheckpoint";
 import UserCheckInOut from "./pages/User/CheckInOut/UserCheckInOut";
-import UserPatrolReport from "./pages/Report/UserPatrolReport";
-import UserFaceVerify from "./pages/User/CheckInOut/UserFaceVerify";
 import UserAttendanceFaceVerify from "./pages/User/CheckInOut/UserAttendanceFaceVerify";
 import AdminShifts from "./pages/Admin/Management/AdminShifts";
 import AdminCatalogPage from "./pages/Admin/Management/AdminCatalogPage";
-import UserPatrolAreaInfo from "./pages/User/Patrol/UserPatrolAreaInfo";
 import { useStore, type AuthEmployee } from "./store/store";
 import { EMP_CODE_KEY, readAuthExpiration } from "./lib/authSession";
 import { attendanceService } from "./services/attendance.service";
@@ -1004,50 +1000,6 @@ export default function App() {
         />
       )}
 
-      {route === "patrolAreaInfo" && (
-        <UserPatrolAreaInfo
-          empCode={empCode}
-          displayName={displayName}
-          onOutsidePlanCheckInOut={() => {
-            void goDirectCheckInOut();
-          }}
-          onBack={back}
-        />
-      )}
-
-      {route === "checkpoint" && (
-        <UserCheckpoint
-          empCode={empCode}
-          displayName={displayName}
-          regionLabel={patrolArea.fieldName || null}
-          districtLabel={patrolArea.divisionName || null}
-          routeLabel={patrolArea.routeName || null}
-          restoreDivisionId={checkpointAreaSelection?.divisionId ?? null}
-          restoreRouteId={checkpointAreaSelection?.routeId ?? null}
-          onPatrolAreaChange={(divisionId, routeId) => {
-            setCheckpointAreaSelection({
-              divisionId,
-              routeId,
-            });
-          }}
-          onBack={back}
-          onGoCheckInOut={(payload) => {
-            void goCheckInOut(payload).catch((error) => {
-              console.error("[App] GO CHECKINOUT ERROR FROM CHECKPOINT", {
-                payload,
-                error,
-              });
-
-              showAlert(
-                error instanceof Error
-                  ? error.message
-                  : "ไม่สามารถไปหน้าลงเวลาเข้า-ออกงานได้ กรุณาลองใหม่อีกครั้ง",
-              );
-            });
-          }}
-        />
-      )}
-
       {route === "checkInOut" && (
         <UserCheckInOut
           empCode={empCode}
@@ -1097,7 +1049,6 @@ export default function App() {
         />
       )}
 
-      {route === "patrolReport" && <UserPatrolReport onBack={back} />}
 
       {route === "attendanceFaceVerify" && (
         <UserAttendanceFaceVerify
@@ -1113,23 +1064,6 @@ export default function App() {
           onVerifyFace={onVerifyFaceOnly}
           onConfirm={onAttendanceFaceConfirm}
           onGoCheckInOut={goCheckInOutFromFaceVerify}
-        />
-      )}
-
-      {route === "faceVerify" && (
-        <UserFaceVerify
-          empCode={empCode}
-          displayName={displayName}
-          assignmentId={selectedCheckpoint?.assignmentId ?? null}
-          unitName={selectedCheckpoint?.unitName ?? null}
-          passedLocation={selectedCheckpoint?.passedLocation ?? null}
-          patrolAreaValues={selectedCheckpoint?.patrolAreaValues ?? null}
-          punchType={punchType}
-          onBack={back}
-          onVerifyFace={onVerifyFaceOnly}
-          onConfirm={onFaceConfirm}
-          onGoCheckInOut={goCheckInOutFromFaceVerify}
-          onGoCheckpoint={goCheckpointFromFaceVerify}
         />
       )}
 
