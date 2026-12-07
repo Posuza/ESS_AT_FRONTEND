@@ -375,3 +375,5 @@
 .yearPreview .reviewShiftCard{display:none}
 .singlePreview{padding:6px}
 @container plan-editor (max-width:599px){.reviewCalendarCell{min-height:66px;padding:2px}.reviewShiftCard{padding:3px 2px;font-size:10px}.reviewShiftCard>small{font-size:9px}}
+
+.weekHeader{display:flex;align-items:center;justify-content:center;text-align:center;background:#205570;color:#fff;border-radius:4px;padding:9px 2px;font-size:12px;font-weight:600;min-width:0;overflow-wrap:anywhere}
