@@ -1,6 +1,6 @@
 import SuccessModal from "@/components/Modal/SuccessModal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Plus, Search, RefreshCw } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import RowActionsMenu from "@/components/Management/RowActionsMenu";
 import StatusBadge from "@/components/Management/StatusBadge";
 import TablePagination from "@/components/TablePagination";
@@ -58,7 +58,6 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  const saveDesign=async(p:ReturnType<typeof build>|EditPayload)=>{if(selectedDesign){if(!canModifyDesign(selectedDesign))throw Error("ไม่มีสิทธิ์แก้ไขแม่แบบนี้");await persist(()=>api.put(`${base}/designs/${selectedDesign.id}`,{...p,items:p.items.map(item=>{const matches=selectedDesign.items.filter(old=>old.match_type===item.match_type&&(old.specific_date??null)===(item.specific_date??null)&&(old.weekday??null)===(item.weekday??null)&&(old.cycle_week??null)===(item.cycle_week??null));return matches.length===1?{...item,schedule_template_item_code:matches[0].schedule_template_item_code}:item;}),expected_version:selectedDesign.version}));return;}setBusy(true);setError("");try{const saved=await api.post<{code:string;name:string}>(`${base}/designs`,p);setCreatedDesign(saved);setView("list");try{await refresh();await reload();}catch(e){setError(errorText(e));}}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}};
  const matches=(r:{code:string;name:string})=>`${r.code} ${r.name}`.toLowerCase().includes(query.trim().toLowerCase());
  const create=()=>{setSelectedDesign(null);setView("new");setError("");};
- const dateLabel=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)?`${v.slice(8,10)}/${v.slice(5,7)}/${v.slice(0,4)}`:v||"--:--:--";
  const pattern=(d:Design)=><SchedulePatternSummary key={`${d.id}-${d.version}`} schedule={d as PatternSchedule} shifts={shifts}/>;
  const canModifyDesign=(d:Design)=>!teamMode||Boolean(currentUserCode&&d.created_by===currentUserCode);
  const deleteDesign=async(d:Design)=>{if(busy||!canModifyDesign(d))return;if(!await askConfirm("ต้องการลบแม่แบบตารางงานนี้หรือไม่?",{title:"ลบแม่แบบ",appearance:"auth",confirmLabel:"ลบ",cancelLabel:"ยกเลิก"}))return;setBusy(true);setError("");try{await api.delete(`${base}/designs/${d.id}`,{expected_version:d.version});await refresh();await reload();}catch(e){setError(errorText(e));}finally{setBusy(false);}};
