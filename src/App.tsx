@@ -1,4 +1,3 @@
-import { useAppDialogs } from "@/components/Management/Modal/AppDialogProvider";
 // src/App.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./index.css";
@@ -59,7 +58,7 @@ type AttendanceTimeContext = {
   sessionId?: string | null;
 };
 
-type OrganizationInfoInfo = {
+type OrganizationInfo = {
   fieldName: string;
   divisionName: string;
   routeName: string;
@@ -128,7 +127,6 @@ export default function App() {
     ),
   ]);
   const route = stack[stack.length - 1];
-  const { showAlert } = useAppDialogs(route);
 
   useEffect(() => {
     if (ROUTE_AREA === "user") saveCurrentRoute(route);
@@ -149,14 +147,14 @@ export default function App() {
    * App.tsx เก็บค่าไว้ เพื่อส่งต่อไปหน้า Checkpoint
    * หลังผู้ใช้กดเมนู "ตารางงานสายตรวจ"
    */
-  const [organizationInfo, setOrganizationInfo] = useState<OrganizationInfoInfo>({
+  const [organizationInfo, setOrganizationInfo] = useState<OrganizationInfo>({
     fieldName: "",
     divisionName: "",
     routeName: "",
   });
 
   const handleOrganizationInfoLoaded = useCallback(
-    (nextOrganizationInfo: OrganizationInfoInfo) => {
+    (nextOrganizationInfo: OrganizationInfo) => {
       setOrganizationInfo((currentOrganizationInfo) => {
         const isSameValue =
           currentOrganizationInfo.fieldName === nextOrganizationInfo.fieldName &&
