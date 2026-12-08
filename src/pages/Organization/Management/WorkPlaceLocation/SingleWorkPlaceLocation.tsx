@@ -27,19 +27,24 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
   const [busy, setBusy] = useState(false);
   const [showWorkplaceMap, setShowWorkplaceMap] = useState(false);
   const [error, setError] = useState("");
+  const hasRemark = remark.trim().length > 0;
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (!hasRemark) {
+      setError("กรุณาระบุหมายเหตุก่อนบันทึกสถานที่");
+      return;
+    }
     const payload = {
       location_name: name.trim(),
       latitude: Number(latitude),
       longitude: Number(longitude),
       radius_meter: Number(radius),
       grace_meter: Number(grace),
-      remark: remark.trim() || null,
+      remark: remark.trim(),
       is_active: active,
     };
     if (!payload.location_name || !Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude) ||
@@ -111,7 +116,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
       <div className={styles.formSection}>
         <div className={styles.sectionHeading}><h2>หมายเหตุและสถานะ</h2><p title="บันทึกข้อความประกอบและกำหนดการใช้งาน">(บันทึกข้อความประกอบและกำหนดการใช้งาน)</p></div>
         <div className={styles.fields}>
-          <label className={styles.wide}><span>หมายเหตุ <span className={styles.optional}>(ไม่บังคับ)</span></span><textarea maxLength={255} rows={3} value={remark} onChange={event => setRemark(event.target.value)} disabled={busy} placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่" /></label>
+          <label className={styles.wide}><span>หมายเหตุ <span className={styles.required}>*</span></span><textarea required maxLength={255} rows={3} value={remark} onChange={event => setRemark(event.target.value)} disabled={busy} placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่" aria-describedby="workplace-remark-hint" /><small id="workplace-remark-hint" style={{display:"flex",alignItems:"center",gap:6,color:hasRemark?"#64748b":"#b45309",fontSize:"12px",fontWeight:400}}><CircleAlert size={14} aria-hidden="true" />{hasRemark ? "กรุณาระบุรายละเอียดสถานที่ให้ชัดเจน" : "กรุณาระบุหมายเหตุก่อนบันทึกสถานที่"}</small></label>
           <div className={styles.statusToggle}>
             <span className={styles.statusTitle}>สถานะ</span>
             <div className={styles.statusRow}>
@@ -133,7 +138,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
       <p className={styles.hint}><CircleAlert size={18} aria-hidden="true" /><span>การเปลี่ยนพิกัดหรือรัศมีมีผลต่อการอนุญาตลงเวลา กรุณาตรวจสอบก่อนบันทึก</span></p>
       <div className={styles.actions}>
         <button type="button" className={styles.cancel} onClick={onBack} disabled={busy}>ยกเลิก</button>
-        <button type="submit" className={styles.save} disabled={busy}><Save size={17} aria-hidden="true" />{busy ? "กำลังบันทึก..." : "บันทึกสถานที่"}</button>
+        <button type="submit" className={styles.save} disabled={busy || !hasRemark}><Save size={17} aria-hidden="true" />{busy ? "กำลังบันทึก..." : "บันทึกสถานที่"}</button>
       </div>
     </form>
     {showWorkplaceMap && (
