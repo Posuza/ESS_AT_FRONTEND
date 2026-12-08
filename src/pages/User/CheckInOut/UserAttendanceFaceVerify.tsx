@@ -554,7 +554,7 @@ export default function UserAttendanceFaceVerify({
         : serverNow < end - (context.grace_out_minutes ?? 0) * 60000;
       setReasonRequired(required);
       setPreviewReady(true);
-      if (required && !reason.trim() && !confirmed) {
+      if (required && !reason.trim()) {
         setReasonOpen(true);
       }
       if (!confirmed || (required && !reason.trim())) {
@@ -1209,9 +1209,14 @@ export default function UserAttendanceFaceVerify({
                   <span className={styles.reasonAdd}><Plus size={22} aria-hidden="true" /><span>เพิ่มเหตุผล</span></span>
                 </button>}
               </section>}
-              <button type="button" className={`guts-fv-primary ${styles.fvPrimary}`} disabled={busy || !locFix || (reasonRequired && !reason.trim())} onClick={() => {
-                if (locFix) void saveAndShowSuccess(photo, enableFaceVerify ? faceEmbedding ?? [] : [], { latitude: locFix.lat, longitude: locFix.lng, accuracy: locFix.accuracy }, true);
-              }}>ยืนยันลงเวลา</button>
+              {locStatus === "allowed" && <button
+                type="button"
+                className={`guts-fv-primary ${styles.fvPrimary}`}
+                disabled={busy || savingRef.current || !locFix || (enableFaceVerify && (!faceVerified || !faceEmbedding)) || (reasonRequired && !reason.trim())}
+                onClick={() => {
+                  if (locFix && !busy && !savingRef.current) void saveAndShowSuccess(photo, enableFaceVerify ? faceEmbedding ?? [] : [], { latitude: locFix.lat, longitude: locFix.lng, accuracy: locFix.accuracy }, true);
+                }}
+              >{busy ? "กำลังบันทึก..." : err ? "ลองบันทึกอีกครั้ง" : "ยืนยันลงเวลา"}</button>}
             </div>}
 
             {step === "confirm" &&
@@ -1268,7 +1273,7 @@ export default function UserAttendanceFaceVerify({
                   >
                     ตรวจสอบตำแหน่งอีกครั้ง
                   </button>
-                ) : locStatus === "allowed" && err ? (
+                ) : !previewReady && locStatus === "allowed" && err ? (
                   <button
                     type="button"
                     className={`guts-fv-primary ${styles.fvPrimary}`}
@@ -1277,7 +1282,7 @@ export default function UserAttendanceFaceVerify({
                   >
                     ลองบันทึกอีกครั้ง
                   </button>
-                ) : locStatus === "allowed" && busy ? (
+                ) : !previewReady && locStatus === "allowed" && busy ? (
                   <button
                     type="button"
                     className={`guts-fv-primary ${styles.fvPrimary}`}
