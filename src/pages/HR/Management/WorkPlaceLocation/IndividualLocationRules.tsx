@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, MapPin, UserRound, Plus, Search, X, Trash2, UserPlus } from "lucide-react";
 import DatePicker from "@/components/DatePicker/DatePicker";
@@ -38,7 +39,7 @@ export default function IndividualLocationRules(p:Props){
   <div className={ui.ruleToolbar}>{searchControl("rule-site-search",search,setSearch,"ค้นหาสถานที่")}{!p.readOnly&&<button type="button" className={styles.locationAdd} disabled={busy} onClick={()=>{setLocationPicker(v=>!v);setPickerSearch("");}} aria-label="เพิ่มสถานที่" title="เพิ่มสถานที่"><Plus size={20}/></button>}</div>
   {locationPicker&&!p.readOnly&&<div className={ui.memberPanel}>{searchControl("rule-add-site",pickerSearch,setPickerSearch,"เพิ่มสถานที่")}{p.locations.filter(l=>l.is_active&&l.location_code&&!visibleCodes.includes(l.location_code)&&((l.location_code??"")+" "+l.name).toLowerCase().includes(pickerSearch.toLowerCase())).map(l=><button type="button" key={l.location_code} className={ui.rulePickerItem} disabled={busy} onClick={()=>addLocation(l.location_code!)}><MapPin size={16}/><span>{l.location_code} · {l.name}</span><Plus size={16}/></button>)}</div>}
   {!codes.length&&<p className={styles.locationEmpty}>ไม่พบสถานที่ที่กำหนดสิทธิ์</p>}
-  {error&&<p role="alert">{error}</p>}
+  {error&&<DismissibleNotice role="alert" message={error}>{error}</DismissibleNotice>}
   {codes.map(code=>{const rows=rules.filter(r=>r.location_code===code);const open=expanded.includes(code);return <article key={code} className={ui.ruleLocation}>
    <div className={ui.ruleHeadingWrap}><button type="button" className={ui.ruleHeading} onClick={()=>setExpanded(old=>open?old.filter(x=>x!==code):[...old,code])} aria-expanded={open}><MapPin size={19}/><span><strong>{p.locations.find(l=>l.location_code===code)?.name??code}</strong><small>{code} · {new Set(rows.filter(r=>r.enabled).map(r=>r.employee_code)).size} คน</small></span>{open?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>{!p.readOnly&&<button type="button" className={ui.ruleRemove} disabled={busy} onClick={()=>removeLocation(code)} title="นำสถานที่ออก" aria-label="นำสถานที่ออก"><Trash2 size={17}/></button>}</div>
    {open&&<div className={ui.ruleBody}>
