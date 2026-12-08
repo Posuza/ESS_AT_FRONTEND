@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
 type Site = { id: number; name: string; is_active: boolean; location_code?: string | null };
 type Group = { group_code: string; name: string; is_active: number; employee_codes: string[] };
@@ -41,6 +42,7 @@ export const MULTI_GROUP_PREVIEW = 'MULTI_GROUP_ASSIGNMENT';
 export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst=false,onlyGroup}:{employeeCodes:string[];dates:string[];sites:Site[];commonFirst?:boolean;onlyGroup?:string|null}) {
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
+ const [expanded,setExpanded]=useState<Record<string,boolean>>({});
  useEffect(()=>{let live=true;const base='/hr/user-location-assignments';Promise.all([api.get<Group[]>(base+'/groups'),api.get<Assignment[]>(base+'/assignments')]).then(([groups,assignments])=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
  if(error)return <small role="alert">ไม่สามารถโหลดข้อมูลกลุ่มผู้ใช้</small>;
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
@@ -69,17 +71,27 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  const visible=commonFirst?common:groups;
  const unique=new Set(visible.flatMap(g=>g.rows.filter(r=>r.allowed.length>0).map(r=>r.s.id)));
  const fmt=(d:string)=>d?d.slice(0,10).split('-').reverse().join('/'):'—';
- return <div style={{border:'1px solid #d4dce5',borderRadius:6,padding:8,display:'grid',gap:8}} translate="no">
- <strong>กลุ่มผู้ใช้ที่ได้รับมอบหมาย ({visible.length}) · {unique.size} สถานที่ที่มีสิทธิ์</strong>
- {!groups.length&&<small>ไม่พบกลุ่มที่มีสิทธิ์ในวันที่เลือก</small>}
- {visible.map(({g,rows,employees,locationCount})=><section key={g.group_code} style={{border:'1px solid #d4dce5',borderRadius:6,padding:8}}>
- <div style={{display:'flex',justifyContent:'space-between',gap:8}}><strong>{g.name}</strong><small>{g.group_code}</small></div>
- <small>{employees}/{codes.length} พนักงาน · {locationCount} สถานที่</small>
+ const renderGroup=({g,rows,employees,locationCount}:typeof groups[number])=>{
+  const open=expanded[g.group_code]??(groups.length===1);
+  return <section key={g.group_code} style={{border:'1px solid #d4dce5',borderRadius:8,overflow:'hidden',minWidth:0}}>
+   <button type="button" aria-expanded={open} onClick={()=>setExpanded(prev=>({...prev,[g.group_code]:!open}))} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,width:'100%',minWidth:0,padding:'10px 12px',border:0,background:'transparent',color:'inherit',textAlign:'left',cursor:'pointer',font:'inherit'}}>
+    <span style={{display:'grid',gap:3,minWidth:0}}><strong style={{overflowWrap:'anywhere'}}>{g.name}</strong><small>{employees}/{codes.length} พนักงาน · {locationCount} สถานที่</small></span>
+    <span style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}><small>{g.group_code}</small><span aria-hidden="true" style={{width:26,height:26,display:'inline-flex',alignItems:'center',justifyContent:'center',border:'1px solid #d4dce5',borderRadius:'50%',color:'#315675'}}>{open?<ChevronUp size={16}/>:<ChevronDown size={16}/>}</span></span>
+   </button>
+   {open&&<div style={{padding:'0 12px 10px'}}>
  <ul style={{listStyle:'none',padding:0,margin:'6px 0 0',display:'grid',gap:6}}>{rows.map(r=><li key={r.s.id+':'+r.key} style={{borderTop:'1px solid #dce3ea',paddingTop:6}}>
  <div style={{display:'flex',justifyContent:'space-between',gap:8,alignItems:'start'}}><span style={{overflowWrap:'anywhere'}}>{r.s.name}{r.s.location_code?` (${r.s.location_code})`:''}</span><small style={{flexShrink:0,color:r.blocked.length?'#b91c1c':r.allowed.length?'#15803d':'#64748b'}}>{r.blocked.length?(r.allowed.length?'สิทธิ์แตกต่างกัน':'ไม่ปกติ'):r.allowed.length?'ปกติ':'ไม่พบสิทธิ์'}</small></div>
  <small>{fmt(r.from)} – {fmt(r.to)}</small>{(r.allowed.length!==pairs.length||r.blocked.length>0)&&<div><small>อนุญาต {r.allowed.length}/{pairs.length} คู่พนักงาน-วัน{r.blocked.length?` · ไม่อนุญาต ${r.blocked.length}`:''}</small></div>}
- </li>)}</ul></section>)}
- {commonFirst&&partial.length>0&&<details><summary>กลุ่มเฉพาะพนักงาน ({partial.length})</summary>{partial.map(p=><div key={p.g.group_code}><strong>{p.g.name} · {p.g.group_code}</strong><div><small>{p.employees}/{codes.length} พนักงาน · {p.locationCount} สถานที่</small></div></div>)}</details>}<small>สิทธิ์จริงขึ้นอยู่กับพนักงานและวันที่ลงเวลา</small></div>;
+ </li>)}</ul>
+   </div>}
+  </section>;
+ };
+ return <div style={{display:'grid',gap:8,marginTop:8,minWidth:0}} translate="no">
+ <strong>กลุ่มผู้ใช้ที่ได้รับมอบหมาย ({visible.length}) · {unique.size} สถานที่ที่มีสิทธิ์</strong>
+ {!groups.length&&<small>ไม่พบกลุ่มที่มีสิทธิ์ในวันที่เลือก</small>}
+ {visible.map(renderGroup)}
+ {commonFirst&&partial.length>0&&<details><summary style={{cursor:'pointer'}}>กลุ่มเฉพาะพนักงาน ({partial.length})</summary><div style={{display:'grid',gap:8,marginTop:8}}>{partial.map(renderGroup)}</div></details>}
+ <small>สิทธิ์จริงขึ้นอยู่กับพนักงานและวันที่ลงเวลา</small></div>;
 }
 // ESS_AUTO_GROUP_COMPACT_V2
 
