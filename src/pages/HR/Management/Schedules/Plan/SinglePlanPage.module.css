@@ -400,3 +400,9 @@
 .page .body .yearPreview .tile[data-kind="UNKNOWN"]{background:#f8fafc}
 .page .body .yearPreview .weekHeader{background:transparent;border:0;padding:2px;color:#53667b}
 .page .body .yearPreview .tile strong,.page .body .yearPreview .reviewCalendarCell>strong{font-size:11px}
+
+.dayClockFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0; width:100%; }
+.dayClockFields label { display:grid; gap:4px; min-width:0; font-size:12px; }
+.dayClockFields label > div { border:1px solid #cbd8e7; background:#fff; width:100%; min-width:0; }
+.assignedShiftRow:has(.dayClockFields) { flex-wrap:wrap; }
+.assignedShiftRow > .dayClockFields { flex:1 1 230px; }
