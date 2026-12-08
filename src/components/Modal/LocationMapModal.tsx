@@ -1,3 +1,4 @@
+import { locationStatusStyle } from "@/lib/locationStatus";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X, MapPin } from "lucide-react";
 
@@ -8,13 +9,14 @@ import type { AttendanceAllowedLocation } from "@/types/users/attendance";
 import styles from "./LocationMapModal.module.css";
 
 function assignmentMapColor(location: AttendanceAllowedLocation): string {
-  return location.assignment_status === "NORMAL" ? "#15803d" : location.assignment_status === "ABNORMAL" ? "#dc2626" : "#1e5079";
+  return location.assignment_status ? locationStatusStyle(location.assignment_status).color : "#1e5079";
 }
 
 function actionLabel(actions: AttendanceAllowedLocation["allowed_actions"]): string {
   if (actions.includes("CHECKIN") && actions.includes("CHECKOUT")) {
     return "เข้าและออกงาน";
   }
+  if (!actions.length) return "ไม่อนุญาต";
   return actions.includes("CHECKIN") ? "เข้างาน" : "ออกงาน";
 }
 
@@ -373,7 +375,7 @@ export default function LocationMapModal({ location, onClose, loading = false, e
         <header className={styles.modalHeader}>
           <button className={styles.close} type="button" onClick={onClose} aria-label="ปิด"><X /></button>
           <div className={styles.headerTitleRow}>
-            <span className={styles.headerIcon} style={location.assignment_status ? {color: assignmentMapColor(location), background: location.assignment_status === "NORMAL" ? "#e5f5e9" : "#fee9e9"} : undefined}><MapPin size={21} strokeWidth={2.2} aria-hidden="true" /></span>
+            <span className={styles.headerIcon} style={location.assignment_status ? {color: assignmentMapColor(location), background: locationStatusStyle(location.assignment_status).background} : undefined}><MapPin size={21} strokeWidth={2.2} aria-hidden="true" /></span>
             <div className={styles.headerText}>
               <h2 id="location-title" className={styles.title}>ข้อมูลหน่วยงาน</h2>
               <p className={styles.description}>(แสดงพิกัด รัศมีที่กำหนด และรายละเอียดสถานที่ของหน่วยงาน)</p>
@@ -381,7 +383,7 @@ export default function LocationMapModal({ location, onClose, loading = false, e
           </div>
         </header>
         <div className={styles.locationNameSection}>
-          <h3 className={styles.unitName}>{location.location_name}</h3>
+          <h3 className={styles.unitName}>{location.location_name}</h3>{location.assignment_status && <small style={{color:locationStatusStyle(location.assignment_status).color}}>{locationStatusStyle(location.assignment_status).label}</small>}
         </div>
         <div className={styles.modalBody}>
         {loading ? <LocationPopupLoading /> : error ? <p className={styles.error} role="alert">{error}</p> : <>
