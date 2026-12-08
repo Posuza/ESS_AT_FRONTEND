@@ -6,6 +6,13 @@ export const EMP_CODE_KEY = "emp_code";
 export const DISPLAY_NAME_KEY = "display_name";
 
 const SESSION_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+let sessionEndNoticeShown = false;
+
+export function notifyAuthSessionEnded(): void {
+  if (sessionEndNoticeShown) return;
+  sessionEndNoticeShown = true;
+  window.alert("เซสชันหมดอายุหรือไม่สามารถยืนยันตัวตนได้ กรุณาเข้าสู่ระบบอีกครั้ง");
+}
 const AUTH_KEYS = [AUTH_EMPLOYEE_KEY, AUTH_TOKEN_KEY, ACCESS_TOKEN_KEY, AUTH_EXPIRES_AT_KEY, DISPLAY_NAME_KEY] as const;
 
 // Move an existing browser-wide login into this tab once, then remove the
@@ -54,6 +61,7 @@ export function setAuthSessionExpiration(token: string): boolean {
   const expiresAt = tokenExpiration(token);
   if (expiresAt === null || expiresAt <= Date.now()) return false;
   sessionStorage.setItem(AUTH_EXPIRES_AT_KEY, String(Math.min(Date.now() + SESSION_TIMEOUT_MS, expiresAt)));
+  sessionEndNoticeShown = false;
   return true;
 }
 
