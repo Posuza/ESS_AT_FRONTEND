@@ -3,7 +3,6 @@ import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import Header from "@/layout/Header";
-import api from "@/lib/api";
 import { siteLocationService } from "@/services/siteLocation.service";
 import type { SiteLocation } from "@/types/admin/siteLocation";
 import type { ManagementRole } from "@/utils/adminAccess";
@@ -28,6 +27,8 @@ function toLocation(site: SiteLocation): HRLocation {
 
 
     is_active: site.is_active,
+    can_manage: site.can_manage === true,
+    is_assigned: site.is_assigned ?? undefined,
     created_by: site.created_by ?? undefined,
     updated_by: site.updated_by,
     created_at: site.created_at,
@@ -47,14 +48,8 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
     const startedAt = performance.now();
     if (minimumLoadingMs > 0) setLoading(true);
     try {
-      const sites = await siteLocationService.getSiteLocations({ limit: 1000 });
-      const mapped = await Promise.all(sites.map(async site => {
-        const location = toLocation(site);
-        try {
-          const permission = await api.get<{can_manage:boolean;is_assigned:boolean}>(`/site-locations/${location.id}/management-permissions`);
-          return {...location,...permission};
-        } catch { return {...location,can_manage:false}; }
-      }));
+      const sites = await siteLocationService.getManagementSiteLocations();
+      const mapped = sites.map(toLocation);
       setLocations(mapped);
       setError("");
     } catch (reason) {
