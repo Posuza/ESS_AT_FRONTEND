@@ -1,3 +1,4 @@
+import PunchWindowTimeline, { templatePunchWindows, punchWindowDays } from "../Schedules/PunchWindowTimeline";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Clock3, X, Info } from "lucide-react";
@@ -31,6 +32,9 @@ function minutes(value?: number | null) { return value == null ? "—" : `${valu
 function Timeline({ shift }: { shift: ShiftDetailRecord }) {
   const isRest = shift.shift_type === "OFF" || shift.shift_type === "HOLIDAY";
   const t = buildShiftTimeline(shift);
+  const work = t.segments.find(s=>s.kind==="work");
+  const windows = isRest ? null : templatePunchWindows(work?.from??null,work?.to??null,shift);
+  const days = punchWindowDays(Array.from({length:t.dayCount},(_,i)=>i),windows);
   const breakDuration = shift.break_minutes === 0 ? "0 นาที"
     : typeof shift.break_minutes === "number" && Number.isInteger(shift.break_minutes) && shift.break_minutes > 0
       ? `${shift.break_minutes} นาที` : "--:--";
@@ -40,14 +44,15 @@ function Timeline({ shift }: { shift: ShiftDetailRecord }) {
     : shift.overtime_mode === "ADDITIONAL" ? "ตามจริง"
       : otMatch ? shiftDurationLabel(Number(otMatch[1]) * 60 + Number(otMatch[2])) : "--:--";
   return <div className={styles.timeline}>
-    {t.gross === null ? <p className={styles.note}>ไม่สามารถแสดงช่วงเวลากะได้ กรุณาตรวจสอบเวลาเริ่มและสิ้นสุดกะ</p> : Array.from({ length: t.dayCount }, (_, day) => <div className={styles.day} key={day}>
-      <strong>วัน{day + 1}</strong>
+    {t.gross === null ? <p className={styles.note}>ไม่สามารถแสดงช่วงเวลากะได้ กรุณาตรวจสอบเวลาเริ่มและสิ้นสุดกะ</p> : days.map(day => <div className={styles.day} key={day}>
+      <strong>{day===-1?"วันก่อนหน้า":day<0?`${day} วัน`:`วัน${day+1}`}</strong>
       <div className={styles.track} role="img" aria-label={`วัน${day + 1} ช่วงเวลากะ พัก และ OT`}>
         {t.segments.map((s, index) => {
           const left = Math.max(s.from, day * 1440), right = Math.min(s.to, (day + 1) * 1440);
           return right > left ? <span key={index} className={`${styles.segment} ${styles[s.kind]}`} style={{ left: `${(left - day * 1440) / 14.4}%`, width: `${(right - left) / 14.4}%`, background: isRest ? (shift.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : undefined }} /> : null;
         })}
       </div>
+      <PunchWindowTimeline windows={windows} day={day}/>
       <div className={styles.axis}>{["00:00", "06:00", "12:00", "18:00", "24:00"].map(x => <span key={x}>{x}</span>)}</div>
     </div>)}
     <div className={styles.legend}>
