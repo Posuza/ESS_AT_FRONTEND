@@ -1,3 +1,4 @@
+import { locationStatusStyle } from "@/lib/locationStatus";
 import { useEffect, useRef, useState } from "react";
 import BackButton from "@/components/BackButton";
 import LocationListLoading from "@/components/LoadingLayout/LocationListLoading";
@@ -230,9 +231,10 @@ export default function AttendanceLocationSelection({
               <div className={styles.row} role="row" key={`${location.location_type}-${location.location_id ?? "any"}`}>
                 <span className={styles.locationName} role="cell">
                   <span className={styles.locationDetails}>
-                    <button style={location.assignment_status === "NORMAL" ? {color: "#15803d"} : location.assignment_status === "ABNORMAL" ? {color: "#dc2626"} : location.assignment_status === "TEMPORARY" ? {color: "#b45309"} : location.assignment_status === "SPECIAL" ? {color: "#2563eb"} : undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
+                    <button style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
                       {location.location_name}
                     </button>
+                    {location.assignment_status && <small style={{color:locationStatusStyle(location.assignment_status).color}}>{locationStatusStyle(location.assignment_status).label}</small>}
                     {!!location.group_names?.length && <small>{location.group_names.join(" · ")}</small>}
                     {distance !== null && <small style={{color: state === "outside" ? "#b91c1c" : "#15803d"}}>ระยะห่าง {Math.round(distance).toLocaleString("th-TH")} ม.</small>}
                   </span>
