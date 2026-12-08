@@ -213,3 +213,8 @@
     border-radius: 9999px !important;
   }
 }
+
+.dialog { position:relative; }
+.close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:#64748b; cursor:pointer; }
+.close:hover { background:#edf2f7; color:#1e5079; }
+.close:focus-visible { outline:2px solid #4e8cb5; outline-offset:2px; }
