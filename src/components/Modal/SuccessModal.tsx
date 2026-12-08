@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { X } from "lucide-react";
 import styles from "./SuccessModal.module.css";
 
 type Props = {
@@ -31,12 +32,12 @@ export default function SuccessModal({
     if (!open || !closeOnEsc) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose?.();
+      if (e.key === "Escape") (onClose ?? onOk)();
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, closeOnEsc, onClose]);
+  }, [open, closeOnEsc, onClose, onOk]);
 
   if (!open) return null;
 
@@ -52,6 +53,7 @@ export default function SuccessModal({
       }}
     >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className={styles.close} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onClose ?? onOk}><X size={20} aria-hidden="true"/></button>
         <div className={styles.header}>
           <div className={styles.badge} aria-hidden="true">
             ✓
