@@ -155,7 +155,8 @@ function GoogleRadiusPreview({ location, children }: { location: AttendanceAllow
   const distanceToSite = currentLocation
     ? distanceMeters(currentLocation, { lat: latitude, lng: longitude })
     : null;
-  const isOutsideRadius = distanceToSite !== null && distanceToSite > radiusMeters;
+  const isOutsideRadius = distanceToSite !== null && distanceToSite > radiusMeters + graceMeters;
+  const isWithinGrace = distanceToSite !== null && distanceToSite > radiusMeters && !isOutsideRadius;
   const userDotColor = isOutsideRadius ? "#dc2626" : "#2563eb";
   const radiusPixels = metersToPixels(radiusMeters, latitude, zoom);
   const gracePixels = metersToPixels(radiusMeters + graceMeters, latitude, zoom);
@@ -341,7 +342,7 @@ function GoogleRadiusPreview({ location, children }: { location: AttendanceAllow
           )}
           {distanceToSite !== null && (
             <div className={styles.distanceState}>
-              {isOutsideRadius ? "อยู่นอกรัศมีที่กำหนด" : "อยู่ในรัศมีที่กำหนด"}
+              {isOutsideRadius ? "อยู่นอกรัศมีและระยะผ่อนผัน" : isWithinGrace ? "อยู่ในระยะผ่อนผัน (ลงเวลาได้ตามเงื่อนไข)" : "อยู่ในรัศมีที่กำหนด"}
             </div>
           )}
         </div>
