@@ -6,12 +6,59 @@ export const EMP_CODE_KEY = "emp_code";
 export const DISPLAY_NAME_KEY = "display_name";
 
 const SESSION_TIMEOUT_MS = 2 * 60 * 60 * 1000;
-let sessionEndNoticeShown = false;
+export type GlobalApiNotice = {
+  id: number;
+  title: string;
+  message: string;
+  tone: "warning" | "error" | "info";
+  sessionEnded: boolean;
+  resolve: () => void;
+  promise: Promise<void>;
+};
 
-export function notifyAuthSessionEnded(): void {
-  if (sessionEndNoticeShown) return;
-  sessionEndNoticeShown = true;
-  window.alert("เซสชันหมดอายุหรือไม่สามารถยืนยันตัวตนได้ กรุณาเข้าสู่ระบบอีกครั้ง");
+let notices: GlobalApiNotice[] = [];
+let nextNoticeId = 0;
+const noticeListeners = new Set<() => void>();
+function publishNotices() { noticeListeners.forEach(listener => listener()); }
+
+export function subscribeGlobalApiNotice(listener: () => void): () => void {
+  noticeListeners.add(listener);
+  return () => { noticeListeners.delete(listener); };
+}
+
+export function getGlobalApiNotice(): GlobalApiNotice | null {
+  return notices[0] ?? null;
+}
+
+export function showGlobalApiNotice(title: string, message: string, tone: GlobalApiNotice["tone"] = "warning", sessionEnded = false): Promise<void> {
+  const existing = notices.find(n => n.title === title && n.message === message && n.sessionEnded === sessionEnded);
+  if (existing) return existing.promise;
+  // Once a session-ending notice is shown, suppress unrelated request failures.
+  if (!sessionEnded && notices.some(n => n.sessionEnded)) return Promise.resolve();
+  let resolve!: () => void;
+  const promise = new Promise<void>(done => { resolve = done; });
+  const notice = { id: ++nextNoticeId, title, message, tone, sessionEnded, resolve, promise };
+  if (sessionEnded) {
+    const stale = notices;
+    notices = [notice];
+    stale.forEach(n => n.resolve());
+  } else {
+    notices = [...notices, notice];
+  }
+  publishNotices();
+  return promise;
+}
+
+export function acknowledgeGlobalApiNotice(id: number): void {
+  const current = notices[0];
+  if (!current || current.id !== id) return;
+  notices = notices.slice(1);
+  current.resolve();
+  publishNotices();
+}
+
+export function notifyAuthSessionEnded(): Promise<void> {
+  return showGlobalApiNotice("เซสชันหมดอายุ", "เซสชันหมดอายุหรือไม่สามารถยืนยันตัวตนได้ กรุณาเข้าสู่ระบบอีกครั้ง", "warning", true);
 }
 const AUTH_KEYS = [AUTH_EMPLOYEE_KEY, AUTH_TOKEN_KEY, ACCESS_TOKEN_KEY, AUTH_EXPIRES_AT_KEY, DISPLAY_NAME_KEY] as const;
 
@@ -61,7 +108,6 @@ export function setAuthSessionExpiration(token: string): boolean {
   const expiresAt = tokenExpiration(token);
   if (expiresAt === null || expiresAt <= Date.now()) return false;
   sessionStorage.setItem(AUTH_EXPIRES_AT_KEY, String(Math.min(Date.now() + SESSION_TIMEOUT_MS, expiresAt)));
-  sessionEndNoticeShown = false;
   return true;
 }
 
