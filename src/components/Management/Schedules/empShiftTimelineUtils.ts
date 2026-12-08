@@ -14,7 +14,9 @@ export function actualShiftTimeline(shift:Shift){
     push(shift.planned_start_at,shift.planned_end_at,'work');
     if(shift.break_minutes!==0)push(shift.break_start_at,shift.break_end_at,'rest');
     if(shift.overtime_mode==='FIXED')push(shift.overtime_start_at,shift.overtime_end_at,'ot');
+  } else if(shift.shift_type==='OFF'||shift.shift_type==='HOLIDAY'){
+    push(shift.break_start_at||shift.planned_start_at,shift.break_end_at||shift.planned_end_at,'rest');
   }
   const first=Math.min(0,...segments.map(x=>Math.floor(x.from/1440))),last=Math.max(0,...segments.map(x=>Math.ceil(x.to/1440)-1));
-  return {segments,days:Array.from({length:last-first+1},(_,i)=>first+i),valid:segments.some(x=>x.kind==='work'),breakPlaced:segments.some(x=>x.kind==='rest'),otPlaced:segments.some(x=>x.kind==='ot')};
+  return {segments,days:Array.from({length:last-first+1},(_,i)=>first+i),valid:segments.some(x=>x.kind===(shift.shift_type==='WORK'?'work':'rest')),breakPlaced:segments.some(x=>x.kind==='rest'),otPlaced:segments.some(x=>x.kind==='ot')};
 }
