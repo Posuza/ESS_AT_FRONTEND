@@ -17,6 +17,8 @@ type Props = {
   data: Data;
   name: (code: string) => string;
   logs: Log[];
+  historyLoading: boolean;
+  historyError: boolean;
   busy: boolean;
   readOnly: boolean;
   editable: boolean;
@@ -29,10 +31,10 @@ type Props = {
   applyTemplate: () => void;
 };
 
-export default function EmployeeShiftPage({ form, selected, data, name, logs, busy, readOnly, editable, onBackForm, onBackView, onEdit, onSave, update, setCustom, applyTemplate }: Props) {
+export default function EmployeeShiftPage({ form, selected, data, name, logs, historyLoading, historyError, busy, readOnly, editable, onBackForm, onBackView, onEdit, onSave, update, setCustom, applyTemplate }: Props) {
   if (!form) return selected && <EmpShiftSingle sites={data.locations} shift={selected} name={name(selected.employee_code)} busy={busy} editable={editable} onBack={onBackView} onEdit={onEdit}>
     <section className={layout.section}><h3 className={s.inline}><History size={16}/> ประวัติการแก้ไข</h3><div className={s.history}>
-      {busy ? <p role="status">กำลังโหลดประวัติ...</p> : !logs.length ? <p>ไม่พบประวัติ</p> : <EmployeeShiftAuditHistory logs={logs} actorName={name}/>}
+      {historyLoading ? <p role="status">กำลังโหลดประวัติ...</p> : historyError ? <p>ไม่สามารถโหลดประวัติได้</p> : !logs.length ? <p>ไม่พบประวัติ</p> : <EmployeeShiftAuditHistory logs={logs} actorName={name}/>}
     </div></section>
   </EmpShiftSingle>;
   return <article className={layout.page} data-schedule-detail="true">
