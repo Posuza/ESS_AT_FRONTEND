@@ -526,9 +526,6 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
   const currentKey = overrideKey(selectedEmployee, day);
   const hasOverride = Object.prototype.hasOwnProperty.call(draft.overrides, currentKey);
   const slots = hasOverride ? draft.overrides[currentKey] : draft.shared[day] ?? [];
-  const changeSlots = (next: EmployeeScheduleSlot[]) => record(old => selectedEmployee
-    ? { ...old, overrides: { ...old.overrides, [currentKey]: next } }
-    : { ...old, shared: { ...old.shared, [day]: next } });
   const toApiSlot = (slot: EmployeeScheduleSlot) => ({ adjustment: slot.adjustment, shift_template_code: findShift(data,slot.templateCode)?.code || slot.templateCode || null,
     planned_start_time: slot.plannedStart || null, planned_end_time: slot.plannedEnd || null,
     custom: null,
