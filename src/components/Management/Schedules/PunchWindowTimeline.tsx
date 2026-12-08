@@ -1,6 +1,13 @@
+import { shiftDurationLabel } from "../shiftTableFormat";
 import { clockMinute } from "../Modal/shiftDetailTimeline";
 
 export type PunchWindow = { from:number; to:number };
+export function PunchWindowLegend({windows}:{windows:readonly {name:string;from:number|null;to:number|null;color:string}[]}) {
+  return <>{windows.map(w=><span key={w.name} title={w.name+" · ช่วงเวลาที่อนุญาตให้ลงเวลา"} style={{display:"inline-flex",alignItems:"center",gap:5,flexWrap:"nowrap"}}><i aria-hidden="true" style={{background:w.color,width:11,height:11,borderRadius:2,display:"inline-block",flexShrink:0}}/><span>{w.from!==null&&w.to!==null&&Number.isFinite(w.from)&&Number.isFinite(w.to)&&w.to>=w.from?shiftDurationLabel(w.to-w.from):"—"} - {w.name}</span></span>)}</>;
+}
+export function punchLegendEntries(windows:ReturnType<typeof templatePunchWindows>) {
+  return [{name:"เข้างาน",color:"#0ea5e9",from:windows?.checkin.from??null,to:windows?.checkin.to??null},{name:"ออกงาน",color:"#8b5cf6",from:windows?.checkout.from??null,to:windows?.checkout.to??null}];
+}
 type Rules = {checkin_open_before_minutes?:number;checkin_open_after_minutes?:number;checkout_open_before_minutes?:number;checkout_open_after_minutes?:number};
 export function templatePunchWindows(start:number|null,end:number|null,rules:Rules) {
   if(start===null||end===null||end<=start) return null;
