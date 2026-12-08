@@ -234,7 +234,7 @@ export default function AttendanceLocationSelection({
                     <button style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
                       {location.location_name}
                     </button>
-                    {(!!location.group_names?.length || location.assignment_status) && <small style={{display:"flex",alignItems:"baseline",flexWrap:"wrap",gap:"4px 8px"}}>{!!location.group_names?.length && <span>{location.group_names.join(" · ")}</span>}{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color,whiteSpace:"nowrap"}}>{locationStatusStyle(location.assignment_status).label}</span>}</small>}
+                    {(!!location.group_names?.length || location.assignment_status) && <small style={{display:"flex",alignItems:"baseline",flexWrap:"wrap",gap:"4px 8px"}}>{!!location.group_names?.length && <span>{location.group_names.join(" · ")}</span>}{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color,background:locationStatusStyle(location.assignment_status).background,whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",borderRadius:999,padding:"2px 8px",fontSize:"11px",fontWeight:600,lineHeight:1.4}}>{locationStatusStyle(location.assignment_status).label}</span>}</small>}
                     {distance !== null && <small style={{color: state === "outside" ? "#b91c1c" : "#15803d"}}>ระยะห่าง {Math.round(distance).toLocaleString("th-TH")} ม.</small>}
                   </span>
                 </span>
