@@ -1,3 +1,5 @@
+import { showGlobalApiNotice } from "@/lib/authSession";
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import { shiftLocationPayload, groupLocationValue, MULTI_GROUP_PREVIEW } from "./ConnectedLocationSelector";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
@@ -76,7 +78,7 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
     setBusy(true); setError("");
     try { const payload = { ...form, shift_template_code: form.applied_template_code || null, custom: Object.fromEntries(Object.entries(form.custom).map(([k,v])=>[k,k.endsWith("_at")&&!v?null:v])), checkin_location_type: shiftLocationPayload(form.checkin_location_id).type, checkin_location_id: shiftLocationPayload(form.checkin_location_id).id, checkin_group_code: shiftLocationPayload(form.checkin_location_id).group, checkout_location_type: shiftLocationPayload(form.checkout_location_id).type, checkout_location_id: shiftLocationPayload(form.checkout_location_id).id, checkout_group_code: shiftLocationPayload(form.checkout_location_id).group };
       if (selected) await api.patch(`${base}/${encodeURIComponent(selected.emp_shift_code)}`, payload); else await api.post(base, payload);
-      setSelected(null); setForm(null); await load();
+      setSelected(null); setForm(null); void showGlobalApiNotice("บันทึกสำเร็จ","บันทึกกะงานเรียบร้อยแล้ว","success"); await load();
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }
   };
   const pasteShift = async (source:Shift,employee:string,day:string) => {
@@ -93,6 +95,7 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
     if (!version || !(canEditShift(fresh) || (fresh.status==="CANCELLED" && !fresh.locked && !isPastShiftDate(fresh.work_date)))) throw new Error("กะงานถูกล็อกหรือมีการเปลี่ยนแปลงแล้ว");
     await api.post(`${base}/${code}/delete`,{reason:reason.trim(),expected_log_code:version});
     setRows(prev=>prev.filter(item=>item.emp_shift_code!==r.emp_shift_code));
+    void showGlobalApiNotice("ลบสำเร็จ","ลบกะงานเรียบร้อยแล้ว","success");
     await load();
   };
   const update = (key: Exclude<keyof Form,"custom">, value: string) => setForm(f => f ? { ...f, [key]: value } : f);
@@ -103,9 +106,9 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
     catch(e){setError(msg(e));}finally{setBusy(false);}
   };
   return <section className={`${c.root} ${s.root}`} data-planning-list="true">
-    {error && <div className={c.error} role="alert">{error} {!form && <button className={s.secondary} type="button" disabled={busy || loading} onClick={() => selected ? void open(selected) : void load()}><RefreshCw size={14}/> โหลดใหม่</button>}</div>}
+    {error && <><DismissibleNotice as="div" className={c.error} message={error}>{error}</DismissibleNotice>{!form && <button className={s.secondary} type="button" disabled={busy || loading} onClick={() => selected ? void open(selected) : void load()}><RefreshCw size={14}/> โหลดใหม่</button>}</>}
     {form || selected ? <EmployeeShiftPage form={form} selected={selected} data={data} name={name} logs={logs} busy={busy} readOnly={readOnly} editable={editable} onBackForm={() => { setForm(null); setError(""); }} onBackView={back} onEdit={edit} onSave={save} update={update} setCustom={custom => setForm(current => current ? { ...current, custom } : current)} applyTemplate={() => void applyTemplate()}/>
-    : scheduleCreate ? <EmployeeSchedulePage teamMode={teamMode} data={data} initialDate={anchor} onBack={() => setScheduleCreate(false)} onSaved={() => { setScheduleCreate(false); void load(); }} onOpenExisting={code => { const item = rows.find(row => row.emp_shift_code === code); void open(item ?? { emp_shift_code: code } as Shift); }}/>
+    : scheduleCreate ? <EmployeeSchedulePage teamMode={teamMode} data={data} initialDate={anchor} onBack={() => setScheduleCreate(false)} onSaved={() => { setScheduleCreate(false); void showGlobalApiNotice("บันทึกสำเร็จ","บันทึกตารางกะงานเรียบร้อยแล้ว","success"); void load(); }} onOpenExisting={code => { const item = rows.find(row => row.emp_shift_code === code); void open(item ?? { emp_shift_code: code } as Shift); }}/>
     : <><EmployeeShiftListPage filters={filters} onFiltersChange={value => { setFilters(value); setEmployeePage(1); }} result={result} loading={loading} onCreateChoice={readOnly || !!error ? undefined : () => setCreateChoice(true)} calendar={{
       onPaste: pasteShift, server: result, rows: common, allRows: rows, employees: calendarEmployees,
       anchor, period, onPeriod: value => { setPeriod(value); setEmployeePage(1); }, onAnchor: value => { setAnchor(value); setEmployeePage(1); },
