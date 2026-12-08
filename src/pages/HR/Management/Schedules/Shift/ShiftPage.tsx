@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import SuccessModal from "@/components/Modal/SuccessModal";
 import ShiftDetailDialog, { type ShiftDetailRecord } from "@/components/Management/Modal/ShiftDetailDialog";
 import { useState } from "react";
@@ -215,7 +216,7 @@ export default function ShiftPage(props: SchedulesProps) {
   />;
   return <section className={pageStyles.page} aria-label={recordLabel}>
     
-    {error && <p className={detailStyles.error} role="alert">{error}</p>}
+    {error && <DismissibleNotice className={detailStyles.error} role="alert" message={error}>{error}</DismissibleNotice>}
     <div className={pageStyles.pageBody}>
         {section === "shifts" && <>
           {templateMode && teamMode && <p className={modalStyles.templateScopeNote}>สร้างแม่แบบกะได้ · แก้ไขได้เฉพาะแม่แบบที่สร้างเอง</p>}
