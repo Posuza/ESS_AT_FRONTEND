@@ -1,3 +1,4 @@
+import { PunchWindowLegend } from "../Schedules/PunchWindowTimeline";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import TemplateLocationFields from "./TemplateLocationFields";
 import { shiftDurationLabel } from "../shiftTableFormat";
@@ -1380,6 +1381,7 @@ export default function ShiftFormModal({
             {`${legendOT === null ? "ตามจริง" : shiftDurationLabel(legendOT)} - `}
             OT
           </span>}
+          {!isRest && <PunchWindowLegend windows={windows}/>}
         </div>
         <div className={timelineStyles.attendanceGrid} style={isRest ? {display:"none"} : undefined}>
         {windows.map(w => <details className={timelineStyles.details} key={w.name}>
