@@ -1,4 +1,6 @@
 export type SiteLocation = {
+  can_manage?: boolean | null;
+  is_assigned?: boolean | null;
   location_id?: number;
   location_code?: string | null;
   site_location_id?: number;
@@ -23,6 +25,7 @@ export type SiteLocation = {
 };
 
 export type GetSiteLocationsParams = {
+  include_permissions?: boolean;
   skip?: number;
   limit?: number;
   is_active?: boolean;
