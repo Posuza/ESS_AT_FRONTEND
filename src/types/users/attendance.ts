@@ -3,8 +3,8 @@ export type AttendanceRecord = {
   // ESS_HR_CREATE_V1
   can_create_attendance?: boolean;
   // ESS_LOCATION_OT_V2
-  checkin_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | null;
-  checkout_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | null;
+  checkin_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | "TEMPORARY" | "SPECIAL" | null;
+  checkout_location_status?: "NORMAL" | "WRONG" | "UNKNOWN" | "TEMPORARY" | "SPECIAL" | null;
   hr_remark?: string | null;
   checkin_location_allowed?: number | null;
   checkout_location_allowed?: number | null;
@@ -100,7 +100,7 @@ export type AttendanceAllowedLocation = {
   location_detail: string | null;
  
  
-  assignment_status?: "NORMAL" | "ABNORMAL" | null;
+  assignment_status?: "NORMAL" | "ABNORMAL" | "TEMPORARY" | "SPECIAL" | null;
   group_names?: string[];
   allowed_actions: Array<"CHECKIN" | "CHECKOUT">;
 };
@@ -146,7 +146,7 @@ export type AttendanceContext = {
   reason: string | null;
   allowed_locations: AttendanceAllowedLocation[];
   group_locations?: AttendanceAllowedLocation[];
-  group_location_statuses?: Record<string, "NORMAL" | "ABNORMAL">;
+  group_location_statuses?: Record<string, "NORMAL" | "ABNORMAL" | "TEMPORARY" | "SPECIAL">;
 };
 
 /** Ready to Work is an acknowledgement, not a check-in/time record. */
