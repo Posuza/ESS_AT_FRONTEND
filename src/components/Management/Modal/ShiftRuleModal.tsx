@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Check } from "lucide-react";
@@ -84,7 +85,7 @@ export default function ShiftRuleModal({ direction, values, onClose, onSave }: P
             </div>;
           })}
         </div>
-        {error && <p className={styles.error} role="alert">{error}</p>}
+        {error && <DismissibleNotice className={styles.error} role="alert" message={error}>{error}</DismissibleNotice>}
         <footer className={styles.footer}>
           
 <button
