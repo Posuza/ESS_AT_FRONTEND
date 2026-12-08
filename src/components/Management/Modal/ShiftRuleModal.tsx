@@ -1,3 +1,4 @@
+import ShiftClockSelect from "./ShiftClockSelect";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -44,6 +45,8 @@ export default function ShiftRuleModal({ direction, values, onClose, onSave }: P
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+  const duration=(key:RuleKey)=>`${String(Math.floor(draft[key]/60)).padStart(2,"0")}:${String(draft[key]%60).padStart(2,"0")}`;
+  const changeDuration=(key:RuleKey,clock:string)=>{const [h,m]=clock.split(":").map(Number);if(Number.isFinite(h)&&Number.isFinite(m))setDraft(prev=>({...prev,[key]:h*60+m}));};
   const submit = () => {
     if (selected.some(({ key }) => !Number.isSafeInteger(draft[key]) || draft[key] < 0)) {
       setError("กรุณากรอกจำนวนนาทีเป็นเลขจำนวนเต็มตั้งแต่ 0 ขึ้นไป");
@@ -67,7 +70,7 @@ export default function ShiftRuleModal({ direction, values, onClose, onSave }: P
           {selected.map(({ key, title, window }) => {
             const isSpecified = draft[key] > 0;
             return <div className={styles.field} key={key}>
-              <label htmlFor={`shift-rule-${key}`}>{title}</label>
+              <label>{title.replace("(นาที)","(ชม.:นาที)")}</label>
               {window ? <div className={styles.combined}>
                 <select
                   aria-label={`${title} รูปแบบ`}
@@ -76,12 +79,8 @@ export default function ShiftRuleModal({ direction, values, onClose, onSave }: P
                 >
                   <option value="FIX">กำหนด</option><option value="AUTO">ไม่กำหนด</option>
                 </select>
-                <input id={`shift-rule-${key}`} type="number" min="0" step="1"
-                  value={draft[key]} disabled={!isSpecified}
-                  onChange={event => setDraft(prev => ({ ...prev, [key]: Number(event.target.value) }))} />
-              </div> : <input id={`shift-rule-${key}`} type="number" min="0" step="1"
-                value={draft[key]}
-                onChange={event => setDraft(prev => ({ ...prev, [key]: Number(event.target.value) }))} />}
+                <ShiftClockSelect duration showIcon value={duration(key)} disabled={!isSpecified} aria-label={title} onChange={event=>changeDuration(key,event.target.value)}/>
+              </div> : <div className={styles.durationField}><ShiftClockSelect duration showIcon value={duration(key)} aria-label={title} onChange={event=>changeDuration(key,event.target.value)}/></div>}
             </div>;
           })}
         </div>
