@@ -1,3 +1,4 @@
+import PunchWindowTimeline, { templatePunchWindows } from "../Schedules/PunchWindowTimeline";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Clock3, X, Info } from "lucide-react";
@@ -55,6 +56,7 @@ function Timeline({ shift }: { shift: ShiftDetailRecord }) {
       <span><i className={styles.rest} aria-hidden="true" style={isRest ? {background:shift.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1"} : undefined} /><span>{breakDuration} - เวลาพัก</span></span>
       {!isRest && <span><i className={styles.ot} aria-hidden="true" /><span>{otDuration} - OT</span></span>}
     </div>
+    {!isRest && t.gross !== null && <PunchWindowTimeline windows={templatePunchWindows(t.segments.find(s=>s.kind==="work")?.from ?? null,t.segments.find(s=>s.kind==="work")?.to ?? null,shift)}/>}
     {shift.overtime_mode === "ADDITIONAL" && <p className={styles.note}><Info size={14} />OT ตามเวลาออกงานจริง ไม่แสดงช่วงเวลาล่วงหน้าบนแถบเวลา</p>}
     {shift.overtime_mode === "FIXED" && !t.otPlaced && <p className={styles.note}><Info size={14} />ไม่สามารถแสดงช่วง OT ที่กำหนดได้</p>}
   </div>;
