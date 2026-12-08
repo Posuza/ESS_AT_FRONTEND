@@ -50,3 +50,12 @@
 .dialog[data-appearance="auth"] .actions { justify-content: center; border-top: 0; padding: 12px 24px 28px; background: transparent; }
 .dialog[data-appearance="auth"] .actions button { min-height: 38px; font-family: inherit; }
 @media (max-width: 420px) { .dialog[data-appearance="auth"] .content { padding: 24px 18px 12px; } .dialog[data-appearance="auth"] .actions { padding: 10px 18px 22px; } }
+
+/* Shared dismiss control for confirmations and notifications. */
+.close { position:absolute; top:10px; right:10px; display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:#64748b; cursor:pointer; }
+.close:hover:not(:disabled) { background:#e7edf4; color:#1e5079; }
+.close:focus-visible { outline:2px solid #4e8cb5; outline-offset:2px; }
+.close:disabled { opacity:.5; cursor:not-allowed; }
+.content { padding-right:44px; }
+.dialog[data-appearance="auth"] .content { padding-top:38px; }
+@media(max-width:420px) { .content { padding-right:42px; } }
