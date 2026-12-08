@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Info, CircleAlert, X } from "lucide-react";
+import { AlertTriangle, Info, CircleAlert, X, CheckCircle2 } from "lucide-react";
 import styles from "./ConfirmActionDialog.module.css";
 
 type Props = {
@@ -10,7 +10,7 @@ type Props = {
   cancelLabel?: string;
   confirmLabel?: string;
   busy?: boolean;
-  tone?: "warning" | "danger" | "info" | "error";
+  tone?: "warning" | "danger" | "info" | "error" | "success";
   appearance?: "default" | "auth";
   acknowledgeOnly?: boolean;
   dismissible?: boolean;
@@ -66,7 +66,7 @@ export default function ConfirmActionDialog({
     >
       {dismissible && <button type="button" className={styles.close} disabled={busy} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onCancel}><X size={20} aria-hidden="true"/></button>}
       <div className={styles.content}>
-        <span className={styles.icon} aria-hidden="true">{tone === "info" ? <Info size={24} /> : tone === "error" ? <CircleAlert size={24} /> : <AlertTriangle size={24} />}</span>
+        <span className={styles.icon} aria-hidden="true">{tone === "success" ? <CheckCircle2 size={24} /> : tone === "info" ? <Info size={24} /> : tone === "error" ? <CircleAlert size={24} /> : <AlertTriangle size={24} />}</span>
         <div className={styles.message}>
           <h2 id={titleId}>{title}</h2>
           <p id={descriptionId}>{description}</p>
