@@ -10,7 +10,7 @@ export type GlobalApiNotice = {
   id: number;
   title: string;
   message: string;
-  tone: "warning" | "error" | "info";
+  tone: "warning" | "error" | "info" | "success";
   sessionEnded: boolean;
   resolve: () => void;
   promise: Promise<void>;
