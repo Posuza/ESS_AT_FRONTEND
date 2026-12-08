@@ -24,7 +24,8 @@ import UserAttendanceFaceVerify from "./pages/User/CheckInOut/UserAttendanceFace
 import AdminShifts from "./pages/Admin/Management/AdminShifts";
 import AdminCatalogPage from "./pages/Admin/Management/AdminCatalogPage";
 import { useStore, type AuthEmployee } from "./store/store";
-import { EMP_CODE_KEY, readAuthExpiration, notifyAuthSessionEnded } from "./lib/authSession";
+import { EMP_CODE_KEY, readAuthExpiration } from "./lib/authSession";
+import { endAuthSession } from "./lib/api";
 import { attendanceService } from "./services/attendance.service";
 import { timeRecordService } from "./services/timeRecord.service";
 import type { TimeRecordResponse } from "./types/users/timeRecord";
@@ -258,22 +259,19 @@ export default function App() {
 
     const expiresAt = readAuthExpiration();
     if (expiresAt === null) {
-      notifyAuthSessionEnded();
-      void onLogout();
+      endAuthSession();
       return;
     }
 
     const remainingMs = expiresAt - Date.now();
 
     if (remainingMs <= 0) {
-      notifyAuthSessionEnded();
-      void onLogout();
+      endAuthSession();
       return;
     }
 
     const timer = window.setTimeout(() => {
-      notifyAuthSessionEnded();
-      void onLogout();
+      endAuthSession();
     }, remainingMs);
 
     return () => {
