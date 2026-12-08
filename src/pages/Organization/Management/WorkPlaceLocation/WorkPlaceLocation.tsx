@@ -1,3 +1,4 @@
+import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import Header from "@/layout/Header";
@@ -36,7 +37,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
   const [locations, setLocations] = useState<HRLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [locationSaved, setLocationSaved] = useState(false);
   const [locationEditorPageOpen,setLocationEditorPageOpen]=useState(false);
   const [editor, setEditor] = useState<HRLocation | "new" | null>(null);
 
@@ -63,15 +64,15 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
   return <main className={styles.page}>
     <div className={styles.shell}>
       <Header empCode={empCode} displayName={displayName} centerUserCard />
+      <ReadinessSuccessModal open={locationSaved} title="บันทึกสำเร็จ" message="บันทึกสถานที่แล้ว" onOk={() => setLocationSaved(false)} onClose={() => setLocationSaved(false)} />
       {editor ? <SingleWorkPlaceLocation
         key={editor === "new" ? "new" : editor.id}
         location={editor === "new" ? undefined : editor}
         onBack={() => setEditor(null)}
-        onSaved={async () => { await reload().catch(() => {}); setEditor(null); setSuccess("บันทึกสถานที่แล้ว"); }}
+        onSaved={async () => { await reload().catch(() => {}); setEditor(null); setLocationSaved(true); }}
       /> : <>
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        {success && <p role="status" className={styles.success}>{success}</p>}
-        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setSuccess(""); setEditor("new"); }} onEdit={(location) => { setSuccess(""); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
+        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
         {!locationEditorPageOpen && <div className={styles.back}><BackButton onClick={onBack} /></div>}
       </>}
     </div>
