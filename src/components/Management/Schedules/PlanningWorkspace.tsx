@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import SuccessModal from "@/components/Modal/SuccessModal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
@@ -71,7 +72,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  const statusBadge=(r:ListRow)=><StatusBadge value={r.active}/>;
  const actionMenu=(r:ListRow)=><RowActionsMenu label={`จัดการ ${r.code}`} compact><button type="button" onClick={()=>r.open("details")}>ดูรายละเอียด</button>{!r.readOnly&&<button type="button" onClick={()=>r.open("edit")}>แก้ไข</button>}{!r.readOnly&&r.remove&&<button type="button" disabled={busy} onClick={r.remove}>ลบ</button>}</RowActionsMenu>;
  return <article className={`${s.page} ${c.root}`} data-planning-list={view==="list"?"true":undefined}>
- {error&&<p className={c.error} role="alert">{error}</p>}
+ {error&&<DismissibleNotice className={c.error} role="alert" message={error}>{error}</DismissibleNotice>}
  {view==="list"?<div className={c.list}>
    <div className={c.listControls} data-period-filters="true" data-template-filters={kind==="designs"?"true":undefined}>
    <div className={c.dateFilter}>
@@ -117,7 +118,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  </div>:kind==="designs"?<SinglePlanPage mode={view} busy={busy} onBack={()=>void cancel()} design={selectedDesign} shifts={shifts} codes={designs.map(d=>d.code)} existingNames={designs.filter(d=>d.id!==selectedDesign?.id).map(d=>d.name)} onSave={saveDesign} onAddShift={addShift}/>:null}
  {detail?.kind==="designs"&&<PlanningDetailDialog detail={detail} data={data} shifts={shifts} designs={designs} onClose={()=>setDetail(null)}/>}
  <SuccessModal open={createdDesign!==null} title="สร้างแม่แบบตารางงานสำเร็จ" message={createdDesign?`#${createdDesign.code} — ${createdDesign.name}`:""} onOk={()=>setCreatedDesign(null)} onClose={()=>setCreatedDesign(null)}/>
- {shiftOpen&&<div className={c.modal} role="dialog" aria-modal="true" aria-label="Add shift"><div className={c.modalBody}>{shiftError&&<p className={c.error} role="alert">{shiftError}</p>}<fieldset disabled={shiftBusy} style={{border:0,padding:0,margin:0,minWidth:0}}><SingleShift title="แม่แบบกะ" rows={[]} createMode templateMode dialogMode busy={shiftBusy} initialCreateType={shiftKind} existingNames={shifts.map(x=>x.name)} onBack={()=>{if(!shiftBusy)setShiftOpen(false);}} onSave={v=>void saveShift(v)}/></fieldset>{shiftBusy&&<p>Saving shift…</p>}</div></div>}
+ {shiftOpen&&<div className={c.modal} role="dialog" aria-modal="true" aria-label="Add shift"><div className={c.modalBody}>{shiftError&&<DismissibleNotice className={c.error} role="alert" message={shiftError}>{shiftError}</DismissibleNotice>}<fieldset disabled={shiftBusy} style={{border:0,padding:0,margin:0,minWidth:0}}><SingleShift title="แม่แบบกะ" rows={[]} createMode templateMode dialogMode busy={shiftBusy} initialCreateType={shiftKind} existingNames={shifts.map(x=>x.name)} onBack={()=>{if(!shiftBusy)setShiftOpen(false);}} onSave={v=>void saveShift(v)}/></fieldset>{shiftBusy&&<p>Saving shift…</p>}</div></div>}
  </article>;
 }
 
