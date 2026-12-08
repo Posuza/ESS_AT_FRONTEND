@@ -28,6 +28,7 @@ import { EMP_CODE_KEY, readAuthExpiration } from "./lib/authSession";
 import { endAuthSession } from "./lib/api";
 import { attendanceService } from "./services/attendance.service";
 import { timeRecordService } from "./services/timeRecord.service";
+import type { AttendanceAllowedLocation } from "./types/users/attendance";
 import type { TimeRecordResponse } from "./types/users/timeRecord";
 import { getManagementRole, isAdminRole, normalizeEmployeeCode } from "./utils/adminAccess";
 import {
@@ -173,6 +174,7 @@ export default function App() {
 
   const [selectedAttendanceLocationName, setSelectedAttendanceLocationName] =
     useState<string | null>(null);
+  const [selectedAttendanceLocation, setSelectedAttendanceLocation] = useState<AttendanceAllowedLocation | null>(null);
 
   const reset = (r: Route) => setStack([r]);
 
@@ -418,7 +420,7 @@ export default function App() {
     _embedding: number[],
     location: LocationCoords,
     reason?: string,
-    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null },
+    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null; selectedLocationId?: number | null },
   ) {
     if (submittingRef.current || isSubmitting) {
       throw new Error("ระบบกำลังบันทึกอยู่ กรุณารอสักครู่");
@@ -453,6 +455,7 @@ export default function App() {
           current_latitude: location.latitude,
           current_longitude: location.longitude,
           gps_accuracy: location.accuracy ?? null,
+          selected_location_id: session?.selectedLocationId ?? null,
 
           checkin: nowText,
           checkin_lat: location.latitude,
@@ -492,6 +495,7 @@ export default function App() {
           current_latitude: location.latitude,
           current_longitude: location.longitude,
           gps_accuracy: location.accuracy ?? null,
+          selected_location_id: session?.selectedLocationId ?? null,
 
           checkout: nowText,
           checkout_lat: location.latitude,
@@ -632,6 +636,7 @@ export default function App() {
           workDate={attendanceTimeContext?.workDate}
           sessionId={attendanceTimeContext?.sessionId}
           onBack={back}
+          selectedLocation={selectedAttendanceLocation}
           onVerifyFace={onVerifyFaceOnly}
           onConfirm={onAttendanceFaceConfirm}
           onGoCheckInOut={goCheckInOutFromFaceVerify}
@@ -780,6 +785,7 @@ export default function App() {
           sessionId={attendanceTimeContext?.sessionId}
           onSelect={(location, context) => {
             setSelectedAttendanceLocationName(location.location_name);
+            setSelectedAttendanceLocation(location);
             void goDirectCheckInOut(context);
           }}
         />
