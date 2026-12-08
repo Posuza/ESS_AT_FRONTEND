@@ -21,7 +21,7 @@ export function SchedulePatternLegend() {
     {entries.map(({kind,label,start,end}) => <span key={kind}><i className={`${styles.weekBadge} ${styles.hourBadge}`} data-kind={kind} data-has-work={kind==="WORK"} aria-hidden="true">{start !== undefined && end !== undefined && <span className={styles.hourShade} style={{left:`${start/24*100}%`,width:`${(end-start)/24*100}%`}}/>}</i>{label}</span>)}
   </div>;
 }
-export function SchedulePatternSummary({schedule, shifts = []}: {schedule: Schedule; shifts?: readonly PatternShift[]}) {
+export function SchedulePatternSummary({schedule, shifts = [], compact = false}: {schedule: Schedule; shifts?: readonly PatternShift[]; compact?: boolean}) {
   const items = currentPatterns(schedule);
   const s={...schedule,items};
   const first=validDate(s.period_start)??validDate(items.filter(i=>i.specific_date).map(i=>i.specific_date!).sort()[0])??bangkokToday();
@@ -57,7 +57,7 @@ export function SchedulePatternSummary({schedule, shifts = []}: {schedule: Sched
     const shift=shiftMap.get(item.shift_code??"");
     const interval=time(item);
     const repeatText=s.repeat_enabled?`ทุก ${s.repeat_interval} วัน`:"ครั้งเดียว";
-    return <div className={`${styles.patternPreview} ${styles.dailyPreview}`}>
+    return <div className={`${styles.patternPreview} ${styles.dailyPreview} ${compact ? styles.compactPreview : ""}`}>
       {item.type==="WORK"&&interval ? <>
         <ShiftDaySpan start={item.planned_start_time||shift?.start} end={item.planned_end_time||shift?.end} crossesMidnight={interval.overnight} fullWidth compactLabels/>
         {(s.period_count !== 1 || s.repeat_interval !== 1) && <div className={styles.dailyMeta}>
@@ -84,7 +84,7 @@ export function SchedulePatternSummary({schedule, shifts = []}: {schedule: Sched
       </div>;
     };
     const n=Math.max(1,Math.min(cycle,s.period_count));
-    return <div className={styles.patternPreview} translate="no">
+    return <div className={`${styles.patternPreview} ${compact ? styles.compactPreview : ""}`} translate="no">
       {s.period_count>1&&<div className={`${styles.previewLine} ${styles.calendarNav}`}>
         <button type="button" className={styles.navButton} aria-label="สัปดาห์ก่อนหน้า" disabled={n<=1} onClick={()=>setCycle(n-1)}>‹</button>
         <strong className={styles.navLabel}>สัปดาห์ {n}/{s.period_count}</strong>
@@ -122,7 +122,7 @@ export function SchedulePatternSummary({schedule, shifts = []}: {schedule: Sched
   const anchor=validDate(s.period_start)??add(month,-1);
   const cells=dates.map(d=>{const {kind,item}=resolve(s,d,anchor);return {key:iso(d),title:iso(d),text:String(d.getUTCDate()),kind,item}});
   const prev=resolve(s,add(month,-1),anchor).item;
-  return <div className={`${styles.patternPreview} ${styles.calendarPreview}`} translate="no">
+  return <div className={`${styles.patternPreview} ${styles.calendarPreview} ${compact ? styles.compactPreview : ""}`} translate="no">
     <div className={`${styles.previewLine} ${styles.calendarNav}`}>
       <button type="button" className={styles.navButton} aria-label="เดือนก่อนหน้า" disabled={!!min&&month<=min} onClick={()=>setMonth(m=>monthMove(m,-1))}>‹</button>
       <strong className={styles.navLabel}>{monthFormat.format(month)}</strong>
