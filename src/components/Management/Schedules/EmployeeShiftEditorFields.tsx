@@ -22,7 +22,7 @@ export function EditorFields({value,change,day,disabled,locations,checkin,checko
    const seconds=raw.slice(16,19)||":00";
    return <div className={styles.stampField}><span className={styles.fieldLabel}>{label}</span><div className={styles.stampControls}>
      <input type="date" aria-label={label+" วันที่"} required={required||!!currentTime} value={currentDate} onChange={e=>set(key,e.target.value&&currentTime?e.target.value+"T"+currentTime+seconds:e.target.value?e.target.value+"T00:00:00":"")}/>
-     <ShiftClockSelect value={currentTime} disabled={disabled} clearable={!required} aria-label={label+" เวลา"} placeholder="--:--" onChange={e=>set(key,e.target.value?currentDate+"T"+e.target.value+seconds:"")}/>
+     <ShiftClockSelect style={{width:"100%",border:"1px solid #cbd8e7",background:"#fff",color:"#1b2b4a"}} value={currentTime} disabled={disabled} clearable={!required} aria-label={label+" เวลา"} placeholder="--:--" onChange={e=>set(key,e.target.value?currentDate+"T"+e.target.value+seconds:"")}/>
    </div><input className={styles.timeValidation} type="text" required={required} value={currentTime} onChange={()=>{}} tabIndex={-1} aria-label={label+" เวลา (จำเป็น)"}/></div>;
  };
  const num=(key:keyof Custom,label:string)=><label>{label}<input type="number" min={0} max={1440} required value={Number(value[key])} onChange={e=>set(key,Number(e.target.value))}/></label>;
