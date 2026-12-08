@@ -1125,3 +1125,15 @@ button.dailyEdit .dailyEditAxis {padding:0;}
   .previewDayDetail[data-split="true"] .previewPunchDetail { padding-inline:8px; }
   .previewDayDetail[data-split="true"] .previewPunchDetail + .previewPunchDetail { border-left:1px solid #cbd5e1; }
 }
+
+/* Shared shift-template control density for individual and bulk schedule adjustments. */
+.slot[data-shift-editor] { container: schedule-slot / inline-size; }
+.slot[data-shift-editor] > div:nth-child(2) { padding:12px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; }
+.slot[data-shift-editor] label > div:has(>button[aria-haspopup="dialog"]) { border:1px solid #cbd8e7; background:#fff; width:100%; }
+.slot[data-shift-editor] label > div:has(>button[aria-haspopup="dialog"]:disabled) { background:#f3f5f8; }
+.slot[data-shift-editor] label { min-width:0; font-size:12px; gap:4px; }
+.slot[data-shift-editor] label > :is(input,select) { min-height:36px; }
+@container schedule-slot (min-width:700px) { .slot[data-shift-editor] > div:nth-child(2) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container schedule-slot (min-width:1050px) { .slot[data-shift-editor] > div:nth-child(2) { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@container schedule-slot (max-width:320px) { .slot[data-shift-editor] > div:nth-child(2) { grid-template-columns:minmax(0,1fr); } .slot[data-shift-editor] label { grid-column:1/-1; } }
+.bulkRuleCard .generatorBody label > div:has(>button[aria-haspopup="dialog"]) { border:1px solid #cbd8e7; border-radius:7px; }
