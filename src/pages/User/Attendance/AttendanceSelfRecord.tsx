@@ -132,10 +132,16 @@ function cardBadge(record: AttendanceRecord): CardBadge | null {
 }
 
 // ESS_ACTUAL_SHIFT_REPORT_CLEANUP_V1
-function scheduleLabel(record: AttendanceRecord): string {
+function scheduleLabel(record: AttendanceRecord) {
   const times = record.scheduled_start && record.scheduled_end
     ? `${record.scheduled_start}–${record.scheduled_end}` : "";
-  return [record.shift_name, times].filter(Boolean).join(" · ") || "—";
+  return (
+    <span style={{ display: "inline-flex", flexDirection: "column", gap: 2, maxWidth: "100%", minWidth: 0, verticalAlign: "middle", lineHeight: 1.35 }}>
+      {record.shift_name && <span style={{ whiteSpace: "normal", overflowWrap: "anywhere", fontWeight: 600 }}>{record.shift_name}</span>}
+      {times && <span style={{ whiteSpace: "nowrap", fontSize: "0.9em", fontWeight: 400 }}>{times}</span>}
+      {!record.shift_name && !times && "—"}
+    </span>
+  );
 }
 
 function noteLabel(record: AttendanceRecord, includeCheckout = true): string {
