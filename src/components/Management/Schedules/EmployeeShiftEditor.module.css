@@ -47,3 +47,8 @@
 @container employee-shift (max-width:320px) {
  .fields,.detailGrid { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Wide content fields occupy two grid columns without overflowing small screens. */
+.spanTwo { grid-column:span 2; min-width:0; }
+.spanTwo > div { min-width:0; }
+@container employee-shift (max-width:320px) { .spanTwo { grid-column:1/-1; } }
