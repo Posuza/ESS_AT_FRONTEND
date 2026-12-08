@@ -18,7 +18,7 @@ import s from "./EmployeeShiftWorkspace.module.css";
 import { customFrom, type Custom } from "./EmployeeShiftEditorFields";
 
 export type Shift = {
-  emp_shift_code: string; employee_code: string; work_date: string; shift_name: string | null; remark?: string | null; shift_type: string; work_mode: string | null;
+  edit_version?: string; emp_shift_code: string; employee_code: string; work_date: string; shift_name: string | null; remark?: string | null; shift_type: string; work_mode: string | null;
   planned_start_at: string | null; planned_end_at: string | null; checkin_used_at: string | null; checkout_used_at: string | null;
   checkin_location_id: number | null; checkout_location_id: number | null; status: string; locked: number;
   grace_in_minutes?: number; grace_out_minutes?: number; break_minutes?: number; work_minutes?: number; break_start_at?: string | null; break_end_at?: string | null; overtime_start_at?: string | null; overtime_end_at?: string | null; overtime_mode?: string | null; checkin_open_at?: string | null; checkin_close_at?: string | null; checkout_open_at?: string | null; checkout_close_at?: string | null;
@@ -26,11 +26,10 @@ export type Shift = {
 };
 export type CalendarResult = { total:number; shifts:number; empty:number; page:number; previous_date:string|null; next_date:string|null; employees:{code:string;name:string;is_active:number}[]; rows:Shift[]; options:Record<string,{id:number;name:string}[]>; effective_filters?:Record<string,number> };
 export type Log = { emp_shift_log_code: string; action: string; changed_at: string; changed_by: string | null; change_reason: string | null; before_data: string | null; after_data: string | null };
-export type Form = { custom: Custom; applied_template_code?: string; employee_code: string; work_date: string; shift_template_code: string; work_mode: string; checkin_location_id: string; checkout_location_id: string; reason: string; expected_log_code: string | null };
-const blank = (): Form => ({ custom: customFrom(), employee_code: "", work_date: "", shift_template_code: "", work_mode: "ONSITE", checkin_location_id: "", checkout_location_id: "", reason: "", expected_log_code: null });
+export type Form = { custom: Custom; applied_template_code?: string; employee_code: string; work_date: string; shift_template_code: string; work_mode: string; checkin_location_id: string; checkout_location_id: string; reason: string; expected_version: string | null };
+const blank = (): Form => ({ custom: customFrom(), employee_code: "", work_date: "", shift_template_code: "", work_mode: "ONSITE", checkin_location_id: "", checkout_location_id: "", reason: "", expected_version: null });
 const msg = (e: unknown) => e instanceof Error ? e.message : String(e);
-const latestCode = (logs: Log[]) => logs.find(l => l.action !== "LEGACY_DAY_MIGRATED")?.emp_shift_log_code;
-const editForm = (r: Shift, code: string): Form => ({ ...blank(), custom: customFrom(r), employee_code: r.employee_code, work_date: r.work_date, work_mode: r.work_mode ?? "ONSITE", checkin_location_id: String(r.checkin_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkin_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkin_group_code) : String(r.checkin_location_id ?? ""), checkout_location_id: String(r.checkout_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkout_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkout_group_code) : String(r.checkout_location_id ?? ""), expected_log_code: code });
+const editForm = (r: Shift, code: string): Form => ({ ...blank(), custom: customFrom(r), employee_code: r.employee_code, work_date: r.work_date, work_mode: r.work_mode ?? "ONSITE", checkin_location_id: String(r.checkin_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkin_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkin_group_code) : String(r.checkin_location_id ?? ""), checkout_location_id: String(r.checkout_location_type) === MULTI_GROUP_PREVIEW ? MULTI_GROUP_PREVIEW : r.checkout_location_type === "GROUP_ASSIGNMENT" ? groupLocationValue(r.checkout_group_code) : String(r.checkout_location_id ?? ""), expected_version: code });
 
 export default function EmployeeShiftWorkspace(props: { teamMode: boolean; data: Data; readOnly?: boolean }) {
   return <ScopedWorkspace key={props.teamMode ? "team" : "hr"} {...props}/>;
@@ -43,6 +42,8 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
   const [period,setPeriod] = useState<Period>("week"), [anchor,setAnchor] = useState(()=>iso(bangkokToday()));
   const [employeePage,setEmployeePage] = useState(1), [employeeSize,setEmployeeSize] = useState(10);
   const [selected, setSelected] = useState<Shift | null>(null), [logs, setLogs] = useState<Log[]>([]), [form, setForm] = useState<Form | null>(null);
+  const [historyError,setHistoryError] = useState(false), [historyLoading,setHistoryLoading] = useState(false);
+  const openRequest = useRef(0);
   const [createChoice, setCreateChoice] = useState(false), [scheduleCreate, setScheduleCreate] = useState(false);
   const choiceDialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!createChoice) return; const close = (event: KeyboardEvent) => { if (event.key === "Escape") setCreateChoice(false); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [createChoice]);
@@ -63,14 +64,29 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
   const calendarEmployees = result?.employees ?? [];
   const create = (employee="",day="") => { if (readOnly) return; if (day && isPastShiftDate(day)) day = iso(bangkokToday()); if (employee && !canAddShift(rows,employee,day)) return; setSelected(null); setError(""); setForm({...blank(),employee_code:employee,work_date:day}); };
   const open = async (r: Shift, editing = false) => {
-    setSelected(r); setForm(null); setLogs([]); setBusy(true); setError("");
-    try { const code = encodeURIComponent(r.emp_shift_code); const [fresh, history] = await Promise.all([api.get<Shift>(`${base}/${code}`), api.get<Log[]>(`${base}/${code}/history`)]); setSelected(fresh); setLogs(history); const latest = latestCode(history); if (editing && !readOnly && canEditShift(fresh) && latest) setForm(editForm(fresh, latest)); }
-    catch (e) { setError(msg(e)); } finally { setBusy(false); }
+    const request = ++openRequest.current;
+    setSelected(r); setForm(null); setLogs([]); setBusy(true); setError(""); setHistoryError(false); setHistoryLoading(false);
+    const code = encodeURIComponent(r.emp_shift_code);
+    try {
+      const fresh = await api.get<Shift>(`${base}/${code}`);
+      if (request !== openRequest.current) return;
+      setSelected(fresh);
+      if (editing && !readOnly && canEditShift(fresh) && fresh.edit_version) setForm(editForm(fresh, fresh.edit_version));
+      setHistoryLoading(true);
+      void api.get<Log[]>(`${base}/${code}/history`).then(history => {
+        if (request === openRequest.current) setLogs(history);
+      }).catch(() => {
+        if (request === openRequest.current) setHistoryError(true);
+      }).finally(() => {
+        if (request === openRequest.current) setHistoryLoading(false);
+      });
+    } catch (e) { if (request === openRequest.current) setError(msg(e)); }
+    finally { if (request === openRequest.current) setBusy(false); }
   };
-  const latest = latestCode(logs);
-  const editable = Boolean(selected && canEditShift(selected) && !readOnly && latest);
-  const edit = () => { if (selected && editable && latest) { setError(""); setForm(editForm(selected, latest)); } };
-  const back = () => { setSelected(null); setForm(null); setError(""); void load(); };
+  const version = selected?.edit_version;
+  const editable = Boolean(selected && canEditShift(selected) && !readOnly && version);
+  const edit = () => { if (selected && editable && version) { setError(""); setForm(editForm(selected, version)); } };
+  const back = () => { ++openRequest.current; setSelected(null); setForm(null); setError(""); setHistoryLoading(false); void load(); };
   const save = async (e: FormEvent) => {
     e.preventDefault(); if (!form || !form.work_date || busy || readOnly || (selected && !editable)) return;
     if (isPastShiftDate(form.work_date)) { setError("ไม่สามารถแก้ไขหรือเพิ่มกะงานย้อนหลังได้"); return; }
@@ -90,11 +106,11 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
   const cancelFromDay = async (r: Shift, reason: string) => {
     if (readOnly || busy || !(canEditShift(r) || (r.status==="CANCELLED" && !r.locked && !isPastShiftDate(r.work_date))) || !reason.trim()) throw new Error("ไม่สามารถลบกะงานได้");
     const code=encodeURIComponent(r.emp_shift_code);
-    const [fresh,history]=await Promise.all([api.get<Shift>(`${base}/${code}`),api.get<Log[]>(`${base}/${code}/history`)]);
+    const fresh=await api.get<Shift>(`${base}/${code}`);
     if (Object.entries(fresh).some(([key,value])=>Object.prototype.hasOwnProperty.call(r,key)&&value!==(r as unknown as Record<string,unknown>)[key])) throw new Error("กะงานมีการเปลี่ยนแปลง กรุณาปิดและเปิดใหม่");
-    const version=latestCode(history);
+    const version=fresh.edit_version;
     if (!version || !(canEditShift(fresh) || (fresh.status==="CANCELLED" && !fresh.locked && !isPastShiftDate(fresh.work_date)))) throw new Error("กะงานถูกล็อกหรือมีการเปลี่ยนแปลงแล้ว");
-    await api.post(`${base}/${code}/delete`,{reason:reason.trim(),expected_log_code:version});
+    await api.post(`${base}/${code}/delete`,{reason:reason.trim(),expected_version:version});
     setRows(prev=>prev.filter(item=>item.emp_shift_code!==r.emp_shift_code));
     void showGlobalApiNotice("ลบสำเร็จ","ลบกะงานเรียบร้อยแล้ว","success");
     await load();
@@ -108,7 +124,7 @@ function ScopedWorkspace({ teamMode, data, readOnly = false }: { teamMode: boole
   };
   return <section className={`${c.root} ${s.root}`} data-planning-list="true">
     {error && <><DismissibleNotice as="div" className={c.error} message={error}>{error}</DismissibleNotice>{!form && <button className={s.secondary} type="button" disabled={busy || loading} onClick={() => selected ? void open(selected) : void load()}><RefreshCw size={14}/> โหลดใหม่</button>}</>}
-    {form || selected ? <EmployeeShiftPage form={form} selected={selected} data={data} name={name} logs={logs} busy={busy} readOnly={readOnly} editable={editable} onBackForm={() => { setForm(null); setError(""); }} onBackView={back} onEdit={edit} onSave={save} update={update} setCustom={custom => setForm(current => current ? { ...current, custom } : current)} applyTemplate={() => void applyTemplate()}/>
+    {form || selected ? <EmployeeShiftPage form={form} selected={selected} data={data} name={name} logs={logs} historyLoading={historyLoading} historyError={historyError} busy={busy} readOnly={readOnly} editable={editable} onBackForm={() => { setForm(null); setError(""); }} onBackView={back} onEdit={edit} onSave={save} update={update} setCustom={custom => setForm(current => current ? { ...current, custom } : current)} applyTemplate={() => void applyTemplate()}/>
     : scheduleCreate ? <EmployeeSchedulePage teamMode={teamMode} data={data} initialDate={anchor} onBack={() => setScheduleCreate(false)} onSaved={() => { setScheduleCreate(false); void showGlobalApiNotice("บันทึกสำเร็จ","บันทึกตารางกะงานเรียบร้อยแล้ว","success"); void load(); }} onOpenExisting={code => { const item = rows.find(row => row.emp_shift_code === code); void open(item ?? { emp_shift_code: code } as Shift); }}/>
     : <><EmployeeShiftListPage filters={{...filters,field_id:filters.field_id ?? String(result?.effective_filters?.field_id ?? ""),department_id:filters.department_id ?? String(result?.effective_filters?.department_id ?? "")}} onFiltersChange={value => { if (value.field_id !== (filters.field_id ?? String(result?.effective_filters?.field_id ?? "")) || value.department_id !== (filters.department_id ?? String(result?.effective_filters?.department_id ?? ""))) setPreferOwnDepartment(false); setFilters(value); setEmployeePage(1); }} result={result} loading={loading} onCreateChoice={readOnly || !!error ? undefined : () => setCreateChoice(true)} calendar={{
       onPaste: pasteShift, server: result, rows: common, allRows: rows, employees: calendarEmployees,
