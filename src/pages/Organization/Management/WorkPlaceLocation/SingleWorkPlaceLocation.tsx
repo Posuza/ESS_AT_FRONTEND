@@ -118,6 +118,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
         <div className={styles.fields}>
           <label className={styles.wide}><span>หมายเหตุ <span className={styles.required}>*</span></span><textarea required maxLength={255} rows={3} value={remark} onChange={event => setRemark(event.target.value)} disabled={busy} placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่" aria-describedby="workplace-remark-hint" /><small id="workplace-remark-hint" style={{display:"flex",alignItems:"center",gap:6,color:hasRemark?"#64748b":"#b45309",fontSize:"12px",fontWeight:400}}><CircleAlert size={14} aria-hidden="true" />{hasRemark ? "กรุณาระบุรายละเอียดสถานที่ให้ชัดเจน" : "กรุณาระบุหมายเหตุก่อนบันทึกสถานที่"}</small></label>
           <div className={styles.statusToggle}>
+            {location?.is_assigned && <small style={{color:"#b45309"}}>สถานที่นี้ถูกกำหนดสิทธิ์อยู่ จึงไม่สามารถเปลี่ยนสถานะได้</small>}
             <span className={styles.statusTitle}>สถานะ</span>
             <div className={styles.statusRow}>
             <ActiveToggleButton
@@ -126,7 +127,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
               onLabel="เปิดใช้งาน"
               offLabel="ปิดใช้งาน"
               ariaLabel="สถานะการใช้งานสถานที่"
-              disabled={busy}
+              disabled={busy || Boolean(location?.is_assigned)}
               size="small"
                           showLabel={false}
             />
