@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import PlanPage from "./Schedules/Plan/PlanPage";
 import SchedulePage from "./Schedules/Schedule/SchedulePage";
@@ -181,7 +182,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
           }}><Icon size={16} aria-hidden="true" />{item.id === "schedules" ? "กะงานพนักงาน" : item.text}</button>;
         })}
       </nav>}
-      {error && <p className={styles.error} role="alert">{error}</p>}{status && <p className={styles.success} role="status">{status}</p>}
+      {error && <DismissibleNotice className={styles.error} role="alert" message={error}>{error}</DismissibleNotice>}{status && <ReadinessSuccessModal open={Boolean(status)} title="ดำเนินการสำเร็จ" message={status} onOk={()=>setStatus("")} onClose={()=>setStatus("")}/>}
       {group === "audit" && onGoActionLogs && <section className={styles.panel} aria-label="ประวัติการดำเนินการ">
         <div className={styles.sectionHead}><div><h2>ประวัติการดำเนินการ</h2><p>เปิดรายการตรวจสอบของผู้ดูแลระบบ</p></div></div>
         <button type="button" className={styles.primary} onClick={onGoActionLogs}>เปิดบันทึกการดำเนินการ</button>
@@ -247,6 +248,6 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
         <label><span>เหตุผลที่ปิดใช้งาน (อย่างน้อย 8 ตัวอักษร)</span><textarea rows={3} maxLength={500} value={deactivationReason} onChange={e=>setDeactivationReason(e.target.value)} placeholder="เช่น พนักงานสิ้นสุดการทำงาน" /><small>{deactivationReason.trim().length < 8 ? `กรุณาเพิ่มอีก ${8 - deactivationReason.trim().length} ตัวอักษร` : "พร้อมยืนยัน"}</small></label>
         <button type="button" disabled={busy || deactivationReason.trim().length < 8} className={styles.primary} onClick={() => void deactivateEmployee()}>ยืนยันปิดใช้งาน {editing.employee_code}</button>
       </div>}
-    </div>}{error && <p className={styles.error} role="alert">{error}</p>}</section></div>}
+    </div>}{error && <DismissibleNotice className={styles.error} role="alert" message={error}>{error}</DismissibleNotice>}</section></div>}
   </main>;
 }
