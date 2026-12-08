@@ -24,6 +24,9 @@ function initialRules(p:Props):Rule[]{
  return rules;
 }
 export default function IndividualLocationRules(p:Props){
+ const [groupName,setGroupName]=useState(p.group.name);
+ const renaming=p.createName===undefined&&!p.readOnly&&groupName.trim()!==p.group.name;
+ const hasChanges=(count:number)=>count>0||renaming;
  const [original]=useState(()=>initialRules(p)),[rules,setRules]=useState(()=>initialRules(p));
  const [visibleCodes,setVisibleCodes]=useState(()=>[...new Set(original.filter(r=>r.enabled).map(r=>r.location_code))]);
  const [locationPicker,setLocationPicker]=useState(false),[pickerSearch,setPickerSearch]=useState("");
@@ -31,12 +34,13 @@ export default function IndividualLocationRules(p:Props){
  const [expanded,setExpanded]=useState<string[]>([]),[search,setSearch]=useState(""),[reason,setReason]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const patch=(r:Rule,values:Partial<Rule>)=>setRules(old=>old.map(x=>key(x)===key(r)?{...x,...values}:x));
  const changed=rules.filter(r=>{const o=original.find(x=>key(x)===key(r));return JSON.stringify(r)!==JSON.stringify(o)&&(r.enabled||r.source_code)});
- const save=async()=>{if(!changed.length||!reason.trim()||busy||(p.createName!==undefined&&!p.createName.trim()))return;setBusy(true);setError("");try{if(p.createName!==undefined){await api.post("/hr/user-location-assignments/groups-with-rules",{name:p.createName.trim(),rules:changed.filter(r=>r.enabled),reason});}else{await api.put("/hr/user-location-assignments/groups/"+encodeURIComponent(p.group.group_code)+"/individual-rules",{rules:changed,reason});}await p.onSaved();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
+ const save=async()=>{if(!hasChanges(changed.length)||!reason.trim()||busy||(p.createName===undefined&&!groupName.trim())||(p.createName!==undefined&&!p.createName.trim()))return;setBusy(true);setError("");try{if(p.createName!==undefined){await api.post("/hr/user-location-assignments/groups-with-rules",{name:p.createName.trim(),rules:changed.filter(r=>r.enabled),reason});}else{await api.put("/hr/user-location-assignments/groups/"+encodeURIComponent(p.group.group_code)+"/individual-rules",{rules:changed,reason,...(renaming?{name:groupName.trim()}:{})});}await p.onSaved();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  const codes=visibleCodes.filter(c=>(c+" "+(p.locations.find(l=>l.location_code===c)?.name??"")).toLowerCase().includes(search.toLowerCase()));
  const addLocation=(code:string)=>{setVisibleCodes(old=>old.includes(code)?old:[...old,code]);setExpanded(old=>old.includes(code)?old:[...old,code]);setLocationPicker(false);setPickerSearch("");setSearch("");};
  const removeLocation=(code:string)=>{setRules(old=>old.map(r=>r.location_code===code?{...r,enabled:false}:r));setVisibleCodes(old=>old.filter(x=>x!==code));setMemberPicker(null);};
  const searchControl=(id:string,value:string,change:(v:string)=>void,label:string)=><div className={styles.locationSearchField}><label htmlFor={id}>{label}</label><div className={styles.locationSearchControl}><input id={id} type="search" value={value} onChange={e=>change(e.target.value)} placeholder="ค้นหารหัสหรือชื่อ"/>{value&&<button type="button" className={styles.locationClear} onClick={()=>change("")} aria-label="ล้าง"><X size={15}/></button>}<button type="button" className={styles.locationSearchButton} onClick={()=>document.getElementById(id)?.focus()} aria-label="ค้นหา"><Search size={20}/></button></div></div>;
  return <section className={ui.ruleSection}>
+  {!p.readOnly&&p.createName===undefined&&<label className={ui.field}>ชื่อกลุ่มพนักงาน *<input required maxLength={150} value={groupName} disabled={busy} onChange={e=>setGroupName(e.target.value)}/></label>}
   <h3><MapPin size={18}/> กำหนดสิทธิ์แยกตามสถานที่</h3>
   <div className={ui.ruleToolbar}>{searchControl("rule-site-search",search,setSearch,"ค้นหาสถานที่")}{!p.readOnly&&<button type="button" className={styles.locationAdd} disabled={busy} onClick={()=>{setLocationPicker(v=>!v);setPickerSearch("");}} aria-label="เพิ่มสถานที่" title="เพิ่มสถานที่"><Plus size={20}/></button>}</div>
   {locationPicker&&!p.readOnly&&<div className={ui.memberPanel}>{searchControl("rule-add-site",pickerSearch,setPickerSearch,"เพิ่มสถานที่")}{p.locations.filter(l=>l.is_active&&l.location_code&&!visibleCodes.includes(l.location_code)&&((l.location_code??"")+" "+l.name).toLowerCase().includes(pickerSearch.toLowerCase())).map(l=><button type="button" key={l.location_code} className={ui.rulePickerItem} disabled={busy} onClick={()=>addLocation(l.location_code!)}><MapPin size={16}/><span>{l.location_code} · {l.name}</span><Plus size={16}/></button>)}</div>}
@@ -58,6 +62,6 @@ export default function IndividualLocationRules(p:Props){
     {!p.readOnly&&<div className={ui.ruleActions}><button type="button" disabled={busy} onClick={()=>setRules(old=>old.map(r=>r.location_code===code&&p.group.employee_codes.includes(r.employee_code)?{...r,enabled:true}:r))}>เลือกทั้งหมด</button></div>}
    </div>}
   </article>})}
-  {!p.readOnly&&<><label className={ui.field}>เหตุผลในการดำเนินการ *<textarea value={reason} maxLength={1000} rows={3} onChange={e=>setReason(e.target.value)}/></label><div className={`${pageStyle.actions} ${ui.pageFooter}`}><button type="button" className={pageStyle.cancel} disabled={busy} onClick={p.onCancel}>ยกเลิก</button><button type="button" className={pageStyle.save} disabled={busy||!changed.length||!reason.trim()||(p.createName!==undefined&&!p.createName.trim())||changed.some(r=>r.enabled&&(!r.start_date||!r.end_date||r.end_date<r.start_date||r.end_date<p.today))} onClick={()=>void save()}>{busy?"กำลังบันทึก":p.createName!==undefined?"บันทึก":"ยืนยันการแก้ไข"}</button></div></>}
+  {!p.readOnly&&<><label className={ui.field}>เหตุผลในการดำเนินการ *<textarea value={reason} maxLength={1000} rows={3} onChange={e=>setReason(e.target.value)}/></label><div className={`${pageStyle.actions} ${ui.pageFooter}`}><button type="button" className={pageStyle.cancel} disabled={busy} onClick={p.onCancel}>ยกเลิก</button><button type="button" className={pageStyle.save} disabled={busy||!hasChanges(changed.length)||!reason.trim()||(p.createName===undefined&&!groupName.trim())||(p.createName!==undefined&&!p.createName.trim())||changed.some(r=>r.enabled&&(!r.start_date||!r.end_date||r.end_date<r.start_date||r.end_date<p.today))} onClick={()=>void save()}>{busy?"กำลังบันทึก":p.createName!==undefined?"บันทึก":"ยืนยันการแก้ไข"}</button></div></>}
  </section>
 }
