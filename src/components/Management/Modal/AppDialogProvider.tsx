@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import ConfirmActionDialog from "./ConfirmActionDialog";
+import { subscribeGlobalApiNotice, getGlobalApiNotice, acknowledgeGlobalApiNotice } from "@/lib/authSession";
 
 type Tone = "warning" | "danger" | "info" | "error";
 type Options = { title?: string; tone?: Tone; appearance?: "default" | "auth"; confirmLabel?: string; cancelLabel?: string };
@@ -16,6 +17,7 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
   const queue = useRef<Request[]>([]);
   const nextId = useRef(0);
   const [current, setCurrent] = useState<Request | null>(null);
+  const globalNotice = useSyncExternalStore(subscribeGlobalApiNotice, getGlobalApiNotice, getGlobalApiNotice);
   const sync = useCallback(() => setCurrent(queue.current[0] ?? null), []);
   const request = useCallback<DialogApi["request"]>((owner, kind, message, options = {}) => {
     if (!owner.active || (kind === "confirm" && queue.current.some(r => r.owner === owner && r.kind === "confirm"))) return Promise.resolve(false);
@@ -46,7 +48,18 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
   const api = useMemo(() => ({ request, cancelOwner }), [request, cancelOwner]);
   return <Context.Provider value={api}>
     {children}
-    {current && <ConfirmActionDialog
+    {globalNotice ? <ConfirmActionDialog
+      key={`global-${globalNotice.id}`}
+      open
+      title={globalNotice.title}
+      description={globalNotice.message}
+      tone={globalNotice.tone}
+      appearance="auth"
+      acknowledgeOnly
+      confirmLabel="ตกลง"
+      onCancel={() => { if (!globalNotice.sessionEnded) acknowledgeGlobalApiNotice(globalNotice.id); }}
+      onConfirm={() => acknowledgeGlobalApiNotice(globalNotice.id)}
+    /> : current && <ConfirmActionDialog
       key={current.id}
       open
       title={current.options.title ?? (current.kind === "confirm" ? "ยืนยันการดำเนินการ" : "แจ้งเตือน")}
