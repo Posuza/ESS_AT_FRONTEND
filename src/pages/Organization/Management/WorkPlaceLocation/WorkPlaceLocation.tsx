@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
@@ -79,7 +80,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
         onBack={() => setEditor(null)}
         onSaved={async () => { await reload().catch(() => {}); setEditor(null); setLocationSaved(true); }}
       /> : <>
-        {error && <p role="alert" className={styles.error}>{error}</p>}
+        {error && <DismissibleNotice role="alert" className={styles.error} message={error}>{error}</DismissibleNotice>}
         <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} onReload={() => reload()} canEditLocation={(location) => location.can_manage ?? (canEditAll || location.created_by === empCode)} />
         {!locationEditorPageOpen && <div className={styles.back}><BackButton onClick={onBack} /></div>}
       </>}
