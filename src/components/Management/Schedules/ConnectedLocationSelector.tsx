@@ -1,3 +1,4 @@
+import { locationStatusStyle } from "@/lib/locationStatus";
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import api from '@/lib/api';
@@ -8,8 +9,8 @@ type Assignment = { group_code: string; start_date: string; end_date: string; em
 const statusPriority: Record<string,number> = {NORMAL:0,TEMPORARY:1,SPECIAL:2,ABNORMAL:3};
 const supported = (s?:string) => s !== undefined && Object.hasOwn(statusPriority,s);
 const preferred = (values:(string|undefined)[]) => values.filter((s):s is string=>supported(s)).sort((a,b)=>statusPriority[b]-statusPriority[a])[0];
-const statusLabel = (s?:string) => s==='ABNORMAL'?'ไม่ปกติ':s==='TEMPORARY'?'ชั่วคราว':s==='SPECIAL'?'กรณีพิเศษ':s==='NORMAL'?'ปกติ':'ไม่พบสิทธิ์';
-const statusColor = (s?:string) => s==='ABNORMAL'?'#b91c1c':s==='TEMPORARY'?'#b45309':s==='SPECIAL'?'#2563eb':s==='NORMAL'?'#15803d':'#64748b';
+const statusLabel = (s?:string) => s ? locationStatusStyle(s).label : "ไม่พบสิทธิ์";
+const statusColor = (s?:string) => locationStatusStyle(s).color;
 export const isGroupLocation = (value: string) => value === 'GROUP_ASSIGNMENT' || value.startsWith('GROUP_ASSIGNMENT:');
 export const groupCodeOf = (value: string) => value.startsWith('GROUP_ASSIGNMENT:') ? value.slice('GROUP_ASSIGNMENT:'.length) : null;
 export const groupLocationValue = (code?: string | null) => code ? `GROUP_ASSIGNMENT:${code}` : 'GROUP_ASSIGNMENT';
