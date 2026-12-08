@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import StatusBadge from "@/components/Management/StatusBadge";
 import { useEffect, useState } from "react";
 import { Search, Users, X } from "lucide-react";
@@ -164,7 +165,7 @@ export default function AdminCatalogPage({ section, empCode, displayName, onBack
           </div>
           <p>ข้อมูลจากระบบปัจจุบัน</p>
         </div>
-        {error && <p className="admin-records__error" role="alert">{error}</p>}
+        {error && <DismissibleNotice className="admin-records__error" role="alert" message={error}>{error}</DismissibleNotice>}
         {section === "employees" && <div className="admin-records__summary">
           <div className="admin-records__summary-card"><Users size={28} aria-hidden="true" /><span>พนักงานทั้งหมด</span><SummaryRing value={displayRecords.length} progress={100} /></div>
         </div>}
