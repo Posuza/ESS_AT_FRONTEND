@@ -100,3 +100,27 @@
 @media(min-width:851px){.ruleTableHead,.ruleRow{grid-template-columns:minmax(150px,1.4fr) minmax(90px,.75fr) repeat(2,minmax(130px,1fr)) 48px}}
 @media(max-width:850px){.ruleBulkFields{grid-template-columns:repeat(2,minmax(0,1fr))}.ruleRow>.ruleRemove{grid-column:1/-1;justify-self:end}}
 @media(max-width:360px){.ruleBulkFields{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact permission table: shared header/row grid and mobile-only field labels. */
+.ruleHeadingWrap[data-expanded="true"], .ruleHeadingWrap[data-expanded="true"] .ruleHeading { border-radius: 8px 8px 0 0; }
+.ruleHeadingWrap[data-expanded="false"], .ruleHeadingWrap[data-expanded="false"] .ruleHeading { border-radius: 8px; }
+.ruleBody { padding: 12px; }
+.ruleBody > .ruleToolbar { margin-bottom: 12px; }
+.ruleTableHead { border-radius: 6px 6px 0 0; border-bottom: 0; padding: 10px 8px; }
+.ruleRow { padding: 12px 8px; }
+.rulePerson { gap: 9px; }
+.rulePerson > svg { color: #205570; flex-shrink: 0; }
+.ruleStatus select { box-sizing: border-box; height: 42px; }
+.ruleDate { min-width: 0; }
+.ruleDateLabel { display: none; }
+@media (min-width: 851px) {
+  .ruleTableHead, .ruleRow { grid-template-columns: minmax(0,1.4fr) minmax(0,.75fr) repeat(2,minmax(0,1fr)) 48px; gap: 12px; align-items: center; }
+  .ruleTableHead[data-readonly="true"], .ruleRow[data-readonly="true"] { grid-template-columns: minmax(0,1.4fr) minmax(0,.75fr) repeat(2,minmax(0,1fr)); }
+  .ruleTableHead > span:last-child { text-align: center; }
+  .ruleTableHead[data-readonly="true"] > span:last-child { text-align: start; }
+}
+@media (min-width: 851px) and (max-width: 900px) { .ruleStatus select { height: 36px; } }
+@media (max-width: 850px) {
+  .ruleDateLabel { display: block; font-size: 12px; color: #52647b; font-weight: 600; margin-bottom: 4px; }
+  .ruleStatus select { height: 36px; }
+}
