@@ -1,3 +1,4 @@
+import PunchWindowTimeline, { templatePunchWindows } from "../Schedules/PunchWindowTimeline";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import TemplateLocationFields from "./TemplateLocationFields";
 import { shiftDurationLabel } from "../shiftTableFormat";
@@ -1356,7 +1357,7 @@ export default function ShiftFormModal({
                 {work && <span className={timelineStyles.segment} style={{...work, background: isRest ? (form.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : "#245779"}}/>}
                 {segments.map((segment,i) => { const style = clip(segment.from,segment.to); return style && <span key={i} className={timelineStyles.segment} style={{...style,background:segment.type === "rest" ? (isRest ? (form.shift_type === "HOLIDAY" ? "#b7791f" : "#8795a1") : "#f59e0b") : "#16a34a"}}/>; })}
               </div>
-              {windows.map(w => { const style = clip(w.from,w.to); return <div key={w.name} className={timelineStyles.window}>{style && <span style={{...style,background:w.color}}/>}{w.from === w.to && w.from >= base && w.from < base+1440 && <span style={{left:`${(w.from-base)/14.4}%`,width:2,background:w.color}}/>}</div>; })}
+              {windows.map(w => { const style = clip(w.from,w.to); return <div key={w.name} className={timelineStyles.window} title={`${w.name}: ${absoluteClock(w.from)} – ${absoluteClock(w.to)}`}>{style && <span style={{...style,background:w.color}}/>}{w.from === w.to && w.from >= base && w.from < base+1440 && <span style={{left:`${(w.from-base)/14.4}%`,width:2,background:w.color}}/>}</div>; })}
               {[startMinute,endMinute,...segments.filter(s=>s.type === "ot").map(s=>s.to)].map((m,i)=>m !== null && valid && m>=base && m<=base+1440 ? <span key={i} className={timelineStyles.marker} style={{left:`${(m-base)/14.4}%`}}/> : null)}
             </div>
             <div className={timelineStyles.axis}>{[0,6,12,18,24].map(h=><span key={h}>{String(h).padStart(2,"0")}:00</span>)}</div>
@@ -1381,6 +1382,7 @@ export default function ShiftFormModal({
             OT
           </span>}
         </div>
+        {!isRest && valid && <PunchWindowTimeline windows={templatePunchWindows(startMinute,endMinute,form)} showChart={false}/>}
         <div className={timelineStyles.attendanceGrid} style={isRest ? {display:"none"} : undefined}>
         {windows.map(w => <details className={timelineStyles.details} key={w.name}>
           <summary><w.Icon size={15} color={w.color}/><span>{w.name}</span><span className={timelineStyles.time}>{absoluteClock(w.from)} – {absoluteClock(w.to)}</span></summary>
