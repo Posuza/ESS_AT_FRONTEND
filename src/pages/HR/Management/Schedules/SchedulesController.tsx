@@ -1,3 +1,4 @@
+import { showGlobalApiNotice } from "@/lib/authSession";
 import { useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import DatePicker from "@/components/DatePicker/DatePicker";
@@ -148,6 +149,7 @@ export function useSchedulesController({section,data,currentUserCode,error,setEr
         else created = await shiftService.createShift(legacyPayload);
       }
       if (created) setCreatedShift(created);
+      else if (shiftEditingId !== null) void showGlobalApiNotice("บันทึกสำเร็จ","แก้ไขแม่แบบกะเรียบร้อยแล้ว","success");
       setShiftModalOpen(false);
       if (shiftInlineEdit) setView(null);
       setShiftInlineEdit(false);
@@ -163,7 +165,7 @@ export function useSchedulesController({section,data,currentUserCode,error,setEr
 
   const manageTemplate = async (id:string, action:"activate"|"deactivate"|"delete") => {
     if(shiftBusy || !templateMode || (teamMode && !data.shifts.some(row=>row.id===id && row.created_by===currentUserCode && Boolean(currentUserCode)))) return;
-    setShiftBusy(true);setError("");try{await api.patch(`/schedule-planning/${teamMode?"team":"hr"}/shift-template-actions/${id}/${action}`);await reload();}catch(e){setError(e instanceof Error?e.message:"จัดการแม่แบบไม่สำเร็จ");}finally{setShiftBusy(false);}
+    setShiftBusy(true);setError("");try{await api.patch(`/schedule-planning/${teamMode?"team":"hr"}/shift-template-actions/${id}/${action}`);void showGlobalApiNotice(action==="delete"?"ลบสำเร็จ":"บันทึกสำเร็จ",action==="delete"?"ลบแม่แบบกะเรียบร้อยแล้ว":"เปลี่ยนสถานะแม่แบบกะเรียบร้อยแล้ว","success");await reload();}catch(e){setError(e instanceof Error?e.message:"จัดการแม่แบบไม่สำเร็จ");}finally{setShiftBusy(false);}
   };
   const setShiftActive = async (id: string, active: boolean) => {
     if (shiftBusy || templateMode) return;
