@@ -169,6 +169,7 @@ export type WorkReadinessStatus = {
 };
 
 export type AttendanceSummaryParams = {
+  prefer_own_department?: boolean;
   page: number; page_size: number; search?: string;
   field_name?: string; department_name?: string; division_name?: string; route_name?: string;
   shift?: string; location?: string; status?: string; grouping?: string;
