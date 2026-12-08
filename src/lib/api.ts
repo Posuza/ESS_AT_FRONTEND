@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import { AUTH_EMPLOYEE_KEY, clearAuthSession, notifyAuthSessionEnded, getStoredAuthToken as readStoredAuthToken } from "./authSession";
+import { AUTH_EMPLOYEE_KEY, AUTH_TOKEN_KEY, ACCESS_TOKEN_KEY, clearAuthSession, notifyAuthSessionEnded, showGlobalApiNotice, getStoredAuthToken as readStoredAuthToken } from "./authSession";
 import { getRouteArea, pathAfterLogout, ROUTE_PATHS } from "../routeConfig";
 
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
@@ -42,7 +42,8 @@ export type RequestOptions = Omit<RequestInit, "body"> & {
 const IS_DEV = import.meta.env.DEV;
 let authRedirectStarted = false;
 
-function redirectToLogin(): void {
+export function endAuthSession(): void {
+  if (authRedirectStarted) return;
   const pathname = window.location.pathname;
   let roleName: string | null = null;
   try {
@@ -54,12 +55,16 @@ function redirectToLogin(): void {
   const loginPath = pathname.startsWith("/super-admin/")
     ? ROUTE_PATHS.superAdminLogin
     : pathAfterLogout(getRouteArea(pathname), roleName);
+  authRedirectStarted = true;
   clearAuthSession();
-  if (!authRedirectStarted && pathname !== loginPath) {
-    authRedirectStarted = true;
-    notifyAuthSessionEnded();
+  void notifyAuthSessionEnded().then(() => {
+    // Never redirect a replacement login that happened while the warning was open.
+    if (sessionStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY)) {
+      authRedirectStarted = false;
+      return;
+    }
     window.location.replace(loginPath);
-  }
+  });
 }
 
 export function getStoredAuthToken(): string | null {
@@ -213,13 +218,21 @@ async function request<T>(
     });
   }
 
-  const response = await fetch(url, {
-    ...rest,
-    headers: requestHeaders,
-    body: isFormData ? body : hasBody ? JSON.stringify(body) : undefined,
-  });
-
-  const responseData = await parseResponseBody(response);
+  let response: Response;
+  let responseData: unknown;
+  try {
+    response = await fetch(url, {
+      ...rest,
+      headers: requestHeaders,
+      body: isFormData ? body : hasBody ? JSON.stringify(body) : undefined,
+    });
+    responseData = await parseResponseBody(response);
+  } catch (error) {
+    if (!isPublicAuthPath(path) && !rest.signal?.aborted && !(error instanceof Error && error.name === "AbortError") && !authRedirectStarted) {
+      void showGlobalApiNotice("ข้อผิดพลาดในการเชื่อมต่อ", "การเชื่อมต่อขัดข้อง กรุณาตรวจสอบการเชื่อมต่อและลองใหม่", "error");
+    }
+    throw error;
+  }
 
   if (IS_DEV) {
     console.log("[API RESPONSE]", {
@@ -230,34 +243,51 @@ async function request<T>(
     });
   }
 
-  if (response.status === 401 && !isPublicAuthPath(path)) {
-    // A redirect can drop Authorization across origins; do not invalidate a live session on that response alone.
-    if (response.redirected && token && getStoredAuthToken() === token) {
-      throw new Error("ไม่สามารถยืนยันตัวตนหลังเปลี่ยนเส้นทาง API กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ");
+  const publicAuth = isPublicAuthPath(path);
+  const detail = responseData && typeof responseData === "object" && "detail" in responseData
+    ? (responseData as Record<string, unknown>).detail : responseData;
+  const structured = detail && typeof detail === "object" && !Array.isArray(detail)
+    ? detail as { message?: unknown; error?: unknown } : null;
+  const message = typeof structured?.message === "string" ? structured.message : typeof detail === "string" ? detail : "";
+  const liveToken = getStoredAuthToken();
+  const rawToken = sessionStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  const staleRequest = rawToken !== null && rawToken !== token;
+  if (response.status === 401 && !publicAuth) {
+    if (staleRequest) throw new Error("เซสชันมีการเปลี่ยนแปลง กรุณาลองใหม่");
+    const explicitlyInvalid = message === "Invalid or expired actor session";
+    if (!response.redirected && (!liveToken || (explicitlyInvalid && requestHeaders.get("Authorization") === `Bearer ${token}`))) {
+      if (rawToken || token || sessionStorage.getItem(AUTH_EMPLOYEE_KEY)) endAuthSession();
+      throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง");
     }
-    // An older request must not clear a newer login session.
-    if (token && getStoredAuthToken() && getStoredAuthToken() !== token) {
-      throw new Error("เซสชันมีการเปลี่ยนแปลง กรุณาลองใหม่");
-    }
-    redirectToLogin();
-    throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง");
+    const warning = response.redirected
+      ? "ไม่สามารถยืนยันตัวตนหลังเปลี่ยนเส้นทาง API กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ"
+      : "ไม่สามารถยืนยันตัวตนสำหรับรายการนี้ กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ";
+    if (!authRedirectStarted) void showGlobalApiNotice("ไม่สามารถยืนยันตัวตนได้", warning, "warning");
+    throw new Error(message || warning);
   }
 
   if (typeof responseData === "string" && responseData.trim().startsWith("<")) {
-    throw new Error(
-      "API returned HTML instead of JSON. ตรวจสอบ backend, tunnel หรือ VITE_API_BASE_URL",
-    );
+    if (!publicAuth && !staleRequest && !authRedirectStarted) void showGlobalApiNotice("ข้อผิดพลาดในการเชื่อมต่อ", "เซิร์ฟเวอร์ส่งข้อมูลไม่ถูกต้อง กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ", "error");
+    throw new Error("API returned HTML instead of JSON. ตรวจสอบ backend, tunnel หรือ VITE_API_BASE_URL");
   }
 
   if (!response.ok) {
-    const errorMessage = toErrorMessage(
-      responseData &&
-        typeof responseData === "object" &&
-        "detail" in (responseData as Record<string, unknown>)
-        ? (responseData as Record<string, unknown>).detail
-        : responseData,
-    );
-
+    const errorMessage = toErrorMessage(detail);
+    if (!publicAuth && !staleRequest && !authRedirectStarted) {
+      const status = response.status;
+      const title = status === 403 ? "ไม่มีสิทธิ์ดำเนินการ"
+        : status === 409 ? "ข้อมูลขัดแย้ง"
+        : status === 400 || status === 422 ? "ข้อมูลไม่ถูกต้อง"
+        : status === 503 ? "ไม่สามารถเชื่อมต่อฐานข้อมูลหรือบริการได้"
+        : status >= 500 ? "ข้อผิดพลาดของเซิร์ฟเวอร์" : "ไม่สามารถดำเนินการได้";
+      const fallback = status === 403 ? "คุณไม่มีสิทธิ์ดำเนินการนี้ กรุณาติดต่อผู้ดูแลระบบ"
+        : status === 409 ? "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง"
+        : status >= 500 ? "กรุณาลองใหม่อีกครั้งหรือติดต่อผู้ดูแลระบบ"
+        : "กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง";
+      const display = message || (Array.isArray(detail) ? errorMessage : fallback);
+      void showGlobalApiNotice(title, display, status >= 500 ? "error" : "warning");
+    }
+    // Preserve the existing page-level error contract, including structured auth details.
     throw new Error(errorMessage || `HTTP ${response.status}`);
   }
 
