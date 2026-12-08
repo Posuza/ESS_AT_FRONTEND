@@ -1,3 +1,4 @@
+import EmpShiftTimeline from "./EmployeeShiftTimelinePanel";
 import { PunchWindowLegend } from "./PunchWindowTimeline";
 import { ChevronDown, LogIn, LogOut, MapPin, X } from 'lucide-react';
 import type { Shift } from './EmployeeShiftWorkspace';
@@ -72,7 +73,7 @@ export default function EmployeeSavedDayPreview({ employee, day, shifts, locatio
             <summary><div className={s.previewPunchHeading}><Icon size={13} data-kind={w.kind}/><span>{w.kind==='checkin'?'เข้างาน':'ออกงาน'}</span><span className={s.previewPunchTime}>{shortStamp(w.open,day)}–{shortStamp(w.close,day)}</span><ChevronDown size={12} className={s.previewPunchChevron}/></div><div className={s.previewPunchLocation}><MapPin size={11}/><span>{w.location}</span></div></summary>
             <div className={s.previewPunchExpanded}><span>เปิดลงเวลา</span><span>{stampLabel(w.open)}</span><span>ปิดลงเวลา</span><span>{stampLabel(w.close)}</span><span>ผ่อนผัน</span><span>{w.grace==null?'—':`${w.grace} นาที`}</span></div>
           </details>;})}</div>
-        </>:<p className={s.previewDetailEmpty}>{shiftTypeLabel(shift.shift_type)}</p>}
+        </>:["OFF","HOLIDAY"].includes(shift.shift_type)?<EmpShiftTimeline shift={shift}/>:<p className={s.previewDetailEmpty}>{shiftTypeLabel(shift.shift_type)}</p>}
         {remark&&<div className={ui.remark}><strong>หมายเหตุ</strong><span>{remark}</span></div>}
       </article>;
     })}
