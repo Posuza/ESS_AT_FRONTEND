@@ -9,9 +9,9 @@ import ui from "./LocationAssignments.module.css";
 import pageStyle from "@/pages/Organization/Management/WorkPlaceLocation/SingleWorkPlaceLocation.module.css";
 import styles from "./WorkPlaceLocation.module.css";
 
-type Assignment = {assignment_code:string;group_code:string;start_date:string;end_date:string;location_codes:string[];employee_codes:string[];status:string;permission_status?:"NORMAL"|"ABNORMAL"};
+type Assignment = {assignment_code:string;group_code:string;start_date:string;end_date:string;location_codes:string[];employee_codes:string[];status:string;permission_status?:"NORMAL"|"ABNORMAL"|"TEMPORARY"|"SPECIAL"};
 type Group = {group_code:string;name:string;employee_codes:string[]};
-type Rule = {location_code:string;employee_code:string;source_code:string|null;start_date:string;end_date:string;permission_status:"NORMAL"|"ABNORMAL";enabled:boolean};
+type Rule = {location_code:string;employee_code:string;source_code:string|null;start_date:string;end_date:string;permission_status:"NORMAL"|"ABNORMAL"|"TEMPORARY"|"SPECIAL";enabled:boolean};
 type Props = {group:Group;assignments:Assignment[];locations:HRLocation[];employeeName:(code:string)=>string;today:string;onSaved:()=>Promise<void>;onCancel:()=>void;readOnly?:boolean;createName?:string};
 const key=(r:Rule)=>JSON.stringify([r.source_code,r.location_code,r.employee_code]);
 function initialRules(p:Props):Rule[]{
@@ -49,7 +49,7 @@ export default function IndividualLocationRules(p:Props){
     <div className={ui.ruleTableHead} data-readonly={Boolean(p.readOnly)}><span>พนักงาน</span><span>สถานะ</span><span>วันที่เริ่มต้น</span><span>วันที่สิ้นสุด</span>{!p.readOnly&&<span>จัดการ</span>}</div>
     {rows.filter(r=>r.enabled).map(r=>{const locked=!!r.source_code&&r.start_date<=p.today;const member=p.group.employee_codes.includes(r.employee_code);return <div className={ui.ruleRow} data-readonly={Boolean(p.readOnly)} key={key(r)}>
       <label className={ui.rulePerson}><BsPersonCircle size={18} aria-hidden="true"/><span>{p.employeeName(r.employee_code)}{r.source_code&&<small>{r.source_code}</small>}</span></label>
-      <label className={ui.ruleStatus}><span>สถานะ</span><select disabled={!r.enabled||busy||p.readOnly||!member} value={r.permission_status} onChange={e=>patch(r,{permission_status:e.target.value as Rule["permission_status"]})}><option value="NORMAL">ปกติ</option><option value="ABNORMAL">ไม่ปกติ</option></select></label>
+      <label className={ui.ruleStatus}><span>สถานะ</span><select disabled={!r.enabled||busy||p.readOnly||!member} value={r.permission_status} style={{color:r.permission_status==="ABNORMAL"?"#b91c1c":r.permission_status==="TEMPORARY"?"#b45309":r.permission_status==="SPECIAL"?"#2563eb":"#15803d"}} onChange={e=>patch(r,{permission_status:e.target.value as Rule["permission_status"]})}><option value="NORMAL">ปกติ</option><option value="ABNORMAL">ไม่ปกติ</option><option value="TEMPORARY">ชั่วคราว</option><option value="SPECIAL">กรณีพิเศษ</option></select></label>
       <div className={ui.ruleDate}><span className={ui.ruleDateLabel}>วันที่เริ่มต้น</span><DatePicker hideLabel label="วันที่เริ่มต้น" value={r.start_date} minDate={locked?r.start_date:p.today} maxDate={locked||p.readOnly||!r.enabled||busy||!member?r.start_date:undefined} onChange={v=>{if(!locked&&!p.readOnly&&r.enabled&&!busy&&member)patch(r,{start_date:v,end_date:r.end_date<v?v:r.end_date});}}/></div>
       <div className={ui.ruleDate}><span className={ui.ruleDateLabel}>วันที่สิ้นสุด</span><DatePicker hideLabel label="วันที่สิ้นสุด" value={r.end_date} minDate={p.readOnly||!r.enabled||busy||!member?r.end_date:r.start_date} maxDate={p.readOnly||!r.enabled||busy||!member?r.end_date:undefined} onChange={v=>{if(!p.readOnly&&r.enabled&&!busy&&member)patch(r,{end_date:v});}}/></div>
       {!p.readOnly&&<button type="button" className={ui.ruleRemove} disabled={busy} onClick={()=>patch(r,{enabled:false})} aria-label="นำพนักงานออก" title="นำพนักงานออก"><Trash2 size={16}/></button>}
