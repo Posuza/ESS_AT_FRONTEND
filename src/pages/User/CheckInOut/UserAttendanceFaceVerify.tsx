@@ -13,6 +13,7 @@ import FaceNotFoundModal from "@/components/Attendance/Modal/FaceNotFoundModal";
 import CheckInOutModal from "@/components/Attendance/Modal/CheckInOutModal";
 import CheckInUntimeReasonModal from "@/components/Modal/CheckInUntimeReasonModal";
 import CheckOutUntimeReasonModal from "@/components/Modal/CheckOutUntimeReasonModal";
+import type { AttendanceAllowedLocation } from "@/types/users/attendance";
 import { attendanceService } from "@/services/attendance.service";
 import { timeRecordService } from "@/services/timeRecord.service";
 
@@ -47,6 +48,7 @@ type Props = {
   routeName?: string | null;
 
   punchType: PunchType;
+  selectedLocation?: AttendanceAllowedLocation | null;
   workDate?: string;
   sessionId?: string | null;
   onBack: () => void;
@@ -63,7 +65,7 @@ type Props = {
     embedding: number[],
     location: AttendanceLocationCoords,
     reason?: string,
-    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null },
+    session?: { workDate: string; sessionId: string | null; timeRecordId: string | null; selectedLocationId?: number | null },
   ) => Promise<void>;
 
   onGoCheckInOut: () => void;
@@ -124,6 +126,7 @@ function isOutOfAreaMessage(message: string) {
     message.includes("ไม่อยู่ในพื้นที่") ||
     message.includes("อยู่นอกพื้นที่") ||
     message.includes("ไม่อยู่ในรัศมี") ||
+    message.includes("อยู่นอกรัศมี") ||
     text.includes("outside") ||
     text.includes("out of area") ||
     text.includes("not in radius")
@@ -137,6 +140,7 @@ export default function UserAttendanceFaceVerify({
   divisionName,
   routeName,
   punchType,
+  selectedLocation,
   workDate,
   sessionId,
   onBack,
@@ -561,7 +565,29 @@ export default function UserAttendanceFaceVerify({
         setLocHint("ตรวจสอบภาพก่อนยืนยันลงเวลา");
         return;
       }
-      await onConfirm(photoDataUrl, punchType, embeddingToSave, location, reason.trim() || undefined, { workDate: context.work_date, sessionId: context.schedule_session_id ?? null, timeRecordId: eligibility.time_record_id ?? null });
+      // Recheck the current server-approved site and a fresh GPS fix immediately before submission.
+      const action = punchType === "in" ? "CHECKIN" : "CHECKOUT";
+      const permitted = context.allowed_locations.filter(site => site.allowed_actions.includes(action));
+      const site = selectedLocation
+        ? permitted.find(item => item.location_id === selectedLocation.location_id && item.location_type === selectedLocation.location_type)
+        : permitted.length === 1 ? permitted[0] : undefined;
+      if (!site) throw new Error("กรุณากลับไปเลือกสถานที่ที่ได้รับอนุญาตอีกครั้ง");
+      const fresh = await getCurrentPositionAsync();
+      const {latitude, longitude, accuracy} = fresh.coords;
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude)>90 || Math.abs(longitude)>180 || Date.now()-fresh.timestamp>15000) throw new Error("ไม่สามารถตรวจสอบพิกัด GPS ล่าสุดได้");
+      if (site.location_type !== "UNSPECIFIED") {
+        const lat = site.latitude, lng = site.longitude;
+        const radius = site.radius_meter ?? 0, grace = site.grace_meter ?? 0;
+        if (lat == null || lng == null || ![lat,lng,radius,grace].every(Number.isFinite) || radius<0 || grace<0) throw new Error("ข้อมูลพิกัดหรือรัศมีของสถานที่ไม่ถูกต้อง");
+        const rad=Math.PI/180;
+        const a=Math.sin((lat-latitude)*rad/2)**2+Math.cos(latitude*rad)*Math.cos(lat*rad)*Math.sin((lng-longitude)*rad/2)**2;
+        const distance=2*6371000*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a))));
+        if (distance>radius+grace) throw new Error(`อยู่นอกรัศมีและระยะผ่อนผัน (ระยะห่าง ${distance.toFixed(1)} ม. อนุญาต ${radius+grace} ม.)`);
+      }
+      if (saveId !== saveReqRef.current) return;
+      const finalLocation = {latitude, longitude, accuracy: Number.isFinite(accuracy) ? Math.round(accuracy) : 999999};
+      setLocFix({lat:latitude,lng:longitude,accuracy:finalLocation.accuracy,ts:fresh.timestamp});
+      await onConfirm(photoDataUrl, punchType, embeddingToSave, finalLocation, reason.trim() || undefined, { workDate: context.work_date, sessionId: context.schedule_session_id ?? null, timeRecordId: eligibility.time_record_id ?? null, selectedLocationId: site.location_id });
 
       logDev("[AttendanceFaceVerify] SAVE TIME RECORD SUCCESS", {
         empCode,
