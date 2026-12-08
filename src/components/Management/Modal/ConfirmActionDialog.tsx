@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, Info, CircleAlert } from "lucide-react";
+import { AlertTriangle, Info, CircleAlert, X } from "lucide-react";
 import styles from "./ConfirmActionDialog.module.css";
 
 type Props = {
@@ -13,6 +13,7 @@ type Props = {
   tone?: "warning" | "danger" | "info" | "error";
   appearance?: "default" | "auth";
   acknowledgeOnly?: boolean;
+  dismissible?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -20,7 +21,7 @@ type Props = {
 /** In-app confirmation, using the native dialog top layer for modal focus and inertness. */
 export default function ConfirmActionDialog({
   open, title, description, cancelLabel = "Cancel", confirmLabel = "Confirm",
-  busy = false, tone = "warning", appearance = "default", acknowledgeOnly = false, onCancel, onConfirm,
+  busy = false, tone = "warning", appearance = "default", acknowledgeOnly = false, dismissible = true, onCancel, onConfirm,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -60,9 +61,10 @@ export default function ConfirmActionDialog({
       onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
       onCancel={(event) => {
         event.preventDefault();
-        if (!busy) onCancel();
+        if (!busy && dismissible) onCancel();
       }}
     >
+      {dismissible && <button type="button" className={styles.close} disabled={busy} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onCancel}><X size={20} aria-hidden="true"/></button>}
       <div className={styles.content}>
         <span className={styles.icon} aria-hidden="true">{tone === "info" ? <Info size={24} /> : tone === "error" ? <CircleAlert size={24} /> : <AlertTriangle size={24} />}</span>
         <div className={styles.message}>
