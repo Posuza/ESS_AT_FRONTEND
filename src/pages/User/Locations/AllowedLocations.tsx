@@ -84,7 +84,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
                   <span className={styles.locationIcon} data-assignment={location.assignment_status ?? "DEFAULT"} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
                   <span className={styles.locationText}>
                     <span className={styles.locationName}>{location.location_name}</span>
-                    <small>รัศมี {location.radius_meter} เมตร{location.assignment_status === "NORMAL" ? " · ปกติ" : location.assignment_status === "ABNORMAL" ? " · ไม่ปกติ" : ""}</small>
+                    <small>รัศมี {location.radius_meter} เมตร{location.assignment_status === "NORMAL" ? " · ปกติ" : location.assignment_status === "ABNORMAL" ? " · ไม่ปกติ" : location.assignment_status === "TEMPORARY" ? " · ชั่วคราว" : location.assignment_status === "SPECIAL" ? " · กรณีพิเศษ" : ""}</small>
                   </span>
                 </button>
               ))}
