@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 // ESS_MUTED_EMPTY_PUNCH_V1
 import { useEffect, useRef, useState } from "react";
 import { MapPinOff, CircleAlert, ImageOff, MapPin, X } from "lucide-react";
@@ -234,7 +235,7 @@ export default function ReadinessDayDetailModal({ employee, workDate, source, on
         <time className={styles.date} dateTime={workDate}>{displayDate(workDate)}</time>
       </header>
 
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && <DismissibleNotice className={styles.error} role="alert" message={error}>{error}</DismissibleNotice>}
       {!detail && !error && <div className={styles.content}>
         <div className={`${styles.detailPanel} ${employee.status === "READY" ? styles.panelReady : employee.status === "NOT_READY" ? styles.panelNotReady : styles.panelWaiting}`}>
           <ReadinessListLoadingSm variant="detail" />
