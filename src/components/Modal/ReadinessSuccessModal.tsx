@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useId } from "react";
+import { Check, X } from "lucide-react";
 import styles from "./ReadinessSuccessModal.module.css";
 
 type Props = {
@@ -19,6 +19,8 @@ export default function ReadinessSuccessModal({
   onOk,
   onClose,
 }: Props) {
+  const titleId = useId();
+  const messageId = useId();
   useEffect(() => {
     if (!open) return;
 
@@ -41,18 +43,19 @@ export default function ReadinessSuccessModal({
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="readiness-success-title"
-        aria-describedby="readiness-success-message"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
       >
+        <button type="button" className={styles.close} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onClose}><X size={20} aria-hidden="true"/></button>
         <div className={styles.iconCircle} aria-hidden="true">
           <Check size={32} strokeWidth={3.5} />
         </div>
 
-        <h2 id="readiness-success-title" className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
 
-        <p id="readiness-success-message" className={styles.message}>
+        <p id={messageId} className={styles.message}>
           {message}
         </p>
 
