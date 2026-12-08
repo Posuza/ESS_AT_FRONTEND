@@ -28,7 +28,7 @@ export const siteLocationService = {
   async createSiteLocation(
     payload: SiteLocationFormValues,
   ): Promise<SiteLocation> {
-    return api.post<SiteLocation>(BASE_PATH, payload);
+    return api.post<SiteLocation>(`${BASE_PATH}/`, payload);
   },
 
   async updateSiteLocation(
