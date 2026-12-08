@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import TemplateLocationFields from "./TemplateLocationFields";
 import { shiftDurationLabel } from "../shiftTableFormat";
 import { HiOutlineAdjustments } from "react-icons/hi";
@@ -1435,7 +1436,7 @@ export default function ShiftFormModal({
 
           </div>
 
-          {validationError && <p role="alert" style={{ margin: "0 24px 12px", padding: "10px 12px", borderRadius: 9, color: "#9b2c22", background: "#fff0ee" }}>{validationError}</p>}
+          {validationError && <DismissibleNotice role="alert" style={{ margin: "0 24px 12px", padding: "10px 12px", borderRadius: 9, color: "#9b2c22", background: "#fff0ee" }} message={validationError}>{validationError}</DismissibleNotice>}
           <div style={footerStyle}>
             <button type="submit" disabled={duplicateName} style={saveButtonStyle}>
               {inline && <Save size={16} aria-hidden="true" style={{ marginRight: 7, verticalAlign: "middle" }} />}
