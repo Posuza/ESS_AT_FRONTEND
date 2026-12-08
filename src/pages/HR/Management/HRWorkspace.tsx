@@ -218,7 +218,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
               onBack={() => setLocationEditor(null)}
               onSaved={async () => { await reload(); setLocationEditor(null); setLocationSaved(true); }}
             />
-          : <WorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={!teamMode && !readOnly} locations={data.locations} loading={workspaceLoading} onCreate={() => { setStatus(""); setLocationEditor("new"); }} onEdit={location => { setStatus(""); setLocationEditor(location); }} />)}
+          : <WorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} readOnly={readOnly} canManageAssignments={!readOnly} onReload={reload} locations={data.locations} loading={workspaceLoading} onCreate={() => { setStatus(""); setLocationEditor("new"); }} onEdit={location => { setStatus(""); setLocationEditor(location); }} />)}
         {section === "policies" && <Policies />}
         {section === "authorities" && <Authorities />}
         {section === "actions" && <Actions />}
