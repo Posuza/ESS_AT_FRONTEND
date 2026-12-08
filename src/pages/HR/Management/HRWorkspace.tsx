@@ -1,3 +1,4 @@
+import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import PlanPage from "./Schedules/Plan/PlanPage";
 import SchedulePage from "./Schedules/Schedule/SchedulePage";
 import ShiftTemplates from "./Schedules/Shift/ShiftTemplates";
@@ -94,6 +95,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
   const [showDeactivation, setShowDeactivation] = useState(false);
   const [deactivationReason, setDeactivationReason] = useState("");
   const [status, setStatus] = useState("");
+  const [locationSaved, setLocationSaved] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const reload = useCallback(async () => {
@@ -166,6 +168,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
 
   return <main className={`${styles.page} ${styles.hrWorkspace} ${group === "rosters" ? styles.rosterPage : ""}`}>
     <Header empCode={empCode} displayName={displayName} centerUserCard />
+    <ReadinessSuccessModal open={locationSaved} title="บันทึกสำเร็จ" message="บันทึกสถานที่แล้ว" onOk={() => setLocationSaved(false)} onClose={() => setLocationSaved(false)} />
     <div className={styles.shell}>
       {group !== "locations" && <div className={styles.heading}>
         <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "แม่แบบกะและตารางงาน" : group === "rosters" ? "กะงานพนักงาน" : "นโยบายและสิทธิ์"}</h1>
@@ -213,7 +216,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
               key={locationEditor === "new" ? "new" : locationEditor.id}
               location={locationEditor === "new" ? undefined : locationEditor}
               onBack={() => setLocationEditor(null)}
-              onSaved={async () => { await reload(); setLocationEditor(null); setStatus("บันทึกสถานที่แล้ว"); }}
+              onSaved={async () => { await reload(); setLocationEditor(null); setLocationSaved(true); }}
             />
           : <WorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={!teamMode && !readOnly} locations={data.locations} loading={workspaceLoading} onCreate={() => { setStatus(""); setLocationEditor("new"); }} onEdit={location => { setStatus(""); setLocationEditor(location); }} />)}
         {section === "policies" && <Policies />}
