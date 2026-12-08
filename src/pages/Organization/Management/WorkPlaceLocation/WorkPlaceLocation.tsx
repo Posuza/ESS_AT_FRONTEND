@@ -2,6 +2,7 @@ import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import Header from "@/layout/Header";
+import api from "@/lib/api";
 import { siteLocationService } from "@/services/siteLocation.service";
 import type { SiteLocation } from "@/types/admin/siteLocation";
 import type { ManagementRole } from "@/utils/adminAccess";
@@ -46,7 +47,14 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
     if (minimumLoadingMs > 0) setLoading(true);
     try {
       const sites = await siteLocationService.getSiteLocations({ limit: 1000 });
-      setLocations(sites.map(toLocation));
+      const mapped = await Promise.all(sites.map(async site => {
+        const location = toLocation(site);
+        try {
+          const permission = await api.get<{can_manage:boolean;is_assigned:boolean}>(`/site-locations/${location.id}/management-permissions`);
+          return {...location,...permission};
+        } catch { return {...location,can_manage:false}; }
+      }));
+      setLocations(mapped);
       setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "โหลดข้อมูลสถานที่ไม่สำเร็จ");
@@ -72,7 +80,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
         onSaved={async () => { await reload().catch(() => {}); setEditor(null); setLocationSaved(true); }}
       /> : <>
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} canEditLocation={(location) => canEditAll || location.created_by === empCode} />
+        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} onReload={() => reload()} canEditLocation={(location) => location.can_manage ?? (canEditAll || location.created_by === empCode)} />
         {!locationEditorPageOpen && <div className={styles.back}><BackButton onClick={onBack} /></div>}
       </>}
     </div>
