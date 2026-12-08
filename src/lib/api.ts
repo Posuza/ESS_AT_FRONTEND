@@ -1,5 +1,5 @@
 // src/lib/api.ts
-import { AUTH_EMPLOYEE_KEY, clearAuthSession, getStoredAuthToken as readStoredAuthToken } from "./authSession";
+import { AUTH_EMPLOYEE_KEY, clearAuthSession, notifyAuthSessionEnded, getStoredAuthToken as readStoredAuthToken } from "./authSession";
 import { getRouteArea, pathAfterLogout, ROUTE_PATHS } from "../routeConfig";
 
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
@@ -57,6 +57,7 @@ function redirectToLogin(): void {
   clearAuthSession();
   if (!authRedirectStarted && pathname !== loginPath) {
     authRedirectStarted = true;
+    notifyAuthSessionEnded();
     window.location.replace(loginPath);
   }
 }
@@ -230,6 +231,14 @@ async function request<T>(
   }
 
   if (response.status === 401 && !isPublicAuthPath(path)) {
+    // A redirect can drop Authorization across origins; do not invalidate a live session on that response alone.
+    if (response.redirected && token && getStoredAuthToken() === token) {
+      throw new Error("ไม่สามารถยืนยันตัวตนหลังเปลี่ยนเส้นทาง API กรุณาลองใหม่หรือติดต่อผู้ดูแลระบบ");
+    }
+    // An older request must not clear a newer login session.
+    if (token && getStoredAuthToken() && getStoredAuthToken() !== token) {
+      throw new Error("เซสชันมีการเปลี่ยนแปลง กรุณาลองใหม่");
+    }
     redirectToLogin();
     throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง");
   }
