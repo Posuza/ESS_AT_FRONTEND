@@ -686,3 +686,9 @@
 }
 
 /* SHIFT_RULE_COMPACT_HEADER_END */
+
+/* Shared clock duration control; stored rule values remain integer minutes. */
+.durationField { width:100%; min-width:0; border:1px solid #cbd8e7; border-radius:7px; box-sizing:border-box; background:#fff; }
+.dialog .combined > div { flex:1 1 0; width:0; min-width:0; height:100%!important; border:0!important; border-radius:0!important; }
+.durationField > div { height:38px!important; }
+@media(max-width:767px){ .durationField > div {height:34px!important;} }
