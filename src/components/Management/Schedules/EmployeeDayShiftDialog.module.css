@@ -4,3 +4,6 @@
 .body { padding-top: 10px; }
 .identity { align-items: flex-end; }
 @media (max-width: 600px) { .body { padding-top: 6px; } }
+
+.shift { flex-wrap:wrap; }
+.shiftTimeline { flex:1 0 100%; min-width:0; box-sizing:border-box; background:#fff; border-radius:6px; padding:8px; }
