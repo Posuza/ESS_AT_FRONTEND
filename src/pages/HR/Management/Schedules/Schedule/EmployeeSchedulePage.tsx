@@ -550,11 +550,14 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
     try { const checked = await api.post<Preview>(`${base}/preview`, payload()); setPreview({...checked, revision:draft.revision}); if(!checked.can_submit){setError("พบกะงานทับซ้อน กรุณาแก้ไขก่อนบันทึก");return;} await api.post(base, payload()); clear(); onSaved(); } catch (caught) { setPreview(null); setError(errorText(caught)); } finally { setBusy(false); } };
   const toggleEmployee = (code: string) => change(old => ({ ...old, employeeCodes: old.employeeCodes.includes(code) ? old.employeeCodes.filter(value => value !== code) : [...old.employeeCodes, code], selectedEmployee: old.selectedEmployee === code ? "" : old.selectedEmployee }));
   const toggleEmployeePage = () => { const codes = pageEmployees.map(employee => employee.employee_code); change(old => ({ ...old, employeeCodes: pageSelected ? old.employeeCodes.filter(value => !codes.includes(value)) : [...new Set([...old.employeeCodes, ...codes])], selectedEmployee: pageSelected && codes.includes(old.selectedEmployee) ? "" : old.selectedEmployee })); };
-  const filteredTemplates = data.shifts.filter(shift => shift.is_active && (lengthFilter === "all" || (lengthFilter === "half" ? shiftDuration(shift) <= 360 : shiftDuration(shift) > 360)));
+  const [weekendTemplate,setWeekendTemplate]=useState("");
+  const [rotationType,setRotationType]=useState<"ALL"|"WORK"|"OFF"|"HOLIDAY">("ALL");
+  const weekendValid=Boolean(data.shifts.some(t=>t.id===weekendTemplate&&t.is_active&&t.shift_type==="OFF"));
+  const filteredTemplates = data.shifts.filter(shift => shift.is_active && (rotationType==="ALL"||(shift.shift_type??"WORK")===rotationType) && (lengthFilter === "all" || (lengthFilter === "half" ? shiftDuration(shift) <= 360 : shiftDuration(shift) > 360)));
   const hasDraft = Object.keys(draft.shared).length > 0 || Object.keys(draft.overrides).length > 0;
   const confirmRegenerate = () => askConfirm("แผนกะงานฉบับร่างเดิม รวมถึงการแก้ไขเฉพาะพนักงาน จะถูกแทนที่ด้วยแผนใหม่ โดยไม่กระทบกะงานที่บันทึกแล้วหรือแม่แบบเดิม", { title: "ยืนยันการสร้างแผนใหม่", tone: "warning", confirmLabel: "สร้างแผนใหม่", cancelLabel: "ยกเลิก" });
   const applyPattern = async () => {
-    if (busy || !rotation.length || !days.length || (pattern === "custom" && !customDays.length)) return;
+    if (busy || !rotation.length || !days.length || (pattern === "custom" && !customDays.length) || (pattern==="weekdays"&&!weekendValid)) return;
     if (hasDraft && !await confirmRegenerate()) return;
     let rotationIndex = 0;
     {
@@ -563,7 +566,7 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
         const weekday = new Date(`${value}T00:00:00Z`).getUTCDay();
         if (pattern === "custom" && !customDays.includes(value)) continue;
         if (pattern === "weekdays" && (weekday === 0 || weekday === 6)) {
-          shared[value] = [];
+          shared[value] = [{...blankSlot(),kind:"OFF",templateCode:weekendTemplate}];
         } else {
           const templateCode=rotation[rotationIndex % rotation.length];
           const t=findShift(data,templateCode);
@@ -783,12 +786,14 @@ export default function EmployeeSchedulePage({ teamMode, data, initialDate, onBa
         {planSource === "design" ? <><div className={s.designSource}><TemplateSearch options={designs.filter(item => item.is_active)} value={designCode} onChange={setDesignCode} loading={designLoading} disabled={busy}/><button type="button" className={button.primary} disabled={!designCode || busy || designLoading || !designs.some(item => item.is_active && item.code === designCode)} onClick={() => void applyDesign()}><span aria-hidden="true"><CalendarPlus size={15}/></span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div>{designError && <DismissibleNotice role="alert" className={s.error} message={designError}>{designError}</DismissibleNotice>}{!designLoading && !designError && designs.filter(item => item.is_active).length === 0 && <p className={s.draftHint}>ยังไม่มีแม่แบบตารางงาน เลือก “กำหนดเอง” เพื่อจัดกะได้</p>}</> : <><div className={editor.fields}>
           <label>รูปแบบวัน<select value={pattern} onChange={event => setPattern(event.target.value as typeof pattern)}><option value="all">ทุกวัน</option><option value="weekdays">จันทร์–ศุกร์ (เสาร์–อาทิตย์เป็นวันหยุด)</option><option value="custom">เลือกวันเอง</option></select></label>
           <label>ประเภทแม่แบบ<select value={lengthFilter} onChange={event => { setLengthFilter(event.target.value as typeof lengthFilter); setRotationChoice(""); }}><option value="all">ทั้งหมด</option><option value="full">เต็มวัน (มากกว่า 6 ชั่วโมง)</option><option value="half">ครึ่งวัน (ไม่เกิน 6 ชั่วโมง)</option></select></label>
+          <label>ประเภทกะงาน<select value={rotationType} onChange={e=>{setRotationType(e.target.value as typeof rotationType);setRotationChoice("");}}><option value="ALL">ทั้งหมด</option><option value="WORK">ทำงาน</option><option value="OFF">วันหยุด</option><option value="HOLIDAY">นักขัตฤกษ์</option></select></label>
           <label>แม่แบบกะงาน<select value={rotationChoice} onChange={event => setRotationChoice(event.target.value)}><option value="">เลือกแม่แบบ</option>{filteredTemplates.map(shift => <option key={shift.id} value={shift.id}>{shift.name} · {shift.start}–{shift.end}</option>)}</select></label>
           <div className={s.generatorAction}><button type="button" className={button.secondary} disabled={!rotationChoice} onClick={() => { setRotation(value => [...value, rotationChoice]); setRotationChoice(""); }}>เพิ่มในลำดับหมุนเวียน</button></div>
         </div>
+        {pattern==="weekdays"&&<label>แม่แบบวันหยุดเสาร์–อาทิตย์<select required value={weekendTemplate} onChange={e=>setWeekendTemplate(e.target.value)}><option value="">เลือกแม่แบบวันหยุด</option>{data.shifts.filter(t=>t.is_active&&t.shift_type==="OFF").map(t=><option key={t.id} value={t.id}>{t.name} · {t.start}–{t.end}</option>)}</select></label>}
         {pattern === "custom" && <div className={s.customDays}>{days.map(value => <label key={value}><input type="checkbox" checked={customDays.includes(value)} onChange={() => setCustomDays(old => old.includes(value) ? old.filter(item => item !== value) : [...old, value])}/>{dayLabel(value)}</label>)}</div>}
         <div className={s.rotation}>{rotation.map((code, index) => <button type="button" key={`${index}-${code}`} onClick={() => setRotation(old => old.filter((_, i) => i !== index))}>{index + 1}. {data.shifts.find(shift => shift.id === code)?.name ?? code} ×</button>)}{rotation.length === 0 && <span>เพิ่มแม่แบบเพื่อสร้างแผน</span>}</div>
-        <div className={s.generatorFooter}><button type="button" className={button.primary} disabled={busy || !rotation.length || (pattern === "custom" && !customDays.length)} onClick={() => void applyPattern()}><span aria-hidden="true"><CalendarPlus size={15}/></span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div></>}
+        <div className={s.generatorFooter}><button type="button" className={button.primary} disabled={busy || !rotation.length || (pattern === "custom" && !customDays.length) || (pattern==="weekdays"&&!weekendValid)} onClick={() => void applyPattern()}><span aria-hidden="true"><CalendarPlus size={15}/></span><span>{hasDraft ? "สร้างแผนใหม่" : "สร้างแผนกะงาน"}</span></button></div></>}
         </div>
         </div>
         <p className={`${s.draftHint} ${s.draftNotice}`}><Info size={14} aria-hidden="true"/>แผนกะงานเป็นฉบับร่าง ยังไม่ได้บันทึก</p>
