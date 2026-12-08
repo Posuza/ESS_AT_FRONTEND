@@ -52,3 +52,13 @@
 .spanTwo { grid-column:span 2; min-width:0; }
 .spanTwo > div { min-width:0; }
 @container employee-shift (max-width:320px) { .spanTwo { grid-column:1/-1; } }
+
+.stampField { position:relative; display:grid; gap:4px; min-width:0; }
+.fieldLabel { font-size:12px; font-weight:700; color:#344b65; line-height:1.4; }
+.stampControls { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(64px,1fr); gap:4px; min-width:0; }
+.stampControls > div { height:38px; min-width:0; }
+.stampControls input[type="date"] { padding-inline:5px; }
+.fields .timeValidation { position:absolute; opacity:0; width:1px; height:1px; min-height:0; padding:0; border:0; pointer-events:none; bottom:0; right:0; }
+.locationFields > div { display:grid; gap:10px; }
+@container employee-shift (min-width:1050px) { .stampControls > div { height:42px; } }
+@container employee-shift (max-width:699px) { .fieldLabel { font-size:11px; } .stampControls > div { height:36px; } .stampControls { grid-template-columns:minmax(0,1fr); } }
