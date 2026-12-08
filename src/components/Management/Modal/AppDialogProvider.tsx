@@ -56,6 +56,7 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
       tone={globalNotice.tone}
       appearance="auth"
       acknowledgeOnly
+      dismissible={!globalNotice.sessionEnded}
       confirmLabel="ตกลง"
       onCancel={() => { if (!globalNotice.sessionEnded) acknowledgeGlobalApiNotice(globalNotice.id); }}
       onConfirm={() => acknowledgeGlobalApiNotice(globalNotice.id)}
