@@ -38,8 +38,8 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
   const [error,setError] = useState("");
   const [searchDraft,setSearchDraft] = useState("");
   const [search,setSearch] = useState("");
-  const [fieldFilter,setFieldFilter] = useState("");
-  const [departmentFilter,setDepartmentFilter] = useState("");
+  const [fieldFilter,setFieldFilter] = useState<string | undefined>(undefined);
+  const [departmentFilter,setDepartmentFilter] = useState<string | undefined>(undefined);
   const [divisionFilter,setDivisionFilter] = useState("");
   const [routeFilter,setRouteFilter] = useState("");
   const [shiftFilter,setShiftFilter] = useState("");
@@ -64,7 +64,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
     setError("");
     setExpandedEmployeeCode(null);
     void withMinimumLoadingTime(attendanceService.getSummary(dateRange.from,dateRange.to,{
-      page,page_size:rowsPerPage,search,field_name:fieldFilter,department_name:departmentFilter,
+      page,page_size:rowsPerPage,search,field_name:fieldFilter,department_name:departmentFilter,prefer_own_department: true,
       division_name:divisionFilter,route_name:routeFilter,shift:shiftFilter,location:locationFilter,status:statusFilter,grouping,
     },scope === "team"))
       .then(result => {if(active)setData(result);})
@@ -88,8 +88,8 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
   const routes=data?.filter_options.route_name ?? [];
   const shiftNames=data?.filter_options.shift ?? [];
   const locationNames=data?.filter_options.location ?? [];
-  const effectiveFieldFilter=fieldFilter || data?.effective_filters.field_name || "";
-  const effectiveDepartmentFilter=departmentFilter || data?.effective_filters.department_name || "";
+  const effectiveFieldFilter=fieldFilter ?? data?.effective_filters.field_name ?? "";
+  const effectiveDepartmentFilter=departmentFilter ?? data?.effective_filters.department_name ?? "";
   const effectiveDivisionFilter=divisionFilter || data?.effective_filters.division_name || "";
   const effectiveRouteFilter=routeFilter || data?.effective_filters.route_name || "";
   const filters = (
@@ -118,9 +118,9 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
       locations={locationNames}
       statuses={Object.entries(statusLabels)}
       onFieldChange={(value) => { setFieldFilter(value); setDepartmentFilter(""); setDivisionFilter(""); setRouteFilter(""); setPage(1); }}
-      onDepartmentChange={(value) => { setDepartmentFilter(value); setDivisionFilter(""); setRouteFilter(""); setPage(1); }}
-      onDivisionChange={(value) => { setDivisionFilter(value); setRouteFilter(""); setPage(1); }}
-      onRouteChange={(value) => { setRouteFilter(value); setPage(1); }}
+      onDepartmentChange={(value) => { setFieldFilter(effectiveFieldFilter); setDepartmentFilter(value); setDivisionFilter(""); setRouteFilter(""); setPage(1); }}
+      onDivisionChange={(value) => { setFieldFilter(effectiveFieldFilter); setDepartmentFilter(effectiveDepartmentFilter); setDivisionFilter(value); setRouteFilter(""); setPage(1); }}
+      onRouteChange={(value) => { setFieldFilter(effectiveFieldFilter); setDepartmentFilter(effectiveDepartmentFilter); setRouteFilter(value); setPage(1); }}
       onShiftChange={(value) => { setShiftFilter(value); setPage(1); }}
       onLocationChange={(value) => { setLocationFilter(value); setPage(1); }}
       onGroupingChange={(value) => { setGrouping(value); setPage(1); }}
