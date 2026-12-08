@@ -1,3 +1,4 @@
+import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import MapEditor from "@/components/Maps/MapEditor";
 
 
@@ -78,7 +79,7 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
       </div>
     </div>
     <form className={styles.form} onSubmit={event => void save(event)}>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && <DismissibleNotice className={styles.error} role="alert" message={error}>{error}</DismissibleNotice>}
       <div className={styles.formSection}>
         <div className={styles.sectionHeading}><h2>ข้อมูลสถานที่</h2><p title="ชื่อที่พนักงานจะเห็นในรายการสถานที่">(ชื่อที่พนักงานจะเห็นในรายการสถานที่)</p></div>
         <div className={styles.fields}>
