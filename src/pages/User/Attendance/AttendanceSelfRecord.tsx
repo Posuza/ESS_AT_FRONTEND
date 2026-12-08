@@ -553,8 +553,8 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     const value = checkin ? record.checkin : record.checkout;
     const location = checkin ? record.checkin_location_name : record.checkout_location_name;
     const locationStatus = checkin ? record.checkin_location_status : record.checkout_location_status;
-    const locationColor = locationStatus === "NORMAL" ? "#15803d" : locationStatus === "WRONG" ? "#b91c1c" : "#6b7280";
-    const locationStatusLabel = locationStatus === "NORMAL" ? "สถานที่ถูกต้อง" : locationStatus === "WRONG" ? "ผิดสถานที่" : "ยังไม่ตรวจสอบ";
+    const locationColor = locationStatus === "NORMAL" ? "#15803d" : locationStatus === "WRONG" ? "#b91c1c" : locationStatus === "TEMPORARY" ? "#b45309" : locationStatus === "SPECIAL" ? "#2563eb" : "#6b7280";
+    const locationStatusLabel = locationStatus === "NORMAL" ? "สถานที่ถูกต้อง" : locationStatus === "WRONG" ? "ผิดสถานที่" : locationStatus === "TEMPORARY" ? "ชั่วคราว" : locationStatus === "SPECIAL" ? "กรณีพิเศษ" : locationStatus === "UNKNOWN" || !locationStatus ? "ยังไม่ตรวจสอบ" : locationStatus;
     const lateOrEarly = record.attendance_flags?.includes(checkin ? "LATE" : "EARLY");
     const missing = record.attendance_flags?.includes(checkin ? "MISSING_CHECKIN" : "MISSING_CHECKOUT");
     const minutes = checkin ? record.late_minutes : record.early_minutes;
