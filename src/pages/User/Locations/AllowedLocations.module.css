@@ -96,3 +96,6 @@
 
 .locationRow .locationIcon[data-assignment="NORMAL"] { color: #15803d; background: #e5f5e9; border-color: #bbdfc5; }
 .locationRow .locationIcon[data-assignment="ABNORMAL"] { color: #dc2626; background: #fee9e9; border-color: #fecaca; }
+
+.locationRow .locationIcon[data-assignment="TEMPORARY"] { color: #b45309; background: #fff4df; border-color: #f4d39b; }
+.locationRow .locationIcon[data-assignment="SPECIAL"] { color: #2563eb; background: #eaf1ff; border-color: #bfdbfe; }
