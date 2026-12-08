@@ -230,7 +230,7 @@ export default function AttendanceLocationSelection({
               <div className={styles.row} role="row" key={`${location.location_type}-${location.location_id ?? "any"}`}>
                 <span className={styles.locationName} role="cell">
                   <span className={styles.locationDetails}>
-                    <button style={location.assignment_status === "NORMAL" ? {color: "#15803d"} : location.assignment_status === "ABNORMAL" ? {color: "#dc2626"} : undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
+                    <button style={location.assignment_status === "NORMAL" ? {color: "#15803d"} : location.assignment_status === "ABNORMAL" ? {color: "#dc2626"} : location.assignment_status === "TEMPORARY" ? {color: "#b45309"} : location.assignment_status === "SPECIAL" ? {color: "#2563eb"} : undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
                       {location.location_name}
                     </button>
                     {!!location.group_names?.length && <small>{location.group_names.join(" · ")}</small>}
