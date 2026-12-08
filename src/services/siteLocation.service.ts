@@ -6,8 +6,18 @@ import type {
 } from "../types/admin/siteLocation";
 
 const BASE_PATH = "/site-locations";
+let managementListRequest: Promise<SiteLocation[]> | undefined;
 
 export const siteLocationService = {
+  getManagementSiteLocations(): Promise<SiteLocation[]> {
+    if (!managementListRequest) {
+      managementListRequest = api.get<SiteLocation[]>(`${BASE_PATH}/`, {
+        limit: 1000, include_permissions: true,
+      }).finally(() => { managementListRequest = undefined; });
+    }
+    return managementListRequest;
+  },
+
   async getSiteLocations(
     params?: GetSiteLocationsParams,
   ): Promise<SiteLocation[]> {
