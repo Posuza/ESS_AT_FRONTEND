@@ -85,3 +85,13 @@
 @container employee-shift (max-width:479px) {
  .locationFields > div { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Compact clock + relative day; the work date is already shown above. */
+.stampControls[data-clock-only] { grid-template-columns:minmax(0,1fr) minmax(65px,auto); gap:0; }
+.stampControls[data-clock-only] > div { border-radius:7px 0 0 7px !important; border-right:0 !important; }
+.stampControls[data-clock-only] > select { border-radius:0 7px 7px 0; padding-inline:5px; font-size:11px; min-width:0; width:100%; background:#f3f6f9; }
+@container employee-shift (max-width:479px) {
+ .stampControls[data-clock-only] { grid-template-columns:minmax(0,1fr) 63px; }
+ .stampControls[data-clock-only] > div > button:first-child { padding-inline:4px !important; }
+ .stampControls[data-clock-only] > div > button:first-child svg { width:12px; }
+}
