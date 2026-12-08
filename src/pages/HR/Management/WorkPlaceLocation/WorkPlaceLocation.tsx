@@ -47,7 +47,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   const [notice,setNotice] = useState("");
   const [deleteTarget,setDeleteTarget] = useState<HRLocation|null>(null);
   const [actionBusy,setActionBusy] = useState(false);
-  const lockedMessage = "สถานที่นี้ถูกกำหนดอยู่ในกลุ่มสิทธิ์สถานที่ กรุณานำสถานที่ออกจากกลุ่มก่อนแก้ไขหรือลบ";
+  const lockedMessage = "สถานที่นี้ถูกกำหนดอยู่ในกลุ่มสิทธิ์สถานที่ กรุณานำสถานที่ออกจากกลุ่มก่อนลบ";
   const mayEdit = (location: HRLocation) => !readOnly && (location.can_manage ?? (!canEditLocation || canEditLocation(location)));
   const requestAction = async (location: HRLocation, action: "edit"|"delete") => {
     if (readOnly || actionBusy) return;
@@ -55,8 +55,8 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
     try {
       const permission = await api.get<{can_manage:boolean;is_assigned:boolean}>(`/site-locations/${location.id}/management-permissions`);
       if (!permission.can_manage) { setNotice("คุณไม่มีสิทธิ์จัดการสถานที่นี้"); return; }
-      if (permission.is_assigned) { setNotice(lockedMessage); return; }
-      if (action === "edit") onEdit(location);
+      if (action === "delete" && permission.is_assigned) { setNotice(lockedMessage); return; }
+      if (action === "edit") onEdit({...location,...permission});
       else setDeleteTarget(location);
     } catch (error) { setNotice(error instanceof Error ? error.message : "ตรวจสอบสิทธิ์ไม่สำเร็จ"); }
     finally { setActionBusy(false); }
@@ -68,7 +68,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
     catch (error) { setDeleteTarget(null); setNotice(error instanceof Error ? error.message : "ลบสถานที่ไม่สำเร็จ"); }
     finally { setActionBusy(false); }
   };
-  const locationActions = (l: HRLocation) => <RowActionsMenu label="เปิดเมนูจัดการรายการ" compact><button type="button" onClick={() => setView(l)}><CircleAlert size={15} aria-hidden="true" />ดูรายละเอียด</button><button type="button" disabled={!mayEdit(l) || actionBusy} aria-disabled={l.is_assigned || undefined} style={l.is_assigned ? {opacity:.5}:undefined} onClick={() => void requestAction(l,"edit")}><Pencil size={15} aria-hidden="true" />แก้ไข</button>{l.is_active && <button type="button" disabled={!mayEdit(l) || actionBusy} aria-disabled={l.is_assigned || undefined} style={l.is_assigned ? {opacity:.5}:undefined} onClick={() => void requestAction(l,"delete")}>ลบ</button>}</RowActionsMenu>;
+  const locationActions = (l: HRLocation) => <RowActionsMenu label="เปิดเมนูจัดการรายการ" compact><button type="button" onClick={() => setView(l)}><CircleAlert size={15} aria-hidden="true" />ดูรายละเอียด</button><button type="button" disabled={!mayEdit(l) || actionBusy} onClick={() => void requestAction(l,"edit")}><Pencil size={15} aria-hidden="true" />แก้ไข</button>{l.is_active && <button type="button" disabled={!mayEdit(l) || actionBusy || Boolean(l.is_assigned)} title={l.is_assigned ? lockedMessage : undefined} onClick={() => void requestAction(l,"delete")}>ลบ</button>}</RowActionsMenu>;
   const tabs = canManageAssignments && !readOnly ? <nav className={styles.subTabs} aria-label="จัดการสถานที่และกลุ่มพนักงาน">{([{id:"locations",label:"สถานที่",Icon:MapPin},{id:"groups",label:"กลุ่มและสิทธิ์สถานที่",Icon:Users}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={locationTab===id} className={`${styles.subTab} ${locationTab===id?styles.subTabActive:""}`} onClick={()=>setLocationTab(id)}><Icon size={16}/>{label}</button>)}</nav> : null;
   if(canManageAssignments&&!readOnly&&locationTab!=="locations") return <LocationAssignments key={locationTab} mode={locationTab} locations={locations} tabs={tabs} onEditorPageChange={onEditorPageChange}/>;
   return <>{tabs}
@@ -135,8 +135,8 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
                   <dl>
                     <div><dt>หมายเหตุ</dt><dd>{location.remark ?? location.location_detail ?? "—"}</dd></div>
                   </dl>
-                  <button type="button" className={modalStyles.locationEditButton} disabled={!mayEdit(location) || actionBusy} aria-disabled={location.is_assigned || undefined} style={location.is_assigned ? {opacity:.5}:undefined} onClick={() => void requestAction(location,"edit")}><Pencil size={15} aria-hidden="true" />แก้ไขสถานที่</button>
-                  {location.is_active && <button type="button" className={modalStyles.locationEditButton} disabled={!mayEdit(location) || actionBusy} aria-disabled={location.is_assigned || undefined} style={location.is_assigned ? {opacity:.5}:undefined} onClick={() => void requestAction(location,"delete")}>ลบสถานที่</button>}
+                  <button type="button" className={modalStyles.locationEditButton} disabled={!mayEdit(location) || actionBusy} onClick={() => void requestAction(location,"edit")}><Pencil size={15} aria-hidden="true" />แก้ไขสถานที่</button>
+                  {location.is_active && <button type="button" className={modalStyles.locationEditButton} disabled={!mayEdit(location) || actionBusy || Boolean(location.is_assigned)} title={location.is_assigned ? lockedMessage : undefined} onClick={() => void requestAction(location,"delete")}>ลบสถานที่</button>}
                   </>}
                 </div>
               </details>
