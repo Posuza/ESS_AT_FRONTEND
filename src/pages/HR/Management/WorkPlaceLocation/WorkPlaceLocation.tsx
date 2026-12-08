@@ -1,3 +1,4 @@
+import { showGlobalApiNotice } from "@/lib/authSession";
 import { useEffect, useState } from "react";
 import { ChevronDown, CircleAlert, MapPin, MapPinPlus, Pencil, Search, X } from "lucide-react";
 import { BsPersonCircle } from "react-icons/bs";
@@ -64,7 +65,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   const confirmDelete = async () => {
     if (!deleteTarget || actionBusy) return;
     setActionBusy(true);
-    try { await api.delete(`/site-locations/${deleteTarget.id}`); setDeleteTarget(null); await onReload?.(); }
+    try { await api.delete(`/site-locations/${deleteTarget.id}`); setDeleteTarget(null); void showGlobalApiNotice("ลบสำเร็จ","ปิดใช้งานสถานที่เรียบร้อยแล้ว","success"); await onReload?.(); }
     catch (error) { setDeleteTarget(null); setNotice(error instanceof Error ? error.message : "ลบสถานที่ไม่สำเร็จ"); }
     finally { setActionBusy(false); }
   };
