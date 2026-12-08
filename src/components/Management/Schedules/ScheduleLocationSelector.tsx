@@ -1,9 +1,10 @@
+import { locationStatusStyle, type LocationAssignmentStatus } from "@/lib/locationStatus";
 import styles from './ScheduleLocationSelector.module.css';
 
 export type LocationMode = 'SPECIFIED' | 'UNSPECIFIED' | 'GROUP_ASSIGNMENT';
 export type LocationChoice = { mode: LocationMode; locationId: string | null; groupCode: string | null };
 export type SiteOption = { id: string | number; name: string; is_active: boolean };
-export type GroupOption = { code: string; name: string; employeeCodes: string[]; locations: { id: string | number; name: string; status: 'NORMAL' | 'ABNORMAL' }[] };
+export type GroupOption = { code: string; name: string; employeeCodes: string[]; locations: { id: string | number; name: string; status: LocationAssignmentStatus }[] };
 
 type Props = { label: string; value: LocationChoice; onChange: (value: LocationChoice) => void; sites: SiteOption[]; groups: GroupOption[]; employeeCodes: string[]; disabled?: boolean; loading?: boolean; allowGroupSelection?: boolean };
 
@@ -33,7 +34,7 @@ export default function ScheduleLocationSelector({label,value,onChange,sites,gro
       <label>กลุ่มผู้ใช้<select disabled={disabled || loading || !allowGroupSelection} value={value.groupCode ?? ''} onChange={e=>onChange({...value,locationId:null,groupCode:e.target.value || null})}><option value="">ทุกกลุ่มที่ได้รับมอบหมาย</option>{value.groupCode && !eligible.some(g=>g.code===value.groupCode) && <option value={value.groupCode} disabled>กลุ่มเดิม (ไม่สามารถเลือกได้)</option>}{eligible.map(g=><option key={g.code} value={g.code}>{g.name}</option>)}</select></label>
       {!allowGroupSelection && <small>ระบบปัจจุบันรองรับทุกกลุ่มเท่านั้น</small>}
       <div className={styles.preview} aria-label="สถานที่ตามกลุ่ม (อ่านอย่างเดียว)">
-        {loading ? <small>กำลังโหลดกลุ่มผู้ใช้…</small> : visible.length === 0 ? <small>ไม่พบกลุ่มที่ได้รับมอบหมาย</small> : visible.map(g=><section key={g.code}><strong>{g.name}</strong><small>{g.employeeCodes.filter(c=>employeeCodes.includes(c)).length} พนักงานที่เลือก</small><ul>{g.locations.map(l=><li key={l.id} className={l.status==='NORMAL'?styles.normal:styles.abnormal}>{l.name} · {l.status==='NORMAL'?'ปกติ':'ไม่ปกติ'}</li>)}</ul></section>)}
+        {loading ? <small>กำลังโหลดกลุ่มผู้ใช้…</small> : visible.length === 0 ? <small>ไม่พบกลุ่มที่ได้รับมอบหมาย</small> : visible.map(g=><section key={g.code}><strong>{g.name}</strong><small>{g.employeeCodes.filter(c=>employeeCodes.includes(c)).length} พนักงานที่เลือก</small><ul>{g.locations.map(l=><li key={l.id} style={{color:locationStatusStyle(l.status).color}}>{l.name} · {locationStatusStyle(l.status).label}</li>)}</ul></section>)}
       </div><small>ใช้สิทธิ์ของพนักงานแต่ละคน ณ วันลงเวลา</small>
     </>}
     {!loading && !valid && <small role="alert" className={styles.abnormal}>กรุณาตรวจสอบสถานที่และกลุ่มผู้ใช้ก่อนบันทึก</small>}
