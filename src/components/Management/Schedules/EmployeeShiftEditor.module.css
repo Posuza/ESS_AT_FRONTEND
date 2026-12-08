@@ -95,3 +95,16 @@
  .stampControls[data-clock-only] > div > button:first-child { padding-inline:4px !important; }
  .stampControls[data-clock-only] > div > button:first-child svg { width:12px; }
 }
+
+/* Reuse template switch and clock picker without repeated date controls. */
+.singleClock { min-width:0; }
+.singleClock > div { height:38px !important; }
+.overnightControl { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.overnightControl small { color:#64748b; font-size:11px; }
+.overnightControl label { flex:none; }
+.overnightControl input:focus-visible + span { outline:2px solid #245779; outline-offset:2px; }
+.overnightControl input:disabled + span { opacity:.65; cursor:default; }
+.relativeDay { justify-self:start; border:0; background:transparent; color:#526983; font-size:10px; padding:0; cursor:pointer; }
+.relativeDay:disabled { opacity:.55; cursor:default; }
+@container employee-shift (min-width:1050px) { .singleClock > div { height:42px !important; } }
+@container employee-shift (max-width:699px) { .singleClock > div { height:36px !important; } }
