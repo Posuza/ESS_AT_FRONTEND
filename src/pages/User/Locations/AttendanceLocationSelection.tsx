@@ -50,6 +50,23 @@ function validFix(position: GeolocationPosition): GpsFix | null {
     ? {latitude,longitude,timestamp:position.timestamp} : null;
 }
 
+function visibleLocations(context: AttendanceContext | null): AttendanceAllowedLocation[] {
+  if (!context) return [];
+  const result = new Map<string, AttendanceAllowedLocation>();
+  const key = (location: AttendanceAllowedLocation) => `${location.location_type}-${location.location_id ?? "any"}`;
+  for (const location of context.group_locations ?? []) {
+    result.set(key(location), {...location, allowed_actions: []});
+  }
+  for (const location of context.allowed_locations) {
+    const previous = result.get(key(location));
+    result.set(key(location), {...location,
+      assignment_status: previous?.assignment_status ?? location.assignment_status,
+      group_names: [...new Set([...(previous?.group_names ?? []), ...(location.group_names ?? [])])],
+      allowed_actions: location.allowed_actions});
+  }
+  return [...result.values()];
+}
+
 export default function AttendanceLocationSelection({
   empCode,
   displayName,
@@ -127,9 +144,9 @@ export default function AttendanceLocationSelection({
 
   const action = context?.checkin ? "CHECKOUT" : "CHECKIN";
   const canPunch = context?.status === "WORK" && (action === "CHECKIN" ? eligibility?.can_checkin === true : eligibility?.can_checkout === true);
-  const eligibleLocations = context?.allowed_locations.filter(location => location.allowed_actions.includes(action)) ?? [];
+  const eligibleLocations = visibleLocations(context);
   const chooseLocation = async (location: AttendanceAllowedLocation) => {
-    if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || location.assignment_status === "ABNORMAL" || gpsState(location,gps,gpsFailed) !== "inside") return;
+    if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || gpsState(location,gps,gpsFailed) !== "inside") return;
     setSubmitting(true);
     setError("");
     try {
@@ -138,7 +155,7 @@ export default function AttendanceLocationSelection({
       setContext(fresh);
       setEligibility(permission);
       const next = fresh.checkin ? "CHECKOUT" : "CHECKIN";
-      const site = fresh.allowed_locations.find(item => item.location_id === location.location_id && item.location_type === location.location_type && item.allowed_actions.includes(next) && item.assignment_status !== "ABNORMAL");
+      const site = fresh.allowed_locations.find(item => item.location_id === location.location_id && item.location_type === location.location_type && item.allowed_actions.includes(next));
       if (next !== action || fresh.status !== "WORK" || !site || !(next === "CHECKIN" ? permission.can_checkin : permission.can_checkout)) {
         setError("สิทธิ์หรือช่วงเวลาลงเวลาเปลี่ยนแปลง กรุณาตรวจสอบอีกครั้ง");
         return;
@@ -165,7 +182,7 @@ export default function AttendanceLocationSelection({
       const latestContext = await withMinimumLoadingTime(attendanceService.getContext(context?.work_date ?? workDate, true, context?.schedule_session_id ?? sessionId));
       if (requestId !== locationRequestId.current) return;
       setContext(latestContext);
-      const latestLocation = latestContext.allowed_locations.find((item) =>
+      const latestLocation = visibleLocations(latestContext).find((item) =>
         item.location_id === location.location_id && item.location_type === location.location_type,
       );
       if (!latestLocation) {
@@ -223,10 +240,10 @@ export default function AttendanceLocationSelection({
                 <button
                   className={`${styles.selectPunchButton} ${action === "CHECKIN" ? styles.actionIn : styles.actionOut}`}
                   type="button"
-                  disabled={!canPunch || submitting || loadingLocationKey !== null || location.assignment_status === "ABNORMAL" || state !== "inside"}
+                  disabled={!canPunch || submitting || loadingLocationKey !== null || !location.allowed_actions.includes(action) || state !== "inside"}
                   onClick={() => void chooseLocation(location)}
                 >
-                  <span>{location.assignment_status === "ABNORMAL" ? "ไม่อนุญาต" : state === "outside" ? "นอกพื้นที่" : state === "pending" ? "ตรวจสอบ GPS" : state === "unavailable" ? "ไม่พบพิกัด" : state === "invalid" ? "พิกัดไม่ถูกต้อง" : action === "CHECKIN" ? "เข้างาน" : "ออกงาน"}</span>
+                  <span>{!location.allowed_actions.includes(action) ? "ไม่อนุญาต" : state === "outside" ? "นอกพื้นที่" : state === "pending" ? "ตรวจสอบ GPS" : state === "unavailable" ? "ไม่พบพิกัด" : state === "invalid" ? "พิกัดไม่ถูกต้อง" : action === "CHECKIN" ? "เข้างาน" : "ออกงาน"}</span>
                 </button>
               </div>
             ); })}
