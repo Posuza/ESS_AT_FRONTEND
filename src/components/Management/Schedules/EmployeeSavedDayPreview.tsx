@@ -1,3 +1,4 @@
+import { PunchWindowLegend } from "./PunchWindowTimeline";
 import { ChevronDown, LogIn, LogOut, MapPin, X } from 'lucide-react';
 import type { Shift } from './EmployeeShiftWorkspace';
 import { actualShiftTimeline } from './empShiftTimelineUtils';
@@ -65,6 +66,7 @@ export default function EmployeeSavedDayPreview({ employee, day, shifts, locatio
             <span><i className={timeline.work}/> {duration(shift.work_minutes)} - เวลาทำงาน</span>
             <span><i className={timeline.rest}/> {shift.break_minutes??'—'} นาที - เวลาพัก{shift.break_minutes&&!actual.breakPlaced?' (ไม่ระบุช่วงเวลา)':''}</span>
             <span><i className={timeline.ot}/> {shift.overtime_mode==='ADDITIONAL'?'ตามจริง':shift.overtime_mode==='NONE'?duration(0):actual.otPlaced?duration(fixedOt):'—'} - OT</span>
+            <PunchWindowLegend windows={windows.map(w=>({...w,name:w.kind==="checkin"?"เข้างาน":"ออกงาน",color:w.kind==="checkin"?"#0ea5e9":"#8b5cf6"}))}/>
           </div>
           <div className={s.previewPunchDetails}>{windows.map(w=>{const Icon=w.kind==='checkin'?LogIn:LogOut;return <details key={w.kind} className={s.previewPunchDetail}>
             <summary><div className={s.previewPunchHeading}><Icon size={13} data-kind={w.kind}/><span>{w.kind==='checkin'?'เข้างาน':'ออกงาน'}</span><span className={s.previewPunchTime}>{shortStamp(w.open,day)}–{shortStamp(w.close,day)}</span><ChevronDown size={12} className={s.previewPunchChevron}/></div><div className={s.previewPunchLocation}><MapPin size={11}/><span>{w.location}</span></div></summary>
