@@ -59,3 +59,5 @@
 .content { padding-right:44px; }
 .dialog[data-appearance="auth"] .content { padding-top:38px; }
 @media(max-width:420px) { .content { padding-right:42px; } }
+
+.dialog[data-tone="success"] .icon { background:#e4f4e9; color:#16803d; border-color:#b8dfc5; }
