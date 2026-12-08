@@ -62,3 +62,26 @@
 .locationFields > div { display:grid; gap:10px; }
 @container employee-shift (min-width:1050px) { .stampControls > div { height:42px; } }
 @container employee-shift (max-width:699px) { .fieldLabel { font-size:11px; } .stampControls > div { height:36px; } .stampControls { grid-template-columns:minmax(0,1fr); } }
+
+/* Align the existing template clock picker with employee date controls. */
+.stampControls { gap:0; grid-template-columns:minmax(0,1.65fr) minmax(66px,1fr); }
+.stampControls input[type="date"] { border-radius:7px 0 0 7px; border-right:0; padding-inline:6px; }
+.stampControls > div { height:38px !important; border-radius:0 7px 7px 0 !important; font-size:13px !important; }
+.stampControls > div > button:first-child { padding-inline:7px !important; }
+.locationFields > div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; align-items:start; }
+.locationFields > div > :not(label) { grid-column:1/-1; min-width:0; }
+.locationFields > div > label:only-of-type { grid-column:1/-1; }
+.locationFields > div > label { min-width:0; }
+.location { overflow:hidden; }
+@container employee-shift (min-width:1050px) {
+ .stampControls > div { height:42px !important; }
+}
+@container employee-shift (max-width:699px) {
+ .stampControls { grid-template-columns:minmax(0,1fr); gap:4px; }
+ .stampControls input[type="date"] { border-radius:7px; border-right:1px solid #cbd8e7; }
+ .stampControls > div { height:36px !important; border-radius:7px !important; font-size:12px !important; }
+ .locationFields > div { gap:8px; }
+}
+@container employee-shift (max-width:479px) {
+ .locationFields > div { grid-template-columns:minmax(0,1fr); }
+}
