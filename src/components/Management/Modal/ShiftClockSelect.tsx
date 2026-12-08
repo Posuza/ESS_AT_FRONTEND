@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, SlidersVertical } from 'lucide-react';
 import styles from './ShiftClockSelect.module.css';
-type Props = { value:string; onChange:(event:{target:{value:string}})=>void; onBlur?:()=>void; style?:CSSProperties; placeholder?:string; disabled?:boolean; readOnly?:boolean; extended?:boolean; duration?:boolean; clearable?:boolean; 'aria-label'?:string };
+type Props = { value:string; onChange:(event:{target:{value:string}})=>void; onBlur?:()=>void; style?:CSSProperties; placeholder?:string; disabled?:boolean; readOnly?:boolean; extended?:boolean; duration?:boolean; clearable?:boolean; showIcon?:boolean; 'aria-label'?:string };
 const pad=(n:number)=>String(n).padStart(2,'0');
 const ROW=28;
 function Wheel({value,count,onChange,label,duration=false}:{value:number;count:number;onChange:(n:number)=>void;label:string;duration?:boolean}) {
@@ -14,7 +14,7 @@ function Wheel({value,count,onChange,label,duration=false}:{value:number;count:n
  {Array.from({length:count*7},(_,i)=><div key={i} className={styles.option} onClick={()=>{if(ref.current)ref.current.scrollTop=i*ROW;select(i%count);}}>{pad((i%count)% (count===48&&!duration?24:count))}{count===48&&!duration&&i%count>=24?<small>+1</small>:null}</div>)}
  </div>;
 }
-export default function ShiftClockSelect({value,onChange,onBlur,style,placeholder,disabled,readOnly,extended,duration=false,clearable=false,'aria-label':label}:Props){
+export default function ShiftClockSelect({value,onChange,onBlur,style,placeholder,disabled,readOnly,extended,duration=false,clearable=false,showIcon=false,'aria-label':label}:Props){
  const match=/^(\d{2,}):([0-5]\d)$/.exec(value);const hour=match?Number(match[1]):0;const minute=match?Number(match[2]):0;const count=duration?Math.max(48,hour+1):extended||hour>=24?48:24;
  const [open,setOpen]=useState(false);const [pos,setPos]=useState({left:0,top:0});const anchor=useRef<HTMLDivElement>(null);const popup=useRef<HTMLDivElement>(null);const current=useRef({hour,minute});current.current={hour,minute};const blur=useRef(onBlur);blur.current=onBlur;
  const locked=disabled||readOnly;
@@ -24,7 +24,7 @@ export default function ShiftClockSelect({value,onChange,onBlur,style,placeholde
  useEffect(()=>{if(locked)setOpen(false);},[locked]);
  const emit=(h:number,m:number)=>{current.current={hour:h,minute:m};onChange({target:{value:`${pad(h)}:${pad(m)}`}});};
  return <div ref={anchor} className={`${styles.field} ${locked?styles.locked:""} ${!match?styles.empty:""}`} style={{...style,display:'flex',alignItems:'center',minWidth:0,boxSizing:'border-box',padding:0}}>
- <button type="button" className={styles.trigger} disabled={locked} aria-label={label||'Select time'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>open?close():setOpen(true)}>{match?`${pad(duration?hour:hour%24)}:${pad(minute)}${!duration&&hour>=24?' (+1)':''}`:placeholder||'--:--'}</button>
+ <button type="button" className={styles.trigger} disabled={locked} aria-label={label||'Select time'} aria-haspopup="dialog" aria-expanded={open} onClick={()=>open?close():setOpen(true)}>{match?`${pad(duration?hour:hour%24)}:${pad(minute)}${!duration&&hour>=24?' (+1)':''}`:placeholder||'--:--'}{showIcon&&<SlidersVertical size={15} aria-hidden="true" style={{marginLeft:'auto',flexShrink:0,color:'#64748b'}}/>}</button>
  {clearable&&value&&!locked&&<button type="button" className={styles.clear} aria-label="Clear time" onClick={()=>{onChange({target:{value:''}});setOpen(false);}}><X size={14} strokeWidth={1.6}/></button>}
  {open&&!locked&&createPortal(<div ref={popup} role="dialog" aria-label="Select time" className={styles.popup} style={{...pos,...(duration?{zIndex:10002}:{})}}><button type="button" className={styles.close} aria-label="Close time picker" onClick={close}><X size={14} strokeWidth={1.6}/></button><div className={styles.highlight}/><div className={styles.wheels}><Wheel duration={duration} count={count} value={hour} label="Hour" onChange={h=>emit(h,current.current.minute)}/><span className={styles.colon}>:</span><Wheel count={60} value={minute} label="Minute" onChange={m=>emit(current.current.hour,m)}/></div></div>,document.body)}
  </div>;
