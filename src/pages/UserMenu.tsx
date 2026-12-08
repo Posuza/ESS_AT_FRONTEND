@@ -215,11 +215,15 @@ export default function UserMenu({
   // Readiness is server-owned; reset is never based on localStorage or a React toggle.
   useEffect(() => {
     let cancelled = false;
+    let refreshing = false;
     let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
     async function refresh() {
+      if (cancelled || refreshing || document.visibilityState === "hidden") return;
+      refreshing = true;
       try {
         const result = await attendanceService.getReadiness(chosenSession?.workDate, chosenSession?.sessionId);
+        if (cancelled) return;
         const choices = await attendanceService.getSessions();
         if (!cancelled) setSessionChoices(choices);
         if (cancelled) return;
@@ -260,6 +264,8 @@ export default function UserMenu({
             : "โหลดสถานะความพร้อมไม่สำเร็จ",
         );
         setReadinessLoading(false);
+      } finally {
+        refreshing = false;
       }
     }
 
@@ -273,13 +279,11 @@ export default function UserMenu({
     setClockSync(null);
     setReadinessLoading(true);
     void refresh();
-    const sessionRefresh = window.setInterval(() => void refresh(), 5000);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
       if (expiryTimer) clearTimeout(expiryTimer);
-      window.clearInterval(sessionRefresh);
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
