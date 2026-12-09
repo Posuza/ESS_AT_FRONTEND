@@ -28,7 +28,7 @@ function mobileText(row: MobileRow) {
     title: displayMobile(row.name),
     subtitle: row.code == null || String(row.code).trim() === "" ? "—" : `#${displayAttendanceCode(String(row.code).trim().replace(/^#+/, ""))}`,
     fields: [
-      ["รหัสกะ", row.code == null ? null : displayAttendanceCode(row.code)],
+      ["รหัสกะ", typeof row.code === "string" || typeof row.code === "number" ? displayAttendanceCode(row.code) : null],
       ["ประเภทกะ", shiftTypeLabel({start:row.start,end:row.end,shift_type:row.shift_type,crosses_midnight:typeof row.crosses_midnight === "boolean" ? row.crosses_midnight : undefined})],
       [row.shift_type === "OFF" || row.shift_type === "HOLIDAY" ? "เวลาหยุดพัก" : "ผ่อนผันเข้างาน", row.shift_type === "OFF" || row.shift_type === "HOLIDAY" ? `${row.break_minutes} นาที` : row.grace_in_minutes == null ? null : `${row.grace_in_minutes} นาที`],
     ] as [string, unknown][],
