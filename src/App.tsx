@@ -506,9 +506,6 @@ export default function App() {
           images_checkout_2: null,
 
           checkout_remark: reason?.trim() || null,
-          request_id: typeof crypto !== "undefined" && "randomUUID" in crypto
-            ? crypto.randomUUID()
-            : undefined,
 
           updated_by: empCode,
         } as Parameters<typeof timeRecordService.updateTimeRecord>[1] & {
