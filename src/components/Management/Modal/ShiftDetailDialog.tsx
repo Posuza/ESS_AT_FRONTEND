@@ -92,7 +92,7 @@ export default function ShiftDetailDialog({ shift, onClose, templateMode = false
     ["แก้ไขโดย / เมื่อ", `${shift.updated_by || "—"} · ${shift.updated_at || "—"}`],
   ];
   return createPortal(<div className={shell.backdrop} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <section className={`${shell.dialog} ${styles.dialog}`} role="dialog" aria-modal="true" aria-labelledby={titleId} translate="no">
+    <section className={`${shell.dialog} ${styles.dialog}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <header className={shell.header}>
         <span className={shell.headingIcon}><Clock3 size={23} aria-hidden="true" /></span>
         <div className={shell.headingText}><h2 id={titleId}>{templateMode ? "รายละเอียดแม่แบบกะ" : "รายละเอียดกะงาน"}</h2></div>
