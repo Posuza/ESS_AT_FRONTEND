@@ -598,7 +598,7 @@ export default function App() {
             window.location.assign(ROUTE_PATHS.workspaceHR)
           }
           onGoOther={() =>
-            window.location.assign(isAdminRole(authEmployee?.role_name) ? ROUTE_PATHS.adminHome : managementRole === "hr" ? ROUTE_PATHS.workspaceTeam : ROUTE_PATHS.workspaceHome)
+            window.location.assign(ROUTE_PATHS.workspaceTeam)
           }
         />
       )}
