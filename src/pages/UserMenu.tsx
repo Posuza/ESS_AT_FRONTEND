@@ -46,7 +46,7 @@ type Props = {
   empCode: string;
   managementRole: ManagementRole | null;
   canManageTeam?: boolean;
-  canViewHR?: boolean;
+  canManageHR?: boolean;
   displayName?: string;
 
   /**
@@ -139,7 +139,7 @@ function getOrganizationValues(
 export default function UserMenu({
   empCode,
   managementRole,
-  canViewHR,
+  canManageHR,
   canManageTeam = false,
   displayName,
   fieldName,
@@ -804,7 +804,7 @@ export default function UserMenu({
             ) : null}
 
             {/* Legacy Admin entry hidden until authorization redesign. */}
-            {(canManageTeam || managementRole === "supervisor") && (
+            {canManageTeam && (
               <button
                 type="button"
                 className={styles.menuBtn}
@@ -822,9 +822,7 @@ export default function UserMenu({
               </button>
             )}
 
-            {(canViewHR || managementRole === "hr" ||
-              managementRole === "admin" ||
-              managementRole === "super_admin") && (
+            {canManageHR && (
               <button
                 type="button"
                 className={styles.menuBtn}
