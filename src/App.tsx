@@ -449,7 +449,7 @@ export default function App() {
          * - ไม่มี assignment_id
          * - ไม่ส่ง shift_id
          */
-        const createPayload = {
+        const createPayload: Parameters<typeof timeRecordService.createTimeRecord>[0] = {
           employee_code: empCode,
           work_date: workDate,
           emp_shift_code: session?.sessionId ?? undefined,
@@ -468,10 +468,6 @@ export default function App() {
           checkin_remark: reason?.trim() || null,
 
           created_by: empCode,
-        } as Parameters<typeof timeRecordService.createTimeRecord>[0] & {
-          current_latitude: number;
-          current_longitude: number;
-          gps_accuracy: number | null;
         };
 
         const created = await timeRecordService.createTimeRecord(createPayload);
@@ -493,7 +489,7 @@ export default function App() {
          * - ไม่ส่ง shift_id
          * - ส่ง current_latitude/current_longitude ให้ Backend ตรวจพิกัด
          */
-        const updatePayload = {
+        const updatePayload: Parameters<typeof timeRecordService.updateTimeRecord>[1] = {
           current_latitude: location.latitude,
           current_longitude: location.longitude,
           gps_accuracy: location.accuracy ?? null,
@@ -508,10 +504,6 @@ export default function App() {
           checkout_remark: reason?.trim() || null,
 
           updated_by: empCode,
-        } as Parameters<typeof timeRecordService.updateTimeRecord>[1] & {
-          current_latitude: number;
-          current_longitude: number;
-          gps_accuracy: number | null;
         };
 
         if (!record || (session?.timeRecordId != null && record.time_record_id !== session.timeRecordId)) {
