@@ -1,4 +1,4 @@
-import { BsThreeDots } from "react-icons/bs";
+// import { BsThreeDots } from "react-icons/bs"; // Legacy Admin menu icon
 import { IoMdSettings } from "react-icons/io";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { FaSitemap, FaWalking } from "react-icons/fa";
@@ -803,9 +803,8 @@ export default function UserMenu({
               </>
             ) : null}
 
-            {(canManageTeam || managementRole === "supervisor" ||
-              managementRole === "admin" ||
-              managementRole === "super_admin") && (
+            {/* Legacy Admin entry hidden until authorization redesign. */}
+            {(canManageTeam || managementRole === "supervisor") && (
               <button
                 type="button"
                 className={styles.menuBtn}
@@ -814,16 +813,10 @@ export default function UserMenu({
               >
                 <div className={styles.menuBox}>
                   <div className={`${styles.iconWrap} ${styles.hrIconWrap}`} aria-hidden="true">
-                    {managementRole === "admin" || managementRole === "super_admin"
-                      ? <BsThreeDots size={25} color="#075580" aria-hidden="true" />
-                      : <><HiMiniUserGroup size={24} color="#075580" aria-hidden="true" /><IoMdSettings className={styles.hrMenuGear} size={13} aria-hidden="true" /></>}
+                    <HiMiniUserGroup size={24} color="#075580" aria-hidden="true" /><IoMdSettings className={styles.hrMenuGear} size={13} aria-hidden="true" />
                   </div>
                   <div className={styles.text}>
-                    {managementRole === "super_admin"
-                      ? "จัดการระบบสูงสุด"
-                      : managementRole === "admin"
-                        ? "จัดการระบบ"
-                        : "เมนูจัดการทีมงาน"}
+                    เมนูจัดการทีมงาน
                   </div>
                 </div>
               </button>
