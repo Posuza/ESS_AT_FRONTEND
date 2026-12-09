@@ -54,7 +54,7 @@ export default function ManagementMenu({
     { label: "สถานที่", icon: GrMapLocation, onClick: () => onGoHRWorkspace("locations") },
     { label: "แม่แบบกะและตารางงาน", icon: Calendars, onClick: () => onGoHRWorkspace("shift_templates") },
     { label: "กะงานพนักงาน", icon: CalendarDays, onClick: () => onGoHRWorkspace("schedules") },
-    { label: "นโยบายและสิทธิ์", icon: ShieldCheck, onClick: () => onGoHRWorkspace("policies") },
+    // { label: "นโยบายและสิทธิ์", icon: ShieldCheck, onClick: () => onGoHRWorkspace("policies") },
   ];
   const items = readOnlyHR
     ? [{ label: "พนักงาน", icon: Users, onClick: () => onGoHRWorkspace("employees") }]
