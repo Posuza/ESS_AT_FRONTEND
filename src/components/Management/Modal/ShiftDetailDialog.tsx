@@ -1,3 +1,4 @@
+import { displayAttendanceCode } from "@/utils/attendanceCode";
 import PunchWindowTimeline, { templatePunchWindows, punchWindowDays, PunchWindowLegend, punchLegendEntries } from "../Schedules/PunchWindowTimeline";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -100,7 +101,7 @@ export default function ShiftDetailDialog({ shift, onClose, templateMode = false
       </header>
       <div className={styles.content}>
         <section className={`${styles.section} ${styles.identitySection}`}>
-          <div className={styles.identity}><div><p>{shift.code ? `#${shift.code.replace(/^#+/, "")}` : "—"}</p><h3>{shift.name || "—"}</h3></div><span className={styles.identityStatus}><StatusBadge value={shift.is_active} /></span></div>
+          <div className={styles.identity}><div><p>{shift.code ? `#${displayAttendanceCode(shift.code.replace(/^#+/, ""))}` : "—"}</p><h3>{shift.name || "—"}</h3></div><span className={styles.identityStatus}><StatusBadge value={shift.is_active} /></span></div>
         </section>
         <section className={styles.section}>
           <h3>{isRest ? (shift.shift_type === "OFF" ? "วันหยุด" : "นักขัตฤกษ์") : "เวลาทำงาน"} ({t.overnight ? "ข้ามวัน" : "วันเดียว"})</h3>
