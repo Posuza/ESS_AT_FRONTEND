@@ -155,7 +155,6 @@ export type WorkReadinessStatus = {
   checkin_window_open: boolean;
   checkout_window_open: boolean;
   emp_shift_code?: string | null;
-  emp_shift_log_code?: string | null;
   schedule_session_id?: string | null;
   ready: boolean;
   status: "READY" | "NOT_READY" | "NONE";

@@ -116,7 +116,6 @@ export type TimeRecordCheckOut = {
   images_checkout_2?: string | null;
 
   updated_by: string;
-  request_id?: string | null;
 };
 
 export type TimeRecordResponse = TimeRecord;
