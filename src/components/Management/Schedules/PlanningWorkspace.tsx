@@ -1,3 +1,4 @@
+import { displayAttendanceCode } from "@/utils/attendanceCode";
 import { showGlobalApiNotice } from "@/lib/authSession";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import SuccessModal from "@/components/Modal/SuccessModal";
@@ -60,7 +61,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
  const persist=async(fn:()=>Promise<unknown>)=>{setBusy(true);setError("");try{await fn();setView("list");void showGlobalApiNotice("บันทึกสำเร็จ","แก้ไขแม่แบบตารางงานเรียบร้อยแล้ว","success");await refresh();await reload();}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}};
  const [createdDesign,setCreatedDesign]=useState<{code:string;name:string}|null>(null);
  const saveDesign=async(p:ReturnType<typeof build>|EditPayload)=>{if(selectedDesign){if(!canModifyDesign(selectedDesign))throw Error("ไม่มีสิทธิ์แก้ไขแม่แบบนี้");await persist(()=>api.put(`${base}/designs/${selectedDesign.id}`,{...p,items:p.items.map(item=>{const matches=selectedDesign.items.filter(old=>old.match_type===item.match_type&&(old.specific_date??null)===(item.specific_date??null)&&(old.weekday??null)===(item.weekday??null)&&(old.cycle_week??null)===(item.cycle_week??null));return matches.length===1?{...item,schedule_template_item_code:matches[0].schedule_template_item_code}:item;}),expected_version:selectedDesign.version}));return;}setBusy(true);setError("");try{const saved=await api.post<{code:string;name:string}>(`${base}/designs`,p);setCreatedDesign(saved);setView("list");try{await refresh();await reload();}catch(e){setError(errorText(e));}}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}};
- const matches=(r:{code:string;name:string})=>`${r.code} ${r.name}`.toLowerCase().includes(query.trim().toLowerCase());
+ const matches=(r:{code:string;name:string})=>`${r.code} ${displayAttendanceCode(r.code)} ${r.name}`.toLowerCase().includes(query.trim().toLowerCase());
  const create=()=>{setSelectedDesign(null);setView("new");setError("");};
  const pattern=(d:Design)=><SchedulePatternSummary key={`${d.id}-${d.version}`} schedule={d as PatternSchedule} shifts={shifts} compact/>;
  const canModifyDesign=(d:Design)=>!teamMode||Boolean(currentUserCode&&(d.created_by===currentUserCode||data.employees.some(e=>e.employee_code===d.created_by)));
@@ -101,7 +102,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
      <div className={c.listTableWrap}>
        <table className={c.listTable}>
          <thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อ{kind==="designs"?"แม่แบบ":"ตารางงาน"}</th><th>{kind==="designs"?"รูปแบบ":"ผู้รับมอบหมาย"}</th><th>{kind==="designs"?"รูปแบบวัน":"ช่วงวันที่มีผล"}</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
-         <tbody>{visible.map((r,i)=><tr key={`design-${r.id??r.code}`}><td>{(safePage-1)*pageSize+i+1}</td><td className={c.code}><span style={{ display: "inline-block", fontSize: "0.8em", fontWeight: 500, lineHeight: 1.35, padding: "3px 7px", borderRadius: "5px", backgroundColor: "#e8eff6", color: "#31536f", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{r.code ? `#${String(r.code).replace(/^#+/, "")}` : "—"}</span></td><td className={c.name}>{r.name}</td><td>{r.first}</td><td>{r.second}</td><td>{statusBadge(r)}</td><td>{actionMenu(r)}</td></tr>)}</tbody>
+         <tbody>{visible.map((r,i)=><tr key={`design-${r.id??r.code}`}><td>{(safePage-1)*pageSize+i+1}</td><td className={c.code}><span style={{ display: "inline-block", fontSize: "0.8em", fontWeight: 500, lineHeight: 1.35, padding: "3px 7px", borderRadius: "5px", backgroundColor: "#e8eff6", color: "#31536f", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{r.code ? `#${displayAttendanceCode(String(r.code).replace(/^#+/, ""))}` : "—"}</span></td><td className={c.name}>{r.name}</td><td>{r.first}</td><td>{r.second}</td><td>{statusBadge(r)}</td><td>{actionMenu(r)}</td></tr>)}</tbody>
        </table>
        {!visible.length&&<p className={c.empty}>ไม่พบรายการ</p>}
      </div>
@@ -118,7 +119,7 @@ export default function PlanningWorkspace({kind,teamMode,data,currentUserCode,re
    </>}
  </div>:kind==="designs"?<SinglePlanPage mode={view} busy={busy} onBack={()=>void cancel()} design={selectedDesign} shifts={shifts} codes={designs.map(d=>d.code)} existingNames={designs.filter(d=>d.id!==selectedDesign?.id).map(d=>d.name)} onSave={saveDesign} onAddShift={addShift}/>:null}
  {detail?.kind==="designs"&&<PlanningDetailDialog detail={detail} data={data} shifts={shifts} designs={designs} onClose={()=>setDetail(null)}/>}
- <SuccessModal open={createdDesign!==null} title="สร้างแม่แบบตารางงานสำเร็จ" message={createdDesign?`#${createdDesign.code} — ${createdDesign.name}`:""} onOk={()=>setCreatedDesign(null)} onClose={()=>setCreatedDesign(null)}/>
+ <SuccessModal open={createdDesign!==null} title="สร้างแม่แบบตารางงานสำเร็จ" message={createdDesign?`#${displayAttendanceCode(createdDesign.code)} — ${createdDesign.name}`:""} onOk={()=>setCreatedDesign(null)} onClose={()=>setCreatedDesign(null)}/>
  {shiftOpen&&<div className={c.modal} role="dialog" aria-modal="true" aria-label="Add shift"><div className={c.modalBody}>{shiftError&&<DismissibleNotice className={c.error} role="alert" message={shiftError}>{shiftError}</DismissibleNotice>}<fieldset disabled={shiftBusy} style={{border:0,padding:0,margin:0,minWidth:0}}><SingleShift title="แม่แบบกะ" rows={[]} createMode templateMode dialogMode busy={shiftBusy} initialCreateType={shiftKind} existingNames={shifts.map(x=>x.name)} onBack={()=>{if(!shiftBusy)setShiftOpen(false);}} onSave={v=>void saveShift(v)}/></fieldset>{shiftBusy&&<p>Saving shift…</p>}</div></div>}
  </article>;
 }
