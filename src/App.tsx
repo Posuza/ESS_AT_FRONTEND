@@ -691,6 +691,9 @@ export default function App() {
             />
           )}</div>
         )}
+      {route === "hrWorkspace" && IS_WORKSPACE_AREA && !authEmployee?.can_manage_hr && (
+        <main><p role="alert">ไม่มีสิทธิ์จัดการทรัพยากรบุคคล</p><button type="button" onClick={() => window.location.assign(ROUTE_PATHS.userHome)}>กลับหน้าส่วนตัว</button></main>
+      )}
       {route === "teamDashboard" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <ManagementMenu
           role="supervisor"
@@ -723,7 +726,7 @@ export default function App() {
         <main><p role="alert">ตำแหน่งนี้ไม่มีสิทธิ์จัดการทีมงาน</p><button type="button" onClick={() => window.location.assign(ROUTE_PATHS.userHome)}>กลับหน้าส่วนตัว</button></main>
       )}
       {route === "teamLocations" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && managementRole && (
-        <TeamWorkPlaceLocation empCode={empCode} displayName={displayName} role={managementRole} onBack={back} />
+        <TeamWorkPlaceLocation empCode={empCode} displayName={displayName} role="supervisor" onBack={back} />
       )}
       {route === "userReadyToWorkList" && ROUTE_AREA === "user" && (
         <ReadinessList empCode={empCode} displayName={displayName} onBack={back} />
