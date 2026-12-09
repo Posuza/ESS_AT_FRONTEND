@@ -151,7 +151,7 @@ export function initialRouteForArea(
       [ROUTE_PATHS.workspaceOrganization]: "attendanceRecords",
       [ROUTE_PATHS.workspaceReport]: "attendanceRecords",
     };
-    return workspaceRoutes[window.location.pathname] ?? "dashboard";
+    return workspaceRoutes[window.location.pathname] ?? (canManage ? "teamDashboard" : "hrWorkspace");
   }
   if (hasStoredAuth && window.location.pathname === ROUTE_PATHS.userAttendanceRecords) return "attendanceRecords";
   if (hasStoredAuth && window.location.pathname === ROUTE_PATHS.userReadiness) return "userReadyToWorkList";
@@ -231,6 +231,8 @@ export function syncRoutePath(area: RouteArea, route: Route): void {
 }
 
 export function pathAfterLogin(area: RouteArea, route: Route): string {
+  if (area === "workspace" && route === "teamDashboard") return ROUTE_PATHS.workspaceTeam;
+  if (area === "workspace" && route === "hrWorkspace") return ROUTE_PATHS.workspaceHR;
   if (route === "dashboard") {
     return area === "admin" ? ROUTE_PATHS.adminHome : ROUTE_PATHS.workspaceHome;
   }
