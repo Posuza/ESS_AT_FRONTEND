@@ -95,7 +95,7 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
    </div>}
   </section>;
  };
- return <div style={{display:'grid',gap:8,marginTop:8,minWidth:0}} translate="no">
+ return <div style={{display:'grid',gap:8,marginTop:8,minWidth:0}}>
  <strong>กลุ่มผู้ใช้ที่ได้รับมอบหมาย ({visible.length}) · {unique.size} สถานที่ที่มีสิทธิ์</strong>
  {!groups.length&&<small>ไม่พบกลุ่มที่มีสิทธิ์ในวันที่เลือก</small>}
  {visible.map(renderGroup)}
