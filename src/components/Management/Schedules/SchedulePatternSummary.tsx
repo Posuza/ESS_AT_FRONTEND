@@ -17,7 +17,7 @@ export function SchedulePatternLegend() {
     {kind:"HOLIDAY", label:"นักขัตฤกษ์"},
     {kind:"UNKNOWN", label:"ไม่ระบุ"},
   ];
-  return <div className={styles.legend} role="group" aria-label="คำอธิบายรูปแบบวัน" translate="no">
+  return <div className={styles.legend} role="group" aria-label="คำอธิบายรูปแบบวัน">
     {entries.map(({kind,label,start,end}) => <span key={kind}><i className={`${styles.weekBadge} ${styles.hourBadge}`} data-kind={kind} data-has-work={kind==="WORK"} aria-hidden="true">{start !== undefined && end !== undefined && <span className={styles.hourShade} style={{left:`${start/24*100}%`,width:`${(end-start)/24*100}%`}}/>}</i>{label}</span>)}
   </div>;
 }
@@ -44,7 +44,7 @@ export function SchedulePatternSummary({schedule, shifts = [], compact = false}:
       const carry=clipSegments(prior,DAY_MINUTES);
       const segments=[...clipSegments(times[i],0),...carry];
       const tip=`${c.title}: ${label(c.kind,c.item)}${carry.length?" · กะต่อเนื่องจากวันก่อน":""}`;
-      return <span key={c.key} className={`${styles.weekBadge} ${styles.hourBadge}`} data-kind={c.kind} data-has-work={segments.length>0} title={tip} role="img" aria-label={tip} translate="no">
+      return <span key={c.key} className={`${styles.weekBadge} ${styles.hourBadge}`} data-kind={c.kind} data-has-work={segments.length>0} title={tip} role="img" aria-label={tip}>
         {segments.map((segment,index)=><span key={index} className={styles.hourShade} style={{left:`${segment.from/14.4}%`,width:`${(segment.to-segment.from)/14.4}%`}} aria-hidden="true"/>)}
         <span className={styles.hourText}>{c.text}</span>
       </span>;
@@ -79,12 +79,12 @@ export function SchedulePatternSummary({schedule, shifts = [], compact = false}:
     const renderWeek=(n:number)=>{
       const prev=n>1?itemFor(n-1,7):wrap?itemFor(s.period_count,7):undefined;
       const cells=names.map((title,i)=>{const item=itemFor(n,i+1);return {key:String(i),title,text:initials[i],kind:item?.type??"UNKNOWN",item}});
-      return <div className={styles.cycleWeek} key={n} translate="no">
+      return <div className={styles.cycleWeek} key={n}>
         <div className={styles.weekSummary}>{badges(cells,prev)}</div>
       </div>;
     };
     const n=Math.max(1,Math.min(cycle,s.period_count));
-    return <div className={`${styles.patternPreview} ${compact ? styles.compactPreview : ""}`} translate="no">
+    return <div className={`${styles.patternPreview} ${compact ? styles.compactPreview : ""}`}>
       {s.period_count>1&&<div className={`${styles.previewLine} ${styles.calendarNav}`}>
         <button type="button" className={styles.navButton} aria-label="สัปดาห์ก่อนหน้า" disabled={n<=1} onClick={()=>setCycle(n-1)}>‹</button>
         <strong className={styles.navLabel}>สัปดาห์ {n}/{s.period_count}</strong>
@@ -103,7 +103,7 @@ export function SchedulePatternSummary({schedule, shifts = [], compact = false}:
       return {key: iso(d), title: iso(d), text: String(d.getUTCDate()), kind: item?.type ?? "UNKNOWN", item};
     });
     const previous = items.find(i => i.match_type === "DATE" && i.specific_date === iso(add(first, -1)));
-    return <div className={styles.patternPreview} translate="no">
+    return <div className={styles.patternPreview}>
       <div className={styles.calendarNav}>
         <button type="button" className={styles.navButton} aria-label="สัปดาห์ก่อนหน้า" disabled>‹</button>
         <strong className={styles.navLabel}>{monthFormat.format(first)}</strong>
@@ -122,7 +122,7 @@ export function SchedulePatternSummary({schedule, shifts = [], compact = false}:
   const anchor=validDate(s.period_start)??add(month,-1);
   const cells=dates.map(d=>{const {kind,item}=resolve(s,d,anchor);return {key:iso(d),title:iso(d),text:String(d.getUTCDate()),kind,item}});
   const prev=resolve(s,add(month,-1),anchor).item;
-  return <div className={`${styles.patternPreview} ${styles.calendarPreview} ${compact ? styles.compactPreview : ""}`} translate="no">
+  return <div className={`${styles.patternPreview} ${styles.calendarPreview} ${compact ? styles.compactPreview : ""}`}>
     <div className={`${styles.previewLine} ${styles.calendarNav}`}>
       <button type="button" className={styles.navButton} aria-label="เดือนก่อนหน้า" disabled={!!min&&month<=min} onClick={()=>setMonth(m=>monthMove(m,-1))}>‹</button>
       <strong className={styles.navLabel}>{monthFormat.format(month)}</strong>
