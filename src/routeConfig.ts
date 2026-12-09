@@ -115,7 +115,7 @@ export function initialRouteForArea(
   hasToken: boolean,
   hasStoredAuth: boolean,
   canManage = false,
-  canViewHR = false,
+  canManageHR = false,
 ): Route {
   if (area === "admin") {
     if (!hasToken || !isAdminRole(roleName)) return "login";
@@ -132,8 +132,8 @@ export function initialRouteForArea(
     return adminRoutes[window.location.pathname] ?? "dashboard";
   }
   if (area === "workspace") {
-    const managementRole = getManagementRole(roleName, canManage, canViewHR);
-    if (!hasToken || !managementRole) return "login";
+
+    if (!hasToken || !(canManage || canManageHR)) return "login";
     const workspaceRoutes: Partial<Record<string, Route>> = {
       [ROUTE_PATHS.workspaceTeam]: "teamDashboard",
       [ROUTE_PATHS.workspaceTeamAttendance]: "teamAttendanceRecords",
@@ -164,10 +164,10 @@ export function routeAfterLogin(
   area: RouteArea,
   roleName: string | null | undefined,
   canManage = false,
-  canViewHR = false,
+  canManageHR = false,
 ): Route {
   if (area === "admin" && isAdminRole(roleName)) return "dashboard";
-  if (area === "workspace" && getManagementRole(roleName, canManage, canViewHR)) return "dashboard";
+  if (area === "workspace" && (canManage || canManageHR)) return canManage ? "teamDashboard" : "hrWorkspace";
   return "home";
 }
 
