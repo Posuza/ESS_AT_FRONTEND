@@ -88,7 +88,7 @@ export default function App() {
   const authEmployee = useStore((s) => s.authEmployee);
   const authToken = useStore((s) => s.authToken);
   const refreshManagementCapability = useStore((s) => s.refreshManagementCapability);
-  const managementRole = getManagementRole(authEmployee?.role_name, authEmployee?.can_manage);
+  const managementRole = getManagementRole(authEmployee?.role_name, authEmployee?.can_manage_team, authEmployee?.can_view_hr);
 
   useEffect(() => {
     if (authToken) void refreshManagementCapability();
@@ -112,7 +112,8 @@ export default function App() {
       authEmployee?.role_name,
       Boolean(authToken),
       Boolean(initialAppAuth),
-      authEmployee?.can_manage,
+      authEmployee?.can_manage_team,
+      authEmployee?.can_view_hr,
     ),
   ]);
   const route = stack[stack.length - 1];
@@ -225,7 +226,7 @@ export default function App() {
     if (!authEmployee) return;
     if (IS_ADMIN_AREA && !isAdminRole(authEmployee.role_name)) return;
     if (IS_ADMIN_AREA && !authToken) return;
-    if (IS_WORKSPACE_AREA && !getManagementRole(authEmployee.role_name, authEmployee.can_manage)) return;
+    if (IS_WORKSPACE_AREA && !getManagementRole(authEmployee.role_name, authEmployee.can_manage_team, authEmployee.can_view_hr)) return;
     if (IS_WORKSPACE_AREA && !authToken) return;
 
     const cleanEmpCode = normalizeEmployeeCode(authEmployee.employee_code);
@@ -238,7 +239,7 @@ export default function App() {
 
     setStack((currentStack) => {
       if (currentStack.length === 1 && currentStack[0] === "login") {
-        return [routeAfterLogin(ROUTE_AREA, authEmployee.role_name, authEmployee.can_manage)];
+        return [routeAfterLogin(ROUTE_AREA, authEmployee.role_name, authEmployee.can_manage_team, authEmployee.can_view_hr)];
       }
 
       return currentStack;
@@ -303,7 +304,8 @@ export default function App() {
     const nextRoute = routeAfterLogin(
       ROUTE_AREA,
       useStore.getState().authEmployee?.role_name,
-      useStore.getState().authEmployee?.can_manage,
+      useStore.getState().authEmployee?.can_manage_team,
+      useStore.getState().authEmployee?.can_view_hr,
     );
     window.history.replaceState(null, "", pathAfterLogin(ROUTE_AREA, nextRoute));
     reset(nextRoute);

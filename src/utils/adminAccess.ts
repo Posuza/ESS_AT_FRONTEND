@@ -8,11 +8,12 @@ export type ManagementRole = "super_admin" | "admin" | "hr" | "supervisor";
 export function getManagementRole(
   roleName: string | null | undefined,
   canManage = false,
+  canViewHR = false,
 ): ManagementRole | null {
   const role = roleName?.trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
   if (role === "super admin") return "super_admin";
   if (role === "admin") return "admin";
-  if (role && /^(hr|human resources)( |$)/.test(role)) return "hr";
+  if (canViewHR && !canManage) return "hr";
   if (canManage) return "supervisor";
   return null;
 }
