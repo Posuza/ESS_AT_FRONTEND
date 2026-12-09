@@ -11,6 +11,50 @@ import type {
 
 const BASE_PATH = "/time-records";
 
+// Explicit API request contracts: never serialize response-only or retired fields.
+function checkInBody(p: TimeRecordCheckIn) {
+  if (p.emp_shift_code != null && p.schedule_session_id != null && p.emp_shift_code !== p.schedule_session_id) {
+    throw new Error("Conflicting employee shift codes");
+  }
+  return {
+    employee_code: p.employee_code,
+    work_date: p.work_date,
+    emp_shift_code: p.emp_shift_code ?? p.schedule_session_id,
+    shift_id: p.shift_id,
+    assignment_id: p.assignment_id,
+    current_latitude: p.current_latitude,
+    current_longitude: p.current_longitude,
+    gps_accuracy: p.gps_accuracy,
+    selected_location_id: p.selected_location_id,
+    checkin: p.checkin,
+    checkin_lat: p.checkin_lat,
+    checkin_lng: p.checkin_lng,
+    checkin_remark: p.checkin_remark,
+    images_checkin_1: p.images_checkin_1,
+    images_checkin_2: p.images_checkin_2,
+    created_by: p.created_by,
+  };
+}
+
+function checkOutBody(p: TimeRecordCheckOut) {
+  return {
+    shift_id: p.shift_id,
+    assignment_id: p.assignment_id,
+    current_latitude: p.current_latitude,
+    current_longitude: p.current_longitude,
+    gps_accuracy: p.gps_accuracy,
+    selected_location_id: p.selected_location_id,
+    checkout: p.checkout,
+    checkout_lat: p.checkout_lat,
+    checkout_lng: p.checkout_lng,
+    checkout_remark: p.checkout_remark,
+    images_checkout_1: p.images_checkout_1,
+    images_checkout_2: p.images_checkout_2,
+    updated_by: p.updated_by,
+  };
+}
+
+
 export type OpenAttendanceTimeRecordParams = {
   work_date: string; // YYYY-MM-DD
 };
@@ -161,18 +205,18 @@ export const timeRecordService = {
    * - ส่ง assignment_id
    */
   createTimeRecord(payload: TimeRecordCheckIn) {
-    return api.post<TimeRecordResponse>(`${BASE_PATH}/`, payload);
+    return api.post<TimeRecordResponse>(`${BASE_PATH}/`, checkInBody(payload));
   },
 
   createExtraCheckout(employeeCode: string, workDate: string, payload: TimeRecordCheckOut) {
     return api.post<TimeRecordResponse>(
       `${BASE_PATH}/checkout-event/${encodeURIComponent(employeeCode)}?work_date=${encodeURIComponent(workDate)}`,
-      payload,
+      checkOutBody(payload),
     );
   },
 
   checkIn(payload: TimeRecordCheckIn) {
-    return api.post<TimeRecordResponse>(`${BASE_PATH}/`, payload);
+    return api.post<TimeRecordResponse>(`${BASE_PATH}/`, checkInBody(payload));
   },
 
   /**
@@ -260,14 +304,14 @@ export const timeRecordService = {
   updateTimeRecord(timeRecordId: string, payload: TimeRecordCheckOut) {
     return api.patch<TimeRecordResponse>(
       `${BASE_PATH}/${timeRecordId}`,
-      payload,
+      checkOutBody(payload),
     );
   },
 
   checkOut(timeRecordId: string, payload: TimeRecordCheckOut) {
     return api.patch<TimeRecordResponse>(
       `${BASE_PATH}/${timeRecordId}`,
-      payload,
+      checkOutBody(payload),
     );
   },
 };
