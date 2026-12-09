@@ -120,6 +120,13 @@ function buildUrl(path: string, params?: QueryParams) {
     });
   }
 
+  // Shared location APIs distinguish workspace scope; the server validates it.
+  if (/\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
+    const page = window.location.pathname;
+    if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.searchParams.set("management_mode", "team");
+    else if (/^\/workspace\/hr(?:\/|$)/.test(page)) url.searchParams.set("management_mode", "hr");
+  }
+
   return url.toString();
 }
 
