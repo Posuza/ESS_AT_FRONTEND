@@ -1,3 +1,4 @@
+import { displayAttendanceCode } from "@/utils/attendanceCode";
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { MapPin, X } from "lucide-react";
 import { BsPersonCircle } from "react-icons/bs";
@@ -64,7 +65,7 @@ export default function WorkPlaceLocationDetailModal({ location, statusColor, on
 
           <section className={styles.infoPanel} aria-label="ข้อมูลสถานที่">
             <dl>
-              <div><dt>รหัสสถานที่</dt><dd>{location.location_code ?? `#${location.id}`}</dd></div>
+              <div><dt>รหัสสถานที่</dt><dd title={location.location_code ?? undefined}>{displayAttendanceCode(location.location_code ?? `#${location.id}`)}</dd></div>
               <div><dt>ชื่อสถานที่</dt><dd className={styles.locationName}>{location.name}</dd></div>
               <div><dt>สถานะ</dt><dd className={styles.badgeValue}><span className={`${styles.activeBadge} ${location.is_active ? styles.active : styles.inactive}`}>
                 {location.is_active ? "ใช้งาน" : "ปิดใช้งาน"}
