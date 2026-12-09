@@ -1,3 +1,4 @@
+import { displayAttendanceCode } from "@/utils/attendanceCode";
 import { showGlobalApiNotice } from "@/lib/authSession";
 import { useEffect, useState } from "react";
 import { ChevronDown, CircleAlert, MapPin, MapPinPlus, Pencil, Search, X } from "lucide-react";
@@ -39,7 +40,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
     return () => window.clearTimeout(timer);
   }, [openLocationId]);
   const radiusOptions = [...new Set(locations.map(location => location.radius_meter))].sort((a,b) => a-b);
-  const filteredLocations = locations.filter(location => (statusFilter === "all" || location.is_active === (statusFilter === "active")) && (radiusFilter === "all" || location.radius_meter === Number(radiusFilter)) && `${location.id} ${location.location_code ?? ""} ${location.contract_code} ${location.name} ${location.latitude} ${location.longitude}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const filteredLocations = locations.filter(location => (statusFilter === "all" || location.is_active === (statusFilter === "active")) && (radiusFilter === "all" || location.radius_meter === Number(radiusFilter)) && `${location.id} ${location.location_code ?? ""} ${displayAttendanceCode(location.location_code)} ${location.contract_code} ${location.name} ${location.latitude} ${location.longitude}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const safePage = Math.min(page,Math.max(1,Math.ceil(filteredLocations.length/pageSize)));
   const sliceFiltered = <T,>(rows:T[])=>rows.slice((safePage-1)*pageSize,safePage*pageSize);
   const pages = <TablePagination total={filteredLocations.length} page={safePage} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={size=>{setPageSize(size);setPage(1);}} showSinglePageControls />;
@@ -87,7 +88,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
               </div>
             </div>
             {!readOnly && <button type="button" className={modalStyles.locationAdd} onClick={onCreate} aria-label="เพิ่มสถานที่ใหม่" title="เพิ่มสถานที่ใหม่"><MapPinPlus size={20} aria-hidden="true" /></button>}
-          </form><div className={`${styles.tableScroll} ${modalStyles.locationTable}`}><table><thead><tr><th>รหัส</th><th>สถานที่</th><th>พิกัด GPS</th><th>รัศมีที่อนุญาต</th><th>ระยะผ่อนผัน</th><th>หมายเหตุ</th><th>สร้างโดย</th><th>แก้ไขโดย</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>{sliceFiltered(filteredLocations).map(l => <tr key={l.id}><td>{l.location_code ?? l.id}</td><td>{l.name}</td><td>{l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}</td><td>{l.radius_meter} เมตร</td><td>{l.grace_meter} เมตร</td><td>{l.remark ?? l.location_detail ?? "—"}</td><td>{auditMetaCell(l.created_by,l.created_at)}</td><td>{auditMetaCell(l.updated_by,l.updated_at)}</td><td><span className={`${modalStyles.locationStatus} ${l.is_active ? modalStyles.locationStatusActive : modalStyles.locationStatusInactive}`}>{l.is_active ? "ใช้งาน" : "ปิด"}</span></td><td>{locationActions(l)}</td></tr>)}</tbody></table></div>
+          </form><div className={`${styles.tableScroll} ${modalStyles.locationTable}`}><table><thead><tr><th>รหัส</th><th>สถานที่</th><th>พิกัด GPS</th><th>รัศมีที่อนุญาต</th><th>ระยะผ่อนผัน</th><th>หมายเหตุ</th><th>สร้างโดย</th><th>แก้ไขโดย</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>{sliceFiltered(filteredLocations).map(l => <tr key={l.id}><td title={l.location_code ?? undefined}>{displayAttendanceCode(l.location_code ?? l.id)}</td><td>{l.name}</td><td>{l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}</td><td>{l.radius_meter} เมตร</td><td>{l.grace_meter} เมตร</td><td>{l.remark ?? l.location_detail ?? "—"}</td><td>{auditMetaCell(l.created_by,l.created_at)}</td><td>{auditMetaCell(l.updated_by,l.updated_at)}</td><td><span className={`${modalStyles.locationStatus} ${l.is_active ? modalStyles.locationStatusActive : modalStyles.locationStatusInactive}`}>{l.is_active ? "ใช้งาน" : "ปิด"}</span></td><td>{locationActions(l)}</td></tr>)}</tbody></table></div>
           <ul className={modalStyles.locationCards} aria-label="รายการสถานที่ลงเวลา">
             {sliceFiltered(filteredLocations).map((location, index) => <li key={location.id}>
               <details className={modalStyles.locationCard} name="hr-workplace-locations" onToggle={event => {
@@ -123,7 +124,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
                     </li>
                   </ol>
                   <dl>
-                    <div><dt>รหัสสถานที่</dt><dd>{location.location_code ?? `#${location.id}`}</dd></div>
+                    <div><dt>รหัสสถานที่</dt><dd title={location.location_code ?? undefined}>{displayAttendanceCode(location.location_code ?? `#${location.id}`)}</dd></div>
                     <div><dt>พิกัด GPS</dt><dd>{location.latitude.toFixed(5)}, {location.longitude.toFixed(5)}</dd></div>
                     <div><dt>รัศมีที่อนุญาต</dt><dd>{location.radius_meter} เมตร</dd></div>
                     <div><dt>ระยะผ่อนผัน</dt><dd>{location.grace_meter} เมตร</dd></div>
