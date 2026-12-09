@@ -58,7 +58,7 @@ export default function ScheduleCalendar({schedule:s,shifts,renderEditor,hideInf
      {hasCarry&&<p className={styles.note}>มีช่วงเวลาทำงานต่อเนื่องจากวันก่อน (ไม่นับรวมในระยะเวลากะของวันที่เลือก)</p>}
    </div>;
  };
- return <div className={`${styles.root} notranslate`} translate="no">
+ return <div className={`${styles.root}`}>
  {!hideInfo && <section className={styles.info}><div className={styles.identity}><div><h3>{s.name}</h3><span>{s.code}</span></div><strong>{s.is_active?(s.lifecycle_status==='PUBLISHED'?'เผยแพร่แล้ว':s.lifecycle_status):'ปิดใช้งาน'}</strong></div><dl className={styles.meta}>{[['ช่วง',`${s.period_count} ${units[s.period_type]}`],['รูปแบบ',s.design_type==='CUSTOM'?'กำหนดเอง':'คงที่'],...(s.period_start?[[s.repeat_enabled?'วันที่อ้างอิงรอบ':'วันที่เริ่มรูปแบบ',s.period_start]]:[]),...(s.period_end?[['วันที่สิ้นสุดรูปแบบ',s.period_end]]:[]),['การทำซ้ำ',s.repeat_enabled?`ทุก ${s.repeat_interval} ${units[s.period_type]}`:'ไม่ทำซ้ำ']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>}
  {!hideHeading && <h3 className={styles.heading}><CalendarDays size={18}/><span>รูปแบบตารางงาน</span></h3>}
  {!s.period_start && (!s.repeat_enabled || s.repeat_interval>1 || s.period_type==='WEEK' && s.period_count>1) && <label className={styles.anchor}><span>วันที่เริ่มสมมติสำหรับรอบตาราง</span> <input type="date" value={anchorText} onChange={e=>{if(validDate(e.target.value)){setAnchor(e.target.value);setCursor(date(e.target.value));setSelected(date(e.target.value));setDetailOpen(false);}}}/></label>}
