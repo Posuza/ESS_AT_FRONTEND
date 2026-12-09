@@ -57,7 +57,6 @@ export default function ConfirmActionDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      translate="no"
       onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
       onCancel={(event) => {
         event.preventDefault();
