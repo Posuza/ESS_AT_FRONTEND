@@ -1,3 +1,4 @@
+import { displayAttendanceCode } from "@/utils/attendanceCode";
 import type { ReactNode } from "react";
 import { ChevronDown, Eye, Pencil } from "lucide-react";
 import { DesignTypeIcon } from "./DesignTypeLabel";
@@ -23,13 +24,13 @@ export default function PlanSmItem({ design, index, periodLabel, pattern, onDeta
   return <details name="ess-design-mobile" className={styles.item}>
     <summary className={styles.summary}>
       <span className={styles.icon}><DesignTypeIcon design={design} size={20}/></span>
-      <span className={styles.identity}><strong>{index}. {design.name}</strong><small>#{design.code} · {periodLabel}</small></span>
+      <span className={styles.identity}><strong>{index}. {design.name}</strong><small>#{displayAttendanceCode(design.code)} · {periodLabel}</small></span>
       <StatusBadge className={styles.status} value={design.is_active}/>
       <ChevronDown className={styles.chevron} size={17} aria-hidden="true"/>
     </summary>
     <div className={styles.details}>
       <dl className={styles.fields}>
-        <div><dt>รหัสแม่แบบ</dt><dd>{design.code}</dd></div>
+        <div><dt>รหัสแม่แบบ</dt><dd title={design.code}>{displayAttendanceCode(design.code)}</dd></div>
         <div><dt>รูปแบบ</dt><dd>{periodLabel}</dd></div>
         <div className={styles.pattern}><dt>รูปแบบวัน</dt><dd>{pattern}</dd></div>
       </dl>
