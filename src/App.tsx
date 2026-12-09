@@ -88,7 +88,7 @@ export default function App() {
   const authEmployee = useStore((s) => s.authEmployee);
   const authToken = useStore((s) => s.authToken);
   const refreshManagementCapability = useStore((s) => s.refreshManagementCapability);
-  const managementRole = getManagementRole(authEmployee?.role_name, authEmployee?.can_manage_team, authEmployee?.can_view_hr);
+  const managementRole = getManagementRole(authEmployee?.role_name, authEmployee?.can_manage_team, authEmployee?.can_manage_hr);
 
   useEffect(() => {
     if (authToken) void refreshManagementCapability();
@@ -113,7 +113,7 @@ export default function App() {
       Boolean(authToken),
       Boolean(initialAppAuth),
       authEmployee?.can_manage_team,
-      authEmployee?.can_view_hr,
+      authEmployee?.can_manage_hr,
     ),
   ]);
   const route = stack[stack.length - 1];
@@ -226,7 +226,7 @@ export default function App() {
     if (!authEmployee) return;
     if (IS_ADMIN_AREA && !isAdminRole(authEmployee.role_name)) return;
     if (IS_ADMIN_AREA && !authToken) return;
-    if (IS_WORKSPACE_AREA && !getManagementRole(authEmployee.role_name, authEmployee.can_manage_team, authEmployee.can_view_hr)) return;
+    if (IS_WORKSPACE_AREA && !(authEmployee.can_manage_team || authEmployee.can_manage_hr)) return;
     if (IS_WORKSPACE_AREA && !authToken) return;
 
     const cleanEmpCode = normalizeEmployeeCode(authEmployee.employee_code);
@@ -239,7 +239,7 @@ export default function App() {
 
     setStack((currentStack) => {
       if (currentStack.length === 1 && currentStack[0] === "login") {
-        return [routeAfterLogin(ROUTE_AREA, authEmployee.role_name, authEmployee.can_manage_team, authEmployee.can_view_hr)];
+        return [routeAfterLogin(ROUTE_AREA, authEmployee.role_name, authEmployee.can_manage_team, authEmployee.can_manage_hr)];
       }
 
       return currentStack;
@@ -305,7 +305,7 @@ export default function App() {
       ROUTE_AREA,
       useStore.getState().authEmployee?.role_name,
       useStore.getState().authEmployee?.can_manage_team,
-      useStore.getState().authEmployee?.can_view_hr,
+      useStore.getState().authEmployee?.can_manage_hr,
     );
     window.history.replaceState(null, "", pathAfterLogin(ROUTE_AREA, nextRoute));
     reset(nextRoute);
@@ -580,7 +580,7 @@ export default function App() {
           empCode={empCode}
           managementRole={managementRole}
           canManageTeam={authEmployee?.can_manage_team}
-          canViewHR={authEmployee?.can_view_hr}
+          canManageHR={authEmployee?.can_manage_hr}
           displayName={displayName}
           fieldName={organizationInfo.fieldName}
           divisionName={organizationInfo.divisionName}
@@ -654,14 +654,10 @@ export default function App() {
       {route === "adminActionRegistry" && <AdminCatalogPage section="actionRegistry" empCode={empCode} displayName={displayName} onBack={back} />}
       {route === "adminActionLogs" && <AdminCatalogPage section="actionLogs" empCode={empCode} displayName={displayName} onBack={back} />}
       {(route === "hrWorkspace" || (route === "hrAttendanceRecord" && hrAttendanceSelection?.returnRoute === "hrWorkspace")) && IS_WORKSPACE_AREA &&
-        (authEmployee?.can_view_hr ||
-          managementRole === "hr" ||
-          managementRole === "admin" ||
-          managementRole === "super_admin") && (
+        authEmployee?.can_manage_hr && (
           <div hidden={route === "hrAttendanceRecord"}>{hrSection === null ? (
             <HRManagementMenu
               role="hr"
-              readOnlyHR={managementRole === "supervisor"}
               empCode={empCode}
               displayName={displayName}
               onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
@@ -723,17 +719,17 @@ export default function App() {
       {route === "teamReadiness" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <ReadinessList empCode={empCode} displayName={displayName} source="team" onBack={() => reset("teamDashboard")} />
       )}
-      {(["teamDashboard", "teamAttendanceRecords", "teamReadiness", "teamShifts", "teamSchedules"] as Route[]).includes(route) && IS_WORKSPACE_AREA && !authEmployee?.can_manage_team && (
+      {(["teamDashboard", "teamAttendanceRecords", "teamReadiness", "teamShifts", "teamSchedules", "teamLocations"] as Route[]).includes(route) && IS_WORKSPACE_AREA && !authEmployee?.can_manage_team && (
         <main><p role="alert">ตำแหน่งนี้ไม่มีสิทธิ์จัดการทีมงาน</p><button type="button" onClick={() => window.location.assign(ROUTE_PATHS.userHome)}>กลับหน้าส่วนตัว</button></main>
       )}
-      {route === "teamLocations" && IS_WORKSPACE_AREA && managementRole && (
+      {route === "teamLocations" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && managementRole && (
         <TeamWorkPlaceLocation empCode={empCode} displayName={displayName} role={managementRole} onBack={back} />
       )}
       {route === "userReadyToWorkList" && ROUTE_AREA === "user" && (
         <ReadinessList empCode={empCode} displayName={displayName} onBack={back} />
       )}
       {route === "managementReadiness" && IS_WORKSPACE_AREA && managementRole && (
-        managementRole === "supervisor"
+        !authEmployee?.can_manage_hr
           ? <ReadinessList empCode={empCode} displayName={displayName} onBack={back} source="management" />
           : <ReadinessManager empCode={empCode} displayName={displayName} onBack={back} />
       )}
@@ -741,13 +737,13 @@ export default function App() {
         <ManagementOverview empCode={empCode} displayName={displayName} onBack={back} />
       )}
       {(route === "attendanceRecords" || (route === "hrAttendanceRecord" && hrAttendanceSelection?.returnRoute === "attendanceRecords")) && IS_WORKSPACE_AREA && (
-        <div hidden={route === "hrAttendanceRecord"}>{managementRole === "hr" || managementRole === "admin" || managementRole === "super_admin"
+        <div hidden={route === "hrAttendanceRecord"}>{authEmployee?.can_manage_hr
           ? <HRAttendancePanel empCode={empCode} displayName={displayName} onBack={back} onOpenRecord={openHRAttendanceRecord} embedded={false} />
           : <AttendanceRecordManagement empCode={empCode} displayName={displayName} scope="authorized" onBack={back} />
         }</div>
       )}
       {route === "hrAttendanceRecord" && IS_WORKSPACE_AREA && (
-        (managementRole === "hr" || managementRole === "admin" || managementRole === "super_admin") && hrAttendanceSelection
+        authEmployee?.can_manage_hr && hrAttendanceSelection
           ? <HRSingleAttendanceRecord
               empCode={empCode}
               displayName={displayName}
@@ -809,7 +805,7 @@ export default function App() {
         />
       )}
 
-      {route === "dashboard" && IS_WORKSPACE_AREA && managementRole === "hr" && (
+      {route === "dashboard" && IS_WORKSPACE_AREA && authEmployee?.can_manage_hr && !authEmployee?.can_manage_team && (
         <HRManagementMenu
           role="hr"
           empCode={empCode}
@@ -825,9 +821,9 @@ export default function App() {
         />
       )}
 
-      {route === "dashboard" && IS_WORKSPACE_AREA && managementRole && managementRole !== "hr" && (
+      {route === "dashboard" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <ManagementMenu
-          role={managementRole}
+          role="supervisor"
           empCode={empCode}
           displayName={displayName}
           onGoAdmin={() => window.location.assign(ROUTE_PATHS.adminHome)}
