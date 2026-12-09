@@ -105,8 +105,7 @@ export default function ScheduleDetailModal({schedule, shifts,
 
   return createPortal(
     <div
-      className={`${styles.backdrop} notranslate`}
-      translate="no"
+      className={`${styles.backdrop}`}
       onMouseDown={event => {
         if (!busy && event.target === event.currentTarget) {
           onClose();
