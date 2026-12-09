@@ -52,6 +52,9 @@ export default function ManagementMenu({
     : managementItems;
   if (onGoTeamShifts) items.push({ label: "แม่แบบกะและตารางงาน", icon: Clock3, onClick: onGoTeamShifts });
   if (onGoTeamSchedules) items.push({ label: "กะงานพนักงาน", icon: Calendars, onClick: onGoTeamSchedules });
+  // Legacy Admin navigation is temporarily hidden; retain the original menu definition.
+  const adminIndex = items.findIndex(item => item.onClick === onGoAdmin);
+  if (adminIndex >= 0) items.splice(adminIndex, 1);
   items.unshift({ label: "รายงาทีมงาพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
   return <main className={styles.page}>
     <section className={styles.shell} aria-label="เมนูจัดการ">
