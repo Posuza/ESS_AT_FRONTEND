@@ -66,6 +66,7 @@ export type TimeRecordCheckIn = {
   current_latitude: number;
   current_longitude: number;
   gps_accuracy?: number | null;
+  selected_location_id?: number | null;
 
   /**
    * Backend จะใช้ current_latitude/current_longitude ตรวจพื้นที่
@@ -103,6 +104,7 @@ export type TimeRecordCheckOut = {
   current_latitude: number;
   current_longitude: number;
   gps_accuracy?: number | null;
+  selected_location_id?: number | null;
 
   /**
    * Backend จะใช้ current_latitude/current_longitude ตรวจพื้นที่
