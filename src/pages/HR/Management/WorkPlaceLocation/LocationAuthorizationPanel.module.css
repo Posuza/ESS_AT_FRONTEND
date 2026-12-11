@@ -287,3 +287,13 @@
 .panel .outsideTable .outsideIdentity .permissionDateRange{font-size:var(--permission-secondary-size);font-weight:400}
 .panel .outsideTable .outsideReason{font-size:calc(var(--permission-secondary-size) - 1px);font-weight:400;line-height:1.5;margin-top:3px;color:#64748b;overflow-wrap:anywhere}
 .panel .outsideTable .outsideReason>span{font-weight:500}
+
+/* Permanent permissions: clearer employee heading and a compact, softer site list. */
+.panel .regularTable table td.employeeLocationCell{padding-block:8px;padding-inline:7px}
+.panel .regularTable .employeeLine{font-size:calc(var(--permission-body-size) - .5px);font-weight:500;line-height:1.45}
+.panel .regularTable .locationList{margin:4px 0 0;padding-inline-start:0;font-size:var(--permission-secondary-size);font-weight:400;color:#52647b;line-height:1.45}
+.panel .regularTable .locationList li{gap:5px;line-height:1.45;margin:0;padding:0}
+.panel .regularTable .locationList li+li{margin-top:2px}
+.panel .regularTable .locationList li>svg{width:1em;height:1em;flex:0 0 1em;margin-top:.22em;color:#617187}
+.panel .regularTable table td:nth-last-child(-n+2){padding-top:8px}
+@media(max-width:359px){.panel .regularTable table td.employeeLocationCell{padding-inline:5px}.panel .regularTable .locationList li{gap:4px}}
