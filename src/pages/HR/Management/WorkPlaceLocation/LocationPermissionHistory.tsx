@@ -8,14 +8,16 @@ export type HistoryEvent={log_code:number;entity_type:string;action:string;befor
 type Snapshot=Record<string,unknown>;
 const object=(v:unknown):v is Snapshot=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const actions:Record<string,string>={SET_LOCATIONS:"แก้ไขพื้นที่ประจำ",CREATE_OUTSIDE:"เพิ่มสิทธิ์ชั่วคราว",UPDATE_OUTSIDE:"แก้ไขสิทธิ์ชั่วคราว",CANCEL_OUTSIDE:"ยกเลิกสิทธิ์ชั่วคราว",CREATE_ASSIGNMENT:"สร้างสิทธิ์",UPDATE_ASSIGNMENT:"แก้ไขสิทธิ์",CANCEL_ASSIGNMENT:"ยกเลิกสิทธิ์",MIGRATE_ASSIGNMENT:"ข้อมูลสิทธิ์เดิม",MIGRATE_HISTORY:"ประวัติเดิม"};
-const labels:Record<string,string>={locations:"พื้นที่ได้รับอนุญาต",is_active:"สถานะ",expires_at:"หมดอายุ",created_at:"เริ่มอนุญาต",start_date:"เริ่มวันที่",end_date:"สิ้นสุดวันที่",status:"ประเภทสิทธิ์",reason:"เหตุผล"};
+const labels:Record<string,string>={locations:"พื้นที่ได้รับอนุญาต",is_active:"สถานะ",effective_from:"เริ่มอนุญาต",effective_to:"สิ้นสุดการอนุญาต",created_at:"สร้างเมื่อ",start_date:"เริ่มวันที่",end_date:"สิ้นสุดวันที่",status:"ประเภทสิทธิ์",reason:"เหตุผล"};
 const statuses:Record<string,string>={ACTIVE:"ใช้งาน",CANCELLED:"ยกเลิก",EXPIRED:"หมดอายุ",NORMAL:"ปกติ",TEMPORARY:"ชั่วคราว",ABNORMAL:"ผิดปกติ",SPECIAL:"พิเศษ"};
 function normalize(value:unknown):Snapshot|null{
  if(Array.isArray(value))return {locations:value.filter(object).filter(x=>x.is_active!==0&&x.is_active!==false).map(x=>String(x.location_code??"")).filter(Boolean).sort()};
  if(!object(value))return null;
  if("snapshot" in value)return normalize(value.snapshot);
  const out:Snapshot={};
- for(const k of ["is_active","expires_at","created_at","start_date","end_date","status","reason"])if(k in value)out[k]=value[k];
+ for(const k of ["is_active","effective_from","effective_to","start_date","end_date","status","reason"])if(k in value)out[k]=value[k];
+ if("expires_at" in value && !("effective_to" in out))out.effective_to=value.expires_at;
+ if("expires_at" in value && !("effective_from" in out) && "created_at" in value)out.effective_from=value.created_at;
  if(value.location_code)out.locations=[String(value.location_code)];
  else if(Array.isArray(value.location_codes))out.locations=value.location_codes.map(String).sort();
  return out;
@@ -24,7 +26,7 @@ function format(key:string,v:unknown,locationName:(code:string)=>string):string{
  if(v===null||v===undefined||v==="")return "—";
  if(key==="locations"&&Array.isArray(v))return v.map(x=>locationName(String(x))).join(" · ")||"ไม่มีพื้นที่";
  if(key==="is_active")return v===1||v===true||v==="1"?"ใช้งาน":v===0||v===false||v==="0"?"ยกเลิก":"ไม่ทราบสถานะ";
- if(key==="expires_at"||key==="created_at"||key.endsWith("_date"))return stampLabel(String(v));
+ if(key==="effective_from"||key==="effective_to"||key==="created_at"||key.endsWith("_date"))return stampLabel(String(v));
  return statuses[String(v)]??String(v);
 }
 export default function LocationPermissionHistory({logs,locationName,actorName}:{logs:HistoryEvent[];locationName:(code:string)=>string;actorName:(code:string)=>string}){

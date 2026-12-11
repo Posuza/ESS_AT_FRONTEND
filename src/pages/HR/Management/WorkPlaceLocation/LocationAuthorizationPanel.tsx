@@ -11,9 +11,9 @@ export type RegularAssignment = {
   is_active: boolean | number;
 };
 export type OutsidePermission = {
-  unassigned_location_code: string; employee_code: string; expires_at: string;
+  unassigned_location_code: string; employee_code: string; effective_from: string; effective_to: string;
   created_at?: string; reason: string; is_active: boolean | number;
-  effective_status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+  effective_status: "ACTIVE" | "UPCOMING" | "EXPIRED" | "CANCELLED";
 };
 type Employee = { employee_code: string; first_name: string; last_name: string };
 type Location = { location_code: string; location_name: string };
@@ -32,16 +32,16 @@ export default function LocationAuthorizationPanel(p: Props) {
   const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20),[outsidePage,setOutsidePage]=useState(1),[outsideSize,setOutsideSize]=useState(20);
   const currentYear = new Date().getFullYear();
   const [year,setYear]=useState(String(currentYear));
-  const years=[...new Set([currentYear,...p.permissions.map(x=>Number(x.expires_at.slice(0,4))).filter(Number.isFinite)])].sort((a,b)=>b-a);
+  const years=[...new Set([currentYear,...p.permissions.map(x=>Number(x.effective_to.slice(0,4))).filter(Number.isFinite)])].sort((a,b)=>b-a);
   const formatDate=(s?:string)=>s?new Date(s.replace(" ","T")).toLocaleString("th-TH",{dateStyle:"medium",timeStyle:"short"}):"—";
   const employeeName = (code: string) => {
     const e = p.employees.find(x => x.employee_code === code);
     return e ? e.first_name + " " + e.last_name : code;
   };
   const matches = (code: string) => (code + " " + employeeName(code)).toLowerCase().includes(search.trim().toLowerCase());
-  const labels = { ACTIVE: "ใช้งาน", EXPIRED: "หมดอายุ", CANCELLED: "ยกเลิก" };
+  const labels = { ACTIVE: "ใช้งาน", UPCOMING: "รอเริ่ม", EXPIRED: "หมดอายุ", CANCELLED: "ยกเลิก" };
   const regular=p.employees.filter(e=>matches(e.employee_code));
-  const outside=p.permissions.filter(x=>matches(x.employee_code)&&(status==="ALL"||x.effective_status===status)&&(year==="ALL"||x.expires_at.startsWith(year)));
+  const outside=p.permissions.filter(x=>matches(x.employee_code)&&(status==="ALL"||x.effective_status===status)&&(year==="ALL"||x.effective_to.startsWith(year)));
   const current=Math.min(page,Math.max(1,Math.ceil(regular.length/pageSize)));
   const currentOutside=Math.min(outsidePage,Math.max(1,Math.ceil(outside.length/outsideSize)));
   const reset=()=>{setPage(1);setOutsidePage(1);};
@@ -68,7 +68,7 @@ export default function LocationAuthorizationPanel(p: Props) {
       </div>
       <div className={`${workspace.tableScroll} ${styles.table} ${styles.outsideTable}`}><table><colgroup><col style={{width:"49%"}}/><col style={{width:"17%"}}/><col style={{width:"17%"}}/><col style={{width:"17%"}}/></colgroup><thead><tr><th scope="col">อนุญาตให้ลงเวลาเข้า-ออก ชั่วคราว (กำหนดระยะเวลา)<span className={styles.headerNote}>หมายเหตุ: ห้ามบันทึกข้อมูลย้อนหลัง</span></th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th><th scope="col">ประวัติการแก้ไข</th></tr></thead><tbody>
       <tr><td colSpan={4} className={styles.addCell}><button type="button" className={styles.addPermission} onClick={p.onAddPermission}><Plus size={14}/>เพิ่ม</button></td></tr>
-      {outside.slice((currentOutside-1)*outsideSize,currentOutside*outsideSize).map(x=><tr key={x.unassigned_location_code}><td className={styles.outsideDetails}><div className={styles.employeeLine}>{x.employee_code} | {employeeName(x.employee_code)}</div><div className={styles.outsidePeriod}>{formatDate(x.created_at)} ถึง {formatDate(x.expires_at)}</div><div className={styles.outsideReason}>{x.reason}</div></td><td><span className={styles.outsideStatus} data-status={x.effective_status}>{labels[x.effective_status]}</span></td><td>{x.effective_status==="ACTIVE"?<div className={styles.outsideActions}><button type="button" className={styles.textAction} onClick={()=>p.onEditPermission(x.unassigned_location_code)}>แก้ไข</button><button type="button" className={styles.textAction} onClick={()=>p.onCancelPermission(x.unassigned_location_code)}>ยกเลิก</button></div>:<span className={styles.muted}>—</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(x.employee_code,'UNASSIGNED',x.unassigned_location_code)}>ดูประวัติ</button></td></tr>)}
+      {outside.slice((currentOutside-1)*outsideSize,currentOutside*outsideSize).map(x=><tr key={x.unassigned_location_code}><td className={styles.outsideDetails}><div className={styles.employeeLine}>{x.employee_code} | {employeeName(x.employee_code)}</div><div className={styles.outsidePeriod}>{formatDate(x.effective_from)} ถึง {formatDate(x.effective_to)}</div><div className={styles.outsideReason}>{x.reason}</div></td><td><span className={styles.outsideStatus} data-status={x.effective_status}>{labels[x.effective_status]}</span></td><td>{["ACTIVE","UPCOMING"].includes(x.effective_status)?<div className={styles.outsideActions}><button type="button" className={styles.textAction} onClick={()=>p.onEditPermission(x.unassigned_location_code)}>แก้ไข</button><button type="button" className={styles.textAction} onClick={()=>p.onCancelPermission(x.unassigned_location_code)}>ยกเลิก</button></div>:<span className={styles.muted}>—</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(x.employee_code,'UNASSIGNED',x.unassigned_location_code)}>ดูประวัติ</button></td></tr>)}
       {!outside.length&&<tr><td colSpan={4} className={styles.empty}>ไม่พบรายการอนุญาตชั่วคราว</td></tr>}
       </tbody></table></div>
       {outside.length>=20&&<TablePagination total={outside.length} page={currentOutside} pageSize={outsideSize} onPageChange={setOutsidePage} onPageSizeChange={n=>{setOutsideSize(n);setOutsidePage(1);}} showSinglePageControls/>}
