@@ -49,3 +49,26 @@
 .employeeLine{font-size:13px;line-height:1.6;color:#253d5c}.employeeLine strong{font-weight:700}
 .locationList{margin:3px 0 0;padding-inline-start:20px;list-style:disc;color:inherit;font-size:13px;line-height:1.6}.locationList li{padding:0;display:list-item;overflow-wrap:anywhere}
 .table table:has(.employeeLocationCell) th:first-child{width:auto}
+
+/* Direct permissions use a responsive table, not the legacy location-card switch. */
+.table.table{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;border:0;border-radius:6px;-webkit-overflow-scrolling:touch}
+.table table{width:100%;border-collapse:collapse;table-layout:auto}
+.table table th,.table table td{border:0;padding:10px 12px}
+.table table th{background:#1e5079;color:#fff}
+.table table tbody tr:nth-child(even){background:#f3f7fb}
+.regularTable table td{vertical-align:top}
+.regularTable table td:nth-last-child(-n+2){padding-top:10px}
+.regularTable .textAction{display:inline-block;vertical-align:top;padding:0 4px;font-size:13px;line-height:1.6;white-space:nowrap}
+.regularTable table td.employeeLocationCell{min-width:0;width:auto}
+.regularTable table th:first-child{width:auto}
+.outsideTable table{min-width:680px}
+@media(max-width:767px){
+ .regularTable table{min-width:0;font-size:12px}
+ .regularTable table th,.regularTable table td{padding:8px 6px}
+ .regularTable table td:nth-last-child(-n+2){padding-top:8px}
+ .regularTable table th:nth-last-child(-n+2){white-space:normal;line-height:1.4;font-size:11px}
+ .regularTable .employeeLine,.regularTable .locationList,.regularTable .textAction{font-size:12px;line-height:1.6}
+ .regularTable .locationList{padding-inline-start:15px}
+ .regularTable .textAction{padding:0 2px}
+ .outsideTable table th,.outsideTable table td{padding:8px 10px}
+}
