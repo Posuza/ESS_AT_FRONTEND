@@ -243,3 +243,19 @@
 .panel .table .empty,.panel .table .muted{font-size:var(--permission-secondary-size)}
 .panel .filters.filters label>span{font-size:var(--permission-secondary-size)}
 .panel .filters.filters select,.panel .searchForm input{font-size:var(--permission-body-size)}
+
+/* Compact date range and editable permission status. */
+.permissionDateRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;min-width:0}
+.permissionDateRow .periodField>span{white-space:normal;line-height:1.45}
+.permissionDateRow .lockedDate{gap:6px;padding-inline:8px;white-space:nowrap;font-size:12px}
+.permissionDateRow .lockedDate svg{flex:none}
+.dialog .permissionDateRow button[aria-haspopup="dialog"]{font-size:12px;gap:5px;padding-inline:7px}
+.dialog .permissionDateRow button[aria-haspopup="dialog"] svg{width:16px;height:16px;flex:none}
+.permissionStatusField{min-width:0;border:0;padding:0;margin:0;color:#475467;font-size:12px;font-weight:700}
+.permissionStatusField legend{padding:0;margin-bottom:5px}
+.permissionStatusOptions{display:flex;align-items:center;gap:24px;min-height:30px}
+.permissionStatusOptions label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#253d5c;cursor:pointer}
+.permissionStatusOptions input{width:16px;height:16px;margin:0;accent-color:#1e5079;flex:none}
+.permissionStatusOptions label:has(input[value="CANCELLED"]:checked){color:#b42318}
+.revokeHint{font-size:11px;font-weight:400;color:#b42318;margin:4px 0 0;line-height:1.5}
+@media(max-width:350px){.permissionDateRow{gap:5px}.dialog .permissionDateRow button[aria-haspopup="dialog"],.permissionDateRow .lockedDate{font-size:11px;padding-inline:5px;gap:4px}}
