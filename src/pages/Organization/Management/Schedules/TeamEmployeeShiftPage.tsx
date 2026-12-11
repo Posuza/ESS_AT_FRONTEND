@@ -1,4 +1,4 @@
-import TeamShiftContent from "@/components/Organization/Shift/TeamShiftContent";
+import TeamShiftContent from "@/components/Organization/Schedule_Shift/TeamShiftContent";
 import Header from "@/layout/Header";
 import BackButton from "@/components/BackButton";
 import styles from "./TeamEmployeeShiftPage.module.css";
