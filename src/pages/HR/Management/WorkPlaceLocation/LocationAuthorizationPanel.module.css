@@ -16,3 +16,5 @@
 .status { border-radius:6px; padding:3px 8px; background:#edf1f5; color:#475569; font-size:13px; }
 .status[data-status="ACTIVE"] { background:#e8f5ec; color:#166534; }
 .status[data-status="CANCELLED"] { background:#fce8e8; color:#991b1b; }
+
+.tableScroll{overflow-x:auto;border:1px solid #dce4eb;border-radius:9px;margin-top:12px}.table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.table th{background:#1e5079;color:white;padding:12px;white-space:nowrap}.table td{padding:12px;vertical-align:top;border-bottom:1px solid #dce4eb}.table tbody tr:nth-child(even){background:rgba(30,80,121,.04)}.table td p{margin:5px 0}.table td ul{margin:6px 0;padding-left:20px}.table button{white-space:nowrap}.table td:first-child{width:60%}.section+.section{margin-top:24px}
