@@ -43,3 +43,9 @@
 
 /* Keep each permission heading, filter and table in the same visual section. */
 .section > .searchForm{margin:0 0 2px;max-width:560px;width:100%}
+
+/* Draft-aligned employee and location details in a single cell. */
+.table table td.employeeLocationCell{width:auto;min-width:220px;vertical-align:top;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.employeeLine{font-size:13px;line-height:1.6;color:#253d5c}.employeeLine strong{font-weight:700}
+.locationList{margin:3px 0 0;padding-inline-start:20px;list-style:disc;color:inherit;font-size:13px;line-height:1.6}.locationList li{padding:0;display:list-item;overflow-wrap:anywhere}
+.table table:has(.employeeLocationCell) th:first-child{width:auto}
