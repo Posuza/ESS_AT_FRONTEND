@@ -282,3 +282,8 @@
 .outsideIdentity .permissionDateRange time{display:inline;white-space:nowrap;background:none;padding:0;border-radius:0;font:inherit}
 .panel .outsideTable .outsideDetails{overflow:hidden}
 .panel .outsideTable .outsideStatus{white-space:nowrap;font-size:clamp(8px,2.4vw,10px);padding:2px 3px}
+
+/* Keep dates readable and notes visually subordinate. */
+.panel .outsideTable .outsideIdentity .permissionDateRange{font-size:var(--permission-secondary-size);font-weight:400}
+.panel .outsideTable .outsideReason{font-size:calc(var(--permission-secondary-size) - 1px);font-weight:400;line-height:1.5;margin-top:3px;color:#64748b;overflow-wrap:anywhere}
+.panel .outsideTable .outsideReason>span{font-weight:500}
