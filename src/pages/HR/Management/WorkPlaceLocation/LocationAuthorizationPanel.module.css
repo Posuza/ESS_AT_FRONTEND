@@ -115,3 +115,13 @@
 
 /* Equal management and history column widths in both permission tables. */
 .panel .outsideTable table th:nth-last-child(-n+2),.panel .outsideTable table td:nth-last-child(-n+2){width:92px;min-width:92px;box-sizing:border-box;text-align:center}
+
+/* Compact location dialog chrome; header anchors its single close action. */
+.dialog.dialog{border-radius:10px;border:1px solid #d6e2ef}
+.dialog .dialogHeader{position:relative;flex-shrink:0;padding:12px 40px 12px 14px;min-height:44px;box-sizing:border-box}
+.dialog .dialogHeader h2{font-size:17px;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.dialog .dialogHeader .dialogClose{position:absolute;top:7px;right:7px;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#253d5c;display:grid;place-items:center}
+.dialog .dialogHeader .dialogClose:hover:not(:disabled){background:transparent;color:#07567f}
+.dialog .dialogHeader .dialogClose:focus-visible{outline:2px solid #527fa1;outline-offset:1px}
+.dialog .dialogBody{padding:10px 12px 14px;min-height:0;overflow-y:auto}
+@media(max-width:600px){.dialog.dialog{border-radius:8px}.dialog .dialogHeader{padding-left:12px}.dialog .dialogBody{padding:8px 10px 12px}}

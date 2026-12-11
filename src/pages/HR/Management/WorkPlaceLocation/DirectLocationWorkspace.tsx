@@ -11,7 +11,7 @@ function PermissionDialog({title,children,onClose,busy=false}:{title:string;chil
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const d=ref.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close();};},[]);
  return <dialog ref={ref} className={`${shared.dialog} ${ui.dialog}`} aria-label={title} onCancel={e=>{e.preventDefault();if(!busy)onClose();}}>
- <header className={shared.header}><h2>{title}</h2><button type="button" disabled={busy} onClick={onClose} aria-label="ปิด"><X size={20}/></button></header><div className={shared.body}>{children}</div></dialog>;
+ <header className={`${shared.header} ${ui.dialogHeader}`}><h2>{title}</h2><button className={ui.dialogClose} type="button" disabled={busy} onClick={onClose} aria-label="ปิด"><X size={20}/></button></header><div className={`${shared.body} ${ui.dialogBody}`}>{children}</div></dialog>;
 }
 import api from "@/lib/api";
 import Panel, { type RegularAssignment, type OutsidePermission } from "./LocationAuthorizationPanel";
