@@ -259,3 +259,8 @@
 .permissionStatusOptions label:has(input[value="CANCELLED"]:checked){color:#b42318}
 .revokeHint{font-size:11px;font-weight:400;color:#b42318;margin:4px 0 0;line-height:1.5}
 @media(max-width:350px){.permissionDateRow{gap:5px}.dialog .permissionDateRow button[aria-haspopup="dialog"],.permissionDateRow .lockedDate{font-size:11px;padding-inline:5px;gap:4px}}
+
+/* Keep explanatory notes visually subordinate to the permission heading. */
+.panel .outsideTable .headerNote{font-size:10px;font-weight:400;line-height:1.45}
+.outsideForm .revokeHint{font-size:10px;font-weight:400}
+@media(min-width:768px){.panel .outsideTable .headerNote{font-size:10.5px}}
