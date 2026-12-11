@@ -48,10 +48,10 @@ export default function LocationAuthorizationPanel(p: Props) {
   const reset=()=>{setPage(1);setOutsidePage(1);};
   return <section className={styles.panel}>
     <section className={styles.section}>
-      <div className={styles.sectionTitle}><div><h3>อนุญาตให้ลงเวลาเข้า-ออก เป็นหลัก</h3><p>พื้นที่ประจำ ไม่มีวันหมดอายุ</p></div></div>
+      <div className={styles.sectionTitle}><div><h3>โครงการพัฒนาระบบ</h3></div></div>
     <form className={styles.searchForm} onSubmit={e=>{e.preventDefault();reset();}}>
-      <div className={shared.locationSearchField}><label htmlFor="direct-location-search">ค้นหาพนักงาน</label>
-      <div className={shared.locationSearchControl}><input id="direct-location-search" type="search" value={search} onChange={e=>{setSearch(e.target.value);reset();}} placeholder="ค้นหารหัส หรือชื่อพนักงาน"/>
+      <div className={shared.locationSearchField}>
+      <div className={shared.locationSearchControl}><input id="direct-location-search" aria-label="ค้นหาพนักงาน" type="search" value={search} onChange={e=>{setSearch(e.target.value);reset();}} placeholder="ค้นหารหัส หรือชื่อพนักงาน"/>
       {search&&<button type="button" className={shared.locationClear} aria-label="ล้างการค้นหา" onClick={()=>{setSearch("");reset();}}><X size={15}/></button>}
       <button type="submit" className={shared.locationSearchButton} aria-label="ค้นหา"><Search size={20}/></button></div></div>
     </form>

@@ -109,3 +109,6 @@
 .panel .regularTable .employeeLine strong,.panel .regularTable .employeeLine span{font:inherit;color:inherit}
 .panel .regularTable .locationList{font-size:11px;font-weight:400;line-height:1.65;color:#617187}
 .panel .regularTable .locationList li>svg{color:#617b90;width:12px;height:12px;flex-basis:12px;margin-top:3px}
+
+/* Space above the permission workspace heading. */
+.panel{margin-top:20px}
