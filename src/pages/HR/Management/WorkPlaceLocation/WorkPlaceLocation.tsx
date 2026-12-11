@@ -14,6 +14,7 @@ import RowActionsMenu from "@/components/Management/RowActionsMenu";
 import styles from "@/components/Management/Workspace.module.css";
 import modalStyles from "./WorkPlaceLocation.module.css";
 import LocationAssignments from "./LocationAssignments";
+import DirectLocationWorkspace from "./DirectLocationWorkspace";
 import { Users } from "lucide-react";
 export type HRLocation = { can_manage?: boolean; is_assigned?: boolean; id: number; location_code?: string | null; contract_code: string; name: string; latitude: number; longitude: number; radius_meter: number; grace_meter: number; location_detail: string | null; remark?: string | null; is_active: boolean; created_by?: string; updated_by?: string | null; created_at?: string; updated_at?: string };
 const shortCreatedDate = (value?: string) => {
@@ -72,7 +73,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   };
   const locationActions = (l: HRLocation) => <RowActionsMenu label="เปิดเมนูจัดการรายการ" compact><button type="button" onClick={() => setView(l)}><CircleAlert size={15} aria-hidden="true" />ดูรายละเอียด</button><button type="button" disabled={!mayEdit(l) || actionBusy} onClick={() => void requestAction(l,"edit")}><Pencil size={15} aria-hidden="true" />แก้ไข</button>{l.is_active && <button type="button" disabled={!mayEdit(l) || actionBusy || Boolean(l.is_assigned)} title={l.is_assigned ? lockedMessage : undefined} onClick={() => void requestAction(l,"delete")}>ลบ</button>}</RowActionsMenu>;
   const tabs = canManageAssignments && !readOnly ? <nav className={styles.subTabs} aria-label="จัดการสถานที่และกลุ่มพนักงาน">{([{id:"locations",label:"สถานที่",Icon:MapPin},{id:"groups",label:"กลุ่มและสิทธิ์สถานที่",Icon:Users}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={locationTab===id} className={`${styles.subTab} ${locationTab===id?styles.subTabActive:""}`} onClick={()=>setLocationTab(id)}><Icon size={16}/>{label}</button>)}</nav> : null;
-  if(canManageAssignments&&!readOnly&&locationTab!=="locations") return <LocationAssignments key={locationTab} mode={locationTab} locations={locations} tabs={tabs} onEditorPageChange={onEditorPageChange}/>;
+  if(canManageAssignments&&!readOnly&&locationTab!=="locations") return <DirectLocationWorkspace locations={locations} tabs={tabs} legacy={<LocationAssignments key={locationTab} mode={locationTab} locations={locations} tabs={tabs} onEditorPageChange={onEditorPageChange}/>}/>;
   return <>{tabs}
           <div className={`${styles.sectionHead} ${modalStyles.locationHeading}`}><h2 className={modalStyles.locationTitle}>จัดการสถานที่ลงเวลา</h2></div>
           {loading ? <ManagementListLoading filterLabels={["สถานะ", "รัศมีที่อนุญาต"]} searchLabel="ค้นหาสถานที่" columns={10} label="กำลังโหลดสถานที่ลงเวลา" mobileCards={<LocationDetailCardLoading />} /> : <>
