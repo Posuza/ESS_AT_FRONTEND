@@ -51,9 +51,11 @@
 .table table:has(.employeeLocationCell) th:first-child{width:auto}
 
 /* Direct permissions use a responsive table, not the legacy location-card switch. */
-.table.table{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;border:0;border-radius:6px;-webkit-overflow-scrolling:touch}
+.table.table{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;border:1px solid #cbd7e2;box-sizing:border-box;border-radius:6px;-webkit-overflow-scrolling:touch}
 .table table{width:100%;border-collapse:collapse;table-layout:auto}
-.table table th,.table table td{border:0;padding:10px 12px}
+.table table th,.table table td{border:1px solid #cbd7e2;padding:10px 12px}
+.table table th{border-color:#537b99}
+.table table tbody td{border-color:#cbd7e2}
 .table table th{background:#1e5079;color:#fff}
 .table table tbody tr:nth-child(even){background:#f3f7fb}
 .regularTable table td{vertical-align:top}
