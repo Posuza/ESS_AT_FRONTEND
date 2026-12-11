@@ -11,6 +11,7 @@ import TeamWorkPlaceLocation from "./pages/Organization/Management/WorkPlaceLoca
 import ReadinessList from "./pages/Organization/Management/JobReadiness/readiness-list";
 import ReadinessManager from "./pages/HR/Management/JobReadiness/Jobreadiness-manager";
 import HRWorkspace from "./pages/HR/Management/HRWorkspace";
+import TeamEmployeeShiftPage from "./pages/Organization/Management/Schedules/TeamEmployeeShiftPage";
 import HRAttendancePanel from "./pages/HR/Management/Attendance/AttendancePanel";
 import HRSingleAttendanceRecord from "./pages/HR/Management/Attendance/SingleAttendanceRecord";
 import { createHRAttendanceRecordUrl, readHRAttendanceSelection, type HRAttendanceSelection, type HRAttendanceTarget } from "./pages/HR/Management/Attendance/attendanceNavigation";
@@ -700,10 +701,9 @@ export default function App() {
         />
       )}
       {(route === "teamShifts" || route === "teamSchedules") && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
-        <HRWorkspace key={route} teamMode empCode={empCode} displayName={displayName}
-          initialSection={route === "teamShifts" ? "shift_templates" : "schedules"}
-          onBack={() => reset("teamDashboard")} onGoShifts={() => reset("teamShifts")}
-          onGoAttendanceRecords={() => reset("teamAttendanceRecords")} />
+        <TeamEmployeeShiftPage key={route} empCode={empCode} displayName={displayName}
+          title={route === "teamShifts" ? "รูปแบบกะงาน" : "กะงานพนักงาน"}
+          onBack={() => reset("teamDashboard")} />
       )}
       {route === "teamAttendanceRecords" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <AttendanceRecordManagement empCode={empCode} displayName={displayName} scope="team" onBack={() => reset("teamDashboard")} />
