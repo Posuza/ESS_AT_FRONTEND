@@ -18,7 +18,7 @@ import Panel, { type RegularAssignment, type OutsidePermission } from "./Locatio
 import type { HRLocation } from "./WorkPlaceLocation";
 const base="/hr/user-location-assignments";
 type Employee={employee_code:string;first_name:string;last_name:string};
-type HistoryEvent={log_code:number;entity_type:string;action:string;before:unknown;after:unknown;changed_by:string;changed_at:string};
+import LocationPermissionHistory, { type HistoryEvent } from "./LocationPermissionHistory";
 type HistoryPage={items:HistoryEvent[];next_before_id:number|null};
 type HistoryState=HistoryPage&{employee:string;kind:"REGULAR"|"UNASSIGNED";code?:string};
 type Editor={kind:"regular"|"outside";employee:string;code?:string};
@@ -56,8 +56,6 @@ export default function DirectLocationWorkspace({locations,tabs,legacy}:{locatio
  <label className={fields.field}>เหตุผล<textarea required maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
  {error&&<p role="alert" className={workspace.error}>{error}</p>}<div className={ui.footer}><button className={shared.secondary} type="button" disabled={busy} onClick={()=>setEditor(null)}>ยกเลิก</button><button className={ui.primary} disabled={busy} type="submit"><Save size={16}/>{busy?"กำลังบันทึก...":"บันทึก"}</button></div></form></PermissionDialog>}
  {history&&<PermissionDialog title={"ประวัติการแก้ไข · "+history.employee} onClose={()=>setHistory(null)}>
- {history.items.length===0&&<p>ไม่พบประวัติการแก้ไข</p>}
- {history.items.map(x=><article key={x.log_code} className={ui.historyRecord}><strong>{{SET_LOCATIONS:"แก้ไขพื้นที่ประจำ",CREATE_OUTSIDE:"เพิ่มสิทธิ์ชั่วคราว",UPDATE_OUTSIDE:"แก้ไขสิทธิ์ชั่วคราว",CANCEL_OUTSIDE:"ยกเลิกสิทธิ์ชั่วคราว",MIGRATE_ASSIGNMENT:"ย้ายข้อมูลสิทธิ์เดิม",MIGRATE_HISTORY:"ประวัติเดิม"}[x.action as "SET_LOCATIONS"]??x.action}</strong><p>{x.changed_at.replace("T"," ")} · ผู้ดำเนินการ {x.changed_by}</p>
- <div className={ui.historyGrid}>{([["ก่อนแก้ไข",x.before],["หลังแก้ไข",x.after]] as const).map(([label,value])=><section key={label} className={ui.historyCard}><strong>{label}</strong>{Array.isArray(value)?<ul>{value.filter(v=>v&&typeof v==="object").map((v,i)=><li key={i}>{sites.find(s=>s.location_code===v.location_code)?.location_name??v.location_code??"—"} · {v.is_active?"ใช้งาน":"ยกเลิก"}</li>)}</ul>:value&&typeof value==="object"?<dl>{Object.entries(value).filter(([k])=>["location_code","expires_at","reason","is_active","effective_status","legacy_action"].includes(k)).map(([k,v])=><div key={k}><dt>{({location_code:"สถานที่",expires_at:"หมดอายุ",reason:"เหตุผล",is_active:"เปิดใช้งาน",effective_status:"สถานะ",legacy_action:"การดำเนินการเดิม"} as Record<string,string>)[k]}</dt><dd>{k==="location_code"?(sites.find(s=>s.location_code===v)?.location_name??String(v)):String(v??"—")}</dd></div>)}</dl>:<p>—</p>}<details><summary>รายละเอียดข้อมูล</summary><pre className={ui.raw}>{JSON.stringify(value,null,2)}</pre></details></section>)}</div></article>)}
+ <LocationPermissionHistory logs={history.items} locationName={code=>sites.find(s=>s.location_code===code)?.location_name??code} actorName={code=>{const e=employees.find(x=>x.employee_code===code);return e?`${code} · ${e.first_name??""} ${e.last_name??""}`:code;}}/>
  <div className={ui.footer}>{history.next_before_id!==null&&<button type="button" className={shared.secondary} onClick={()=>void fetchHistory(history.employee,history.kind,history.code,history.next_before_id!)}><History size={16}/> โหลดเพิ่มเติม</button>}<button type="button" className={ui.primary} onClick={()=>setHistory(null)}>ปิด</button></div></PermissionDialog>}</>;
 }
