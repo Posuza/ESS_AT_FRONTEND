@@ -225,3 +225,21 @@
 
 /* Date-only permission fields share the same full-width input height. */
 .dialog .outsideForm .periodField button[aria-haspopup="dialog"]{height:var(--permission-control-height);min-height:var(--permission-control-height);box-sizing:border-box}
+
+/* Responsive permission typography, scoped to the two tables and their filters. */
+.panel{--permission-body-size:13px;--permission-secondary-size:11.5px;--permission-heading-size:12px;--permission-action-size:12px;--permission-status-size:10px}
+@media(min-width:768px){.panel{--permission-body-size:14px;--permission-secondary-size:12px;--permission-heading-size:12.5px;--permission-action-size:12.5px;--permission-status-size:10.5px}}
+@media(min-width:1200px){.panel{--permission-body-size:14.5px;--permission-secondary-size:12.5px;--permission-heading-size:13px;--permission-action-size:13px;--permission-status-size:11px}}
+@media(max-width:359px){.panel{--permission-body-size:12.5px;--permission-secondary-size:11px;--permission-heading-size:11px;--permission-action-size:11px;--permission-status-size:9.5px}}
+.panel .regularTable .employeeLine,.panel .outsideTable .employeeLine{font-size:var(--permission-body-size);line-height:1.6}
+.panel .regularTable .locationList,.panel .outsideTable .outsideReason,.panel .outsideTable .outsidePeriod{font-size:var(--permission-secondary-size);line-height:1.6}
+.panel .regularTable .locationList li>svg{width:1em;height:1em;flex-basis:1em}
+.panel .regularTable table th,.panel .outsideTable table th{font-size:var(--permission-heading-size);line-height:1.45}
+.panel .regularTable table th:nth-last-child(-n+2),.panel .outsideTable table th:not(:first-child){font-size:calc(var(--permission-heading-size) - 1px)}
+.panel .regularTable table td:nth-last-child(-n+2) .textAction,.panel .outsideTable .textAction{font-size:var(--permission-action-size);line-height:1.6}
+.panel .outsideTable .outsideStatus{font-size:var(--permission-status-size);white-space:normal;overflow-wrap:normal;text-align:center;max-width:100%}
+.panel .outsideTable .headerNote{font-size:var(--permission-secondary-size)}
+.panel .outsideTable .addPermission{font-size:var(--permission-body-size)}
+.panel .table .empty,.panel .table .muted{font-size:var(--permission-secondary-size)}
+.panel .filters.filters label>span{font-size:var(--permission-secondary-size)}
+.panel .filters.filters select,.panel .searchForm input{font-size:var(--permission-body-size)}
