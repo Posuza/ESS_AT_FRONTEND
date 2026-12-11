@@ -1,5 +1,5 @@
 import { useEffect, useId } from "react";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import styles from "./ReadinessSuccessModal.module.css";
 
 type Props = {
@@ -46,7 +46,6 @@ export default function ReadinessSuccessModal({
         aria-labelledby={titleId}
         aria-describedby={messageId}
       >
-        <button type="button" className={styles.close} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onClose}><X size={20} aria-hidden="true"/></button>
         <div className={styles.iconCircle} aria-hidden="true">
           <Check size={32} strokeWidth={3.5} />
         </div>

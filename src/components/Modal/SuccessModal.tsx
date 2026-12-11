@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { X } from "lucide-react";
 import styles from "./SuccessModal.module.css";
 
 type Props = {
@@ -53,7 +52,6 @@ export default function SuccessModal({
       }}
     >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className={styles.close} aria-label="ปิดหน้าต่าง" title="ปิด" onClick={onClose ?? onOk}><X size={20} aria-hidden="true"/></button>
         <div className={styles.header}>
           <div className={styles.badge} aria-hidden="true">
             ✓
