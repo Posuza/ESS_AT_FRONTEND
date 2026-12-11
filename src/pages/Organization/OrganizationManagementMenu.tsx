@@ -37,25 +37,25 @@ function AttendanceCalendarIcon({ size }: { size: number; strokeWidth?: number }
 
 export default function ManagementMenu({
   role, empCode, displayName, onGoAdmin,
-  onGoTeamLocations, onGoAttendanceRecords, onGoReadinessList, onGoPersonal, onGoTeamShifts, onGoTeamSchedules,
+  onGoTeamLocations, onGoAttendanceRecords, onGoReadinessList, onGoPersonal, onGoTeamSchedules,
 }: Props) {
   const isAdmin = role === "admin" || role === "super_admin";
   // HR operations use the same guarded workspace for HR and system administrators.
   // Team scheduling is available only when guarded navigation callbacks are supplied.
   const managementItems = [
-    { label: "รายงานการลงเวลา", icon: AttendanceCalendarIcon, onClick: onGoAttendanceRecords },
-    { label: "สถานที่", icon: GrMapLocation, onClick: onGoTeamLocations },
+    { label: "รายงานประวัติการลงเวลาเข้า-ออกงาน", icon: AttendanceCalendarIcon, onClick: onGoAttendanceRecords },
+    { label: "ตรวจสอบพื้นที่ได้รับอนุญาต (ลงเวลาเข้า-ออกงาน)", icon: GrMapLocation, onClick: onGoTeamLocations },
   ];
 
   const items = isAdmin
     ? [{ label: "เมนูผู้ดูแลระบบ", icon: ShieldCheck, onClick: onGoAdmin }, ...managementItems]
     : managementItems;
-  if (onGoTeamShifts) items.push({ label: "แม่แบบกะและตารางงาน", icon: Clock3, onClick: onGoTeamShifts });
-  if (onGoTeamSchedules) items.push({ label: "กะงานพนักงาน", icon: Calendars, onClick: onGoTeamSchedules });
+  // Shift templates are intentionally hidden from the team menu; the route remains unchanged.
+  if (onGoTeamSchedules) items.push({ label: "ตรวจสอบตารางงาน", icon: Calendars, onClick: onGoTeamSchedules });
   // Legacy Admin navigation is temporarily hidden; retain the original menu definition.
   const adminIndex = items.findIndex(item => item.onClick === onGoAdmin);
   if (adminIndex >= 0) items.splice(adminIndex, 1);
-  items.unshift({ label: "รายงาทีมงาพร้อมปฏิบัติงาน", icon: WalkingClockIcon, onClick: onGoReadinessList });
+  items.unshift({ label: "รายงานแจ้งความพร้อมทำงานวันนี้ (เช็คยอดทีมงานล่วงหน้า)", icon: WalkingClockIcon, onClick: onGoReadinessList });
   return <main className={styles.page}>
     <section className={styles.shell} aria-label="เมนูจัดการ">
       <Header empCode={empCode} displayName={displayName} centerUserCard />
