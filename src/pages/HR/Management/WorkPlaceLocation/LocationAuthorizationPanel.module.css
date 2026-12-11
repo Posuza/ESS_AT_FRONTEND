@@ -130,3 +130,18 @@
 .panel .regularTable .locationList{font-size:10.5px;font-weight:600;color:#52647b;line-height:1.6}
 .panel .regularTable .locationList li{gap:4px;align-items:flex-start}
 .panel .regularTable .locationList li>svg{width:12px;height:12px;flex:0 0 12px;margin-top:2px;color:currentColor}
+
+/* Single-column location selection; selected entries appear first. */
+.pickerTableWrap{margin-top:12px;max-height:360px;overflow:auto;border:1px solid #d5dfe8;border-radius:5px}
+.pickerTable{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font:inherit;font-size:13px}
+.pickerTable thead th{position:sticky;top:0;background:#1e5079;color:white;z-index:1;padding:8px 10px;text-align:left}
+.pickerTable td{padding:9px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle;color:#253d5c}
+.pickerTable .checkCell{width:48px;text-align:center;padding-inline:4px;border-right:1px solid #d5dfe8}
+.pickerTable .checkCell input{display:inline-block;vertical-align:middle;margin:0;width:16px;height:16px;accent-color:#205570;cursor:pointer}
+.pickerTable tr[data-selected="true"] td{background:#edf5fa}
+.pickerLocation{display:flex;align-items:flex-start;gap:6px;cursor:pointer;line-height:1.5;overflow-wrap:anywhere}
+.pickerLocation svg{flex:0 0 14px;margin-top:2px;color:#52647b}
+.pickerLocation span{min-width:0}
+.pickerInactive{color:#64748b;font-size:11px}
+.pickerTable tr:last-child td{border-bottom:0}
+@media(max-width:600px){.pickerTable{font-size:12px}.pickerTable td{padding:8px}.pickerTable .checkCell{width:44px}}
