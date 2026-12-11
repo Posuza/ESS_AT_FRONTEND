@@ -316,3 +316,13 @@
 .fixedPickerForm .pickerSearch{grid-column:auto;grid-row:auto;margin:0;min-width:0}
 .fixedPickerForm .pickerSearch input{font-size:12px}
 .fixedPickerForm .pickerTableWrap{margin-top:10px}
+
+/* Match editor headers to their respective permission tables. */
+.dialog.fixedPickerDialog{--editor-header-color:#1e5079}
+.dialog.compactDialog{--editor-header-color:#b42318}
+.dialog.fixedPickerDialog .dialogHeader,.dialog.compactDialog .dialogHeader{background:var(--editor-header-color);color:#fff;border-bottom:0;border-radius:9px 9px 0 0}
+.dialog.fixedPickerDialog .dialogHeader h2,.dialog.compactDialog .dialogHeader h2{color:#fff}
+.dialog.fixedPickerDialog .dialogHeader .dialogClose,.dialog.compactDialog .dialogHeader .dialogClose{background:transparent;color:#fff}
+.dialog.fixedPickerDialog .dialogHeader .dialogClose:hover:not(:disabled),.dialog.compactDialog .dialogHeader .dialogClose:hover:not(:disabled){background:transparent;color:#e2e8f0}
+.dialog.fixedPickerDialog .dialogHeader .dialogClose:focus-visible,.dialog.compactDialog .dialogHeader .dialogClose:focus-visible{outline-color:#fff}
+@media(max-width:600px){.dialog.fixedPickerDialog .dialogHeader,.dialog.compactDialog .dialogHeader{border-radius:7px 7px 0 0}}
