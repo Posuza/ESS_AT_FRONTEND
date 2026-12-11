@@ -10,7 +10,7 @@ type Props = {
   onBack: () => void;
 };
 
-/** Independent team scheduling shell. Scheduling content is intentionally empty. */
+/** Independent team scheduling shell. Uses independent Organization scheduling components. */
 export default function TeamEmployeeShiftPage({ empCode, displayName, title, onBack }: Props) {
   return (
     <main className={styles.page}>
@@ -18,7 +18,7 @@ export default function TeamEmployeeShiftPage({ empCode, displayName, title, onB
         <Header empCode={empCode} displayName={displayName} centerUserCard />
         <section className={styles.content} aria-labelledby="team-schedule-title">
           <h1 id="team-schedule-title" className={styles.title}>{title}</h1>
-          <TeamShiftContent />
+          <TeamShiftContent empCode={empCode} displayName={displayName} />
         </section>
         <div className={styles.back}><BackButton onClick={onBack} /></div>
       </div>

@@ -1,0 +1,27 @@
+.container{display:flex;justify-content:center;padding:8px 0}
+.editor{width:100%;max-width:390px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;color:#24364a;text-align:left;box-sizing:border-box}
+.header{background:#1e5079;color:white;padding:11px 14px;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;overflow-wrap:anywhere}
+.body{display:grid;gap:12px;padding:14px}
+.field{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.field select,.field input,.field textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:8px;color:#24364a;font:inherit;font-weight:400}
+.field textarea{resize:vertical}
+.periods{border:1px solid #dce4eb;border-radius:5px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;margin:0;min-width:0;font-size:12px}
+.periods legend{font-weight:600;padding:0 4px}
+.periods label{display:flex;align-items:center;gap:5px}
+.periods label:last-child{grid-column:1/-1}
+.periods input{accent-color:#1e5079}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.summary{background:#e8f4fb;border:1px solid #c3deef;border-radius:5px;padding:9px;font-size:12px;color:#1e5079;font-weight:600;overflow-wrap:anywhere}
+.warning{margin:0;background:#fff6f5;border:1px solid #e8c1bd;border-radius:5px;color:#a13b34;font-size:12px;padding:8px}
+.locations{border:1px solid #e2e8f0;border-radius:5px;padding:10px;font-size:12px}
+.locations strong{color:#16834a;font-weight:600}
+.locations .outside{color:#b42318}
+.locations p,.locations ul{margin:5px 0 10px;overflow-wrap:anywhere}
+.locations ul{padding-left:20px}
+.notice{margin:0;font-size:11px;color:#64748b}
+.actions{display:flex;gap:8px}
+.actions button,.primary{border:1px solid #cbd5e1;border-radius:6px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer;background:white;color:#24364a}
+.actions button{flex:1}
+.primary,.actions .primary{background:#1e5079;color:white;border-color:#1e5079}
+.actions button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:360px){.body{padding:10px}.periods{grid-template-columns:1fr}}
