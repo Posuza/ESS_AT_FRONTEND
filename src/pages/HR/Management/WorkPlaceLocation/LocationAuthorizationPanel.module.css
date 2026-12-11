@@ -86,9 +86,9 @@
 .panel .searchForm{max-width:100%}
 .panel .filters.filters{grid-template-columns:repeat(2,minmax(0,1fr)) 40px;width:100%;box-sizing:border-box}
 .panel .regularTable table{min-width:0;table-layout:fixed}
-.panel .regularTable table th:first-child{width:66%;white-space:normal}
-.panel .regularTable table th:nth-child(2),.panel .regularTable table td:nth-child(2){width:17%;white-space:normal}
-.panel .regularTable table th:nth-child(3),.panel .regularTable table td:nth-child(3){width:17%;white-space:normal}
+.panel .regularTable table th:first-child{width:70%;white-space:normal}
+.panel .regularTable table th:nth-child(2),.panel .regularTable table td:nth-child(2){width:15%;white-space:normal}
+.panel .regularTable table th:nth-child(3),.panel .regularTable table td:nth-child(3){width:15%;white-space:normal}
 .panel .regularTable table th,.panel .regularTable table td{padding:8px 6px;box-sizing:border-box}
 .panel .regularTable table th{font-size:11px;line-height:1.5}
 .panel .regularTable .employeeLine,.panel .regularTable .locationList,.panel .regularTable .textAction{font-size:12px;line-height:1.6}
@@ -206,3 +206,7 @@
 .dialog .outsideForm .periodInputs>div:last-child{height:var(--permission-control-height)!important;min-height:var(--permission-control-height)!important;box-sizing:border-box}
 .dialog .outsideForm .periodInputs>div:last-child>button[aria-haspopup="dialog"]{height:100%;min-height:0;box-sizing:border-box}
 @media(max-width:900px){.outsideForm{--permission-control-height:36px}}
+
+/* Give permission details more room; keep the action columns equal. */
+.panel .outsideTable table th:not(:first-child),.panel .outsideTable table td:not(:first-child){padding-inline:2px}
+.panel .outsideTable table th:not(:first-child){font-size:10px;line-height:1.4}
