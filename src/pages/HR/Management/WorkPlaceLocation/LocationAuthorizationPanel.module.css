@@ -339,3 +339,8 @@
 .dialog .outsideForm>label select:focus,.dialog .outsideForm>label textarea:focus,.dialog .outsideForm .periodField button[aria-haspopup="dialog"]:focus,.dialog .outsideForm .periodField button[aria-expanded="true"]{border-color:#7394ae;outline:none;box-shadow:none}
 .dialog .outsideForm .permissionStatusOptions input:focus-visible{outline:1px solid #7394ae;outline-offset:2px;box-shadow:none}
 .dialog .outsideForm .footer>button{font-size:12px}
+
+/* Inline, non-dismissible permission cancellation warning. */
+.dialog .outsideForm .revokeHint{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;padding:7px 9px;border:1px solid #e8c1bd;border-radius:6px;background:#fff6f5;color:#a13b34;font-size:11px;font-weight:400;line-height:1.5}
+.dialog .outsideForm .revokeHint svg{flex:0 0 14px;margin-top:1px}
+.dialog .outsideForm .revokeHint span{min-width:0;overflow-wrap:anywhere}

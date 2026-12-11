@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, type ReactNode } from "react";
-import { X, Search, Save, History, CalendarDays } from "lucide-react";
+import { X, Search, Save, History, CalendarDays, AlertTriangle } from "lucide-react";
 import DatePicker from "@/components/DatePicker/DatePicker";
 import { IoMdPin } from "react-icons/io";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
@@ -59,7 +59,7 @@ export default function DirectLocationWorkspace({locations,tabs,legacy}:{locatio
  </div>
  <div className={ui.periodField}><span>สิ้นสุดการอนุญาต</span><DatePicker label="วันที่สิ้นสุดการอนุญาต" hideLabel value={expiry} minDate={effectiveFrom||bangkokMinute().slice(0,10)} onChange={setExpiry}/></div></div>
  <label className={fields.field}>เหตุผล<textarea required maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
- {editor.kind==="outside"&&editor.code&&<fieldset className={ui.permissionStatusField}><legend>สถานะ</legend><div className={ui.permissionStatusOptions}><label><input type="radio" name="permission-status" value="ACTIVE" checked={permissionStatus==="ACTIVE"} disabled={busy} onChange={()=>setPermissionStatus("ACTIVE")}/><span>ใช้งาน</span></label><label><input type="radio" name="permission-status" value="CANCELLED" checked={permissionStatus==="CANCELLED"} disabled={busy} onChange={()=>setPermissionStatus("CANCELLED")}/><span>ยกเลิก</span></label></div>{permissionStatus==="CANCELLED"&&<p className={ui.revokeHint}>สิทธิ์จะถูกยกเลิกเมื่อกดบันทึก</p>}</fieldset>}
+ {editor.kind==="outside"&&editor.code&&<fieldset className={ui.permissionStatusField}><legend>สถานะ</legend><div className={ui.permissionStatusOptions}><label><input type="radio" name="permission-status" value="ACTIVE" checked={permissionStatus==="ACTIVE"} disabled={busy} onChange={()=>setPermissionStatus("ACTIVE")}/><span>ใช้งาน</span></label><label><input type="radio" name="permission-status" value="CANCELLED" checked={permissionStatus==="CANCELLED"} disabled={busy} onChange={()=>setPermissionStatus("CANCELLED")}/><span>ยกเลิก</span></label></div>{permissionStatus==="CANCELLED"&&<div role="status" className={ui.revokeHint}><AlertTriangle size={14} aria-hidden="true"/><span>สิทธิ์จะถูกยกเลิกเมื่อกดบันทึก</span></div>}</fieldset>}
  {error&&<p role="alert" className={workspace.error}>{error}</p>}<div className={ui.footer}><button className={shared.secondary} type="button" disabled={busy} onClick={()=>setEditor(null)}>ยกเลิก</button><button className={ui.primary} disabled={busy} type="submit"><Save size={16}/>{busy?"กำลังบันทึก...":"บันทึก"}</button></div></form></PermissionDialog>}
  {history&&<PermissionDialog title={"ประวัติการแก้ไข · "+history.employee} onClose={()=>setHistory(null)}>
  <LocationPermissionHistory logs={history.items} locationName={code=>sites.find(s=>s.location_code===code)?.location_name??code} actorName={code=>{const e=employees.find(x=>x.employee_code===code);return e?`${code} · ${e.first_name??""} ${e.last_name??""}`:code;}}/>
