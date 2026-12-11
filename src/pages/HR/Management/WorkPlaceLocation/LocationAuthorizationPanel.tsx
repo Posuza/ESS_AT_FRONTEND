@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, X, Plus, Pencil, Trash2, MapPin } from "lucide-react";
+import { Search, X, Plus, Pencil, Trash2 } from "lucide-react";
+import { IoMdPin } from "react-icons/io";
 import { BsPersonCircle } from "react-icons/bs";
 import TablePagination from "@/components/TablePagination";
 import RowActionsMenu from "@/components/Management/RowActionsMenu";
@@ -58,7 +59,7 @@ export default function LocationAuthorizationPanel(p: Props) {
       <div className={`${workspace.tableScroll} ${styles.table} ${styles.regularTable}`}><table><thead><tr><th scope="col">พนักงาน / พื้นที่ได้รับอนุญาต</th><th scope="col">ดำเนินการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
       {regular.slice((current-1)*pageSize,current*pageSize).map(e=>{
         const assigned=p.assignments.filter(a=>a.employee_code===e.employee_code&&Boolean(a.is_active));
-        return <tr key={e.employee_code}><td className={styles.employeeLocationCell}><div className={styles.employeeLine}><strong>{e.employee_code}</strong><span> | {employeeName(e.employee_code)}</span></div>{assigned.length?<ul className={styles.locationList}>{assigned.map(a=><li key={a.assignment_code}><MapPin size={14} aria-hidden="true"/><span>{p.locations.find(l=>l.location_code===a.location_code)?.location_name??a.location_code}</span></li>)}</ul>:<span className={styles.muted}>ยังไม่ได้กำหนดพื้นที่</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onEditLocations(e.employee_code)}>แก้ไข</button></td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(e.employee_code,'REGULAR')}>ดูประวัติ</button></td></tr>;
+        return <tr key={e.employee_code}><td className={styles.employeeLocationCell}><div className={styles.employeeLine}><strong>{e.employee_code}</strong><span> | {employeeName(e.employee_code)}</span></div>{assigned.length?<ul className={styles.locationList}>{assigned.map(a=><li key={a.assignment_code}><IoMdPin size={12} aria-hidden="true"/><span>{p.locations.find(l=>l.location_code===a.location_code)?.location_name??a.location_code}</span></li>)}</ul>:<span className={styles.muted}>ยังไม่ได้กำหนดพื้นที่</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onEditLocations(e.employee_code)}>แก้ไข</button></td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(e.employee_code,'REGULAR')}>ดูประวัติ</button></td></tr>;
       })}
       {!regular.length&&<tr><td colSpan={3} className={styles.empty}>ไม่พบข้อมูล</td></tr>}</tbody></table></div>
       <TablePagination total={regular.length} page={current} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={n=>{setPageSize(n);setPage(1);}} showSinglePageControls/>
