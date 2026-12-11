@@ -76,7 +76,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
         onSaved={async () => { await reload().catch(() => {}); setEditor(null); setLocationSaved(true); }}
       /> : <>
         {error && <DismissibleNotice role="alert" className={styles.error} message={error}>{error}</DismissibleNotice>}
-        <HRWorkPlaceLocation onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} onReload={() => reload()} canEditLocation={(location) => location.can_manage ?? (canEditAll || location.created_by === empCode)} />
+        <HRWorkPlaceLocation permissionsOnly={!canEditAll} onEditorPageChange={setLocationEditorPageOpen} canManageAssignments={canEditAll || role === "supervisor"} locations={locations} loading={loading} onCreate={() => { setLocationSaved(false); setEditor("new"); }} onEdit={(location) => { setLocationSaved(false); setEditor(location); }} onReload={() => reload()} canEditLocation={(location) => location.can_manage ?? (canEditAll || location.created_by === empCode)} />
         {!locationEditorPageOpen && <div className={styles.back}><BackButton onClick={onBack} /></div>}
       </>}
     </div>
