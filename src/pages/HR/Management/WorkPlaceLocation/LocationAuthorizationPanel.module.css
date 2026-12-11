@@ -222,3 +222,6 @@
 .revokeArea button{border:0;background:transparent;padding:4px 0;font:inherit;cursor:pointer;text-align:left;color:#52647b}
 .revokeArea button.revokeLink{color:#b42318;text-decoration:underline}
 .revokeArea button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Date-only permission fields share the same full-width input height. */
+.dialog .outsideForm .periodField button[aria-haspopup="dialog"]{height:var(--permission-control-height);min-height:var(--permission-control-height);box-sizing:border-box}
