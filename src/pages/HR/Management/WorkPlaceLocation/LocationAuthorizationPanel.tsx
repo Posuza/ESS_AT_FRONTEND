@@ -46,15 +46,14 @@ export default function LocationAuthorizationPanel(p: Props) {
   const currentOutside=Math.min(outsidePage,Math.max(1,Math.ceil(outside.length/outsideSize)));
   const reset=()=>{setPage(1);setOutsidePage(1);};
   return <section className={styles.panel}>
-    <div className={workspace.sectionHead}><h2 className={shared.locationTitle}>ตรวจสอบพื้นที่ได้รับอนุญาต</h2></div>
+    <section className={styles.section}>
+      <div className={styles.sectionTitle}><MapPin size={19}/><div><h3>อนุญาตให้ลงเวลาเข้า-ออก เป็นหลัก</h3><p>พื้นที่ประจำ ไม่มีวันหมดอายุ</p></div></div>
     <form className={styles.searchForm} onSubmit={e=>{e.preventDefault();reset();}}>
       <div className={shared.locationSearchField}><label htmlFor="direct-location-search">ค้นหาพนักงาน</label>
       <div className={shared.locationSearchControl}><input id="direct-location-search" type="search" value={search} onChange={e=>{setSearch(e.target.value);reset();}} placeholder="ค้นหารหัส หรือชื่อพนักงาน"/>
       {search&&<button type="button" className={shared.locationClear} aria-label="ล้างการค้นหา" onClick={()=>{setSearch("");reset();}}><X size={15}/></button>}
       <button type="submit" className={shared.locationSearchButton} aria-label="ค้นหา"><Search size={20}/></button></div></div>
     </form>
-    <section className={styles.section}>
-      <div className={styles.sectionTitle}><MapPin size={19}/><div><h3>อนุญาตให้ลงเวลาเข้า-ออก เป็นหลัก</h3><p>พื้นที่ประจำ ไม่มีวันหมดอายุ</p></div></div>
       <div className={`${workspace.tableScroll} ${shared.locationTable} ${styles.table}`}><table><thead><tr><th>พนักงาน / พื้นที่ได้รับอนุญาต</th><th>จัดการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
       {regular.slice((current-1)*pageSize,current*pageSize).map(e=>{
         const assigned=p.assignments.filter(a=>a.employee_code===e.employee_code&&Boolean(a.is_active));
