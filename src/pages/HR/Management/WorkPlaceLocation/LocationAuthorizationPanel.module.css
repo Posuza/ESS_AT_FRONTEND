@@ -182,3 +182,19 @@
 .locationHistoryTimeline{min-width:0;overflow:visible;max-height:none;height:auto;flex-shrink:0}
 .locationHistoryTimeline li{min-width:0;max-height:none}
 .dialog .dialogBody:has(.locationHistoryTimeline){flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+
+/* Outside permission editor follows shared ESS calendar and shift clock inputs. */
+.dialog.compactDialog{width:min(390px,calc(100% - 24px));max-height:90dvh}
+.dialog.compactDialog:focus{outline:none}
+.outsideForm{display:grid;gap:10px;min-width:0}
+.outsideForm>label{margin:0;gap:4px;font-size:12px}
+.outsideForm>label select,.outsideForm>label textarea{font-size:13px}
+.outsideForm>label select{height:42px;min-height:42px}
+.outsideForm>label textarea{min-height:72px;resize:vertical}
+.periodField{display:grid;gap:4px;color:#475467;font-size:12px;font-weight:700;min-width:0}
+.periodInputs{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:8px}
+.periodInputs>*{min-width:0}
+.lockedDate{display:flex;align-items:center;height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:7px;background:#f3f5f8;color:#64748b;font-size:13px;font-weight:400;box-sizing:border-box}
+.outsideForm .footer{margin-top:2px;padding-top:10px}
+.outsideForm .footer>button{flex:1;min-height:40px;font-size:13px}
+@media(max-width:900px){.outsideForm>label select,.lockedDate{height:36px;min-height:36px;font-size:12px}}
