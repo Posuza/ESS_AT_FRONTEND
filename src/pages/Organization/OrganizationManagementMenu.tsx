@@ -62,7 +62,7 @@ export default function ManagementMenu({
       <h1 className={styles.title}>{isAdmin ? "เมนูผู้ดูแลระบบ" : "เมนูจัดการทีมงาน"}</h1>
       <nav className={styles.menu} aria-label="เมนูจัดการ">
         {items.map(({ label, icon: Icon, onClick }) => <button key={label} type="button" className={styles.menuButton} onClick={onClick}>
-          <span className={styles.menuBox}><span className={styles.iconWrap} aria-hidden="true"><Icon size={Icon === Calendars ? 25 : Icon === AttendanceCalendarIcon || Icon === WalkingClockIcon ? 26 : 21} strokeWidth={Icon === Calendars ? 1.8 : 2.2}/></span><span className={styles.menuText}>{label.includes(" (") ? <>{label.slice(0, label.indexOf(" ("))}<br /><span className={styles.menuDetail}>{label.slice(label.indexOf(" (") + 1)}</span></> : label}</span></span>
+          <span className={styles.menuBox}><span className={styles.iconWrap} aria-hidden="true"><Icon size={Icon === Calendars ? 25 : Icon === AttendanceCalendarIcon || Icon === WalkingClockIcon ? 26 : 21} strokeWidth={Icon === Calendars ? 1.8 : 2.2}/></span><span className={styles.menuText}>{label.includes(" (") ? <>{label.slice(0, label.indexOf(" ("))}<br /><span>{label.slice(label.indexOf(" (") + 1)}</span></> : label}</span></span>
         </button>)}
       </nav>
       <div className={styles.actions}><button className={styles.personalButton} type="button" onClick={onGoPersonal}><UserRound size={20} aria-hidden="true"/> หน้าส่วนตัว</button></div>
