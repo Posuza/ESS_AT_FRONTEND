@@ -103,3 +103,9 @@
 .panel .regularTable table th:nth-last-child(-n+2),.panel .regularTable table td:nth-last-child(-n+2){padding-inline:3px;vertical-align:top}
 .panel .regularTable table th:nth-last-child(-n+2){font-size:10px;overflow-wrap:anywhere;line-height:1.4}
 .panel .regularTable table td:nth-last-child(-n+2) .textAction{font-size:11px;line-height:1.75}
+
+/* Employee code and name share one typography; secondary location text is softer. */
+.panel .regularTable .employeeLine{font-size:12px;font-weight:500;line-height:1.6;color:#253d5c}
+.panel .regularTable .employeeLine strong,.panel .regularTable .employeeLine span{font:inherit;color:inherit}
+.panel .regularTable .locationList{font-size:11px;font-weight:400;line-height:1.65;color:#617187}
+.panel .regularTable .locationList li>svg{color:#617b90;width:12px;height:12px;flex-basis:12px;margin-top:3px}
