@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { Search, X, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, X, Plus } from "lucide-react";
 import { IoMdPin } from "react-icons/io";
-import { BsPersonCircle } from "react-icons/bs";
 import TablePagination from "@/components/TablePagination";
-import RowActionsMenu from "@/components/Management/RowActionsMenu";
 import workspace from "@/components/Management/Workspace.module.css";
 import shared from "./WorkPlaceLocation.module.css";
 import styles from "./LocationAuthorizationPanel.module.css";
@@ -56,7 +54,7 @@ export default function LocationAuthorizationPanel(p: Props) {
       {search&&<button type="button" className={shared.locationClear} aria-label="ล้างการค้นหา" onClick={()=>{setSearch("");reset();}}><X size={15}/></button>}
       <button type="submit" className={shared.locationSearchButton} aria-label="ค้นหา"><Search size={20}/></button></div></div>
     </form>
-      <div className={`${workspace.tableScroll} ${styles.table} ${styles.regularTable}`}><table><thead><tr><th scope="col">พนักงาน / พื้นที่ได้รับอนุญาต</th><th scope="col">ดำเนินการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
+      <div className={`${workspace.tableScroll} ${styles.table} ${styles.regularTable}`}><table><thead><tr><th scope="col">อนุญาตให้ลงเวลาเข้า-ออก เป็นหลัก</th><th scope="col">ดำเนินการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
       {regular.slice((current-1)*pageSize,current*pageSize).map(e=>{
         const assigned=p.assignments.filter(a=>a.employee_code===e.employee_code&&Boolean(a.is_active));
         return <tr key={e.employee_code}><td className={styles.employeeLocationCell}><div className={styles.employeeLine}><strong>{e.employee_code}</strong><span> | {employeeName(e.employee_code)}</span></div>{assigned.length?<ul className={styles.locationList}>{assigned.map(a=><li key={a.assignment_code}><IoMdPin size={12} aria-hidden="true"/><span>{p.locations.find(l=>l.location_code===a.location_code)?.location_name??a.location_code}</span></li>)}</ul>:<span className={styles.muted}>ยังไม่ได้กำหนดพื้นที่</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onEditLocations(e.employee_code)}>แก้ไข</button></td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(e.employee_code,'REGULAR')}>ดูประวัติ</button></td></tr>;
@@ -65,13 +63,13 @@ export default function LocationAuthorizationPanel(p: Props) {
       {regular.length>=20&&<TablePagination total={regular.length} page={current} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={n=>{setPageSize(n);setPage(1);}} showSinglePageControls/>}
     </section>
     <section className={styles.section}>
-      <div className={styles.sectionTitle}><div><h3>อนุญาตให้ลงเวลาเข้า-ออก นอกพื้นที่ชั่วคราว</h3><p>มีผลทันทีเมื่อบันทึก · ห้ามบันทึกย้อนหลัง</p></div></div>
       <div className={`${shared.locationFilters} ${styles.filters}`}><label><span>สถานะ</span><select value={status} onChange={e=>{setStatus(e.target.value);setOutsidePage(1);}}><option value="ALL">ทุกสถานะ</option>{Object.entries(labels).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
       <label><span>ปี</span><select value={year} onChange={e=>{setYear(e.target.value);setOutsidePage(1);}}><option value="ALL">ทุกปี</option>{years.map(y=><option key={y} value={y}>{y+543}</option>)}</select></label>
-      <button type="button" className={shared.locationAdd} onClick={p.onAddPermission} title="เพิ่มการอนุญาต" aria-label="เพิ่มการอนุญาต"><Plus size={20}/></button></div>
-      <div className={`${workspace.tableScroll} ${styles.table} ${styles.outsideTable}`}><table><thead><tr><th scope="col">พนักงาน</th><th scope="col">ระยะเวลา</th><th scope="col">เหตุผลการอนุญาต</th><th>สถานะ</th><th>จัดการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
-      {outside.slice((currentOutside-1)*outsideSize,currentOutside*outsideSize).map(x=><tr key={x.unassigned_location_code}><td><div className={styles.person}><BsPersonCircle size={16} aria-hidden="true"/><div><strong>{employeeName(x.employee_code)}</strong><small>{x.employee_code}</small></div></div></td><td className={styles.periodCell}><span>เริ่ม: {formatDate(x.created_at)}</span><span>สิ้นสุด: {formatDate(x.expires_at)}</span></td><td className={styles.reasonCell}>{x.reason}</td><td><span className={`${shared.locationStatus} ${x.effective_status==="ACTIVE"?shared.locationStatusActive:x.effective_status==="CANCELLED"?shared.locationStatusInactive:styles.neutral}`}>{labels[x.effective_status]}</span></td><td>{x.effective_status==="ACTIVE"?<RowActionsMenu compact label="จัดการรายการ"><button type="button" onClick={()=>p.onEditPermission(x.unassigned_location_code)}><Pencil size={15}/>แก้ไข</button><button type="button" onClick={()=>p.onCancelPermission(x.unassigned_location_code)}><Trash2 size={15}/>ยกเลิกสิทธิ์</button></RowActionsMenu>:<span className={styles.muted}>—</span>}</td><td><button type="button" className={styles.textAction} title="ดูประวัติ" aria-label="ดูประวัติ" onClick={()=>p.onHistory(x.employee_code,'UNASSIGNED',x.unassigned_location_code)}>ดูประวัติ</button></td></tr>)}
-      {!outside.length&&<tr><td colSpan={6} className={styles.empty}>ไม่พบรายการอนุญาตชั่วคราว</td></tr>}
+      </div>
+      <div className={`${workspace.tableScroll} ${styles.table} ${styles.outsideTable}`}><table><colgroup><col style={{width:"49%"}}/><col style={{width:"17%"}}/><col style={{width:"17%"}}/><col style={{width:"17%"}}/></colgroup><thead><tr><th scope="col">อนุญาตให้ลงเวลาเข้า-ออก ชั่วคราว (กำหนดระยะเวลา)<span className={styles.headerNote}>หมายเหตุ: ห้ามบันทึกข้อมูลย้อนหลัง</span></th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th><th scope="col">ประวัติการแก้ไข</th></tr></thead><tbody>
+      <tr><td colSpan={4} className={styles.addCell}><button type="button" className={styles.addPermission} onClick={p.onAddPermission}><Plus size={14}/>เพิ่ม</button></td></tr>
+      {outside.slice((currentOutside-1)*outsideSize,currentOutside*outsideSize).map(x=><tr key={x.unassigned_location_code}><td className={styles.outsideDetails}><div className={styles.employeeLine}>{x.employee_code} | {employeeName(x.employee_code)}</div><div className={styles.outsidePeriod}>{formatDate(x.created_at)} ถึง {formatDate(x.expires_at)}</div><div className={styles.outsideReason}>{x.reason}</div></td><td><span className={styles.outsideStatus} data-status={x.effective_status}>{labels[x.effective_status]}</span></td><td>{x.effective_status==="ACTIVE"?<div className={styles.outsideActions}><button type="button" className={styles.textAction} onClick={()=>p.onEditPermission(x.unassigned_location_code)}>แก้ไข</button><button type="button" className={styles.textAction} onClick={()=>p.onCancelPermission(x.unassigned_location_code)}>ยกเลิก</button></div>:<span className={styles.muted}>—</span>}</td><td><button type="button" className={styles.textAction} onClick={()=>p.onHistory(x.employee_code,'UNASSIGNED',x.unassigned_location_code)}>ดูประวัติ</button></td></tr>)}
+      {!outside.length&&<tr><td colSpan={4} className={styles.empty}>ไม่พบรายการอนุญาตชั่วคราว</td></tr>}
       </tbody></table></div>
       {outside.length>=20&&<TablePagination total={outside.length} page={currentOutside} pageSize={outsideSize} onPageChange={setOutsidePage} onPageSizeChange={n=>{setOutsideSize(n);setOutsidePage(1);}} showSinglePageControls/>}
     </section>

@@ -158,3 +158,21 @@
 .fixedPickerForm .footer{flex:0 0 auto;margin-top:12px;background:#fff}
 .fixedPickerForm>[role="alert"]{flex:0 0 auto;max-height:75px;overflow:auto}
 @media(max-width:600px){.dialog.fixedPickerDialog{height:min(620px,90dvh)}.fixedPickerForm .footer{margin-top:10px;padding-top:10px}}
+
+/* Temporary permission table follows the same compact draft layout. */
+.panel .filters.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel .outsideTable table{min-width:0;width:100%;table-layout:fixed}
+.panel .outsideTable table th,.panel .outsideTable table td{padding:8px 4px;box-sizing:border-box;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.5;min-width:0;width:auto}
+.panel .outsideTable table th:first-child,.panel .outsideTable table td:first-child{width:auto;min-width:0;text-align:left}
+.panel .outsideTable table th:nth-last-child(-n+2),.panel .outsideTable table td:nth-last-child(-n+2){width:auto;min-width:0;text-align:center}
+.panel .outsideTable table th:nth-child(2),.panel .outsideTable table td:nth-child(2){text-align:center}
+.headerNote{display:block;font-size:10px;font-weight:400;margin-top:3px}
+.panel .outsideTable .addCell{padding:8px}
+.addPermission{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:30px;border:0;border-radius:5px;background:#1e5079;color:white;font:inherit;cursor:pointer}
+.outsideDetails .employeeLine{font-size:12px;font-weight:500}
+.outsidePeriod,.outsideReason{font-size:10.5px;color:#52647b;margin-top:3px}
+.outsideActions{display:flex;flex-direction:column;align-items:center;gap:5px}
+.panel .outsideTable .textAction{font-size:11px;padding:0;white-space:normal;line-height:1.75}
+.outsideStatus{font-size:11px;color:#64748b}
+.outsideStatus[data-status="ACTIVE"]{color:#166534}
+.outsideStatus[data-status="CANCELLED"]{color:#b42318}
