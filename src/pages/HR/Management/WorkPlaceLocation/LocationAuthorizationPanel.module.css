@@ -1,4 +1,4 @@
-.panel{display:grid;gap:20px;min-width:0;font:inherit;color:inherit}
+.panel{display:grid;gap:20px;min-width:0;width:min(390px,100%);margin-inline:auto;box-sizing:border-box;font:inherit;color:inherit}
 .section{display:grid;gap:12px;min-width:0}
 .section+.section{border-top:1px solid #dce5ed;padding-top:20px}
 .sectionTitle{display:flex;align-items:flex-start;gap:9px;color:#1e5079}
@@ -80,3 +80,16 @@
 .regularTable .locationList li{display:flex;align-items:flex-start;gap:6px;padding:0;line-height:1.6}
 .regularTable .locationList li>svg{flex:0 0 14px;margin-top:3px;color:#1e5079}
 .regularTable .locationList li>span{min-width:0;overflow-wrap:anywhere}
+
+/* Match GLOBAL_STANDARD_BACK_BUTTON width at every viewport. */
+.panel>.section{width:100%;max-width:100%;box-sizing:border-box}
+.panel .searchForm{max-width:100%}
+.panel .filters.filters{grid-template-columns:repeat(2,minmax(0,1fr)) 40px;width:100%;box-sizing:border-box}
+.panel .regularTable table{min-width:0;table-layout:fixed}
+.panel .regularTable table th:first-child{width:58%;white-space:normal}
+.panel .regularTable table th:nth-child(2),.panel .regularTable table td:nth-child(2){width:19%;white-space:normal}
+.panel .regularTable table th:nth-child(3),.panel .regularTable table td:nth-child(3){width:23%;white-space:normal}
+.panel .regularTable table th,.panel .regularTable table td{padding:8px 6px;box-sizing:border-box}
+.panel .regularTable table th{font-size:11px;line-height:1.5}
+.panel .regularTable .employeeLine,.panel .regularTable .locationList,.panel .regularTable .textAction{font-size:12px;line-height:1.6}
+.panel .regularTable .textAction{padding:0;white-space:normal}
