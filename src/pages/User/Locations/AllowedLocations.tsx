@@ -45,7 +45,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
               assignment_status: statuses[String(id)] ?? null,
               allowed_actions: [],
             };
-          }));
+          }).sort((a, b) => Number(b.assignment_status === "NORMAL") - Number(a.assignment_status === "NORMAL")));
           setError("");
         }
       })
