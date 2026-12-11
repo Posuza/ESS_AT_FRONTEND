@@ -145,3 +145,16 @@
 .pickerInactive{color:#64748b;font-size:11px}
 .pickerTable tr:last-child td{border-bottom:0}
 @media(max-width:600px){.pickerTable{font-size:12px}.pickerTable td{padding:8px}.pickerTable .checkCell{width:44px}}
+
+/* Regular permission editor: only the location list scrolls. */
+.dialog.fixedPickerDialog{height:min(620px,90dvh);max-height:90dvh;overflow:hidden;display:flex;flex-direction:column}
+.fixedPickerDialog .dialogHeader{flex:0 0 auto}
+.dialog.fixedPickerDialog .dialogBody{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
+.fixedPickerForm{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;width:100%;overflow:hidden}
+.fixedPickerForm>*{flex-shrink:0}
+.fixedPickerForm .pickerTableWrap{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.fixedPickerForm .pickerTable{border-collapse:separate;border-spacing:0}
+.fixedPickerForm .pickerTable thead th{position:sticky;top:0;z-index:2;background:#1e5079}
+.fixedPickerForm .footer{flex:0 0 auto;margin-top:12px;background:#fff}
+.fixedPickerForm>[role="alert"]{flex:0 0 auto;max-height:75px;overflow:auto}
+@media(max-width:600px){.dialog.fixedPickerDialog{height:min(620px,90dvh)}.fixedPickerForm .footer{margin-top:10px;padding-top:10px}}
