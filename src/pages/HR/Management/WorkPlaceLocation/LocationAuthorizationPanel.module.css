@@ -311,3 +311,8 @@
 
 /* Keep the regular location editor aligned with the 390px permission panel. */
 .fixedPickerForm .footer>button{flex:1;min-width:0}
+
+/* Match the main ESS search control in the compact location picker. */
+.fixedPickerForm .pickerSearch{grid-column:auto;grid-row:auto;margin:0;min-width:0}
+.fixedPickerForm .pickerSearch input{font-size:12px}
+.fixedPickerForm .pickerTableWrap{margin-top:10px}
