@@ -264,3 +264,8 @@
 .panel .outsideTable .headerNote{font-size:10px;font-weight:400;line-height:1.45}
 .outsideForm .revokeHint{font-size:10px;font-weight:400}
 @media(min-width:768px){.panel .outsideTable .headerNote{font-size:10.5px}}
+
+/* Quiet date chips distinguish the effective period from the employee code. */
+.panel .outsideTable .permissionDateRange{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;max-width:100%;vertical-align:middle;font-size:calc(var(--permission-secondary-size) - 1px);font-weight:600;color:#52647b;line-height:1.5}
+.permissionDateRange time{display:inline-block;white-space:nowrap;background:#edf2f7;border-radius:4px;padding:1px 4px}
+.permissionDateRange>span{color:#64748b;flex:none}
