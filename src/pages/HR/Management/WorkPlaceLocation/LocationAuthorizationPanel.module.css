@@ -344,3 +344,6 @@
 .dialog .outsideForm .revokeHint{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;padding:7px 9px;border:1px solid #e8c1bd;border-radius:6px;background:#fff6f5;color:#a13b34;font-size:11px;font-weight:400;line-height:1.5}
 .dialog .outsideForm .revokeHint svg{flex:0 0 14px;margin-top:1px}
 .dialog .outsideForm .revokeHint span{min-width:0;overflow-wrap:anywhere}
+
+/* Display real permission identifiers without clipping long codes. */
+.historyEntityCode{font-size:11px;color:#52647b;overflow-wrap:anywhere;word-break:break-word}
