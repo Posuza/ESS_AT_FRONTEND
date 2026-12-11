@@ -72,3 +72,9 @@
  .regularTable .textAction{padding:0 2px}
  .outsideTable table th,.outsideTable table td{padding:8px 10px}
 }
+
+/* Location markers match the existing ESS map-pin icon, without list bullets. */
+.regularTable .locationList{list-style:none;padding-inline-start:0;margin:3px 0 0}
+.regularTable .locationList li{display:flex;align-items:flex-start;gap:6px;padding:0;line-height:1.6}
+.regularTable .locationList li>svg{flex:0 0 14px;margin-top:3px;color:#1e5079}
+.regularTable .locationList li>span{min-width:0;overflow-wrap:anywhere}
