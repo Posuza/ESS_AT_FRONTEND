@@ -1,3 +1,4 @@
+import TeamShiftContent from "@/components/Organization/Shift/TeamShiftContent";
 import Header from "@/layout/Header";
 import BackButton from "@/components/BackButton";
 import styles from "./TeamEmployeeShiftPage.module.css";
@@ -17,6 +18,7 @@ export default function TeamEmployeeShiftPage({ empCode, displayName, title, onB
         <Header empCode={empCode} displayName={displayName} centerUserCard />
         <section className={styles.content} aria-labelledby="team-schedule-title">
           <h1 id="team-schedule-title" className={styles.title}>{title}</h1>
+          <TeamShiftContent />
         </section>
         <div className={styles.back}><BackButton onClick={onBack} /></div>
       </div>
