@@ -19,7 +19,7 @@ type Props = {
   onAddPermission: () => void;
   onEditPermission: (code: string) => void;
   onCancelPermission: (code: string) => void;
-  onHistory: (employeeCode: string) => void;
+  onHistory: (employeeCode: string, kind: 'REGULAR'|'UNASSIGNED', code?: string) => void;
 };
 export default function LocationAuthorizationPanel(p: Props) {
   const [search, setSearch] = useState("");
@@ -45,7 +45,7 @@ export default function LocationAuthorizationPanel(p: Props) {
       <div className={styles.tableScroll}><table className={styles.table}><thead><tr><th>พนักงาน / พื้นที่ได้รับอนุญาต</th><th>ดำเนินการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
       {p.employees.filter(e=>matches(e.employee_code)).map(e=>{
         const assigned=p.assignments.filter(a=>a.employee_code===e.employee_code&&Boolean(a.is_active));
-        return <tr key={e.employee_code}><td><strong>{e.employee_code} · {employeeName(e.employee_code)}</strong>{assigned.length?<ul>{assigned.map(a=><li key={a.assignment_code}>{p.locations.find(l=>l.location_code===a.location_code)?.location_name??a.location_code}</li>)}</ul>:<p>ยังไม่ได้กำหนดพื้นที่</p>}</td><td><button onClick={()=>p.onEditLocations(e.employee_code)}>แก้ไข</button></td><td><button onClick={()=>p.onHistory(e.employee_code)}>ดูประวัติ</button></td></tr>;
+        return <tr key={e.employee_code}><td><strong>{e.employee_code} · {employeeName(e.employee_code)}</strong>{assigned.length?<ul>{assigned.map(a=><li key={a.assignment_code}>{p.locations.find(l=>l.location_code===a.location_code)?.location_name??a.location_code}</li>)}</ul>:<p>ยังไม่ได้กำหนดพื้นที่</p>}</td><td><button onClick={()=>p.onEditLocations(e.employee_code)}>แก้ไข</button></td><td><button onClick={()=>p.onHistory(e.employee_code,'REGULAR')}>ดูประวัติ</button></td></tr>;
       })}</tbody></table></div>
     </section>
     <section className={styles.section}>
@@ -55,7 +55,7 @@ export default function LocationAuthorizationPanel(p: Props) {
       <label>ปี <select value={year} onChange={e=>setYear(e.target.value)}><option value="ALL">ทั้งหมด</option>{years.map(y=><option key={y} value={y}>{y+543}</option>)}</select></label>
       <button className={styles.primary} onClick={p.onAddPermission}>+ เพิ่มการอนุญาต</button></div>
       <div className={styles.tableScroll}><table className={styles.table}><thead><tr><th>พนักงาน / ระยะเวลา / เหตุผล</th><th>สถานะ</th><th>ดำเนินการ</th><th>ประวัติการแก้ไข</th></tr></thead><tbody>
-      {p.permissions.filter(x=>matches(x.employee_code)&&(status==="ALL"||x.effective_status===status)&&(year==="ALL"||x.expires_at.startsWith(year))).map(x=><tr key={x.unassigned_location_code}><td><strong>{x.employee_code} · {employeeName(x.employee_code)}</strong><p>{formatDate(x.created_at)} – {formatDate(x.expires_at)}</p><p>{x.reason}</p></td><td><span className={styles.status} data-status={x.effective_status}>{labels[x.effective_status]}</span></td><td>{x.effective_status==="ACTIVE"&&<div className={styles.actions}><button onClick={()=>p.onEditPermission(x.unassigned_location_code)}>แก้ไข</button><button onClick={()=>p.onCancelPermission(x.unassigned_location_code)}>ยกเลิก</button></div>}</td><td><button onClick={()=>p.onHistory(x.employee_code)}>ดูประวัติ</button></td></tr>)}
+      {p.permissions.filter(x=>matches(x.employee_code)&&(status==="ALL"||x.effective_status===status)&&(year==="ALL"||x.expires_at.startsWith(year))).map(x=><tr key={x.unassigned_location_code}><td><strong>{x.employee_code} · {employeeName(x.employee_code)}</strong><p>{formatDate(x.created_at)} – {formatDate(x.expires_at)}</p><p>{x.reason}</p></td><td><span className={styles.status} data-status={x.effective_status}>{labels[x.effective_status]}</span></td><td>{x.effective_status==="ACTIVE"&&<div className={styles.actions}><button onClick={()=>p.onEditPermission(x.unassigned_location_code)}>แก้ไข</button><button onClick={()=>p.onCancelPermission(x.unassigned_location_code)}>ยกเลิก</button></div>}</td><td><button onClick={()=>p.onHistory(x.employee_code,'UNASSIGNED',x.unassigned_location_code)}>ดูประวัติ</button></td></tr>)}
       {!p.permissions.some(x=>matches(x.employee_code)&&(status==="ALL"||x.effective_status===status)&&(year==="ALL"||x.expires_at.startsWith(year)))&&<tr><td colSpan={4}>ไม่พบรายการอนุญาตชั่วคราว</td></tr>}
       </tbody></table></div>
     </section>
