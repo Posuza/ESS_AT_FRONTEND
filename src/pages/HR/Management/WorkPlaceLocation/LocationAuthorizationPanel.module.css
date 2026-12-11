@@ -176,3 +176,9 @@
 .outsideStatus{font-size:11px;color:#64748b}
 .outsideStatus[data-status="ACTIVE"]{color:#166534}
 .outsideStatus[data-status="CANCELLED"]{color:#b42318}
+
+/* History remarks are read-only text, never a height-limited input. */
+.fullHistoryRemark{height:auto;min-height:0;max-height:none;white-space:pre-wrap;overflow:visible;overflow-wrap:anywhere;word-break:normal}
+.locationHistoryTimeline{min-width:0;overflow:visible;max-height:none;height:auto;flex-shrink:0}
+.locationHistoryTimeline li{min-width:0;max-height:none}
+.dialog .dialogBody:has(.locationHistoryTimeline){flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
