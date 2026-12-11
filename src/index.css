@@ -253,3 +253,58 @@ body {
   opacity: 0.8;
   text-decoration: underline;
 }
+
+/* Shared UI polish: preserve existing layout and interaction behavior. */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #2879bd;
+  outline-offset: 3px;
+}
+
+.guts-fv-card {
+  border-radius: 16px;
+  border-width: 1px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(27, 43, 74, 0.08);
+}
+
+.guts-fv-primary,
+.guts-fv-secondary {
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 17px;
+  box-shadow: 0 3px 8px rgba(2, 75, 118, 0.16);
+}
+
+.guts-fv-secondary:not(:disabled) {
+  background: #eef5fa;
+  color: var(--brand);
+  border: 1px solid #c6dce9;
+  box-shadow: none;
+}
+
+.guts-fv-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.guts-fv-secondary:hover:not(:disabled) {
+  background: #e0edf6;
+}
+
+.guts-fv-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.guts-fv-text,
+.guts-fv-error,
+.guts-fv-link {
+  font-weight: 700;
+}
