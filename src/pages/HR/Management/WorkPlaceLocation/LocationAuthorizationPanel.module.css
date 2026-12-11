@@ -210,3 +210,15 @@
 /* Give permission details more room; keep the action columns equal. */
 .panel .outsideTable table th:not(:first-child),.panel .outsideTable table td:not(:first-child){padding-inline:2px}
 .panel .outsideTable table th:not(:first-child){font-size:10px;line-height:1.4}
+
+/* Compact status pills and a single edit action in the permission table. */
+.panel .outsideTable .outsideStatus{display:inline-flex;align-items:center;justify-content:center;max-width:100%;box-sizing:border-box;padding:2px 4px;border-radius:999px;font-size:9px;font-weight:600;line-height:1.45;background:#edf1f5;color:#64748b;white-space:nowrap}
+.panel .outsideTable .outsideStatus[data-status="ACTIVE"]{color:#166534;background:#e5f3e9}
+.panel .outsideTable .outsideStatus[data-status="UPCOMING"]{color:#815d16;background:#fff3d6}
+.panel .outsideTable .outsideStatus[data-status="CANCELLED"]{color:#b42318;background:#fbe9e8}
+.revokeArea{display:grid;gap:6px;font-size:12px}
+.revokeArea p{margin:0;color:#b42318}
+.revokeActions{display:flex;gap:12px;flex-wrap:wrap}
+.revokeArea button{border:0;background:transparent;padding:4px 0;font:inherit;cursor:pointer;text-align:left;color:#52647b}
+.revokeArea button.revokeLink{color:#b42318;text-decoration:underline}
+.revokeArea button:disabled{opacity:.5;cursor:not-allowed}
