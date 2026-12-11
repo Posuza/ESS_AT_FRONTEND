@@ -87,8 +87,8 @@
 .panel .filters.filters{grid-template-columns:repeat(2,minmax(0,1fr)) 40px;width:100%;box-sizing:border-box}
 .panel .regularTable table{min-width:0;table-layout:fixed}
 .panel .regularTable table th:first-child{width:66%;white-space:normal}
-.panel .regularTable table th:nth-child(2),.panel .regularTable table td:nth-child(2){width:15%;white-space:normal}
-.panel .regularTable table th:nth-child(3),.panel .regularTable table td:nth-child(3){width:19%;white-space:normal}
+.panel .regularTable table th:nth-child(2),.panel .regularTable table td:nth-child(2){width:17%;white-space:normal}
+.panel .regularTable table th:nth-child(3),.panel .regularTable table td:nth-child(3){width:17%;white-space:normal}
 .panel .regularTable table th,.panel .regularTable table td{padding:8px 6px;box-sizing:border-box}
 .panel .regularTable table th{font-size:11px;line-height:1.5}
 .panel .regularTable .employeeLine,.panel .regularTable .locationList,.panel .regularTable .textAction{font-size:12px;line-height:1.6}
@@ -112,3 +112,6 @@
 
 /* Space above the permission workspace heading. */
 .panel{margin-top:20px}
+
+/* Equal management and history column widths in both permission tables. */
+.panel .outsideTable table th:nth-last-child(-n+2),.panel .outsideTable table td:nth-last-child(-n+2){width:92px;min-width:92px;box-sizing:border-box;text-align:center}
