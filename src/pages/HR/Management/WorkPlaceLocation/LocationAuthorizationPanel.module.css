@@ -147,7 +147,7 @@
 @media(max-width:600px){.pickerTable{font-size:12px}.pickerTable td{padding:8px}.pickerTable .checkCell{width:44px}}
 
 /* Regular permission editor: only the location list scrolls. */
-.dialog.fixedPickerDialog{height:min(620px,90dvh);max-height:90dvh;overflow:hidden;display:flex;flex-direction:column}
+.dialog.fixedPickerDialog{width:min(390px,calc(100% - 24px));height:min(620px,90dvh);max-height:90dvh;overflow:hidden;display:flex;flex-direction:column}
 .fixedPickerDialog .dialogHeader{flex:0 0 auto}
 .dialog.fixedPickerDialog .dialogBody{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
 .fixedPickerForm{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;width:100%;overflow:hidden}
@@ -308,3 +308,6 @@
 .panel .outsideTable table thead th{background:#b42318;color:#fff;border-color:#d16b64}
 .panel .outsideTable .addCell{padding-block:5px}
 .panel .outsideTable .addPermission{min-height:30px}
+
+/* Keep the regular location editor aligned with the 390px permission panel. */
+.fixedPickerForm .footer>button{flex:1;min-width:0}
