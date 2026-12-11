@@ -303,3 +303,8 @@
 .panel .outsideTable .outsideDetails .outsidePeriod{margin:3px 0 0;font-size:var(--permission-secondary-size);font-weight:400;line-height:1.45;color:#52647b;white-space:normal;overflow-wrap:anywhere}
 .panel .outsideTable .outsideDetails .outsidePeriod time{font:inherit;background:none;padding:0;white-space:normal}
 .panel .outsideTable .outsideDetails .outsideReason{margin-top:3px}
+
+/* Temporary permission header uses the warning red from the original draft. */
+.panel .outsideTable table thead th{background:#b42318;color:#fff;border-color:#d16b64}
+.panel .outsideTable .addCell{padding-block:5px}
+.panel .outsideTable .addPermission{min-height:30px}
