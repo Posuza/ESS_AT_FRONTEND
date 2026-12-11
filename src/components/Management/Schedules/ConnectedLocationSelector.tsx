@@ -6,6 +6,15 @@ type Site = { id: number; name: string; is_active: boolean; location_code?: stri
 type Group = { group_code: string; name: string; is_active: number; employee_codes: string[] };
 type Assignment = { group_code: string; start_date: string; end_date: string; employee_codes: string[]; location_codes: string[]; permission_status?: string; status: string };
 
+
+type DirectRow={employee_code:string;location_code:string;is_active:number|boolean};
+async function loadLocationPreview(base:string):Promise<{groups:Group[];assignments:Assignment[]}>{
+ const ready=await api.get<{ready:boolean}>(base+"/direct/status");
+ if(!ready.ready){const [groups,assignments]=await Promise.all([api.get<Group[]>(base+"/groups"),api.get<Assignment[]>(base+"/assignments")]);return {groups,assignments};}
+ const rows=(await api.get<DirectRow[]>(base+"/direct/assignments")).filter(r=>r.is_active);
+ return {groups:[{group_code:"DIRECT",name:"พื้นที่ประจำของพนักงาน",is_active:1,employee_codes:[...new Set(rows.map(r=>r.employee_code))]}],assignments:rows.map(r=>({group_code:"DIRECT",start_date:"0001-01-01",end_date:"9999-12-31",employee_codes:[r.employee_code],location_codes:[r.location_code],permission_status:"NORMAL",status:"ACTIVE"}))};
+}
+
 const statusPriority: Record<string,number> = {NORMAL:0,TEMPORARY:1,SPECIAL:2,ABNORMAL:3};
 const supported = (s?:string) => s !== undefined && Object.hasOwn(statusPriority,s);
 const preferred = (values:(string|undefined)[]) => values.filter((s):s is string=>supported(s)).sort((a,b)=>statusPriority[b]-statusPriority[a])[0];
@@ -24,7 +33,7 @@ export const shiftLocationPayload = (value: string) => value === MULTI_GROUP_PRE
 export function GroupLocationPreview({employeeCodes,dates,sites,selectedGroup,onGroupChange,disabled=false}:{employeeCodes:string[];dates:string[];sites:Site[];selectedGroup?:string|null;onGroupChange?:(code:string|null)=>void;disabled?:boolean}) {
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
- useEffect(()=>{let live=true;const base='/hr/user-location-assignments';Promise.all([api.get<Group[]>(base+'/groups'),api.get<Assignment[]>(base+'/assignments')]).then(([groups,assignments])=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true);});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;const base='/hr/user-location-assignments';loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true);});return()=>{live=false};},[]);
  if(error)return <small role="alert">ไม่สามารถโหลดข้อมูลกลุ่มที่มีสิทธิ์</small>;
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
  const activeDates=dates.filter(Boolean);
@@ -39,7 +48,7 @@ export default function ConnectedLocationSelector({label,value,onChange,sites,em
  // Selecting a specific mode does not silently choose a workplace.
  const [choosing,setChoosing]=useState(false);
  const mode=choosing&&actual!=='SPECIFIED'?'SPECIFIED':actual;
- return <div><label>{label}<select value={mode} disabled={disabled} onChange={e=>{const next=e.target.value;setChoosing(next==='SPECIFIED');if(next==='SPECIFIED'){if(explicitPending&&actual!=='SPECIFIED')onChange(PENDING_SPECIFIED);}else onChange(next==='GROUP_ASSIGNMENT'||next===MULTI_GROUP_PREVIEW?next:emptyValue);}}><option value="SPECIFIED">ระบุสถานที่</option><option value="UNSPECIFIED">ไม่ระบุสถานที่</option>{mode==='GROUP_ASSIGNMENT'&&<option value="GROUP_ASSIGNMENT" disabled>ตามกลุ่มเดิม (ข้อมูลเดิม)</option>}<option value={MULTI_GROUP_PREVIEW}>ตามกลุ่มผู้ใช้</option></select></label>{mode==='SPECIFIED'&&<label>เลือกสถานที่{choosing&&actual!=='SPECIFIED'&&<small>ยังไม่ได้เปลี่ยนสถานที่จนกว่าจะเลือก</small>}<select required disabled={disabled} value={actual==='SPECIFIED'&&value!==PENDING_SPECIFIED?value:''} onChange={e=>{if(e.target.value){onChange(e.target.value);setChoosing(false);}}}><option value="">เลือกสถานที่</option>{actual==='SPECIFIED'&&value!==PENDING_SPECIFIED&&!sites.some(s=>s.is_active&&String(s.id)===value)&&<option value={value} disabled>สถานที่เดิม #{value}</option>}{sites.filter(s=>s.is_active).map(s=><option key={s.id} value={s.id}>{s.location_code ? `${s.location_code} · ` : ""}{s.name}</option>)}</select></label>}{mode===MULTI_GROUP_PREVIEW&&<MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites}/>}{mode==='GROUP_ASSIGNMENT'&&(groupCodeOf(value)?<><MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites} onlyGroup={groupCodeOf(value)}/><small>ใช้สิทธิ์กลุ่มเดิม หากต้องการใช้ทุกกลุ่ม ให้เลือก ตามกลุ่มผู้ใช้</small></>:<small role="alert">ไม่พบรหัสกลุ่มเดิม กรุณาเลือกประเภทสถานที่ใหม่</small>)}</div>;
+ return <div><label>{label}<select value={mode} disabled={disabled} onChange={e=>{const next=e.target.value;setChoosing(next==='SPECIFIED');if(next==='SPECIFIED'){if(explicitPending&&actual!=='SPECIFIED')onChange(PENDING_SPECIFIED);}else onChange(next==='GROUP_ASSIGNMENT'||next===MULTI_GROUP_PREVIEW?next:emptyValue);}}><option value="SPECIFIED">ระบุสถานที่</option><option value="UNSPECIFIED">ไม่ระบุสถานที่</option>{mode==='GROUP_ASSIGNMENT'&&<option value="GROUP_ASSIGNMENT" disabled>ตามกลุ่มเดิม (ข้อมูลเดิม)</option>}<option value={MULTI_GROUP_PREVIEW}>ตามพื้นที่ประจำของพนักงาน</option></select></label>{mode==='SPECIFIED'&&<label>เลือกสถานที่{choosing&&actual!=='SPECIFIED'&&<small>ยังไม่ได้เปลี่ยนสถานที่จนกว่าจะเลือก</small>}<select required disabled={disabled} value={actual==='SPECIFIED'&&value!==PENDING_SPECIFIED?value:''} onChange={e=>{if(e.target.value){onChange(e.target.value);setChoosing(false);}}}><option value="">เลือกสถานที่</option>{actual==='SPECIFIED'&&value!==PENDING_SPECIFIED&&!sites.some(s=>s.is_active&&String(s.id)===value)&&<option value={value} disabled>สถานที่เดิม #{value}</option>}{sites.filter(s=>s.is_active).map(s=><option key={s.id} value={s.id}>{s.location_code ? `${s.location_code} · ` : ""}{s.name}</option>)}</select></label>}{mode===MULTI_GROUP_PREVIEW&&<MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites}/>}{mode==='GROUP_ASSIGNMENT'&&(groupCodeOf(value)?<><MultiGroupLocationPreview employeeCodes={employeeCodes} dates={dates} sites={sites} onlyGroup={groupCodeOf(value)}/><small>ใช้สิทธิ์กลุ่มเดิม หากต้องการใช้ทุกกลุ่ม ให้เลือก ตามพื้นที่ประจำของพนักงาน</small></>:<small role="alert">ไม่พบรหัสกลุ่มเดิม กรุณาเลือกประเภทสถานที่ใหม่</small>)}</div>;
 }
 
 // ESS_NAMED_GROUP_UI_V1
@@ -52,14 +61,14 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
  const [expanded,setExpanded]=useState<Record<string,boolean>>({});
- useEffect(()=>{let live=true;const base='/hr/user-location-assignments';Promise.all([api.get<Group[]>(base+'/groups'),api.get<Assignment[]>(base+'/assignments')]).then(([groups,assignments])=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;const base='/hr/user-location-assignments';loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
  if(error)return <small role="alert">ไม่สามารถโหลดข้อมูลกลุ่มผู้ใช้</small>;
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
  const codes=[...new Set(employeeCodes.filter(Boolean))], days=[...new Set(dates.filter(Boolean))].sort();
  const active=(a:Assignment,c:string,d:string)=>a.status!=='CANCELLED'&&a.employee_codes.includes(c)&&Boolean(a.start_date&&a.end_date&&a.start_date<=d&&d<=a.end_date)&&data.groups.some(g=>Boolean(g.is_active)&&g.group_code===a.group_code&&g.employee_codes.includes(c));
  const effectiveStatus=(id:string,c:string,d:string)=>preferred(data.assignments.filter(a=>active(a,c,d)&&a.location_codes.includes(id)).map(a=>a.permission_status));
  const pairs=codes.flatMap(c=>days.map(d=>({c,d})));
- const groups=data.groups.filter(g=>g.is_active&&(!onlyGroup||g.group_code===onlyGroup)).map(g=>{
+ const groups=data.groups.filter(g=>g.is_active&&(!onlyGroup||g.group_code===onlyGroup||g.group_code==='DIRECT')).map(g=>{
   const assignments=data.assignments.filter(a=>a.group_code===g.group_code&&pairs.some(({c,d})=>active(a,c,d)));
   const rows=sites.filter(s=>s.is_active).flatMap(s=>{
    const matches=assignments.filter(a=>a.location_codes.includes(s.location_code ?? ""));
