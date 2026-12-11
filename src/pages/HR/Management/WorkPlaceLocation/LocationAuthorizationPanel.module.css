@@ -7,12 +7,20 @@
 .sectionTitle p,.muted{font-size:12px;color:#617187;margin:3px 0}
 .searchForm{max-width:560px;width:100%;margin:0}
 .filters.filters{grid-template-columns:minmax(0,180px) minmax(0,180px) 40px;margin:0;justify-content:start}
-.table table td:not(:first-child),.table table th:not(:first-child){width:1%;white-space:nowrap;text-align:center}
+.table table{background:#fff}
+.table table td,.table table th{vertical-align:middle}
+.table table td:nth-last-child(-n+2),.table table th:nth-last-child(-n+2){width:1%;white-space:nowrap;text-align:center}
+.table table td:first-child,.table table th:first-child{width:24%;text-align:left}
+.table table td.siteCell,.table table td.reasonCell{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.table table td.periodCell{text-align:left;white-space:normal;min-width:155px;font-size:12px}
+.periodCell span{display:block;line-height:1.6}
+.textAction{border:0;background:transparent;color:#1e5079;text-decoration:underline;cursor:pointer;font:inherit;font-weight:600;padding:6px 8px;white-space:nowrap}
+.textAction:hover{color:#143e64}.textAction:focus-visible{outline:2px solid #527fa1;outline-offset:2px;border-radius:4px}
 .table table td:first-child{min-width:220px}
 .table td p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
 .person{display:flex;align-items:center;gap:8px;text-align:left;color:#253d5c}
 .person>svg{flex:none;color:#1e5079}.person strong{font-size:13px}.person small{display:block;font-size:12px;color:#617187}
-.sites{list-style:none;padding:0;margin:7px 0 0;display:flex;flex-wrap:wrap;gap:5px 14px}
+.sites{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .sites li{display:flex;align-items:center;gap:4px;font-size:12px;color:#52647b}.sites svg{flex:none;color:#1e5079}
 .iconButton{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid #b9cddd;border-radius:7px;background:#fff;color:#1e5079;cursor:pointer}
 .iconButton:hover{background:#edf3f8}.iconButton:focus-visible{outline:2px solid #527fa1}
