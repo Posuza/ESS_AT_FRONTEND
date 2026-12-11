@@ -198,3 +198,11 @@
 .outsideForm .footer{margin-top:2px;padding-top:10px}
 .outsideForm .footer>button{flex:1;min-height:40px;font-size:13px}
 @media(max-width:900px){.outsideForm>label select,.lockedDate{height:36px;min-height:36px;font-size:12px}}
+
+/* Use a single responsive control height in the temporary permission form. */
+.outsideForm{--permission-control-height:40px}
+.dialog .outsideForm>label select,.dialog .outsideForm .lockedDate{height:var(--permission-control-height);min-height:var(--permission-control-height);box-sizing:border-box}
+.dialog .outsideForm .periodInputs>div:first-child button[aria-haspopup="dialog"]{height:var(--permission-control-height);min-height:var(--permission-control-height);box-sizing:border-box}
+.dialog .outsideForm .periodInputs>div:last-child{height:var(--permission-control-height)!important;min-height:var(--permission-control-height)!important;box-sizing:border-box}
+.dialog .outsideForm .periodInputs>div:last-child>button[aria-haspopup="dialog"]{height:100%;min-height:0;box-sizing:border-box}
+@media(max-width:900px){.outsideForm{--permission-control-height:36px}}
