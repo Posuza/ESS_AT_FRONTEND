@@ -326,3 +326,16 @@
 .dialog.fixedPickerDialog .dialogHeader .dialogClose:hover:not(:disabled),.dialog.compactDialog .dialogHeader .dialogClose:hover:not(:disabled){background:transparent;color:#e2e8f0}
 .dialog.fixedPickerDialog .dialogHeader .dialogClose:focus-visible,.dialog.compactDialog .dialogHeader .dialogClose:focus-visible{outline-color:#fff}
 @media(max-width:600px){.dialog.fixedPickerDialog .dialogHeader,.dialog.compactDialog .dialogHeader{border-radius:7px 7px 0 0}}
+
+/* Compact add/edit form typography and single-border focus treatment. */
+.dialog.compactDialog .dialogHeader{padding-right:14px}
+.dialog.compactDialog .dialogHeader h2{font-size:15px;font-weight:600}
+.dialog .outsideForm>label,.dialog .outsideForm .periodField,.dialog .outsideForm .permissionStatusField{font-size:11px;font-weight:600}
+.dialog .outsideForm>label select,.dialog .outsideForm>label textarea,.dialog .outsideForm .lockedDate,.dialog .outsideForm .periodField button[aria-haspopup="dialog"]{font-size:12px;font-weight:400}
+.dialog .outsideForm>label textarea{line-height:1.5;padding:7px 9px;min-height:64px}
+.dialog .outsideForm .permissionStatusOptions label{font-size:12px;font-weight:400}
+.dialog .outsideForm .permissionStatusOptions input{width:14px;height:14px;accent-color:#527fa1}
+.dialog .outsideForm>label select,.dialog .outsideForm>label textarea,.dialog .outsideForm .periodField button[aria-haspopup="dialog"]{border:1px solid #cbd5e1;box-shadow:none}
+.dialog .outsideForm>label select:focus,.dialog .outsideForm>label textarea:focus,.dialog .outsideForm .periodField button[aria-haspopup="dialog"]:focus,.dialog .outsideForm .periodField button[aria-expanded="true"]{border-color:#7394ae;outline:none;box-shadow:none}
+.dialog .outsideForm .permissionStatusOptions input:focus-visible{outline:1px solid #7394ae;outline-offset:2px;box-shadow:none}
+.dialog .outsideForm .footer>button{font-size:12px}
