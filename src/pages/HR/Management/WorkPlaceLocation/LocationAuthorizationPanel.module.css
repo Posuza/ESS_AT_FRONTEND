@@ -227,10 +227,10 @@
 .dialog .outsideForm .periodField button[aria-haspopup="dialog"]{height:var(--permission-control-height);min-height:var(--permission-control-height);box-sizing:border-box}
 
 /* Responsive permission typography, scoped to the two tables and their filters. */
-.panel{--permission-body-size:13px;--permission-secondary-size:11.5px;--permission-heading-size:12px;--permission-action-size:12px;--permission-status-size:10px}
-@media(min-width:768px){.panel{--permission-body-size:14px;--permission-secondary-size:12px;--permission-heading-size:12.5px;--permission-action-size:12.5px;--permission-status-size:10.5px}}
-@media(min-width:1200px){.panel{--permission-body-size:14.5px;--permission-secondary-size:12.5px;--permission-heading-size:13px;--permission-action-size:13px;--permission-status-size:11px}}
-@media(max-width:359px){.panel{--permission-body-size:12.5px;--permission-secondary-size:11px;--permission-heading-size:11px;--permission-action-size:11px;--permission-status-size:9.5px}}
+.panel{--permission-body-size:13px;--permission-secondary-size:11.5px;--permission-heading-size:12px;--permission-action-size:11px;--permission-status-size:10px}
+@media(min-width:768px){.panel{--permission-body-size:14px;--permission-secondary-size:12px;--permission-heading-size:12.5px;--permission-action-size:11.5px;--permission-status-size:10.5px}}
+@media(min-width:1200px){.panel{--permission-body-size:14.5px;--permission-secondary-size:12.5px;--permission-heading-size:13px;--permission-action-size:12px;--permission-status-size:11px}}
+@media(max-width:359px){.panel{--permission-body-size:12.5px;--permission-secondary-size:11px;--permission-heading-size:11px;--permission-action-size:10px;--permission-status-size:9.5px}}
 .panel .regularTable .employeeLine,.panel .outsideTable .employeeLine{font-size:var(--permission-body-size);line-height:1.6}
 .panel .regularTable .locationList,.panel .outsideTable .outsideReason,.panel .outsideTable .outsidePeriod{font-size:var(--permission-secondary-size);line-height:1.6}
 .panel .regularTable .locationList li>svg{width:1em;height:1em;flex-basis:1em}
@@ -269,3 +269,7 @@
 .panel .outsideTable .permissionDateRange{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;max-width:100%;vertical-align:middle;font-size:calc(var(--permission-secondary-size) - 1px);font-weight:600;color:#52647b;line-height:1.5}
 .permissionDateRange time{display:inline-block;white-space:nowrap;background:#edf2f7;border-radius:4px;padding:1px 4px}
 .permissionDateRange>span{color:#64748b;flex:none}
+
+/* Compact add row and slightly smaller table action links. */
+.panel .outsideTable .addCell{padding:3px 6px}
+.panel .outsideTable .addPermission{min-height:24px;padding:2px 0;line-height:1.4}
