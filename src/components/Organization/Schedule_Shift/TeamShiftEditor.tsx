@@ -30,7 +30,7 @@ function subtract(base:Range,excluded:Range):Range[]{
 }
 type ExistingShift={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;remark?:string};
 type Props={existingShift?:ExistingShift;employeeCode:string;employeeName:string;onCancel:()=>void;initialDate?:string;plansOverride?:Plan[];locations?:string[];outsideAllowed?:boolean};
-export default function TeamShiftEditor({employeeCode,employeeName,onCancel,initialDate,plansOverride,locations,outsideAllowed,existingShift}:Props){
+export default function TeamShiftEditor({employeeCode,employeeName,onCancel,initialDate,plansOverride,locations,outsideAllowed}:Props){
  const id=useId(),availablePlans=plansOverride??plans;
  const date=initialDate??today();
  const [planId,setPlanId]=useState(availablePlans[0]?.id??""),[shiftIndex,setShiftIndex]=useState(0);
@@ -50,7 +50,6 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
  return <section className={styles.editor} aria-label="กำหนดกะงานพนักงาน">
   <header className={styles.header}>{employeeCode} – {employeeName}</header>
   <div className={styles.body}>
-   {existingShift&&<div className={styles.summary}>แก้ไขกะงาน · {existingShift.id}<br/>{existingShift.planLabel}<br/>ช่วงเวลาทำงานปัจจุบัน: {existingShift.workingPeriod||"—"}{existingShift.nonWorkingPeriod&&<><br/>ช่วงที่ไม่ได้ทำงาน: {existingShift.nonWorkingPeriod}</>}{existingShift.swapDate&&<><br/>วันที่สลับ: {existingShift.swapDate}</>}<br/>ยังไม่รองรับการบันทึกการแก้ไข</div>}
    <div className={styles.singleDate}>
    <div className={styles.field}><span>วันที่</span><div className={styles.fixedDate}><time dateTime={date}>{new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))}</time></div></div>
    </div>
