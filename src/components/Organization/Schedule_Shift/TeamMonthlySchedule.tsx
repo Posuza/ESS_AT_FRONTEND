@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
+import EmployeeShiftAuditHistory from "@/components/Management/Schedules/EmployeeShiftAuditHistory";
+import type { Log } from "@/components/Management/Schedules/EmployeeShiftWorkspace";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
@@ -79,19 +81,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  const [error,setError]=useState("");
  const [retry,setRetry]=useState(0);
  const [detail,setDetail]=useState<{date:string;shift:TeamScheduleSegment}|null>(null);
- const [busy,setBusy]=useState(false);
- const [actionError,setActionError]=useState("");
+ const [logs,setLogs]=useState<Log[]>([]);
+ const [historyLoading,setHistoryLoading]=useState(false);
+ const [historyError,setHistoryError]=useState("");
  const now=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
  const editable=(date:string,s:TeamScheduleSegment)=>!s.locked&&date>=today&&(date>today||!!s.startAt&&s.startAt.replace(" ","T")>now)&&(!s.swapDate||s.swapDate>today);
- useEffect(()=>{setDetail(null);setActionError("");},[month,target]);
+ useEffect(()=>{setDetail(null);},[month,target]);
 
- const deleteShift=async(date:string,s:TeamScheduleSegment)=>{
-  if(!editable(date,s)||s.adjusted||s.swapRole)return;
-  const reason=window.prompt("ระบุเหตุผลในการลบกะงาน "+date);if(!reason?.trim())return;
-  if(!window.confirm("ยืนยันการลบกะงาน "+date+" "+(s.workingPeriod??"")+" ?"))return;
-  setBusy(true);setActionError("");
-  try{const base="/schedule-planning/team/employee-shifts/"+encodeURIComponent(s.id);const fresh=await api.get<{edit_version?:string;locked:boolean;status:string;planned_start_at?:string}>(base);const current=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");if(fresh.locked||fresh.status!=="ACTIVE"||!fresh.edit_version||date<bangkokToday()||date===bangkokToday()&&(!fresh.planned_start_at||fresh.planned_start_at.replace(" ","T")<=current))throw Error("ไม่สามารถลบกะงานที่เริ่มแล้วหรือถูกล็อก");await api.post(base+"/delete",{reason:reason.trim(),expected_version:fresh.edit_version});setRetry(v=>v+1);}catch(err){setActionError(err instanceof Error?err.message:"ไม่สามารถลบกะงาน");}finally{setBusy(false);}
- };
  const end=iso(new Date(Date.UTC(year,m+1,0)));
  const person=people.find(p=>p.employee_code===target);
  const targetName=person?[person.first_name,person.last_name].filter(Boolean).join(" "):target===employeeCode?employeeName:target;
@@ -105,6 +101,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
   return ()=>controller.abort();
  },[month,end,target,retry]);
  useEffect(()=>{if(!detail)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setDetail(null);};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close);},[detail]);
+ useEffect(()=>{if(!detail)return;const controller=new AbortController();setLogs([]);setHistoryError("");setHistoryLoading(true);api.get<Log[]>("/schedule-planning/team/employee-shifts/"+encodeURIComponent(detail.shift.id)+"/history",undefined,{signal:controller.signal}).then(data=>{if(!controller.signal.aborted)setLogs(data);}).catch(err=>{if(!controller.signal.aborted)setHistoryError(err instanceof Error?err.message:"ไม่สามารถโหลดประวัติ");}).finally(()=>{if(!controller.signal.aborted)setHistoryLoading(false);});return()=>controller.abort();},[detail]);
  const move=(delta:number)=>setMonth(iso(new Date(Date.UTC(year,m+delta,1))));
  return <>
    <div className={styles.toolbar}>
@@ -121,14 +118,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
      <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
      </div>
    </div>
-   {actionError&&<p className={styles.loadError} role="alert">{actionError}</p>}
    {loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
    {error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
    <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
    <div className={styles.scroll}>
     <table className={styles.table}>
-      <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","edit","delete","detail"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
-      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ"].map(title=><th key={title} scope="col">{title}</th>)}<th colSpan={3} scope="colgroup">จัดการ</th></tr></thead>
+      <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","edit","detail"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
+      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ"].map(title=><th key={title} scope="col">{title}</th>)}<th scope="col">ดำเนินการ</th><th scope="col">ประวัติการแก้ไข</th></tr></thead>
       <tbody>{dates.flatMap((d,dayIndex)=>{
         const date=iso(d),past=date<today,day=days.find(item=>item.date===date);
         const segments:TeamScheduleSegment[]=day?.segments.length?day.segments.flatMap(segment=>{
@@ -150,13 +146,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
-          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&!busy&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,segment)}>แก้ไข</button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error&&!busy&&editable(date,segment)&&!segment.adjusted&&!segment.swapRole?<button type="button" className={`${styles.iconAction} ${styles.deleteAction}`} aria-label="ลบกะงาน" title="ลบ" onClick={()=>void deleteShift(date,segment)}>ลบ</button>:null}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="รายละเอียดกะงาน" title="รายละเอียด" onClick={()=>setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment})}>รายละเอียด</button>:null}</td></>:<><td/><td/><td/></>}
+          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,day.segments.find(s=>s.id===segment.id)??segment)}>แก้ไข</button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="ดูประวัติกะงาน" onClick={()=>{setLogs([]);setHistoryError("");setHistoryLoading(true);setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment});}}>ดูประวัติ</button>:null}</td></>:<><td/><td/></>}
         </tr>);
       })}</tbody>
     </table>
    </div>
  </section>
-   {detail&&<div className={styles.detailBackdrop} onClick={()=>setDetail(null)}><section role="dialog" aria-modal="true" aria-label="รายละเอียดกะงาน" className={styles.detailPanel} onClick={event=>event.stopPropagation()}><h3>รายละเอียดกะงาน</h3><dl><dt>รหัสกะงาน</dt><dd>{detail.shift.id}</dd><dt>วันที่</dt><dd>{swapLabel(detail.date)}</dd><dt>แผนตารางงาน</dt><dd>{detail.shift.planLabel||"—"}</dd><dt>ช่วงเวลาทำงาน</dt><dd>{detail.shift.workingPeriod||"—"}</dd><dt>ช่วงที่ไม่ได้ทำงาน</dt><dd>{detail.shift.nonWorkingPeriod||"—"}</dd><dt>สาเหตุ</dt><dd>{detail.shift.reason||"—"}</dd><dt>วันที่สลับ</dt><dd>{detail.shift.swapDate?swapLabel(detail.shift.swapDate):"—"}</dd><dt>หมายเหตุ</dt><dd>{detail.shift.remark||"—"}</dd></dl><button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></section></div>}
+   {detail&&<div className={styles.detailBackdrop} onClick={()=>setDetail(null)}><section role="dialog" aria-modal="true" aria-label="ประวัติการแก้ไข" className={styles.detailPanel} onClick={event=>event.stopPropagation()}><h3>ประวัติการแก้ไข · {detail.shift.id}</h3><p>{target} · {swapLabel(detail.date)}</p>{historyLoading?<p role="status">กำลังโหลดประวัติ...</p>:historyError?<p role="alert" className={styles.loadError}>{historyError}</p>:logs.length?<EmployeeShiftAuditHistory key={detail.shift.id} logs={logs}/>:<p>ไม่พบประวัติการแก้ไข</p>}<button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></section></div>}
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>
