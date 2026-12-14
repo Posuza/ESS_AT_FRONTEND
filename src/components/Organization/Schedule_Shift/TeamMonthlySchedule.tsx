@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
 const monthFormat=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -8,13 +8,14 @@ const dayFormat=new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"})
 const shortDate=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const iso=(d:Date)=>d.toISOString().slice(0,10);
-export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";originalPeriod?:string;remark?:string};
+export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";originalPeriod?:string;remark?:string;locked?:boolean;startAt?:string;adjusted?:boolean};
 export type TeamScheduleDay={date:string;announcement?:string;announcementStatus?:"WORK"|"OFF"|"HOLIDAY";status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
 type Person={employee_code:string;first_name:string;last_name:string};
 type ShiftAdjustment={original_period:string;non_working_period?:string|null;leave_reason?:string|null;swap_date?:string|null;swap_role?:"SOURCE"|"TARGET"|null;swap_group?:string|null};
 type ShiftRow={adjustment?:ShiftAdjustment;emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
 type DailyResponse={employee_code:string;employees:Person[];rows:ShiftRow[]};
-type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string,employeeCode:string,employeeName:string)=>void};
+export type SelectedShift={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;remark?:string};
+type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string,employeeCode:string,employeeName:string,shift?:SelectedShift)=>void};
 function periodLabel(row:ShiftRow){
  if(!row.planned_start_at||!row.planned_end_at)return "";
  const start=row.planned_start_at,end=row.planned_end_at;
@@ -43,7 +44,7 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
   const adjustment=row.adjustment;
   if(adjustment?.swap_role==="TARGET")day.status="SWAPPED";
   else if(day.status!=="SWAPPED"&&(adjustment?.swap_role==="SOURCE"||adjustment?.non_working_period))day.status="PARTIAL";
-  day.segments.push({id:row.emp_shift_code,
+  day.segments.push({id:row.emp_shift_code,locked:row.locked,startAt:row.planned_start_at,adjusted:!!adjustment,
    planLabel:row.shift_name??"",
    workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":(row.shift_name?.includes("วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด")):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
    nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)&&!fullDayRest(row)?range:undefined),
@@ -77,6 +78,20 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [retry,setRetry]=useState(0);
+ const [menu,setMenu]=useState<{date:string;top:number;right:number}|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [actionError,setActionError]=useState("");
+ const now=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
+ const editable=(date:string,s:TeamScheduleSegment)=>!s.locked&&date>=today&&(date>today||!!s.startAt&&s.startAt.replace(" ","T")>now)&&(!s.swapDate||s.swapDate>today);
+ useEffect(()=>{setMenu(null);setActionError("");},[month,target]);
+ useEffect(()=>{if(!menu)return;const close=()=>setMenu(null);const key=(event:KeyboardEvent)=>{if(event.key==="Escape")close();};window.addEventListener("resize",close);window.addEventListener("scroll",close,true);document.addEventListener("keydown",key);return()=>{window.removeEventListener("resize",close);window.removeEventListener("scroll",close,true);document.removeEventListener("keydown",key);};},[menu]);
+ const deleteShift=async(date:string,s:TeamScheduleSegment)=>{
+  setMenu(null);if(!editable(date,s)||s.adjusted||s.swapRole)return;
+  const reason=window.prompt("ระบุเหตุผลในการลบกะงาน "+date);if(!reason?.trim())return;
+  if(!window.confirm("ยืนยันการลบกะงาน "+date+" "+(s.workingPeriod??"")+" ?"))return;
+  setBusy(true);setActionError("");
+  try{const base="/schedule-planning/team/employee-shifts/"+encodeURIComponent(s.id);const fresh=await api.get<{edit_version?:string;locked:boolean;status:string;planned_start_at?:string}>(base);const current=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");if(fresh.locked||fresh.status!=="ACTIVE"||!fresh.edit_version||date<bangkokToday()||date===bangkokToday()&&(!fresh.planned_start_at||fresh.planned_start_at.replace(" ","T")<=current))throw Error("ไม่สามารถลบกะงานที่เริ่มแล้วหรือถูกล็อก");await api.post(base+"/delete",{reason:reason.trim(),expected_version:fresh.edit_version});setRetry(v=>v+1);}catch(err){setActionError(err instanceof Error?err.message:"ไม่สามารถลบกะงาน");}finally{setBusy(false);}
+ };
  const end=iso(new Date(Date.UTC(year,m+1,0)));
  const person=people.find(p=>p.employee_code===target);
  const targetName=person?[person.first_name,person.last_name].filter(Boolean).join(" "):target===employeeCode?employeeName:target;
@@ -105,6 +120,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
      <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
      </div>
    </div>
+   {actionError&&<p className={styles.loadError} role="alert">{actionError}</p>}
    {loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
    {error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
    <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
@@ -133,12 +149,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
-          {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={past||loading||!!error} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button></td>}
+          {index===0&&<td rowSpan={segments.length}>{!past&&!loading&&!error&&!busy&&(!day?.segments.length?<button type="button" className={styles.add} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button>:day.segments.some(s=>editable(date,s))?<button type="button" className={styles.add} aria-label={"จัดการกะงาน "+shortDate.format(d)} aria-expanded={menu?.date===date} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();setMenu(menu?.date===date?null:{date,top:Math.max(8,Math.min(rect.bottom+4,window.innerHeight-180)),right:Math.max(8,window.innerWidth-rect.right)});}}><MoreHorizontal size={16}/></button>:null)}</td>}
         </tr>);
       })}</tbody>
     </table>
    </div>
  </section>
+   {menu&&<><div className={styles.actionBackdrop} onClick={()=>setMenu(null)}/><div className={styles.actionMenu} style={{top:menu.top,right:menu.right}} aria-label="จัดการกะงาน">{days.find(d=>d.date===menu.date)?.segments.filter(s=>editable(menu.date,s)).map(s=><div key={s.id} className={styles.actionGroup}>{(days.find(d=>d.date===menu.date)?.segments.length??0)>1&&<small>{s.workingPeriod} · {s.id}</small>}<button type="button" onClick={()=>{setMenu(null);onSelectDate(menu.date,target,targetName,s);}}><Pencil size={13}/>แก้ไข</button><button type="button" className={styles.deleteAction} disabled={s.adjusted||!!s.swapRole} title={s.adjusted?"ต้องจัดการรายการปรับเปลี่ยนร่วมกัน":undefined} onClick={()=>void deleteShift(menu.date,s)}><Trash2 size={13}/>ลบ</button></div>)}</div></>}
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>

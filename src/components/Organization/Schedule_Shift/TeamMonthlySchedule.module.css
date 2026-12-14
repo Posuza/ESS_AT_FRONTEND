@@ -82,3 +82,10 @@
 .table tbody td,.table tbody th{box-sizing:border-box;vertical-align:middle}
 .table tbody td.planCell{vertical-align:middle;line-height:1.35}
 .table tbody td.planCell div+div{margin-top:3px}
+
+.actionBackdrop{position:fixed;inset:0;z-index:40;background:transparent}
+.actionMenu{position:fixed;z-index:41;background:#fff;border:1px solid #d4dde5;border-radius:5px;box-shadow:0 4px 14px #15283e24;min-width:125px;max-width:240px;max-height:160px;overflow:auto;padding:3px;text-align:left;font-size:12px}
+.actionGroup+ .actionGroup{border-top:1px solid #e2e8f0;margin-top:3px;padding-top:3px}
+.actionGroup small{display:block;color:#64748b;padding:3px 7px}
+.actionMenu button{display:flex;gap:7px;align-items:center;width:100%;border:0;border-radius:3px;padding:6px 8px;background:white;color:#24364a;font:inherit;cursor:pointer;text-align:left}
+.actionMenu button:hover:not(:disabled){background:#eef4f9}.actionMenu .deleteAction{color:#b42318}.actionMenu button:disabled{opacity:.45;cursor:not-allowed}
