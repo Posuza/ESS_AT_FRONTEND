@@ -9,7 +9,7 @@ const shortDate=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",mon
 const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";originalPeriod?:string;remark?:string};
-export type TeamScheduleDay={date:string;announcement?:string;status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
+export type TeamScheduleDay={date:string;announcement?:string;announcementStatus?:"WORK"|"OFF"|"HOLIDAY";status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
 type Person={employee_code:string;first_name:string;last_name:string};
 type ShiftAdjustment={original_period:string;non_working_period?:string|null;leave_reason?:string|null;swap_date?:string|null;swap_role?:"SOURCE"|"TARGET"|null;swap_group?:string|null};
 type ShiftRow={adjustment?:ShiftAdjustment;emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
@@ -22,22 +22,36 @@ function periodLabel(row:ShiftRow){
 }
 function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
  const grouped=new Map<string,TeamScheduleDay>();
+ const recordedTypes=new Map<string,Set<string>>();
  for(const row of rows){
   const date=row.work_date.slice(0,10);
   let day=grouped.get(date);
   if(!day){day={date,segments:[]};grouped.set(date,day);}
   if(row.shift_type==="WORK"&&day.status!=="SWAPPED"&&day.status!=="PARTIAL")day.status="WORK";
   else if(!day.status&&["OFF","HOLIDAY"].includes(row.shift_type))day.status="OFF";
+  const types=recordedTypes.get(date)??new Set<string>();
+  types.add(row.shift_type);recordedTypes.set(date,types);
   const range=periodLabel(row);
   const adjustment=row.adjustment;
   if(adjustment?.swap_role==="TARGET")day.status="SWAPPED";
   else if(day.status!=="SWAPPED"&&(adjustment?.swap_role==="SOURCE"||adjustment?.non_working_period))day.status="PARTIAL";
   day.segments.push({id:row.emp_shift_code,
-   planLabel:[row.shift_name,adjustment?.original_period??(row.shift_type==="WORK"?range:"")].filter(Boolean).join(" · "),
-   workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":"วันหยุดประจำสัปดาห์"):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
+   planLabel:row.shift_type==="WORK"?[row.shift_name,adjustment?.original_period==="วันหยุด"?range:adjustment?.original_period??range].filter(Boolean).join(" · "):adjustment?.swap_role==="SOURCE"&&adjustment.original_period?adjustment.original_period:"",
+   workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":(row.shift_name?.includes("วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด")):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
    nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)?range:undefined),
    originalPeriod:adjustment?.original_period,reason:adjustment?.leave_reason??undefined,
    swapDate:adjustment?.swap_date??undefined,swapRole:adjustment?.swap_role??undefined,swapGroup:adjustment?.swap_group??undefined,remark:row.remark});
+ }
+ for(const day of grouped.values()){
+  const types=recordedTypes.get(day.date)!;
+  const weekday=new Date(day.date+"T00:00:00Z").getUTCDay();
+  if(types.has("WORK")){
+   if(weekday===0||weekday===6||day.status==="SWAPPED"){day.announcement="วันทำงาน";day.announcementStatus="WORK";}
+  }else if(types.has("HOLIDAY")){day.announcement="วันหยุดนักขัตฤกษ์";day.announcementStatus="HOLIDAY";}
+  else if(types.has("OFF")){
+   day.announcement=day.segments.some(s=>s.workingPeriod==="วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด";
+   day.announcementStatus="OFF";
+  }
  }
  return Array.from(grouped.values());
 }
@@ -89,7 +103,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
    <div className={styles.scroll}>
     <table className={styles.table}>
       <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","action"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
-      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศทำงานวันเสาร์","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","จัดการ"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
+      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","จัดการ"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
       <tbody>{dates.flatMap((d,dayIndex)=>{
         const date=iso(d),past=date<today,day=days.find(item=>item.date===date);
         const segments:TeamScheduleSegment[]=day?.segments.length?day.segments.flatMap(segment=>{
@@ -102,7 +116,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>}
           <td className={styles.identity}>{segment.planLabel??""}</td>
           {index===0&&<>
-            <td rowSpan={segments.length}>{day?.announcement??""}</td>
+            <td rowSpan={segments.length} className={day?.announcementStatus==="WORK"?styles.work:day?.announcementStatus==="HOLIDAY"?styles.publicHoliday:day?.announcementStatus==="OFF"?styles.off:undefined}>{day?.announcement??""}</td>
             <td rowSpan={segments.length} className={statusClass}>{dayFormat.format(d)}</td>
             <th scope="row" rowSpan={segments.length} className={styles.dateCell}>{shortDate.format(d)}</th>
           </>}
