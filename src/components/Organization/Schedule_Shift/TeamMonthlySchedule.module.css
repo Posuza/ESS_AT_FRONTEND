@@ -98,7 +98,8 @@
 .historyHeader p{font-size:12px;font-weight:400;margin:5px 0 0;line-height:1.4}
 .historyBody{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px 18px;font-size:12px}
 .historyFooter{flex:none;display:flex;justify-content:flex-end;padding:10px 18px;border-top:1px solid #dce4eb;background:white}
-.historyFooter button{min-width:100px;padding:8px 16px;border:1px solid #cbd5e1;border-radius:5px;background:white;color:#24364a;font:inherit;font-size:13px;cursor:pointer}
-.historyFooter button:hover{background:#f1f5f9}
+.historyFooter button{min-width:100px;padding:8px 16px;border:1px solid #cbd5e1;border-radius:5px;background:#1e5079;color:white;font:inherit;font-size:13px;cursor:pointer;border-color:#1e5079}
+.historyFooter button:hover{background:#194365}
+.historyFooter button:focus,.historyFooter button:focus-visible{outline:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);border-color:#769ab5}
 @media(max-width:1023px){.historyDialog{width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}.historyShell{max-height:calc(100dvh - 34px)}}
 @media(max-width:575px){.historyDialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.historyShell{max-height:calc(100dvh - 26px)}.historyHeader,.historyBody{padding:12px}.historyFooter{padding:10px 12px}.historyFooter button{width:100%}}
