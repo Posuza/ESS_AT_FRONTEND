@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "@/lib/api";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
+import { SAMPLE_MONTH, SAMPLE_DAYS } from "./teamScheduleSample";
 
 const monthFormat=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{month:"long",year:"numeric",timeZone:"UTC"});
 const dayFormat=new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"});
@@ -48,6 +49,9 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [retry,setRetry]=useState(0);
+ const [sampleMode,setSampleMode]=useState(false);
+ const visibleDays=sampleMode?SAMPLE_DAYS:days;
+ const toggleSample=()=>{setSampleMode(v=>!v);if(!sampleMode)setMonth(SAMPLE_MONTH);};
  const end=iso(new Date(Date.UTC(year,m+1,0)));
  const person=people.find(p=>p.employee_code===target);
  const targetName=person?[person.first_name,person.last_name].filter(Boolean).join(" "):target===employeeCode?employeeName:target;
@@ -64,31 +68,33 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  return <>
    <div className={styles.toolbar}>
      <h1 id="team-schedule-title" className={styles.pageTitle}>{title}</h1>
+     <label className={styles.sampleToggle}><input type="checkbox" checked={sampleMode} onChange={toggleSample}/> ตัวอย่างข้อมูล</label>
    </div>
    <div className={styles.filterToolbar}>
-   <div className={styles.employeeFilter}><label>พนักงาน <select value={target} onChange={event=>setTarget(event.target.value)}>
+   <div className={styles.employeeFilter}><label>พนักงาน <select disabled={sampleMode} value={target} onChange={event=>setTarget(event.target.value)}>
      {!people.some(p=>p.employee_code===target)&&<option value={target}>{target} – {targetName}</option>}
      {people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}
    </select></label></div>
      <div className={styles.navigation}>
-     <button type="button" aria-label="เดือนก่อนหน้า" onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
+     <button type="button" aria-label="เดือนก่อนหน้า" disabled={sampleMode} onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
      <div className={styles.monthTitle}><strong>{monthFormat.format(first)}</strong></div>
-     <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
+     <button type="button" aria-label="เดือนถัดไป" disabled={sampleMode} onClick={()=>move(1)}><ChevronRight size={18}/></button>
      </div>
    </div>
-   {loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
-   {error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
-   <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
+   {sampleMode&&<p className={styles.sampleNotice}>ข้อมูลตัวอย่างสำหรับตรวจสอบรูปแบบตาราง — ไม่ใช่ข้อมูลพนักงานจริง</p>}
+   {!sampleMode&&loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
+   {!sampleMode&&error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
+   <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={!sampleMode&&loading}>
    <div className={styles.scroll}>
     <table className={styles.table}>
       <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","action"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
       <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศทำงานวันเสาร์","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","จัดการ"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
       <tbody>{dates.flatMap((d,dayIndex)=>{
-        const date=iso(d),past=date<today,day=days.find(item=>item.date===date);
+        const date=iso(d),past=date<today,day=visibleDays.find(item=>item.date===date);
         const segments:TeamScheduleSegment[]=day?.segments.length?day.segments:[{id:"empty"}];
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
         return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
-          {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>}
+          {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?(sampleMode?"TEST":target):""}</td>}
           <td className={styles.identity}>{segment.planLabel??""}</td>
           {index===0&&<>
             <td rowSpan={segments.length}>{day?.announcement??""}</td>
@@ -100,7 +106,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td style={segment.swapDate?{backgroundColor:swapColor(segment.swapGroup??[date,segment.swapDate].sort().join("|"))}:undefined}>{segment.swapDate?swapLabel(segment.swapDate):""}</td>
           <td>{segment.remark??""}</td>
-          {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={past||loading||!!error} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button></td>}
+          {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={sampleMode||past||loading||!!error} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button></td>}
         </tr>);
       })}</tbody>
     </table>
