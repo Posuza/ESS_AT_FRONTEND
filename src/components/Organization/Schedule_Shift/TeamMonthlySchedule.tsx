@@ -20,6 +20,14 @@ function periodLabel(row:ShiftRow){
  const start=row.planned_start_at,end=row.planned_end_at;
  return start.slice(11,16)+" – "+end.slice(11,16)+(end.slice(0,10)!==start.slice(0,10)?" ("+end.slice(0,10)+")":"");
 }
+function fullDayRest(row:ShiftRow):boolean{
+ const start=row.planned_start_at,end=row.planned_end_at;
+ if(!start||!end)return true;
+ if(start.slice(11,16)!=="00:00"||end.slice(11,16)!=="00:00")return false;
+ const from=Date.parse(start.slice(0,10)+"T00:00:00Z");
+ const to=Date.parse(end.slice(0,10)+"T00:00:00Z");
+ return to-from===86400000;
+}
 function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
  const grouped=new Map<string,TeamScheduleDay>();
  const recordedTypes=new Map<string,Set<string>>();
@@ -38,7 +46,7 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
   day.segments.push({id:row.emp_shift_code,
    planLabel:row.shift_type==="WORK"?row.shift_name??"":adjustment?.swap_role==="SOURCE"&&row.shift_name&&!["วันหยุด","วันหยุดประจำสัปดาห์","วันหยุดนักขัตฤกษ์"].includes(row.shift_name)?row.shift_name:"",
    workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":(row.shift_name?.includes("วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด")):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
-   nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)?range:undefined),
+   nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)&&!fullDayRest(row)?range:undefined),
    originalPeriod:adjustment?.original_period,reason:adjustment?.leave_reason??undefined,
    swapDate:adjustment?.swap_date??undefined,swapRole:adjustment?.swap_role??undefined,swapGroup:adjustment?.swap_group??undefined,remark:row.remark});
  }
