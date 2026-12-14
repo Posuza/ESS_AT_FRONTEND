@@ -58,11 +58,11 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
    {!base&&<p className={styles.warning}>ยังไม่มีข้อมูลช่วงเวลาของแผนนี้</p>}
    <label className={styles.field}>เลือกช่วงเวลาทำงาน<select value={swap?mode:period} onChange={e=>{const value=e.target.value;if(value==="SWAP_TO_OFF"||value==="SWAP_TO_WORK"){setMode(value);setPeriod("FULL");}else{setMode("WORK");setPeriod(value as Period);}setSwapDate("");}}>{periods.map(([value,name])=><option key={value} value={value} disabled={(value==="FIRST"||value==="SECOND")&&!split}>{name}</option>)}<option value="SWAP_TO_OFF">สับเปลี่ยนวันทำงานเป็นวันหยุด</option><option value="SWAP_TO_WORK">สับเปลี่ยนวันหยุดเป็นวันทำงาน</option></select></label>
    {swap&&<label className={styles.field}>เลือกช่วงเวลาทำงานที่สับเปลี่ยน<select value={period} onChange={e=>setPeriod(e.target.value as Period)}>{periods.map(([value,name])=><option key={value} value={value} disabled={(value==="FIRST"||value==="SECOND")&&!split}>{value==="CUSTOM"?"ระบุช่วงเวลา(ชั่วโมง)":name}</option>)}</select></label>}
+   {!swap&&<div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
    {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>{mode==="WORK"?"เริ่มช่วงเวลาที่ไม่ทำงาน":"เริ่มช่วงเวลาที่สับเปลี่ยน"}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
    {swap&&<DatePicker label="เลือกวันที่สลับ" value={swapDate} onChange={setSwapDate} minDate={today()} />}
    {swap&&!swapDate&&<p className={styles.warning}>กรุณาเลือกวันที่สลับ</p>}
    {swap&&swapDate===date&&<p className={styles.warning}>กรุณาเลือกวันที่สลับที่ต่างจากวันที่กำหนด</p>}
-   {!swap&&<div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
    {nonWorking.length>0&&<div className={styles.warning}>ระบุช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
    {leave&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
    {(swap||leave)&&<label className={styles.field}>{leave?"ข้อมูลเพิ่มเติม":"หมายเหตุ"}<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
