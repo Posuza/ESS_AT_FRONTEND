@@ -16,4 +16,5 @@
 .table td:last-child{text-align:center;border-right:0}.table th:last-child{border-right:0}
 .add{height:24px;width:24px}.add:disabled{opacity:.35;cursor:not-allowed}
 .notice{font-size:11px;color:#64748b;margin:8px 12px}
-.editorWrap{display:flex;justify-content:center;padding:12px 0}
+.editorDialog{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:8px;width:min(390px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);background:transparent;overflow:visible;box-shadow:0 14px 44px rgba(15,23,42,.23)}
+.editorDialog::backdrop{background:rgba(15,23,42,.55)}

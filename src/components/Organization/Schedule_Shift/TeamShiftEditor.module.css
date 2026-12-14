@@ -1,7 +1,7 @@
 .container{display:flex;justify-content:center;padding:8px 0}
-.editor{width:100%;max-width:390px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;color:#24364a;text-align:left;box-sizing:border-box}
-.header{background:#1e5079;color:white;padding:11px 14px;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;overflow-wrap:anywhere}
-.body{display:grid;gap:12px;padding:14px}
+.editor{width:100%;max-width:390px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;color:#24364a;text-align:left;box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.header{flex-shrink:0;background:#1e5079;color:white;padding:11px 14px;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;overflow-wrap:anywhere}
+.body{display:grid;gap:12px;padding:14px;overflow-y:auto;min-height:0}
 .field{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
 .field select,.field input,.field textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:8px;color:#24364a;font:inherit;font-weight:400}
 .field textarea{resize:vertical}
@@ -25,3 +25,5 @@
 .primary,.actions .primary{background:#1e5079;color:white;border-color:#1e5079}
 .actions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:360px){.body{padding:10px}.periods{grid-template-columns:1fr}}
+
+.footer{flex-shrink:0;padding:10px 14px;border-top:1px solid #dce4eb;background:#fff;border-radius:0 0 7px 7px}
