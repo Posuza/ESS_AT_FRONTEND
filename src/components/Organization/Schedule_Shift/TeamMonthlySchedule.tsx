@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import api from "@/lib/api";
 import EmployeeShiftAuditHistory from "@/components/Management/Schedules/EmployeeShiftAuditHistory";
 import type { Log } from "@/components/Management/Schedules/EmployeeShiftWorkspace";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
 const monthFormat=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -154,7 +154,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
     </table>
    </div>
  </section>
-   {detail&&<dialog ref={historyDialog} className={styles.historyDialog} aria-labelledby="team-history-title" onCancel={event=>{event.preventDefault();setDetail(null);}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2 id="team-history-title">ประวัติการแก้ไข</h2><p>{target} · {swapLabel(detail.date)} · {detail.shift.id}</p></header><div className={styles.historyBody}>{historyLoading?<p role="status">กำลังโหลดประวัติ...</p>:historyError?<p role="alert" className={styles.loadError}>{historyError}</p>:logs.length?<EmployeeShiftAuditHistory key={detail.shift.id} logs={logs}/>:<p>ไม่พบประวัติการแก้ไข</p>}</div><footer className={styles.historyFooter}><button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></footer></div></dialog>}
+   {detail&&<dialog ref={historyDialog} className={styles.historyDialog} aria-labelledby="team-history-title" onCancel={event=>{event.preventDefault();setDetail(null);}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2 id="team-history-title">ประวัติการแก้ไข · {detail.shift.id}</h2><button type="button" className={styles.historyClose} aria-label="ปิด" onClick={()=>setDetail(null)} autoFocus><X size={20}/></button></header><div className={styles.historyBody}>{historyLoading?<p role="status">กำลังโหลดประวัติ...</p>:historyError?<p role="alert" className={styles.loadError}>{historyError}</p>:logs.length?<EmployeeShiftAuditHistory key={detail.shift.id} logs={logs}/>:<p>ไม่พบประวัติการแก้ไข</p>}</div></div></dialog>}
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>
