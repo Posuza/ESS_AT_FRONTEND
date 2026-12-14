@@ -152,8 +152,10 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.workingPeriod??""}</td>
           <td className={styles.nonworking}>{segment.nonWorkingPeriod??""}</td>
           <td>{segment.reason??""}</td>
-          <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
-          <td>{segment.remark??""}</td>
+          {!pairEnd&&<>
+            <td rowSpan={actionSpan} className={actualShift.swapRole==="SOURCE"?styles.swapTarget:actualShift.swapRole==="TARGET"?styles.swapSource:undefined}>{actualShift.swapDate?<><span>{swapLabel(actualShift.swapDate)}</span>{actualShift.swapRole&&<small className={styles.swapDirection}>{actualShift.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
+            <td rowSpan={actionSpan}>{actualShift.remark??""}</td>
+          </>}
           {!pairEnd&&<>
             <td rowSpan={actionSpan} className={`${styles.iconCell} ${pairStart?styles.pairedAction:""}`}>{!loading&&!error&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,actualShift)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,actualShift)}>แก้ไข</button>)}</td>
             <td rowSpan={actionSpan} className={`${styles.iconCell} ${pairStart?styles.pairedAction:""}`}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="ดูประวัติกะงาน" onClick={()=>{setLogs([]);setHistoryError("");setHistoryLoading(true);setDetail({date,shift:actualShift});}}>ดูประวัติ</button>:null}</td>
