@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { ChevronLeft, ChevronRight, Plus, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Pencil, Trash2, Eye } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
 const monthFormat=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -78,15 +78,15 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [retry,setRetry]=useState(0);
- const [menu,setMenu]=useState<{date:string;top:number;right:number}|null>(null);
+ const [detail,setDetail]=useState<{date:string;shift:TeamScheduleSegment}|null>(null);
  const [busy,setBusy]=useState(false);
  const [actionError,setActionError]=useState("");
  const now=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
  const editable=(date:string,s:TeamScheduleSegment)=>!s.locked&&date>=today&&(date>today||!!s.startAt&&s.startAt.replace(" ","T")>now)&&(!s.swapDate||s.swapDate>today);
- useEffect(()=>{setMenu(null);setActionError("");},[month,target]);
- useEffect(()=>{if(!menu)return;const close=()=>setMenu(null);const key=(event:KeyboardEvent)=>{if(event.key==="Escape")close();};window.addEventListener("resize",close);window.addEventListener("scroll",close,true);document.addEventListener("keydown",key);return()=>{window.removeEventListener("resize",close);window.removeEventListener("scroll",close,true);document.removeEventListener("keydown",key);};},[menu]);
+ useEffect(()=>{setDetail(null);setActionError("");},[month,target]);
+
  const deleteShift=async(date:string,s:TeamScheduleSegment)=>{
-  setMenu(null);if(!editable(date,s)||s.adjusted||s.swapRole)return;
+  if(!editable(date,s)||s.adjusted||s.swapRole)return;
   const reason=window.prompt("ระบุเหตุผลในการลบกะงาน "+date);if(!reason?.trim())return;
   if(!window.confirm("ยืนยันการลบกะงาน "+date+" "+(s.workingPeriod??"")+" ?"))return;
   setBusy(true);setActionError("");
@@ -104,6 +104,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
    .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
   return ()=>controller.abort();
  },[month,end,target,retry]);
+ useEffect(()=>{if(!detail)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setDetail(null);};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close);},[detail]);
  const move=(delta:number)=>setMonth(iso(new Date(Date.UTC(year,m+delta,1))));
  return <>
    <div className={styles.toolbar}>
@@ -126,8 +127,8 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
    <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
    <div className={styles.scroll}>
     <table className={styles.table}>
-      <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","action"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
-      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","จัดการ"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
+      <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","edit","delete","detail"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
+      <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","แก้ไข","ลบ","รายละเอียด"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
       <tbody>{dates.flatMap((d,dayIndex)=>{
         const date=iso(d),past=date<today,day=days.find(item=>item.date===date);
         const segments:TeamScheduleSegment[]=day?.segments.length?day.segments.flatMap(segment=>{
@@ -149,13 +150,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
-          {index===0&&<td rowSpan={segments.length}>{!past&&!loading&&!error&&!busy&&(!day?.segments.length?<button type="button" className={styles.add} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button>:day.segments.some(s=>editable(date,s))?<button type="button" className={styles.add} aria-label={"จัดการกะงาน "+shortDate.format(d)} aria-expanded={menu?.date===date} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();setMenu(menu?.date===date?null:{date,top:Math.max(8,Math.min(rect.bottom+4,window.innerHeight-180)),right:Math.max(8,window.innerWidth-rect.right)});}}><MoreHorizontal size={16}/></button>:null)}</td>}
+          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&!busy&&(!day?.segments.length?(!past&&<button type="button" className={styles.add} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,segment)}><Pencil size={15}/></button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error&&!busy&&editable(date,segment)&&!segment.adjusted&&!segment.swapRole?<button type="button" className={`${styles.iconAction} ${styles.deleteAction}`} aria-label="ลบกะงาน" title="ลบ" onClick={()=>void deleteShift(date,segment)}><Trash2 size={15}/></button>:null}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="รายละเอียดกะงาน" title="รายละเอียด" onClick={()=>setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment})}><Eye size={15}/></button>:null}</td></>:<><td/><td/><td/></>}
         </tr>);
       })}</tbody>
     </table>
    </div>
  </section>
-   {menu&&<><div className={styles.actionBackdrop} onClick={()=>setMenu(null)}/><div className={styles.actionMenu} style={{top:menu.top,right:menu.right}} aria-label="จัดการกะงาน">{days.find(d=>d.date===menu.date)?.segments.filter(s=>editable(menu.date,s)).map(s=><div key={s.id} className={styles.actionGroup}>{(days.find(d=>d.date===menu.date)?.segments.length??0)>1&&<small>{s.workingPeriod} · {s.id}</small>}<button type="button" onClick={()=>{setMenu(null);onSelectDate(menu.date,target,targetName,s);}}><Pencil size={13}/>แก้ไข</button><button type="button" className={styles.deleteAction} disabled={s.adjusted||!!s.swapRole} title={s.adjusted?"ต้องจัดการรายการปรับเปลี่ยนร่วมกัน":undefined} onClick={()=>void deleteShift(menu.date,s)}><Trash2 size={13}/>ลบ</button></div>)}</div></>}
+   {detail&&<div className={styles.detailBackdrop} onClick={()=>setDetail(null)}><section role="dialog" aria-modal="true" aria-label="รายละเอียดกะงาน" className={styles.detailPanel} onClick={event=>event.stopPropagation()}><h3>รายละเอียดกะงาน</h3><dl><dt>รหัสกะงาน</dt><dd>{detail.shift.id}</dd><dt>วันที่</dt><dd>{swapLabel(detail.date)}</dd><dt>แผนตารางงาน</dt><dd>{detail.shift.planLabel||"—"}</dd><dt>ช่วงเวลาทำงาน</dt><dd>{detail.shift.workingPeriod||"—"}</dd><dt>ช่วงที่ไม่ได้ทำงาน</dt><dd>{detail.shift.nonWorkingPeriod||"—"}</dd><dt>สาเหตุ</dt><dd>{detail.shift.reason||"—"}</dd><dt>วันที่สลับ</dt><dd>{detail.shift.swapDate?swapLabel(detail.shift.swapDate):"—"}</dd><dt>หมายเหตุ</dt><dd>{detail.shift.remark||"—"}</dd></dl><button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></section></div>}
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>
