@@ -135,7 +135,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           return [original,{...segment,planLabel:undefined,workingPeriod:"หลังสลับ: "+(segment.workingPeriod??"—")}];
         }):[{id:"empty"}];
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
-        return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
+        return segments.map((segment,index)=>{
+          const pairStart=segment.id.endsWith("-original")&&segments[index+1]?.id===segment.id.slice(0,-9);
+          const pairEnd=index>0&&segments[index-1].id===segment.id+"-original";
+          const actionShift=pairStart?segments[index+1]:segment;
+          const actualShift=day?.segments.find(s=>s.id===actionShift.id)??actionShift;
+          const actionSpan=pairStart?2:1;
+          return <tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
           {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>}
           {index===0&&<td rowSpan={segments.length} className={`${styles.identity} ${styles.planCell}`}>{Array.from(new Set(segments.map(s=>s.planLabel).filter(Boolean))).map(label=><div key={label}>{label}</div>)}</td>}
           {index===0&&<>
@@ -148,8 +154,12 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
-          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,day.segments.find(s=>s.id===segment.id)??segment)}>แก้ไข</button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="ดูประวัติกะงาน" onClick={()=>{setLogs([]);setHistoryError("");setHistoryLoading(true);setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment});}}>ดูประวัติ</button>:null}</td></>:<><td/><td/></>}
-        </tr>);
+          {!pairEnd&&<>
+            <td rowSpan={actionSpan} className={`${styles.iconCell} ${pairStart?styles.pairedAction:""}`}>{!loading&&!error&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,actualShift)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,actualShift)}>แก้ไข</button>)}</td>
+            <td rowSpan={actionSpan} className={`${styles.iconCell} ${pairStart?styles.pairedAction:""}`}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="ดูประวัติกะงาน" onClick={()=>{setLogs([]);setHistoryError("");setHistoryLoading(true);setDetail({date,shift:actualShift});}}>ดูประวัติ</button>:null}</td>
+          </>}
+        </tr>;
+        });
       })}</tbody>
     </table>
    </div>
