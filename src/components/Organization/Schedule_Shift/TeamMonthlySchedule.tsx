@@ -64,16 +64,18 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  return <>
    <div className={styles.toolbar}>
      <h1 id="team-schedule-title" className={styles.pageTitle}>{title}</h1>
+   </div>
+   <div className={styles.filterToolbar}>
+   <div className={styles.employeeFilter}><label>พนักงาน <select value={target} onChange={event=>setTarget(event.target.value)}>
+     {!people.some(p=>p.employee_code===target)&&<option value={target}>{target} – {targetName}</option>}
+     {people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}
+   </select></label></div>
      <div className={styles.navigation}>
      <button type="button" aria-label="เดือนก่อนหน้า" onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
      <div className={styles.monthTitle}><strong>{monthFormat.format(first)}</strong></div>
      <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
      </div>
    </div>
-   <div className={styles.employeeFilter}><label>พนักงาน <select value={target} onChange={event=>setTarget(event.target.value)}>
-     {!people.some(p=>p.employee_code===target)&&<option value={target}>{target} – {targetName}</option>}
-     {people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}
-   </select></label></div>
    {loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
    {error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
    <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
