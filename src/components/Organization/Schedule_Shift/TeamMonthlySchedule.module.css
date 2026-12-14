@@ -48,3 +48,8 @@
 .toolbar .navigation button svg{width:14px;height:14px}
 .toolbar .monthTitle{min-width:0;padding:0 3px;font-size:12px}
 .toolbar .monthTitle strong{font-size:inherit;font-weight:500}
+
+/* Compact spreadsheet typography. */
+.table{font-size:11px;line-height:1.35}
+.table thead th{font-size:11px;font-weight:700;padding:5px 6px;line-height:1.35}
+.table tbody th,.table tbody td,.table tbody tr.today th.dateCell{font-size:11px;font-weight:400;line-height:1.35;padding:4px 6px}
