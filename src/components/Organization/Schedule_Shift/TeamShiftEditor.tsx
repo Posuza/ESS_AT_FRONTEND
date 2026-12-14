@@ -51,24 +51,24 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
   <header className={styles.header}>{employeeCode} – {employeeName}</header>
   <div className={styles.body}>
    {existingShift&&<div className={styles.summary}>แก้ไขกะงาน · {existingShift.id}<br/>{existingShift.planLabel}<br/>ช่วงเวลาทำงานปัจจุบัน: {existingShift.workingPeriod||"—"}{existingShift.nonWorkingPeriod&&<><br/>ช่วงที่ไม่ได้ทำงาน: {existingShift.nonWorkingPeriod}</>}{existingShift.swapDate&&<><br/>วันที่สลับ: {existingShift.swapDate}</>}<br/>ยังไม่รองรับการบันทึกการแก้ไข</div>}
-   <div className={swap?styles.swapDates:styles.singleDate}>
+   <div className={styles.singleDate}>
    <div className={styles.field}><span>วันที่</span><div className={styles.fixedDate}><time dateTime={date}>{new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))}</time></div></div>
-   {swap&&<DatePicker label="เลือกวันที่สลับ" value={swapDate} onChange={setSwapDate} minDate={today()} />}
    </div>
    <label className={styles.field} htmlFor={id+"plan"}>แผนตารางงาน<select id={id+"plan"} value={planId} onChange={e=>changePlan(e.target.value)}>{availablePlans.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
    {plan&&plan.shifts.length>1&&<label className={styles.field}>ผลัดงาน<select value={shiftIndex} onChange={e=>{setShiftIndex(Number(e.target.value));setPeriod("FULL");}}>{plan.shifts.map((x,i)=><option key={i} value={i}>{label(x)}</option>)}</select></label>}
    {!base&&<p className={styles.warning}>ยังไม่มีข้อมูลช่วงเวลาของแผนนี้</p>}
-   <label className={styles.field}>ประเภทการกำหนดวัน<select value={mode} onChange={e=>{setMode(e.target.value as Mode);setPeriod("FULL");}}><option value="WORK">กำหนดเวลาทำงาน</option><option value="SWAP_TO_OFF">สับเปลี่ยนวันทำงานเป็นวันหยุด</option><option value="SWAP_TO_WORK">สับเปลี่ยนวันหยุดเป็นวันทำงาน</option></select></label>
-   <fieldset className={styles.periods}><legend>{swap?"เลือกช่วงเวลาทำงานที่สับเปลี่ยน":"เลือกช่วงเวลาทำงาน"}</legend>{periods.map(([value,name])=><label key={value}><input type="radio" name={id+"period"} checked={period===value} disabled={(value==="FIRST"||value==="SECOND")&&!split} onChange={()=>setPeriod(value)}/>{name}</label>)}</fieldset>
-   {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>เริ่มช่วงเวลา{mode==="WORK"?"ที่ไม่ทำงาน":""}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
+   <label className={styles.field}>เลือกช่วงเวลาทำงาน<select value={swap?mode:period} onChange={e=>{const value=e.target.value;if(value==="SWAP_TO_OFF"||value==="SWAP_TO_WORK"){setMode(value);setPeriod("FULL");}else{setMode("WORK");setPeriod(value as Period);}setSwapDate("");}}>{periods.map(([value,name])=><option key={value} value={value} disabled={(value==="FIRST"||value==="SECOND")&&!split}>{name}</option>)}<option value="SWAP_TO_OFF">สับเปลี่ยนวันทำงานเป็นวันหยุด</option><option value="SWAP_TO_WORK">สับเปลี่ยนวันหยุดเป็นวันทำงาน</option></select></label>
+   {swap&&<label className={styles.field}>เลือกช่วงเวลาทำงานที่สับเปลี่ยน<select value={period} onChange={e=>setPeriod(e.target.value as Period)}>{periods.map(([value,name])=><option key={value} value={value} disabled={(value==="FIRST"||value==="SECOND")&&!split}>{value==="CUSTOM"?"ระบุช่วงเวลา(ชั่วโมง)":name}</option>)}</select></label>}
+   {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>{mode==="WORK"?"เริ่มช่วงเวลาที่ไม่ทำงาน":"เริ่มช่วงเวลาที่สับเปลี่ยน"}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
+   {swap&&<DatePicker label="เลือกวันที่สลับ" value={swapDate} onChange={setSwapDate} minDate={today()} />}
    {swap&&!swapDate&&<p className={styles.warning}>กรุณาเลือกวันที่สลับ</p>}
    {swap&&swapDate===date&&<p className={styles.warning}>กรุณาเลือกวันที่สลับที่ต่างจากวันที่กำหนด</p>}
-   {!swap&&<div className={styles.summary}>ช่วงเวลาทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
+   {!swap&&<div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
    {nonWorking.length>0&&<div className={styles.warning}>ระบุช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
    {leave&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
    {(swap||leave)&&<label className={styles.field}>{leave?"ข้อมูลเพิ่มเติม":"หมายเหตุ"}<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
    {base&&!valid&&<p className={styles.warning}>กรุณาระบุช่วงเวลาให้อยู่ภายในกะงาน</p>}
-   {valid&&chosen&&swap&&<div className={styles.summary}>สับเปลี่ยน{mode==="SWAP_TO_OFF"?"วันทำงานเป็นวันหยุด":"วันหยุดเป็นวันทำงาน"}: {label(chosen)}</div>}
+   {valid&&chosen&&swap&&<div className={styles.summary}>{mode==="SWAP_TO_OFF"?"สับเปลี่ยนวันทำงาน ("+label(chosen)+") เป็นวันหยุด":"สับเปลี่ยนวันหยุดเป็นวันทำงาน ("+label(chosen)+")"}</div>}
    {swap&&<div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
    <div className={styles.locations}><strong>สถานที่อนุญาตให้ลงเวลาเข้า-ออก งาน</strong>{locations?<ul>{locations.length?locations.map(x=><li key={x}>{x}</li>):<li>ไม่มีพื้นที่</li>}</ul>:<ul><li>ยังไม่ได้เชื่อมต่อข้อมูลสถานที่</li></ul>}<strong className={styles.outside}>อนุญาตให้ลงเวลาเข้า-ออก ชั่วคราว (กำหนดระยะเวลา)</strong><ul><li>{outsideAllowed===undefined?"ยังไม่ได้เชื่อมต่อข้อมูลสิทธิ์":outsideAllowed?"อนุญาต":"ไม่อนุญาต"}</li></ul></div>
    <p className={styles.notice}>ทดลองส่วนติดต่อผู้ใช้เท่านั้น ยังไม่มีการบันทึกข้อมูล</p>
