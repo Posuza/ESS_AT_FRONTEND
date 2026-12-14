@@ -17,8 +17,7 @@ export default function TeamEmployeeShiftPage({ empCode, displayName, title, onB
       <div className={styles.shell}>
         <Header empCode={empCode} displayName={displayName} centerUserCard />
         <section className={styles.content} aria-labelledby="team-schedule-title">
-          <h1 id="team-schedule-title" className={styles.title}>{title}</h1>
-          <TeamShiftContent empCode={empCode} displayName={displayName} />
+          <TeamShiftContent title={title} empCode={empCode} displayName={displayName} />
         </section>
         <div className={styles.back}><BackButton onClick={onBack} /></div>
       </div>

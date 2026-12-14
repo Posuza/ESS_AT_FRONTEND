@@ -9,24 +9,28 @@ const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 export type TeamScheduleSegment={id:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;remark?:string};
 export type TeamScheduleDay={date:string;announcement?:string;status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
-type Props={employeeCode:string;employeeName:string;onSelectDate:(date:string)=>void;planName?:string;days?:TeamScheduleDay[]};
+type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string)=>void;planName?:string;days?:TeamScheduleDay[]};
 const swapColors=["#e8d8f6","#fce0cc","#d8eaf9","#d9eee1"];
 function swapColor(key:string){let hash=0;for(const char of key)hash=(hash*31+char.charCodeAt(0))>>>0;return swapColors[hash%swapColors.length];}
 function swapLabel(value:string){const d=new Date(value+"T00:00:00Z");return Number.isNaN(d.getTime())?value:shortDate.format(d);}
 
-export default function TeamMonthlySchedule({employeeCode,employeeName,onSelectDate,planName,days=[]}:Props){
+export default function TeamMonthlySchedule({title,employeeCode,employeeName,onSelectDate,planName,days=[]}:Props){
  const today=bangkokToday();
  const [month,setMonth]=useState(()=>today.slice(0,7)+"-01");
  const first=new Date(month+"T00:00:00Z");
  const year=first.getUTCFullYear(),m=first.getUTCMonth();
  const dates=Array.from({length:new Date(Date.UTC(year,m+1,0)).getUTCDate()},(_,i)=>new Date(Date.UTC(year,m,i+1)));
  const move=(delta:number)=>setMonth(iso(new Date(Date.UTC(year,m+delta,1))));
- return <section className={styles.sheet} aria-label="ตารางกะงานรายเดือน">
-   <div className={styles.navigation}>
+ return <>
+   <div className={styles.toolbar}>
+     <h1 id="team-schedule-title" className={styles.pageTitle}>{title}</h1>
+     <div className={styles.navigation}>
      <button type="button" aria-label="เดือนก่อนหน้า" onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
-     <div className={styles.monthTitle}><strong>{monthFormat.format(first)}</strong><span>{employeeName}</span></div>
+     <div className={styles.monthTitle}><strong>{monthFormat.format(first)}</strong></div>
      <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
+     </div>
    </div>
+   <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+employeeName}>
    <div className={styles.scroll}>
     <table className={styles.table}>
       <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","action"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
@@ -59,5 +63,6 @@ export default function TeamMonthlySchedule({employeeCode,employeeName,onSelectD
      <span><i className={styles.partial}/>ปรับเปลี่ยนเวลา</span>
      <span><i className={styles.swapped}/>สลับวันทำงาน</span>
    </div>
- </section>;
+ </section>
+ </>;
 }

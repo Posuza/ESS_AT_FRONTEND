@@ -35,3 +35,9 @@
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;flex-shrink:0}
 .legend .work{background:#16834a}.legend .off{background:#d32f2f}.legend .partial{background:#ffe082}.legend .swapped{background:#0891b2}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 8px;flex-wrap:wrap}
+.pageTitle{margin:0;text-align:left;font-size:18px;font-weight:600;color:#24364a}
+.toolbar .navigation{padding:0;gap:10px;margin-left:auto;flex-shrink:0}
+.toolbar .monthTitle{min-width:105px;white-space:nowrap;text-align:center}
+@media(max-width:380px){.toolbar{gap:8px}.pageTitle{font-size:16px}.toolbar .navigation{gap:5px;font-size:12px}.toolbar .monthTitle{min-width:90px}}
