@@ -76,3 +76,9 @@
 .swapDirection{display:block;font-size:10px;font-weight:400;line-height:1.3;margin-top:2px}
 
 .table tbody td.publicHoliday{background:#ffe082;color:#573b00}
+
+/* Consistent minimum height for daily and swap detail rows. */
+.table tbody tr{height:36px}
+.table tbody td,.table tbody th{box-sizing:border-box;vertical-align:middle}
+.table tbody td.planCell{vertical-align:middle;line-height:1.35}
+.table tbody td.planCell div+div{margin-top:3px}

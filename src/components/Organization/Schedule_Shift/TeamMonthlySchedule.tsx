@@ -114,7 +114,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
         return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
           {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>}
-          <td className={styles.identity}>{segment.planLabel??""}</td>
+          {index===0&&<td rowSpan={segments.length} className={`${styles.identity} ${styles.planCell}`}>{Array.from(new Set(segments.map(s=>s.planLabel).filter(Boolean))).map(label=><div key={label}>{label}</div>)}</td>}
           {index===0&&<>
             <td rowSpan={segments.length} className={day?.announcementStatus==="WORK"?styles.work:day?.announcementStatus==="HOLIDAY"?styles.publicHoliday:day?.announcementStatus==="OFF"?styles.off:undefined}>{day?.announcement??""}</td>
             <td rowSpan={segments.length} className={statusClass}>{dayFormat.format(d)}</td>
