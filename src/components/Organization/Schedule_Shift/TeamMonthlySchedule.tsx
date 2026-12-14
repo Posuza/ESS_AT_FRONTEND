@@ -36,7 +36,7 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
   if(adjustment?.swap_role==="TARGET")day.status="SWAPPED";
   else if(day.status!=="SWAPPED"&&(adjustment?.swap_role==="SOURCE"||adjustment?.non_working_period))day.status="PARTIAL";
   day.segments.push({id:row.emp_shift_code,
-   planLabel:row.shift_type==="WORK"?[row.shift_name,adjustment?.original_period==="วันหยุด"?range:adjustment?.original_period??range].filter(Boolean).join(" · "):adjustment?.swap_role==="SOURCE"&&adjustment.original_period?adjustment.original_period:"",
+   planLabel:row.shift_type==="WORK"?row.shift_name??"":adjustment?.swap_role==="SOURCE"&&row.shift_name&&!["วันหยุด","วันหยุดประจำสัปดาห์","วันหยุดนักขัตฤกษ์"].includes(row.shift_name)?row.shift_name:"",
    workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":(row.shift_name?.includes("วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด")):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
    nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)?range:undefined),
    originalPeriod:adjustment?.original_period,reason:adjustment?.leave_reason??undefined,
