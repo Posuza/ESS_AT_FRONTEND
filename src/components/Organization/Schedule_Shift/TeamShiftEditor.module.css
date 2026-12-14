@@ -34,3 +34,7 @@
 .swapDates>*{min-width:0}
 .swapDates .fixedDate{min-height:42px}
 .singleDate{min-width:0}
+
+/* Keep focus inside the existing control border, without an outer double ring. */
+.editor .field select:focus,.editor .field input:focus,.editor .field textarea:focus{outline:none;box-shadow:none;border-color:#769ab5}
+.editor .field select:focus-visible,.editor .field input:focus-visible,.editor .field textarea:focus-visible{outline:none;box-shadow:inset 0 0 0 1px rgba(30,80,121,.12);border-color:#769ab5}
