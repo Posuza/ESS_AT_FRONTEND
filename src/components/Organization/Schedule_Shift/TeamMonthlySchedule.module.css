@@ -70,9 +70,6 @@
 .filterToolbar .monthTitle{min-width:0;padding:0 3px;font-size:12px;white-space:nowrap}
 .filterToolbar .monthTitle strong{font-size:inherit;font-weight:500}
 
-.sampleToggle{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#43556a;cursor:pointer}
-.sampleToggle input{accent-color:#1e5079}
-.sampleNotice{margin:0 0 8px;font-size:11px;color:#795000}
 
 .table tbody td.swapSource,.legend .swapSource{background:#fce0cc;color:#743d19}
 .table tbody td.swapTarget,.legend .swapTarget{background:#e8d8f6;color:#533476}
