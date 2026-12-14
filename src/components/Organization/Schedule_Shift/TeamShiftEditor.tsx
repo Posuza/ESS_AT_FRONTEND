@@ -67,7 +67,7 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
    {valid&&chosen&&swap&&<div className={styles.summary}>สับเปลี่ยน{mode==="SWAP_TO_OFF"?"วันทำงานเป็นวันหยุด":"วันหยุดเป็นวันทำงาน"}: {label(chosen)}</div>}
    {nonWorking.length>0&&<div className={styles.warning}>ช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
    <div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>
-   <div className={styles.locations}><strong>สถานที่อนุญาตให้ลงเวลาเข้า-ออกงาน</strong>{locations?<ul>{locations.length?locations.map(x=><li key={x}>{x}</li>):<li>ไม่มีพื้นที่</li>}</ul>:<p>ยังไม่ได้เชื่อมต่อข้อมูลสถานที่</p>}<strong className={styles.outside}>อนุญาตให้ลงเวลาเข้า-ออกนอกพื้นที่ชั่วคราว</strong><p>{outsideAllowed===undefined?"ยังไม่ได้เชื่อมต่อข้อมูลสิทธิ์":outsideAllowed?"อนุญาต":"ไม่อนุญาต"}</p></div>
+   <div className={styles.locations}><strong>สถานที่อนุญาตให้ลงเวลาเข้า-ออก งาน</strong>{locations?<ul>{locations.length?locations.map(x=><li key={x}>{x}</li>):<li>ไม่มีพื้นที่</li>}</ul>:<ul><li>ยังไม่ได้เชื่อมต่อข้อมูลสถานที่</li></ul>}<strong className={styles.outside}>อนุญาตให้ลงเวลาเข้า-ออก ชั่วคราว (กำหนดระยะเวลา)</strong><ul><li>{outsideAllowed===undefined?"ยังไม่ได้เชื่อมต่อข้อมูลสิทธิ์":outsideAllowed?"อนุญาต":"ไม่อนุญาต"}</li></ul></div>
    <p className={styles.notice}>ทดลองส่วนติดต่อผู้ใช้เท่านั้น ยังไม่มีการบันทึกข้อมูล</p>
    </div>
   <footer className={styles.footer}><div className={styles.actions}><button type="button" onClick={onCancel}>ยกเลิก</button><button type="button" className={styles.primary} disabled>บันทึก</button></div></footer>

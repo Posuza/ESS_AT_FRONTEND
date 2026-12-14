@@ -13,7 +13,7 @@
 .times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .summary{background:#e8f4fb;border:1px solid #c3deef;border-radius:5px;padding:9px;font-size:12px;color:#1e5079;font-weight:600;overflow-wrap:anywhere}
 .warning{margin:0;background:#fff6f5;border:1px solid #e8c1bd;border-radius:5px;color:#a13b34;font-size:12px;padding:8px}
-.locations{border:1px solid #e2e8f0;border-radius:5px;padding:10px;font-size:12px}
+.locations{border:0;padding:0;font-size:12px}
 .locations strong{color:#16834a;font-weight:600}
 .locations .outside{color:#b42318}
 .locations p,.locations ul{margin:5px 0 10px;overflow-wrap:anywhere}
