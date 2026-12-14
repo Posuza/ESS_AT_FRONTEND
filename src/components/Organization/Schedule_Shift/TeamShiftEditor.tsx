@@ -28,10 +28,10 @@ function subtract(base:Range,excluded:Range):Range[]{
  if(minutes(excluded.end)<minutes(base.end))result.push({start:excluded.end,end:base.end});
  return result;
 }
-type Props={employeeCode:string;employeeName:string;onCancel:()=>void;plansOverride?:Plan[];locations?:string[];outsideAllowed?:boolean};
-export default function TeamShiftEditor({employeeCode,employeeName,onCancel,plansOverride,locations,outsideAllowed}:Props){
+type Props={employeeCode:string;employeeName:string;onCancel:()=>void;initialDate?:string;plansOverride?:Plan[];locations?:string[];outsideAllowed?:boolean};
+export default function TeamShiftEditor({employeeCode,employeeName,onCancel,initialDate,plansOverride,locations,outsideAllowed}:Props){
  const id=useId(),availablePlans=plansOverride??plans;
- const [date,setDate]=useState(today),[planId,setPlanId]=useState(availablePlans[0]?.id??""),[shiftIndex,setShiftIndex]=useState(0);
+ const [date,setDate]=useState(()=>initialDate??today()),[planId,setPlanId]=useState(availablePlans[0]?.id??""),[shiftIndex,setShiftIndex]=useState(0);
  const [mode,setMode]=useState<Mode>("WORK"),[period,setPeriod]=useState<Period>("FULL"),[swapDate,setSwapDate]=useState(""),[reason,setReason]=useState("ลากิจ"),[note,setNote]=useState("");
  const [custom,setCustom]=useState<Range>({start:"08:00",end:"09:00"});
  const plan=availablePlans.find(x=>x.id===planId),base=plan?.shifts[shiftIndex];

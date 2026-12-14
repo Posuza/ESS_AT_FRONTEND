@@ -1,11 +1,14 @@
 import { useState } from "react";
 import TeamShiftEditor from "./TeamShiftEditor";
-import styles from "./TeamShiftEditor.module.css";
+import TeamMonthlySchedule from "./TeamMonthlySchedule";
+import styles from "./TeamMonthlySchedule.module.css";
 
 export default function TeamShiftContent({empCode,displayName}:{empCode:string;displayName:string}) {
-  const [open,setOpen]=useState(false);
-  return <div className={styles.container}>
-    {!open ? <button type="button" className={styles.primary} onClick={()=>setOpen(true)}>+ เพิ่มกะงาน (ทดลอง)</button> :
-      <TeamShiftEditor employeeCode={empCode} employeeName={displayName} onCancel={()=>setOpen(false)} />}
+  const [selectedDate,setSelectedDate]=useState<string|null>(null);
+  return <div className={styles.workspace}>
+    <TeamMonthlySchedule employeeCode={empCode} employeeName={displayName} onSelectDate={setSelectedDate}/>
+    {selectedDate&&<div className={styles.editorWrap}>
+      <TeamShiftEditor key={selectedDate} initialDate={selectedDate} employeeCode={empCode} employeeName={displayName} onCancel={()=>setSelectedDate(null)}/>
+    </div>}
   </div>;
 }
