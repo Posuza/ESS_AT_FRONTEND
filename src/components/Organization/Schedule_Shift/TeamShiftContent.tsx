@@ -4,9 +4,9 @@ import TeamMonthlySchedule from "./TeamMonthlySchedule";
 import styles from "./TeamMonthlySchedule.module.css";
 
 export default function TeamShiftContent({empCode,displayName,title}:{empCode:string;displayName:string;title:string}) {
-  const [selectedDate,setSelectedDate]=useState<string|null>(null);
+  const [selection,setSelection]=useState<{date:string;code:string;name:string}|null>(null);
   const dialogRef=useRef<HTMLDialogElement>(null);
-  const isOpen=selectedDate!==null;
+  const isOpen=selection!==null;
   useEffect(()=>{
     if(!isOpen)return;
     const dialog=dialogRef.current;
@@ -22,9 +22,9 @@ export default function TeamShiftContent({empCode,displayName,title}:{empCode:st
     };
   },[isOpen]);
   return <div className={styles.workspace}>
-    <TeamMonthlySchedule title={title} employeeCode={empCode} employeeName={displayName} onSelectDate={setSelectedDate}/>
-    {selectedDate&&<dialog ref={dialogRef} className={styles.editorDialog} aria-label="กำหนดกะงานพนักงาน" onCancel={event=>{event.preventDefault();setSelectedDate(null);}}>
-      <TeamShiftEditor key={selectedDate} initialDate={selectedDate} employeeCode={empCode} employeeName={displayName} onCancel={()=>setSelectedDate(null)}/>
+    <TeamMonthlySchedule title={title} employeeCode={empCode} employeeName={displayName} onSelectDate={(date,code,name)=>setSelection({date,code,name})}/>
+    {selection&&<dialog ref={dialogRef} className={styles.editorDialog} aria-label="กำหนดกะงานพนักงาน" onCancel={event=>{event.preventDefault();setSelection(null);}}>
+      <TeamShiftEditor key={selection.date+"-"+selection.code} initialDate={selection.date} employeeCode={selection.code} employeeName={selection.name} onCancel={()=>setSelection(null)}/>
     </dialog>}
   </div>;
 }

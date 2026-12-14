@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
@@ -9,17 +10,56 @@ const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",
 const iso=(d:Date)=>d.toISOString().slice(0,10);
 export type TeamScheduleSegment={id:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;remark?:string};
 export type TeamScheduleDay={date:string;announcement?:string;status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
-type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string)=>void;planName?:string;days?:TeamScheduleDay[]};
+type Person={employee_code:string;first_name:string;last_name:string};
+type ShiftRow={emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
+type DailyResponse={employee_code:string;employees:Person[];rows:ShiftRow[]};
+type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string,employeeCode:string,employeeName:string)=>void};
+function periodLabel(row:ShiftRow){
+ if(!row.planned_start_at||!row.planned_end_at)return "";
+ const start=row.planned_start_at,end=row.planned_end_at;
+ return start.slice(11,16)+" – "+end.slice(11,16)+(end.slice(0,10)!==start.slice(0,10)?" ("+end.slice(0,10)+")":"");
+}
+function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
+ const grouped=new Map<string,TeamScheduleDay>();
+ for(const row of rows){
+  const date=row.work_date.slice(0,10);
+  let day=grouped.get(date);
+  if(!day){day={date,segments:[]};grouped.set(date,day);}
+  if(row.shift_type==="WORK")day.status="WORK";
+  else if(!day.status&&["OFF","HOLIDAY"].includes(row.shift_type))day.status="OFF";
+  const range=periodLabel(row);
+  day.segments.push({id:row.emp_shift_code,workingPeriod:row.shift_type==="WORK"?[row.shift_name,range].filter(Boolean).join(" · "):row.shift_type==="OFF"?"วันหยุดประจำสัปดาห์":row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":row.shift_name,remark:row.remark});
+ }
+ return Array.from(grouped.values());
+}
 const swapColors=["#e8d8f6","#fce0cc","#d8eaf9","#d9eee1"];
 function swapColor(key:string){let hash=0;for(const char of key)hash=(hash*31+char.charCodeAt(0))>>>0;return swapColors[hash%swapColors.length];}
 function swapLabel(value:string){const d=new Date(value+"T00:00:00Z");return Number.isNaN(d.getTime())?value:shortDate.format(d);}
 
-export default function TeamMonthlySchedule({title,employeeCode,employeeName,onSelectDate,planName,days=[]}:Props){
+export default function TeamMonthlySchedule({title,employeeCode,employeeName,onSelectDate}:Props){
  const today=bangkokToday();
  const [month,setMonth]=useState(()=>today.slice(0,7)+"-01");
  const first=new Date(month+"T00:00:00Z");
  const year=first.getUTCFullYear(),m=first.getUTCMonth();
  const dates=Array.from({length:new Date(Date.UTC(year,m+1,0)).getUTCDate()},(_,i)=>new Date(Date.UTC(year,m,i+1)));
+ const [target,setTarget]=useState(employeeCode);
+ const [people,setPeople]=useState<Person[]>([]);
+ const [days,setDays]=useState<TeamScheduleDay[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+ const [retry,setRetry]=useState(0);
+ const end=iso(new Date(Date.UTC(year,m+1,0)));
+ const person=people.find(p=>p.employee_code===target);
+ const targetName=person?[person.first_name,person.last_name].filter(Boolean).join(" "):target===employeeCode?employeeName:target;
+ useEffect(()=>{
+  const controller=new AbortController();
+  setLoading(true);setError("");setDays([]);
+  api.get<DailyResponse>("/schedule-planning/team/daily-schedule",{start:month,end,employee_code:target},{signal:controller.signal})
+   .then(data=>{if(!controller.signal.aborted){setPeople(data.employees);setDays(groupRows(data.rows));}})
+   .catch(err=>{if(!controller.signal.aborted)setError(err instanceof Error?err.message:"ไม่สามารถโหลดข้อมูลกะงาน");})
+   .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+  return ()=>controller.abort();
+ },[month,end,target,retry]);
  const move=(delta:number)=>setMonth(iso(new Date(Date.UTC(year,m+delta,1))));
  return <>
    <div className={styles.toolbar}>
@@ -30,7 +70,13 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
      <button type="button" aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight size={18}/></button>
      </div>
    </div>
-   <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+employeeName}>
+   <div className={styles.employeeFilter}><label>พนักงาน <select value={target} onChange={event=>setTarget(event.target.value)}>
+     {!people.some(p=>p.employee_code===target)&&<option value={target}>{target} – {targetName}</option>}
+     {people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}
+   </select></label></div>
+   {loading&&<p className={styles.notice} role="status">กำลังโหลดข้อมูลกะงาน...</p>}
+   {error&&<div className={styles.loadError} role="alert">{error} <button type="button" onClick={()=>setRetry(v=>v+1)}>ลองใหม่</button></div>}
+   <section className={styles.sheet} aria-label={"ตารางกะงานรายเดือน "+targetName} aria-busy={loading}>
    <div className={styles.scroll}>
     <table className={styles.table}>
       <colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","remark","action"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup>
@@ -41,8 +87,8 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
         return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
           {index===0&&<>
-            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?employeeCode:""}</td>
-            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?(planName??"—"):""}</td>
+            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>
+            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?"—":""}</td>
             <td rowSpan={segments.length}>{day?.announcement??""}</td>
             <td rowSpan={segments.length} className={statusClass}>{dayFormat.format(d)}</td>
             <th scope="row" rowSpan={segments.length} className={styles.dateCell}>{shortDate.format(d)}</th>
@@ -52,7 +98,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td style={segment.swapDate?{backgroundColor:swapColor(segment.swapGroup??[date,segment.swapDate].sort().join("|"))}:undefined}>{segment.swapDate?swapLabel(segment.swapDate):""}</td>
           <td>{segment.remark??""}</td>
-          {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={past} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date)}><Plus size={15}/></button></td>}
+          {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={past||loading||!!error} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button></td>}
         </tr>);
       })}</tbody>
     </table>
