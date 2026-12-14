@@ -63,12 +63,13 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
    {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>เริ่มช่วงเวลา{mode==="WORK"?"ที่ไม่ทำงาน":""}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
    {swap&&!swapDate&&<p className={styles.warning}>กรุณาเลือกวันที่สลับ</p>}
    {swap&&swapDate===date&&<p className={styles.warning}>กรุณาเลือกวันที่สลับที่ต่างจากวันที่กำหนด</p>}
+   {!swap&&<div className={styles.summary}>ช่วงเวลาทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
+   {nonWorking.length>0&&<div className={styles.warning}>ระบุช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
    {leave&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
-   {(swap||leave)&&<label className={styles.field}>หมายเหตุ<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
+   {(swap||leave)&&<label className={styles.field}>{leave?"ข้อมูลเพิ่มเติม":"หมายเหตุ"}<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
    {base&&!valid&&<p className={styles.warning}>กรุณาระบุช่วงเวลาให้อยู่ภายในกะงาน</p>}
    {valid&&chosen&&swap&&<div className={styles.summary}>สับเปลี่ยน{mode==="SWAP_TO_OFF"?"วันทำงานเป็นวันหยุด":"วันหยุดเป็นวันทำงาน"}: {label(chosen)}</div>}
-   {nonWorking.length>0&&<div className={styles.warning}>ช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
-   <div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>
+   {swap&&<div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>}
    <div className={styles.locations}><strong>สถานที่อนุญาตให้ลงเวลาเข้า-ออก งาน</strong>{locations?<ul>{locations.length?locations.map(x=><li key={x}>{x}</li>):<li>ไม่มีพื้นที่</li>}</ul>:<ul><li>ยังไม่ได้เชื่อมต่อข้อมูลสถานที่</li></ul>}<strong className={styles.outside}>อนุญาตให้ลงเวลาเข้า-ออก ชั่วคราว (กำหนดระยะเวลา)</strong><ul><li>{outsideAllowed===undefined?"ยังไม่ได้เชื่อมต่อข้อมูลสิทธิ์":outsideAllowed?"อนุญาต":"ไม่อนุญาต"}</li></ul></div>
    <p className={styles.notice}>ทดลองส่วนติดต่อผู้ใช้เท่านั้น ยังไม่มีการบันทึกข้อมูล</p>
    </div>
