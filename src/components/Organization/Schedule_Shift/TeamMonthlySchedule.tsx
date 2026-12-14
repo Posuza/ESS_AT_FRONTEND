@@ -57,12 +57,12 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
       })}</tbody>
     </table>
    </div>
+ </section>
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>
      <span><i className={styles.partial}/>ปรับเปลี่ยนเวลา</span>
      <span><i className={styles.swapped}/>สลับวันทำงาน</span>
    </div>
- </section>
  </>;
 }

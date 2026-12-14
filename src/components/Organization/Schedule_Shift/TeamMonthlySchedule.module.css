@@ -53,3 +53,5 @@
 .table{font-size:11px;line-height:1.35}
 .table thead th{font-size:11px;font-weight:700;padding:5px 6px;line-height:1.35}
 .table tbody th,.table tbody td,.table tbody tr.today th.dateCell{font-size:11px;font-weight:400;line-height:1.35;padding:4px 6px}
+
+.workspace > .legend{padding:9px 0 0; margin:0; border:0; background:transparent}
