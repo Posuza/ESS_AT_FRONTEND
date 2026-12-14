@@ -24,7 +24,7 @@ export default function TeamShiftContent({empCode,displayName,title}:{empCode:st
   return <div className={styles.workspace}>
     <TeamMonthlySchedule title={title} employeeCode={empCode} employeeName={displayName} onSelectDate={(date,code,name,shift)=>setSelection({date,code,name,shift})}/>
     {selection&&<dialog ref={dialogRef} className={styles.editorDialog} aria-label="กำหนดกะงานพนักงาน" onCancel={event=>{event.preventDefault();setSelection(null);}}>
-      <TeamShiftEditor key={selection.date+"-"+selection.code} initialDate={selection.date} existingShift={selection.shift} employeeCode={selection.code} employeeName={selection.name} onCancel={()=>setSelection(null)}/>
+      <TeamShiftEditor key={selection.date+"-"+selection.code+"-"+(selection.shift?.id??"new")} initialDate={selection.date} existingShift={selection.shift} employeeCode={selection.code} employeeName={selection.name} onCancel={()=>setSelection(null)}/>
     </dialog>}
   </div>;
 }

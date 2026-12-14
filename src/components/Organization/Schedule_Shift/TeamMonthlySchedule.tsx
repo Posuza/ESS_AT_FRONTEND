@@ -10,13 +10,13 @@ const dayFormat=new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"})
 const shortDate=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const iso=(d:Date)=>d.toISOString().slice(0,10);
-export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";originalPeriod?:string;remark?:string;locked?:boolean;startAt?:string;adjusted?:boolean};
+export type TeamScheduleSegment={id:string;shiftType?:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";originalPeriod?:string;remark?:string;locked?:boolean;startAt?:string;adjusted?:boolean};
 export type TeamScheduleDay={date:string;announcement?:string;announcementStatus?:"WORK"|"OFF"|"HOLIDAY";status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
 type Person={employee_code:string;first_name:string;last_name:string};
 type ShiftAdjustment={original_period:string;non_working_period?:string|null;leave_reason?:string|null;swap_date?:string|null;swap_role?:"SOURCE"|"TARGET"|null;swap_group?:string|null};
 type ShiftRow={adjustment?:ShiftAdjustment;emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
 type DailyResponse={employee_code:string;employees:Person[];rows:ShiftRow[]};
-export type SelectedShift={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;remark?:string};
+export type SelectedShift=TeamScheduleSegment;
 type Props={title:string;employeeCode:string;employeeName:string;onSelectDate:(date:string,employeeCode:string,employeeName:string,shift?:SelectedShift)=>void};
 function periodLabel(row:ShiftRow){
  if(!row.planned_start_at||!row.planned_end_at)return "";
@@ -46,7 +46,7 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
   const adjustment=row.adjustment;
   if(adjustment?.swap_role==="TARGET")day.status="SWAPPED";
   else if(day.status!=="SWAPPED"&&(adjustment?.swap_role==="SOURCE"||adjustment?.non_working_period))day.status="PARTIAL";
-  day.segments.push({id:row.emp_shift_code,locked:row.locked,startAt:row.planned_start_at,adjusted:!!adjustment,
+  day.segments.push({id:row.emp_shift_code,shiftType:row.shift_type,locked:row.locked,startAt:row.planned_start_at,adjusted:!!adjustment,
    planLabel:row.shift_name??"",
    workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?(adjustment?.swap_role==="SOURCE"?"วันหยุดหลังสลับ":(row.shift_name?.includes("วันหยุดประจำสัปดาห์")?"วันหยุดประจำสัปดาห์":"วันหยุด")):row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",
    nonWorkingPeriod:adjustment?.non_working_period??(["OFF","HOLIDAY"].includes(row.shift_type)&&!fullDayRest(row)?range:undefined),
