@@ -7,9 +7,9 @@ type Period = "FULL"|"FIRST"|"SECOND"|"CUSTOM";
 type Mode = "WORK"|"SWAP_TO_OFF"|"SWAP_TO_WORK";
 type Plan = {id:string;label:string;shifts:Range[]};
 const plans:Plan[] = [
- {id:"executive",label:"ผู้บริหารระดับสูง",shifts:[{start:"08:00",end:"17:00"}]},
- {id:"office",label:"พนักงานสำนักงานใหญ่",shifts:[{start:"08:00",end:"17:00"}]},
- {id:"coordination",label:"พนักงานศูนย์ประสานงาน",shifts:[{start:"08:00",end:"17:00"}]},
+ {id:"executive",label:"ผู้บริหารระดับสูง (08:00–17:00)",shifts:[{start:"08:00",end:"17:00"}]},
+ {id:"office",label:"พนักงานสำนักงานใหญ่ (08:00–17:00)",shifts:[{start:"08:00",end:"17:00"}]},
+ {id:"coordination",label:"พนักงานศูนย์ประสานงาน (08:00–17:00)",shifts:[{start:"08:00",end:"17:00"}]},
  {id:"reception",label:"ประชาสัมพันธ์สำนักงานใหญ่ (3 ผลัด)",shifts:[]},
  {id:"training",label:"สถาบันฝึกอบรม (4 ผลัด)",shifts:[]},
  {id:"operations",label:"ปฏิบัติการ (2 ผลัด)",shifts:[]},
@@ -43,6 +43,8 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
  const valid=!!base&&!!chosen&&minutes(base.end)>minutes(base.start)&&minutes(chosen.start)>=minutes(base.start)&&minutes(chosen.end)<=minutes(base.end)&&minutes(chosen.end)>minutes(chosen.start)&&(period!=="FIRST"&&period!=="SECOND"||!!split);
  const work:Range[]=valid&&base&&chosen?(mode==="SWAP_TO_OFF"||mode==="WORK"&&period==="CUSTOM"?subtract(base,chosen):[chosen]):[];
  const swap=mode!=="WORK";
+ const leave=mode==="WORK"&&period!=="FULL";
+ const nonWorking=valid&&base&&chosen&&leave?(period==="CUSTOM"?[chosen]:subtract(base,chosen)):[];
  const changePlan=(value:string)=>{setPlanId(value);setShiftIndex(0);setPeriod("FULL");};
  return <section className={styles.editor} aria-label="กำหนดกะงานพนักงาน">
   <header className={styles.header}>{employeeCode} – {employeeName}</header>
@@ -57,12 +59,13 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
    <label className={styles.field}>ประเภทการกำหนดวัน<select value={mode} onChange={e=>{setMode(e.target.value as Mode);setPeriod("FULL");}}><option value="WORK">กำหนดเวลาทำงาน</option><option value="SWAP_TO_OFF">สับเปลี่ยนวันทำงานเป็นวันหยุด</option><option value="SWAP_TO_WORK">สับเปลี่ยนวันหยุดเป็นวันทำงาน</option></select></label>
    <fieldset className={styles.periods}><legend>{swap?"เลือกช่วงเวลาทำงานที่สับเปลี่ยน":"เลือกช่วงเวลาทำงาน"}</legend>{periods.map(([value,name])=><label key={value}><input type="radio" name={id+"period"} checked={period===value} disabled={(value==="FIRST"||value==="SECOND")&&!split} onChange={()=>setPeriod(value)}/>{name}</label>)}</fieldset>
    {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>เริ่มช่วงเวลา{mode==="WORK"?"ที่ไม่ทำงาน":""}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
+   {swap&&!swapDate&&<p className={styles.warning}>กรุณาเลือกวันที่สลับ</p>}
    {swap&&swapDate===date&&<p className={styles.warning}>กรุณาเลือกวันที่สลับที่ต่างจากวันที่กำหนด</p>}
-   {mode==="WORK"&&period==="CUSTOM"&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
-   {(swap||period==="CUSTOM")&&<label className={styles.field}>หมายเหตุ<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
+   {leave&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
+   {(swap||leave)&&<label className={styles.field}>หมายเหตุ<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
    {base&&!valid&&<p className={styles.warning}>กรุณาระบุช่วงเวลาให้อยู่ภายในกะงาน</p>}
    {valid&&chosen&&swap&&<div className={styles.summary}>สับเปลี่ยน{mode==="SWAP_TO_OFF"?"วันทำงานเป็นวันหยุด":"วันหยุดเป็นวันทำงาน"}: {label(chosen)}</div>}
-   {valid&&chosen&&mode==="WORK"&&period==="CUSTOM"&&<div className={styles.warning}>ช่วงเวลาที่ไม่ทำงาน: {label(chosen)}</div>}
+   {nonWorking.length>0&&<div className={styles.warning}>ช่วงเวลาที่ไม่ทำงาน: {nonWorking.map(label).join(" / ")}</div>}
    <div className={styles.summary}>ชั่วโมงการทำงาน: {valid?(work.map(label).join(" / ")||"ไม่มี"):"—"}</div>
    <div className={styles.locations}><strong>สถานที่อนุญาตให้ลงเวลาเข้า-ออกงาน</strong>{locations?<ul>{locations.length?locations.map(x=><li key={x}>{x}</li>):<li>ไม่มีพื้นที่</li>}</ul>:<p>ยังไม่ได้เชื่อมต่อข้อมูลสถานที่</p>}<strong className={styles.outside}>อนุญาตให้ลงเวลาเข้า-ออกนอกพื้นที่ชั่วคราว</strong><p>{outsideAllowed===undefined?"ยังไม่ได้เชื่อมต่อข้อมูลสิทธิ์":outsideAllowed?"อนุญาต":"ไม่อนุญาต"}</p></div>
    <p className={styles.notice}>ทดลองส่วนติดต่อผู้ใช้เท่านั้น ยังไม่มีการบันทึกข้อมูล</p>
