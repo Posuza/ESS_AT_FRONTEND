@@ -41,3 +41,10 @@
 .toolbar .navigation{padding:0;gap:10px;margin-left:auto;flex-shrink:0}
 .toolbar .monthTitle{min-width:105px;white-space:nowrap;text-align:center}
 @media(max-width:380px){.toolbar{gap:8px}.pageTitle{font-size:16px}.toolbar .navigation{gap:5px;font-size:12px}.toolbar .monthTitle{min-width:90px}}
+
+/* Compact month navigation, independent of table controls. */
+.toolbar .navigation{gap:6px;font-size:12px;line-height:1.3}
+.toolbar .navigation button{width:24px;height:24px;padding:0;min-width:0;min-height:0;flex:0 0 24px}
+.toolbar .navigation button svg{width:14px;height:14px}
+.toolbar .monthTitle{min-width:0;padding:0 3px;font-size:12px}
+.toolbar .monthTitle strong{font-size:inherit;font-weight:500}
