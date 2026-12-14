@@ -31,7 +31,8 @@ function subtract(base:Range,excluded:Range):Range[]{
 type Props={employeeCode:string;employeeName:string;onCancel:()=>void;initialDate?:string;plansOverride?:Plan[];locations?:string[];outsideAllowed?:boolean};
 export default function TeamShiftEditor({employeeCode,employeeName,onCancel,initialDate,plansOverride,locations,outsideAllowed}:Props){
  const id=useId(),availablePlans=plansOverride??plans;
- const [date,setDate]=useState(()=>initialDate??today()),[planId,setPlanId]=useState(availablePlans[0]?.id??""),[shiftIndex,setShiftIndex]=useState(0);
+ const date=initialDate??today();
+ const [planId,setPlanId]=useState(availablePlans[0]?.id??""),[shiftIndex,setShiftIndex]=useState(0);
  const [mode,setMode]=useState<Mode>("WORK"),[period,setPeriod]=useState<Period>("FULL"),[swapDate,setSwapDate]=useState(""),[reason,setReason]=useState("ลากิจ"),[note,setNote]=useState("");
  const [custom,setCustom]=useState<Range>({start:"08:00",end:"09:00"});
  const plan=availablePlans.find(x=>x.id===planId),base=plan?.shifts[shiftIndex];
@@ -46,7 +47,7 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
  return <section className={styles.editor} aria-label="กำหนดกะงานพนักงาน">
   <header className={styles.header}>{employeeCode} – {employeeName}</header>
   <div className={styles.body}>
-   <DatePicker label="วันที่" value={date} onChange={setDate} minDate={today()}/>
+   <div className={styles.field}><span>วันที่</span><div className={styles.fixedDate}><time dateTime={date}>{new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))}</time></div></div>
    <label className={styles.field} htmlFor={id+"plan"}>แผนตารางงาน<select id={id+"plan"} value={planId} onChange={e=>changePlan(e.target.value)}>{availablePlans.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
    {plan&&plan.shifts.length>1&&<label className={styles.field}>ผลัดงาน<select value={shiftIndex} onChange={e=>{setShiftIndex(Number(e.target.value));setPeriod("FULL");}}>{plan.shifts.map((x,i)=><option key={i} value={i}>{label(x)}</option>)}</select></label>}
    {!base&&<p className={styles.warning}>ยังไม่มีข้อมูลช่วงเวลาของแผนนี้</p>}
