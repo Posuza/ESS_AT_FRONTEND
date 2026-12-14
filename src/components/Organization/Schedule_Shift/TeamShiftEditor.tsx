@@ -17,7 +17,7 @@ const plans:Plan[] = [
 ];
 const minutes=(v:string)=>{const [h,m]=v.split(":").map(Number);return h*60+m;};
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const periods:[Period,string][]=[["FULL","เต็มวัน"],["FIRST","ครึ่งแรก"],["SECOND","ครึ่งหลัง"],["CUSTOM","ระบุช่วงเวลา (รายชั่วโมง)"]];
+const periods:[Period,string][]=[["FULL","เต็มวัน"],["FIRST","ครึ่งแรก"],["SECOND","ครึ่งหลัง"],["CUSTOM","ระบุช่วงเวลา(กรณีมีลารายชั่วโมง)"]];
 const label=(r:Range)=>r.start+" – "+r.end;
 function selectedRange(period:Period,base:Range,split:string,custom:Range):Range{
  return period==="FIRST"?{start:base.start,end:split}:period==="SECOND"?{start:split,end:base.end}:period==="CUSTOM"?custom:base;
