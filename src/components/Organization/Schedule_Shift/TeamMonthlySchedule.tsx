@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./TeamMonthlySchedule.module.css";
 
 const monthFormat=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{month:"long",year:"numeric",timeZone:"UTC"});
@@ -150,7 +150,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.reason??""}</td>
           <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
-          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&!busy&&(!day?.segments.length?(!past&&<button type="button" className={styles.add} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,segment)}>แก้ไข</button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error&&!busy&&editable(date,segment)&&!segment.adjusted&&!segment.swapRole?<button type="button" className={`${styles.iconAction} ${styles.deleteAction}`} aria-label="ลบกะงาน" title="ลบ" onClick={()=>void deleteShift(date,segment)}>ลบ</button>:null}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="รายละเอียดกะงาน" title="รายละเอียด" onClick={()=>setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment})}>รายละเอียด</button>:null}</td></>:<><td/><td/><td/></>}
+          {!segment.id.endsWith("-original")?<><td className={styles.iconCell}>{!loading&&!error&&!busy&&(!day?.segments.length?(!past&&<button type="button" className={styles.iconAction} aria-label="เพิ่มกะงาน" title="เพิ่มกะงาน" onClick={()=>onSelectDate(date,target,targetName)}>เพิ่ม</button>):editable(date,segment)&&<button type="button" className={styles.iconAction} aria-label="แก้ไขกะงาน" title="แก้ไข" onClick={()=>onSelectDate(date,target,targetName,segment)}>แก้ไข</button>)}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error&&!busy&&editable(date,segment)&&!segment.adjusted&&!segment.swapRole?<button type="button" className={`${styles.iconAction} ${styles.deleteAction}`} aria-label="ลบกะงาน" title="ลบ" onClick={()=>void deleteShift(date,segment)}>ลบ</button>:null}</td><td className={styles.iconCell}>{day?.segments.length&&!loading&&!error?<button type="button" className={styles.iconAction} aria-label="รายละเอียดกะงาน" title="รายละเอียด" onClick={()=>setDetail({date,shift:day.segments.find(s=>s.id===segment.id)??segment})}>รายละเอียด</button>:null}</td></>:<><td/><td/><td/></>}
         </tr>);
       })}</tbody>
     </table>
