@@ -51,7 +51,7 @@
 
 /* Compact spreadsheet typography. */
 .table{font-size:11px;line-height:1.35}
-.table thead th{font-size:11px;font-weight:700;padding:5px 6px;line-height:1.35}
+.table thead th{font-size:11px;font-weight:400;padding:5px 6px;line-height:1.35}
 .table tbody th,.table tbody td,.table tbody tr.today th.dateCell{font-size:11px;font-weight:400;line-height:1.35;padding:4px 6px}
 
 .workspace > .legend{padding:9px 0 0; margin:0; border:0; background:transparent}
@@ -86,5 +86,5 @@
 
 .editCol{width:70px}.detailCol{width:85px}
 .table{min-width:1180px}.table tbody td.iconCell{padding:3px;text-align:center}
-.iconAction{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:24px;padding:2px 3px;border:0;background:transparent;color:#1e5079;cursor:pointer;border-radius:4px;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:2px;font-weight:600}.iconAction:hover{background:#e8f4fb}
+.iconAction{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:24px;padding:2px 3px;border:0;background:transparent;color:#1e5079;cursor:pointer;border-radius:4px;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:2px;font-weight:400}.iconAction:hover{background:#e8f4fb}
 .detailBackdrop{position:fixed;inset:0;background:#15283e66;z-index:50;display:grid;place-items:center;padding:12px}.detailPanel{background:white;border-radius:8px;width:min(360px,100%);padding:16px;box-shadow:0 12px 40px #15283e33;max-height:90vh;overflow:auto;color:#24364a}.detailPanel h3{margin:0 0 12px;font-size:16px}.detailPanel dl{display:grid;grid-template-columns:120px 1fr;gap:8px;font-size:12px}.detailPanel dd{margin:0;overflow-wrap:anywhere}.detailPanel dt{color:#64748b}.detailPanel>button{width:100%;padding:8px;background:white;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer}
