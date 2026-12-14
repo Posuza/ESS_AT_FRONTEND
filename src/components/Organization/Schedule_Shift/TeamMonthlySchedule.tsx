@@ -8,7 +8,7 @@ const dayFormat=new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"})
 const shortDate=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const iso=(d:Date)=>d.toISOString().slice(0,10);
-export type TeamScheduleSegment={id:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;remark?:string};
+export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;remark?:string};
 export type TeamScheduleDay={date:string;announcement?:string;status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
 type Person={employee_code:string;first_name:string;last_name:string};
 type ShiftRow={emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
@@ -28,7 +28,7 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
   if(row.shift_type==="WORK")day.status="WORK";
   else if(!day.status&&["OFF","HOLIDAY"].includes(row.shift_type))day.status="OFF";
   const range=periodLabel(row);
-  day.segments.push({id:row.emp_shift_code,workingPeriod:row.shift_type==="WORK"?[row.shift_name,range].filter(Boolean).join(" · "):row.shift_type==="OFF"?"วันหยุดประจำสัปดาห์":row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":row.shift_name,remark:row.remark});
+  day.segments.push({id:row.emp_shift_code,planLabel:[row.shift_name,row.shift_type==="WORK"?range:""].filter(Boolean).join(" · "),workingPeriod:row.shift_type==="WORK"?range:row.shift_type==="OFF"?"วันหยุดประจำสัปดาห์":row.shift_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":"",nonWorkingPeriod:["OFF","HOLIDAY"].includes(row.shift_type)?range:undefined,remark:row.remark});
  }
  return Array.from(grouped.values());
 }
@@ -86,9 +86,9 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
         const segments:TeamScheduleSegment[]=day?.segments.length?day.segments:[{id:"empty"}];
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
         return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
+          {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>}
+          <td className={styles.identity}>{segment.planLabel??""}</td>
           {index===0&&<>
-            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?target:""}</td>
-            <td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?"—":""}</td>
             <td rowSpan={segments.length}>{day?.announcement??""}</td>
             <td rowSpan={segments.length} className={statusClass}>{dayFormat.format(d)}</td>
             <th scope="row" rowSpan={segments.length} className={styles.dateCell}>{shortDate.format(d)}</th>
