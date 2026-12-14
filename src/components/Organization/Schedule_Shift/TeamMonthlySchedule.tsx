@@ -9,7 +9,7 @@ const dayFormat=new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"})
 const shortDate=new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const bangkokToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const iso=(d:Date)=>d.toISOString().slice(0,10);
-export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;remark?:string};
+export type TeamScheduleSegment={id:string;planLabel?:string;workingPeriod?:string;nonWorkingPeriod?:string;reason?:string;swapDate?:string;swapGroup?:string;swapRole?:"SOURCE"|"TARGET";remark?:string};
 export type TeamScheduleDay={date:string;announcement?:string;status?:"WORK"|"OFF"|"PARTIAL"|"SWAPPED";segments:TeamScheduleSegment[]};
 type Person={employee_code:string;first_name:string;last_name:string};
 type ShiftRow={emp_shift_code:string;work_date:string;shift_type:string;shift_name?:string;planned_start_at?:string;planned_end_at?:string;remark?:string;locked:boolean};
@@ -33,8 +33,6 @@ function groupRows(rows:ShiftRow[]):TeamScheduleDay[]{
  }
  return Array.from(grouped.values());
 }
-const swapColors=["#e8d8f6","#fce0cc","#d8eaf9","#d9eee1"];
-function swapColor(key:string){let hash=0;for(const char of key)hash=(hash*31+char.charCodeAt(0))>>>0;return swapColors[hash%swapColors.length];}
 function swapLabel(value:string){const d=new Date(value+"T00:00:00Z");return Number.isNaN(d.getTime())?value:shortDate.format(d);}
 
 export default function TeamMonthlySchedule({title,employeeCode,employeeName,onSelectDate}:Props){
@@ -91,7 +89,11 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
       <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศทำงานวันเสาร์","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","หมายเหตุ","จัดการ"].map(title=><th key={title} scope="col">{title}</th>)}</tr></thead>
       <tbody>{dates.flatMap((d,dayIndex)=>{
         const date=iso(d),past=date<today,day=visibleDays.find(item=>item.date===date);
-        const segments:TeamScheduleSegment[]=day?.segments.length?day.segments:[{id:"empty"}];
+        const segments:TeamScheduleSegment[]=day?.segments.length?day.segments.flatMap(segment=>{
+          if(!segment.swapDate||!segment.swapRole)return [segment];
+          const original:TeamScheduleSegment={id:segment.id+"-original",planLabel:segment.planLabel,workingPeriod:segment.swapRole==="SOURCE"?"ก่อนสลับ: "+(segment.planLabel?.match(/\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2}/)?.[0]??"ตามแผนเดิม"):"ก่อนสลับ: วันหยุด"};
+          return [original,{...segment,planLabel:undefined,workingPeriod:"หลังสลับ: "+(segment.workingPeriod??"—")}];
+        }):[{id:"empty"}];
         const statusClass=day?.status==="WORK"?styles.work:day?.status==="OFF"?styles.off:day?.status==="PARTIAL"?styles.partial:day?.status==="SWAPPED"?styles.swapped:styles.unknown;
         return segments.map((segment,index)=><tr key={date+"-"+segment.id} className={date===today?styles.today:past?styles.past:undefined}>
           {index===0&&<td rowSpan={segments.length} className={styles.identity}>{dayIndex===0?(sampleMode?"TEST":target):""}</td>}
@@ -104,7 +106,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
           <td>{segment.workingPeriod??""}</td>
           <td className={styles.nonworking}>{segment.nonWorkingPeriod??""}</td>
           <td>{segment.reason??""}</td>
-          <td style={segment.swapDate?{backgroundColor:swapColor(segment.swapGroup??[date,segment.swapDate].sort().join("|"))}:undefined}>{segment.swapDate?swapLabel(segment.swapDate):""}</td>
+          <td className={segment.swapRole==="SOURCE"?styles.swapTarget:segment.swapRole==="TARGET"?styles.swapSource:undefined}>{segment.swapDate?<><span>{swapLabel(segment.swapDate)}</span>{segment.swapRole&&<small className={styles.swapDirection}>{segment.swapRole==="SOURCE"?"สลับไป":"สลับจาก"}</small>}</>:""}</td>
           <td>{segment.remark??""}</td>
           {index===0&&<td rowSpan={segments.length}><button type="button" className={styles.add} disabled={sampleMode||past||loading||!!error} aria-label={"เพิ่มกะงาน "+shortDate.format(d)} onClick={()=>onSelectDate(date,target,targetName)}><Plus size={15}/></button></td>}
         </tr>);
@@ -117,6 +119,8 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
      <span><i className={styles.off}/>วันหยุด</span>
      <span><i className={styles.partial}/>ปรับเปลี่ยนเวลา</span>
      <span><i className={styles.swapped}/>สลับวันทำงาน</span>
+     <span><i className={styles.swapSource}/>วันที่ต้นทาง (สลับจาก)</span>
+     <span><i className={styles.swapTarget}/>วันที่ปลายทาง (สลับไป)</span>
    </div>
  </>;
 }
