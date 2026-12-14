@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import api from "@/lib/api";
 import EmployeeShiftAuditHistory from "@/components/Management/Schedules/EmployeeShiftAuditHistory";
 import type { Log } from "@/components/Management/Schedules/EmployeeShiftWorkspace";
@@ -80,6 +80,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [retry,setRetry]=useState(0);
+ const historyDialog=useRef<HTMLDialogElement>(null);
  const [detail,setDetail]=useState<{date:string;shift:TeamScheduleSegment}|null>(null);
  const [logs,setLogs]=useState<Log[]>([]);
  const [historyLoading,setHistoryLoading]=useState(false);
@@ -100,7 +101,8 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
    .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
   return ()=>controller.abort();
  },[month,end,target,retry]);
- useEffect(()=>{if(!detail)return;const close=(event:KeyboardEvent)=>{if(event.key==="Escape")setDetail(null);};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close);},[detail]);
+ const historyOpen=!!detail;
+ useEffect(()=>{if(!historyOpen)return;const dialog=historyDialog.current;if(!dialog)return;const previous=document.activeElement;const overflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow="hidden";return()=>{if(dialog.open)dialog.close();document.body.style.overflow=overflow;if(previous instanceof HTMLElement&&previous.isConnected)previous.focus({preventScroll:true});};},[historyOpen]);
  useEffect(()=>{if(!detail)return;const controller=new AbortController();setLogs([]);setHistoryError("");setHistoryLoading(true);api.get<Log[]>("/schedule-planning/team/employee-shifts/"+encodeURIComponent(detail.shift.id)+"/history",undefined,{signal:controller.signal}).then(data=>{if(!controller.signal.aborted)setLogs(data);}).catch(err=>{if(!controller.signal.aborted)setHistoryError(err instanceof Error?err.message:"ไม่สามารถโหลดประวัติ");}).finally(()=>{if(!controller.signal.aborted)setHistoryLoading(false);});return()=>controller.abort();},[detail]);
  const move=(delta:number)=>setMonth(iso(new Date(Date.UTC(year,m+delta,1))));
  return <>
@@ -152,7 +154,7 @@ export default function TeamMonthlySchedule({title,employeeCode,employeeName,onS
     </table>
    </div>
  </section>
-   {detail&&<div className={styles.detailBackdrop} onClick={()=>setDetail(null)}><section role="dialog" aria-modal="true" aria-label="ประวัติการแก้ไข" className={styles.detailPanel} onClick={event=>event.stopPropagation()}><h3>ประวัติการแก้ไข · {detail.shift.id}</h3><p>{target} · {swapLabel(detail.date)}</p>{historyLoading?<p role="status">กำลังโหลดประวัติ...</p>:historyError?<p role="alert" className={styles.loadError}>{historyError}</p>:logs.length?<EmployeeShiftAuditHistory key={detail.shift.id} logs={logs}/>:<p>ไม่พบประวัติการแก้ไข</p>}<button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></section></div>}
+   {detail&&<dialog ref={historyDialog} className={styles.historyDialog} aria-labelledby="team-history-title" onCancel={event=>{event.preventDefault();setDetail(null);}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2 id="team-history-title">ประวัติการแก้ไข</h2><p>{target} · {swapLabel(detail.date)} · {detail.shift.id}</p></header><div className={styles.historyBody}>{historyLoading?<p role="status">กำลังโหลดประวัติ...</p>:historyError?<p role="alert" className={styles.loadError}>{historyError}</p>:logs.length?<EmployeeShiftAuditHistory key={detail.shift.id} logs={logs}/>:<p>ไม่พบประวัติการแก้ไข</p>}</div><footer className={styles.historyFooter}><button type="button" onClick={()=>setDetail(null)} autoFocus>ปิด</button></footer></div></dialog>
    <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
      <span><i className={styles.work}/>วันทำงาน</span>
      <span><i className={styles.off}/>วันหยุด</span>

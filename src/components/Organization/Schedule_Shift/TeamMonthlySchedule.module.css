@@ -87,4 +87,18 @@
 .editCol{width:70px}.detailCol{width:85px}
 .table{min-width:1180px}.table tbody td.iconCell{padding:3px;text-align:center}
 .iconAction{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:24px;padding:2px 3px;border:0;background:transparent;color:#1e5079;cursor:pointer;border-radius:4px;font:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:2px;font-weight:400}.iconAction:hover{background:#e8f4fb}
-.detailBackdrop{position:fixed;inset:0;background:#15283e66;z-index:50;display:grid;place-items:center;padding:12px}.detailPanel{background:white;border-radius:8px;width:min(360px,100%);padding:16px;box-shadow:0 12px 40px #15283e33;max-height:90vh;overflow:auto;color:#24364a}.detailPanel h3{margin:0 0 12px;font-size:16px}.detailPanel dl{display:grid;grid-template-columns:120px 1fr;gap:8px;font-size:12px}.detailPanel dd{margin:0;overflow-wrap:anywhere}.detailPanel dt{color:#64748b}.detailPanel>button{width:100%;padding:8px;background:white;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer}
+
+
+/* History dialog: responsive shell, independent scroll region and fixed footer. */
+.historyDialog{position:fixed;inset:0;margin:auto;padding:0;border:1px solid #d5e1ed;border-radius:8px;width:min(760px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);background:white;color:#24364a;overflow:hidden;box-sizing:border-box;box-shadow:0 14px 44px rgba(15,23,42,.23)}
+.historyDialog::backdrop{background:rgba(15,23,42,.55)}
+.historyShell{display:flex;flex-direction:column;max-height:calc(100dvh - 50px);min-width:0;overflow:hidden}
+.historyHeader{flex:none;background:#1e5079;color:white;padding:14px 18px;overflow-wrap:anywhere}
+.historyHeader h2{font-size:16px;font-weight:600;line-height:1.4;margin:0}
+.historyHeader p{font-size:12px;font-weight:400;margin:5px 0 0;line-height:1.4}
+.historyBody{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px 18px;font-size:12px}
+.historyFooter{flex:none;display:flex;justify-content:flex-end;padding:10px 18px;border-top:1px solid #dce4eb;background:white}
+.historyFooter button{min-width:100px;padding:8px 16px;border:1px solid #cbd5e1;border-radius:5px;background:white;color:#24364a;font:inherit;font-size:13px;cursor:pointer}
+.historyFooter button:hover{background:#f1f5f9}
+@media(max-width:1023px){.historyDialog{width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}.historyShell{max-height:calc(100dvh - 34px)}}
+@media(max-width:575px){.historyDialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.historyShell{max-height:calc(100dvh - 26px)}.historyHeader,.historyBody{padding:12px}.historyFooter{padding:10px 12px}.historyFooter button{width:100%}}
