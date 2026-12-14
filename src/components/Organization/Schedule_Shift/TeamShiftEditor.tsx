@@ -47,14 +47,16 @@ export default function TeamShiftEditor({employeeCode,employeeName,onCancel,init
  return <section className={styles.editor} aria-label="กำหนดกะงานพนักงาน">
   <header className={styles.header}>{employeeCode} – {employeeName}</header>
   <div className={styles.body}>
+   <div className={swap?styles.swapDates:styles.singleDate}>
    <div className={styles.field}><span>วันที่</span><div className={styles.fixedDate}><time dateTime={date}>{new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))}</time></div></div>
+   {swap&&<DatePicker label="เลือกวันที่สลับ" value={swapDate} onChange={setSwapDate} minDate={today()} />}
+   </div>
    <label className={styles.field} htmlFor={id+"plan"}>แผนตารางงาน<select id={id+"plan"} value={planId} onChange={e=>changePlan(e.target.value)}>{availablePlans.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
    {plan&&plan.shifts.length>1&&<label className={styles.field}>ผลัดงาน<select value={shiftIndex} onChange={e=>{setShiftIndex(Number(e.target.value));setPeriod("FULL");}}>{plan.shifts.map((x,i)=><option key={i} value={i}>{label(x)}</option>)}</select></label>}
    {!base&&<p className={styles.warning}>ยังไม่มีข้อมูลช่วงเวลาของแผนนี้</p>}
    <label className={styles.field}>ประเภทการกำหนดวัน<select value={mode} onChange={e=>{setMode(e.target.value as Mode);setPeriod("FULL");}}><option value="WORK">กำหนดเวลาทำงาน</option><option value="SWAP_TO_OFF">สับเปลี่ยนวันทำงานเป็นวันหยุด</option><option value="SWAP_TO_WORK">สับเปลี่ยนวันหยุดเป็นวันทำงาน</option></select></label>
    <fieldset className={styles.periods}><legend>{swap?"เลือกช่วงเวลาทำงานที่สับเปลี่ยน":"เลือกช่วงเวลาทำงาน"}</legend>{periods.map(([value,name])=><label key={value}><input type="radio" name={id+"period"} checked={period===value} disabled={(value==="FIRST"||value==="SECOND")&&!split} onChange={()=>setPeriod(value)}/>{name}</label>)}</fieldset>
    {period==="CUSTOM"&&<div className={styles.times}><label className={styles.field}>เริ่มช่วงเวลา{mode==="WORK"?"ที่ไม่ทำงาน":""}<input type="time" value={custom.start} onChange={e=>setCustom(x=>({...x,start:e.target.value}))}/></label><label className={styles.field}>สิ้นสุดช่วงเวลา<input type="time" value={custom.end} onChange={e=>setCustom(x=>({...x,end:e.target.value}))}/></label></div>}
-   {swap&&<DatePicker label="เลือกวันที่สลับ" value={swapDate} onChange={setSwapDate} minDate={today()} />}
    {swap&&swapDate===date&&<p className={styles.warning}>กรุณาเลือกวันที่สลับที่ต่างจากวันที่กำหนด</p>}
    {mode==="WORK"&&period==="CUSTOM"&&<label className={styles.field}>ระบุเหตุผล<select value={reason} onChange={e=>setReason(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(x=><option key={x}>{x}</option>)}</select></label>}
    {(swap||period==="CUSTOM")&&<label className={styles.field}>หมายเหตุ<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>}
