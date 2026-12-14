@@ -53,6 +53,11 @@ export default function TeamMonthlySchedule({employeeCode,employeeName,onSelectD
       })}</tbody>
     </table>
    </div>
-   <p className={styles.notice}>ยังไม่ได้เชื่อมต่อข้อมูลแผนตารางงานและกะงาน</p>
+   <div className={styles.legend} aria-label="คำอธิบายสีสถานะ">
+     <span><i className={styles.work}/>วันทำงาน</span>
+     <span><i className={styles.off}/>วันหยุด</span>
+     <span><i className={styles.partial}/>ปรับเปลี่ยนเวลา</span>
+     <span><i className={styles.swapped}/>สลับวันทำงาน</span>
+   </div>
  </section>;
 }
