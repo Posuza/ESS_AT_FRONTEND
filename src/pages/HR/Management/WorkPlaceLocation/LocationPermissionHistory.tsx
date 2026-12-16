@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { BsPersonCircle } from "react-icons/bs";
-import { stampLabel } from "@/components/Management/Schedules/empShiftFormat";
+import { stampLabel } from "@/utils/auditTimestamp";
 import shared from "@/components/Management/Schedules/ScheduleAuditHistory.module.css";
-import s from "@/components/Management/Schedules/EmployeeShiftAuditHistory.module.css";
+import s from "./LocationPermissionHistory.module.css";
 import ui from "./LocationAuthorizationPanel.module.css";
 export type HistoryEvent={log_code:number;entity_code?:string;entity_type:string;action:string;before:unknown;after:unknown;changed_by:string;changed_at:string};
 type Snapshot=Record<string,unknown>;

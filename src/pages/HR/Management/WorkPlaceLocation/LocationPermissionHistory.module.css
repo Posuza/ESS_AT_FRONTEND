@@ -1,0 +1,76 @@
+ .timeline { border: 0; background: transparent; padding-top: 8px; padding-bottom: 8px; gap: 12px; }
+.timeline > li { gap: 4px; }
+.timeline > li.removed::before { background: #b45353; }
+.removed [class*="badge"] { background: #f8e6e6; color: #9b3434; }
+.reason { margin: 0; font-size: 12px; color: #526779; overflow-wrap: anywhere; }
+@media(max-width: 600px) { .timeline { padding-left: 25px; padding-right: 4px; } }
+
+.reason { display: flex; align-items: flex-start; gap: 5px; }
+.reasonIcon { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 2px; color: #243c53; }
+.reason > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Keep the history rail visible even for a single entry. */
+.timeline > li:last-child::after {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 10px;
+  width: 1px;
+  height: auto;
+  bottom: 0;
+  background: #cbd5e1;
+  pointer-events: none;
+}
+
+.remarkField { flex: 1; min-width: 0; width: 100%; box-sizing: border-box; border: 1px solid #e3e8ed; border-radius: 5px; background: #f5f7fa; color: #526779; font: inherit; line-height: 1.5; padding: 5px 8px; resize: none; cursor: default; }
+
+/* Compact expandable events; historical snapshots stay out of the UI. */
+.logEntry { min-width: 0; }
+.logSummary { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; min-width: 0; }
+.logSummary::-webkit-details-marker { display: none; }
+.logSummary:focus-visible { outline: 2px solid #245579; outline-offset: 3px; border-radius: 3px; }
+.logCode { color: #64748b; font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
+.chevron { width: 7px; height: 7px; flex: 0 0 7px; border-right: 1.5px solid #526779; border-bottom: 1.5px solid #526779; transform: rotate(-45deg); margin: 6px 4px 0; }
+.logEntry[open] > .logSummary .chevron { transform: rotate(45deg); }
+.logBody { display: grid; gap: 5px; padding: 5px 0 2px; min-width: 0; }
+@media (max-width: 767px) { .logCode { font-size: 10px; } }
+
+.logBody > .logCode { display: block; margin-top: 2px; }
+
+/* Toggle sits beside the log identifier, not in the date header. */
+.logSummary { justify-content: flex-start; cursor: default; }
+.logToggle { display: inline-flex; align-items: center; gap: 6px; width: fit-content; border: 0; background: transparent; padding: 2px 0; cursor: pointer; font: inherit; }
+.logToggle .chevron { margin: 0 3px; width: 6px; height: 6px; flex-basis: 6px; }
+.logToggle .chevronOpen { transform: rotate(45deg); }
+.logToggle:focus-visible { outline: 2px solid #245579; outline-offset: 2px; }
+
+/* Continuous rail follows the rendered entry height, including the final event. */
+.timeline.timeline > li:not(:last-child)::after {
+  top: 10px;
+  bottom: -20px;
+  height: auto;
+}
+.timeline.timeline > li:last-child::after {
+  top: 10px;
+  bottom: 0;
+  height: auto;
+}
+@media(max-width:767px) {
+  .timeline.timeline > li:not(:last-child)::after { bottom: -18px; }
+}
+.logToggle .chevron { transform: rotate(45deg); margin-top: -3px; }
+.logToggle .chevronOpen { transform: rotate(225deg); margin-top: 3px; }
+.changes { margin-top: 6px; background: #f1f5f9; border-radius: 6px; padding: 3px 10px; min-width: 0; font-size: 12px; line-height: 1.5; }
+.field { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr); gap: 8px; padding: 7px 0; overflow-wrap: anywhere; }
+.field + .field { border-top: 1px solid #e0e6ed; }
+.label, .oldValue { color: #64748b; }
+.newValue { color: #243c53; min-width: 0; }
+.compare { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: start; gap: 6px; min-width: 0; }
+.changeArrow { color: #64748b; }
+.notice { margin: 5px 0; color: #526779; }
+@media(max-width:600px) { .changes { padding: 3px 7px; font-size: 11px; } .field { grid-template-columns: 1fr; gap: 3px; padding: 5px 0; } }
+
+/* Remark follows the log identifier; icon is inset into the field. */
+.reason { position: relative; display: block; margin-top: 4px; }
+.reasonIcon { position: absolute; top: 7px; left: 8px; margin: 0; pointer-events: none; z-index: 1; }
+.remarkField { display: block; border: 0; padding: 5px 8px 5px 29px; }
