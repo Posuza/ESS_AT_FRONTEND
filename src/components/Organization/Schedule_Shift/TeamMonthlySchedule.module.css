@@ -112,3 +112,11 @@
 .editLink,.historyLink{border:0;background:transparent;padding:2px 3px;font:inherit;font-weight:400;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.editLink{color:#a5232c}.historyLink{color:#1e5079}.editLink:disabled,.historyLink:disabled{color:#9ca3af;cursor:default}.historyItem{padding:10px 0;border-bottom:1px solid #e2e8f0}.historyItem small{color:#64748b}.historyFooter{padding:12px 18px;text-align:right;border-top:1px solid #e2e8f0}.historyFooter button{font:inherit;border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:6px 16px;cursor:pointer}
 
 .planSubtitle{font-size:.9em;font-weight:400;color:#64748b;line-height:1.4;margin-top:2px}
+
+/* Full-width schedule; scroll inside the sheet on narrow screens. */
+.workspace,.sheet,.scroll{max-width:100%;min-width:0;box-sizing:border-box}
+.scroll{width:100%;overflow-x:auto}
+.table{min-width:1180px;width:100%;table-layout:fixed}
+.employeeCol{width:6%}.planCol{width:13%}.announcementCol{width:10%}.weekdayCol{width:6%}.dateCol{width:8%}.workingCol{width:14%}.nonworkingCol{width:12%}.reasonCol{width:11%}.swapCol{width:6%}.otCol{width:6%}.editCol{width:3.5%}.detailCol{width:4.5%}
+.table tbody td:first-child{text-align:center;white-space:nowrap}
+.table tbody td.iconCell button{white-space:normal;overflow-wrap:anywhere}
