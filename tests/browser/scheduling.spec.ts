@@ -33,7 +33,7 @@ test("HR creates a weekday batch and edits a future day without changing identit
   await dialog.getByLabel("ประเภทวัน",{exact:true}).selectOption("OFF");
   await dialog.getByLabel("ถึงวันที่",{exact:true}).fill("2099-01-03");
   await dialog.getByRole("button",{name:"บันทึก",exact:true}).click();
-  await expect(page.getByRole("status")).toHaveText("บันทึกสำเร็จ");
+  await expect(page.getByText("บันทึกสำเร็จ",{exact:true})).toBeVisible();
   expect(requests[0]).toEqual({items:["2099-01-01","2099-01-02","2099-01-03"].map(work_date=>({employee_group_code:"WC1",work_date,day_type:"OFF",group_shift_code:null,remark:null}))});
   await page.getByRole("row").filter({hasText:"2099-01-01"}).getByRole("button",{name:"แก้ไข",exact:true}).click();
   await expect(dialog.getByLabel("วันที่",{exact:true})).toBeDisabled();
@@ -63,6 +63,7 @@ test("team overnight calendar and fixed OT request use correct work date and min
   await page.getByLabel("วันที่",{exact:true}).fill(day);
   await page.getByRole("button",{name:"ปรับตารางวันที่เลือก",exact:true}).click();
   const dialog=page.getByRole("dialog");
+  await expect(dialog.getByLabel("รหัสมอบหมาย",{exact:true})).toHaveValue("EGA1");
   await dialog.getByLabel("ประเภทการปรับ",{exact:true}).selectOption("OT_ADD");
   await dialog.getByLabel("ประเภท OT",{exact:true}).selectOption("FIXED");
   await dialog.getByLabel("เริ่มปลายทาง",{exact:true}).fill("2099-01-05T06:00");
