@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/**', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
+    paths: ['src/**', 'tests/browser/**', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Scheduling browser contract tests
+        run: npx playwright test --config tests/browser/playwright.config.ts
