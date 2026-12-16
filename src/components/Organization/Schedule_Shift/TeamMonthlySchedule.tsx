@@ -26,7 +26,7 @@ function WorkPeriods({schedule,base,date,removed=false}:{schedule:ResolvedSchedu
  const baseOff=base?.base_day_type==="OFF"||base?.base_day_type==="HOLIDAY";
  const prefix=!removed?(inbound&&baseOff?"สลับวันหยุดเป็นวันทำงาน":outbound&&!baseOff?"สลับช่วงเวลาทำงาน":""):"";
  if(!periods?.length)return removed?<>—</>:<>{outbound?"สลับวันทำงานเป็นวันหยุดเต็มวัน":schedule.day_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":schedule.day_type==="OFF"&&!schedule.adjustment_codes.length?"วันหยุดประจำสัปดาห์":"ไม่มีช่วงเวลาทำงาน"}</>;
- return <>{prefix&&<div>{prefix}</div>}{periods.map((p,i)=><div key={p.start_at+"-"+i}>{removed?periodKind(p,base):({"เต็มวัน":"ทำงานเต็มวัน","ครึ่งแรก":"ทำงานครึ่งแรก","ครึ่งหลัง":"ทำงานครึ่งหลัง","กำหนดช่วง":"ทำงานกำหนดช่วง"} as Record<string,string>)[periodKind(p,base)]??periodKind(p,base)} ({period(p,date)})</div>)}</>;
+ return <>{prefix&&<div>{prefix}</div>}{periods.map((p,i)=><div key={p.start_at+"-"+i}>{removed?periodKind(p,base):({"เต็มวัน":"ทำงานเต็มวัน","ครึ่งแรก":"ทำงานครึ่งแรก","ครึ่งหลัง":"ทำงานครึ่งหลัง","กำหนดช่วง":"ทำงานกำหนดช่วง"} as Record<string,string>)[periodKind(p,base)]??periodKind(p,base)}<div>({period(p,date)})</div></div>)}</>;
 }
 export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mode:Mode;employees:Person[];readOnly?:boolean}){
  const [employee,setEmployee]=useState(""),[month,setMonth]=useState(today().slice(0,7)),[editor,setEditor]=useState<{day:ResolvedSchedule;existing?:AdjustmentDetail}|null>(null);
