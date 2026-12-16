@@ -22,22 +22,12 @@ import { createTeamEmployeesSlice } from "./Slice/teamEmployees";
 import type { TeamEmployeesSlice } from "./Slice/teamEmployees";
 import { createVisiblePoliciesSlice } from "./Slice/visiblePolicies";
 import type { VisiblePoliciesSlice } from "./Slice/visiblePolicies";
-import { createTemplateListSlice } from "./Slice/schedule/templateList";
-import type { TemplateListSlice } from "./Slice/schedule/templateList";
-import { createShiftCatalogSlice } from "./Slice/schedule/shiftCatalog";
-import type { ShiftCatalogSlice } from "./Slice/schedule/shiftCatalog";
-import { createEmployeeScheduleDraftSlice } from "./Slice/schedule/employeeScheduleDraft";
-import type { EmployeeScheduleDraftSlice } from "./Slice/schedule/employeeScheduleDraft";
-import { createEmployeeScheduleGeneratorSlice } from "./Slice/schedule/employeeScheduleGenerator";
-import type { EmployeeScheduleGeneratorSlice } from "./Slice/schedule/employeeScheduleGenerator";
-import { createEmployeeScheduleCalendarEditorSlice } from "./Slice/schedule/employeeScheduleCalendarEditor";
-import type { EmployeeScheduleCalendarEditorSlice } from "./Slice/schedule/employeeScheduleCalendarEditor";
 
 // Centralize all exports for components to import from a single entry point
 
 export type { AuthEmployee } from "./Slice/auth";
 
-export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice & TemplateListSlice & ShiftCatalogSlice & EmployeeScheduleDraftSlice & EmployeeScheduleGeneratorSlice & EmployeeScheduleCalendarEditorSlice;
+export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice;
 
 // set up connect all slice to store
 export const useStore = create<StoreState>()(
@@ -53,10 +43,5 @@ export const useStore = create<StoreState>()(
     ...createManagementAccessSlice(...a),
     ...createTeamEmployeesSlice(...a),
     ...createVisiblePoliciesSlice(...a),
-    ...createTemplateListSlice(...a),
-    ...createShiftCatalogSlice(...a),
-    ...createEmployeeScheduleDraftSlice(...a),
-    ...createEmployeeScheduleGeneratorSlice(...a),
-    ...createEmployeeScheduleCalendarEditorSlice(...a),
   })),
 );
