@@ -11,6 +11,11 @@ export type ResolvedSchedule = {
   ot_type:"NONE"|"FIXED"|"FLEXIBLE"; ot_duration:number|null; flexible_ot_start_at:string|null;
   adjustment_codes:string[]; source:string;
 };
+export type ResolvedDay = {work_date:string;schedule:ResolvedSchedule|null;error:string|null};
+export function monthRange(month:string){
+  const [year,m]=month.split("-").map(Number);
+  return {start:month+"-01",end:month+"-"+String(new Date(year,m,0).getDate()).padStart(2,"0")};
+}
 const path = (mode:Mode, resource:Resource) => `/schedule-planning/${mode}/catalog/${resource}`;
 export const groupScheduling = {
   async list(mode:Mode,resource:Resource,params:QueryParams={}):Promise<CatalogRow[]> {
@@ -27,6 +32,9 @@ export const groupScheduling = {
     return api.put<CatalogRow>(`${path(mode,resource)}/${encodeURIComponent(code)}`,payload);
   },
   cancel(mode:Mode,code:string,reason:string){return api.post(`${path(mode,"emp-shift-adjustments")}/${encodeURIComponent(code)}/cancel`,{reason});},
+  resolveMonth(mode:Mode,employee_code:string,month:string){
+    return api.get<ResolvedDay[]>(`/schedule-planning/${mode}/resolved-schedules`,{employee_code,...monthRange(month)});
+  },
   resolve(mode:Mode,employee_code:string,work_date:string){
     return api.get<ResolvedSchedule|null>(`/schedule-planning/${mode}/resolved-schedule`,{employee_code,work_date});
   },

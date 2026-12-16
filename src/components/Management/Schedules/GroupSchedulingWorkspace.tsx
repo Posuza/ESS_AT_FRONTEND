@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, Clock3, Users, Plus, Search, RefreshCw } from "lucide-react";
-import { groupScheduling as service, type CatalogRow, type Resource, type Mode, type ResolvedSchedule } from "@/services/groupScheduling.service";
+import { groupScheduling as service, type CatalogRow, type Resource, type Mode, type ResolvedSchedule, type ResolvedDay } from "@/services/groupScheduling.service";
 import styles from "./GroupSchedulingWorkspace.module.css";
+import SchedulingMonthGrid, { type CalendarCell } from "./SchedulingMonthGrid";
 
 type Employee={employee_code:string;first_name:string;last_name:string;is_active?:boolean};
 type Tab=Resource|"resolved";
@@ -11,6 +12,8 @@ const keys:Record<Resource,string>={"employee-groups":"employee_group_code","gro
 const columns:Record<Resource,string[]>={"employee-groups":["employee_group_code","employee_group_name","is_active"],"group-shifts":["group_shift_code","shift_name","version","work_period","duration_type","plan_check_in","plan_check_out","ot_type","ot_duration","effective_at","is_used"],"calendar-items":["calendar_item_code","work_date","employee_group_code","day_type","group_shift_code","remark"],"employee-group-assignments":["assignment_code","employee_code","employee_group_code","version","effective_at","terminated_at","is_used"],"emp-shift-adjustments":["adjustment_code","assignment_code","adjustment_type","from_calendar_item_code","from_start_at","from_end_at","to_calendar_item_code","to_start_at","to_end_at","ot_mode","ot_duration","reason","is_used"]};
 const labels:Record<string,string>={employee_group_code:"รหัสกลุ่ม",employee_group_name:"ชื่อกลุ่ม",group_shift_code:"รหัสกะ",shift_name:"ชื่อกะ",version:"เวอร์ชัน",work_period:"ช่วงงาน",duration_type:"กรอบเวลา (ชม.)",plan_check_in:"เริ่มงาน",plan_check_out:"เลิกงาน",ot_type:"ประเภท OT",ot_duration:"OT (นาที)",effective_at:"เริ่มมีผล",terminated_at:"สิ้นสุด",is_used:"ถูกใช้งาน",is_active:"สถานะ",calendar_item_code:"รหัสวัน",work_date:"วันที่",day_type:"ประเภทวัน",remark:"หมายเหตุ",assignment_code:"รหัสมอบหมาย",employee_code:"พนักงาน",adjustment_code:"รหัสปรับตาราง",adjustment_type:"ประเภทการปรับ",from_calendar_item_code:"รหัสวันต้นทาง",from_start_at:"เริ่มต้นทาง",from_end_at:"สิ้นสุดต้นทาง",to_calendar_item_code:"รหัสวันปลายทาง",to_start_at:"เริ่มปลายทาง",to_end_at:"สิ้นสุดปลายทาง",ot_mode:"ประเภท OT",reason:"เหตุผล"};
 const dayLabels:Record<string,string>={WORK_FULL:"เต็มวัน",WORK_HALF_FIRST:"ครึ่งวันแรก",WORK_HALF_SECOND:"ครึ่งวันหลัง",OFF:"วันหยุด",HOLIDAY:"วันหยุดนักขัตฤกษ์",WORK:"วันทำงาน",FULL:"เต็มวัน",HALF_FIRST:"ครึ่งวันแรก",HALF_SECOND:"ครึ่งวันหลัง",NONE:"ไม่มี OT",FIXED:"OT กำหนดเวลา",FLEXIBLE:"OT ตามเวลาจริง"};
+const cellKind=(day:string):CalendarCell["kind"]=>day==="OFF"?"off":day==="HOLIDAY"?"holiday":day.includes("HALF")?"half":"work";
+const dayCell=(r:ResolvedDay):CalendarCell=>({date:r.work_date,kind:r.error?"conflict":r.schedule?cellKind(r.schedule.day_type==="WORK"&&r.schedule.base_day_type.includes("HALF")?r.schedule.base_day_type:r.schedule.day_type):"missing",label:r.error?"ข้อมูลขัดแย้ง":r.schedule?dayLabels[r.schedule.day_type]??r.schedule.day_type:"ยังไม่กำหนด",detail:r.error??r.schedule?.work_periods.map(p=>p.start_at.slice(11,16)+"–"+p.end_at.slice(11,16)).join(", ")??undefined,adjusted:Boolean(r.schedule?.adjustment_codes.length)});
 const options=(values:string[])=>values.map(value=>({value,label:dayLabels[value]??value}));
 const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const msg=(e:unknown)=>e instanceof Error?e.message:String(e);
@@ -34,6 +37,13 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
   const [search,setSearch]=useState("");
   const [groupFilter,setGroupFilter]=useState("");
   const [month,setMonth]=useState(today().slice(0,7));
+  const [monthly,setMonthly]=useState<ResolvedDay[]>([]);
+  const [monthLoading,setMonthLoading]=useState(false);
+  const [monthError,setMonthError]=useState("");
+  const [pickerMonth,setPickerMonth]=useState(today().slice(0,7));
+  const [pickerDays,setPickerDays]=useState<ResolvedDay[]>([]);
+  const [pickerLoading,setPickerLoading]=useState(false);
+  const [pickerError,setPickerError]=useState("");
   const [loading,setLoading]=useState(false);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
@@ -71,12 +81,33 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
     void run().catch(e=>{if(live)setError(msg(e));}).finally(()=>{if(live)setLoading(false);});
     return()=>{live=false;};
   },[tab,mode,employee,date,month,groupFilter,refresh]);
+  useEffect(()=>{
+    let live=true;setMonthly([]);setMonthError("");
+    if(tab!=="resolved"||!employee||!month){setMonthLoading(false);return;}
+    setMonthLoading(true);
+    void service.resolveMonth(mode,employee,month).then(data=>{if(live)setMonthly(data);}).catch(e=>{if(live)setMonthError(msg(e));}).finally(()=>{if(live)setMonthLoading(false);});
+    return()=>{live=false;};
+  },[tab,mode,employee,month,refresh]);
+  const selectedAssignment=tab==="emp-shift-adjustments"&&draft?assignments.find(a=>a.assignment_code===draft.assignment_code):undefined;
+  const pickerOwner=selectedAssignment?String(selectedAssignment.employee_code):"";
+  const pickerAssignment=selectedAssignment?String(selectedAssignment.assignment_code):"";
+  useEffect(()=>{setPickerDays([]);},[pickerAssignment]);
+  useEffect(()=>{
+    let live=true;setPickerError("");
+    if(!pickerOwner||!pickerAssignment||!pickerMonth){setPickerLoading(false);return;}
+    setPickerLoading(true);
+    void service.resolveMonth(mode,pickerOwner,pickerMonth).then(data=>{
+      if(live)setPickerDays(old=>[...old.filter(d=>!d.work_date.startsWith(pickerMonth)),...data]);
+    }).catch(e=>{if(live)setPickerError(msg(e));}).finally(()=>{if(live)setPickerLoading(false);});
+    return()=>{live=false;};
+  },[mode,pickerOwner,pickerAssignment,pickerMonth,refresh]);
+  const calendarChoices=pickerDays.filter(d=>!d.error&&d.schedule?.assignment_code===pickerAssignment).map(d=>({value:d.schedule!.calendar_item_code,label:d.work_date+" · "+(dayLabels[d.schedule!.day_type]??d.schedule!.day_type)+" · "+d.schedule!.calendar_item_code}));
   const filtered=useMemo(()=>rows.filter(row=>Object.values(row).some(v=>String(v??"").toLowerCase().includes(search.trim().toLowerCase()))),[rows,search]);
   const pageCount=Math.max(1,Math.ceil(filtered.length/20)),safePage=Math.min(page,pageCount);
   const canWrite=!readOnly&&tab!=="resolved"&&(mode==="hr"||tab==="emp-shift-adjustments");
-  const startNew=()=>{if(tab==="resolved")return;setEditing("");setDraft({...initial[tab],...(tab==="employee-group-assignments"?{employee_code:employee}:{}),...(tab==="calendar-items"?{employee_group_code:groupFilter,work_date:month+"-01"}:{}),...(tab==="emp-shift-adjustments"&&resolved?{assignment_code:resolved.assignment_code,from_calendar_item_code:resolved.calendar_item_code}:{})});setError("");};
-  const startEdit=(row:CatalogRow)=>{if(tab==="resolved")return;setEditing(String(row[keys[tab]]));const values={...initial[tab]};for(const key of Object.keys(values))values[key]=row[key]==null?"":String(row[key]);if(tab==="employee-groups")values.is_active=Number(row.is_active)?"1":"0";setDraft(values);};
-  const change=(key:string,value:string)=>setDraft(old=>old?{...old,[key]:value,...(key==="day_type"?{group_shift_code:""}:{}),...(key==="ot_type"&&value!=="FIXED"?{ot_duration:""}:{}),...(key==="adjustment_type"?{from_start_at:"",from_end_at:"",to_calendar_item_code:"",to_start_at:"",to_end_at:"",ot_mode:"",ot_duration:""}:{})}:old);
+  const startNew=(day?:string)=>{if(tab==="resolved")return;setEditing("");setPickerMonth(month);setDraft({...initial[tab],...(tab==="employee-group-assignments"?{employee_code:employee}:{}),...(tab==="calendar-items"?{employee_group_code:groupFilter,work_date:day??month+"-01"}:{}),...(tab==="emp-shift-adjustments"&&resolved?{assignment_code:resolved.assignment_code,from_calendar_item_code:resolved.calendar_item_code}:{})});setError("");};
+  const startEdit=(row:CatalogRow)=>{if(tab==="resolved")return;setEditing(String(row[keys[tab]]));setPickerMonth(String(row.from_start_at??today()).slice(0,7));const values={...initial[tab]};for(const key of Object.keys(values))values[key]=row[key]==null?"":String(row[key]);if(tab==="employee-groups")values.is_active=Number(row.is_active)?"1":"0";setDraft(values);};
+  const change=(key:string,value:string)=>setDraft(old=>old?{...old,[key]:value,...(key==="assignment_code"?{from_calendar_item_code:"",to_calendar_item_code:"",from_start_at:"",from_end_at:"",to_start_at:"",to_end_at:""}:{}),...(key==="day_type"?{group_shift_code:""}:{}),...(key==="ot_type"&&value!=="FIXED"?{ot_duration:""}:{}),...(key==="adjustment_type"?{from_start_at:"",from_end_at:"",to_calendar_item_code:"",to_start_at:"",to_end_at:"",ot_mode:"",ot_duration:""}:{})}:old);
   const groupOptions=groups.filter(g=>Number(g.is_active)).map(g=>({value:String(g.employee_group_code),label:String(g.employee_group_code)+" · "+String(g.employee_group_name)}));
   const employeeOptions=employees.filter(e=>e.is_active!==false).map(e=>({value:e.employee_code,label:e.employee_code+" · "+e.first_name+" "+e.last_name}));
   const formFields=():Field[]=>{
@@ -88,11 +119,11 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
       case "employee-group-assignments":return [choice("employee_code",employeeOptions),choice("employee_group_code",groupOptions),field("effective_at","date")];
       case "emp-shift-adjustments": {
         const kind=draft.adjustment_type,ot=["OT_ADD","OT_CHANGE","OT_CANCEL"].includes(kind);
-        const result=[choice("assignment_code",assignments.map(a=>({value:String(a.assignment_code),label:String(a.assignment_code)+" · "+String(a.employee_code)+" · "+String(a.employee_group_code)}))),choice("adjustment_type",options(["LEAVE","DAY_SWAP","TIME_SWAP","TIME_CHANGE","OT_ADD","OT_CHANGE","OT_CANCEL","OFF_DAY_SWAP"])),field("from_calendar_item_code")];
+        const result=[choice("assignment_code",assignments.map(a=>({value:String(a.assignment_code),label:String(a.assignment_code)+" · "+String(a.employee_code)+" · "+String(a.employee_group_code)}))),choice("adjustment_type",options(["LEAVE","DAY_SWAP","TIME_SWAP","TIME_CHANGE","OT_ADD","OT_CHANGE","OT_CANCEL","OFF_DAY_SWAP"])),choice("from_calendar_item_code",calendarChoices.some(c=>c.value===draft.from_calendar_item_code)||!draft.from_calendar_item_code?calendarChoices:[...calendarChoices,{value:draft.from_calendar_item_code,label:draft.from_calendar_item_code+" · วันที่เดิม"}])];
         if(kind!=="OT_ADD")result.push(field("from_start_at","datetime-local",ot),field("from_end_at","datetime-local",ot));
         if(kind!=="LEAVE"&&kind!=="OT_CANCEL"){
           if(ot)result.push(choice("ot_mode",options(["FIXED","FLEXIBLE"])));
-          result.push(field("to_calendar_item_code"));
+          result.push(choice("to_calendar_item_code",calendarChoices.some(c=>c.value===draft.to_calendar_item_code)||!draft.to_calendar_item_code?calendarChoices:[...calendarChoices,{value:draft.to_calendar_item_code,label:draft.to_calendar_item_code+" · วันที่เดิม"}]));
           if(!ot||draft.ot_mode==="FIXED")result.push(field("to_start_at","datetime-local"),field("to_end_at","datetime-local"));
           if(ot&&draft.ot_mode==="FIXED")result.push(field("ot_duration","number"));
         }
@@ -122,20 +153,22 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
   const cancel=async(e:FormEvent)=>{e.preventDefault();if(!cancelCode||readOnly||saving)return;setSaving(true);setError("");try{await service.cancel(mode,cancelCode,cancelReason.trim());setCancelCode("");setNotice("ยกเลิกรายการแล้ว");setRefresh(n=>n+1);}catch(e){setError(msg(e));}finally{setSaving(false);}};
   return <div className={styles.workspace}>
     <nav className={styles.tabs} aria-label="จัดการตารางงาน">{tabs.map(t=><button type="button" key={t} aria-pressed={t===tab} className={t===tab?styles.active:""} disabled={saving} onClick={()=>{setTab(t);setPage(1);setSearch("");setDraft(null);setCancelCode("");setNotice("");}}>{titles[t]}</button>)}</nav>
-    <header className={styles.heading}><div><h2>{titles[tab]}</h2><p>กำหนดตารางจากกลุ่มพนักงาน ปฏิทิน และการปรับตารางรายบุคคล</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading||saving}><RefreshCw size={16}/> โหลดใหม่</button>{canWrite&&<button type="button" className={styles.primary} onClick={startNew} disabled={loading||saving}><Plus size={17}/> เพิ่มรายการ</button>}</header>
+    <header className={styles.heading}><div><h2>{titles[tab]}</h2><p>กำหนดตารางจากกลุ่มพนักงาน ปฏิทิน และการปรับตารางรายบุคคล</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading||saving}><RefreshCw size={16}/> โหลดใหม่</button>{canWrite&&<button type="button" className={styles.primary} onClick={()=>startNew()} disabled={loading||saving}><Plus size={17}/> เพิ่มรายการ</button>}</header>
     {error&&<p className={styles.error} role="alert">{error}</p>}{notice&&<p role="status" className={styles.notice}>{notice}</p>}
     <div className={styles.filters}>
       {tab!=="resolved"&&<label><Search size={16}/> ค้นหา<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="รหัส / ชื่อ"/></label>}
       {["resolved","employee-group-assignments","emp-shift-adjustments"].includes(tab)&&<label>พนักงาน<select value={employee} onChange={e=>{setEmployee(e.target.value);setPage(1);}}><option value="">{tab==="resolved"?"เลือกพนักงาน":"ทั้งหมด"}</option>{employeeOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}
-      {tab==="resolved"&&<label>วันที่<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label>}
+      {tab==="resolved"&&<><label>เดือน<input type="month" value={month} onChange={e=>{if(e.target.value){setMonth(e.target.value);setDate(e.target.value+"-01");}}}/></label><label>วันที่<input type="date" value={date} onChange={e=>{if(e.target.value){setDate(e.target.value);setMonth(e.target.value.slice(0,7));}}}/></label></>}
       {tab==="calendar-items"&&<><label>เดือน<input type="month" value={month} onChange={e=>{setMonth(e.target.value);setPage(1);}}/></label><label>กลุ่ม<select value={groupFilter} onChange={e=>{setGroupFilter(e.target.value);setPage(1);}}><option value="">ทั้งหมด</option>{groupOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label></>}
     </div>
+    {tab==="resolved"&&employee&&(monthLoading?<p role="status">กำลังโหลดปฏิทิน...</p>:monthError?<p role="alert" className={styles.error}>{monthError}</p>:<SchedulingMonthGrid month={month} cells={monthly.map(dayCell)} selected={date} allowMissing onSelect={setDate}/>)}
+    {tab==="calendar-items"&&groupFilter&&!loading&&<SchedulingMonthGrid month={month} cells={rows.filter(r=>r.employee_group_code===groupFilter).map(r=>({date:String(r.work_date),kind:cellKind(String(r.day_type)),label:dayLabels[String(r.day_type)]??String(r.day_type),detail:String(r.group_shift_code??r.remark??"")}))} allowMissing={canWrite} onSelect={day=>{const row=rows.find(r=>r.work_date===day&&r.employee_group_code===groupFilter);if(row){setSearch(String(row.calendar_item_code));setPage(1);}else if(canWrite)startNew(day);}}/>}
     {loading?<p role="status">กำลังโหลดข้อมูล...</p>:tab==="resolved"?resolved?<div className={styles.summary}>
       <div><Users size={18}/><strong>{resolved.employee_group_code}</strong><span>{resolved.assignment_code}</span></div><div><CalendarDays size={18}/><strong>{dayLabels[resolved.day_type]??resolved.day_type}</strong><span>{resolved.calendar_item_code} · {resolved.shift_name??"—"}</span></div><div><Clock3 size={18}/><strong>{resolved.duration_type} ชม.</strong><span>{dayLabels[resolved.ot_type]}</span></div>
       <section><h3>ช่วงเวลาทำงาน</h3>{resolved.work_periods.length?resolved.work_periods.map(p=><p key={p.start_at}>{p.start_at.replace("T"," ")} – {p.end_at.replace("T"," ")}</p>):<p>ไม่มีช่วงงาน</p>}</section>
-      <section><h3>ช่วง OT ที่ได้รับอนุญาต</h3>{resolved.overtime_periods.map(p=><p key={p.start_at}>{p.start_at.replace("T"," ")} – {p.end_at.replace("T"," ")}</p>)}{resolved.ot_type==="FLEXIBLE"&&<p>เริ่ม {resolved.flexible_ot_start_at?.replace("T"," ")} · ตามเวลาลงจริง</p>}{resolved.ot_type==="NONE"&&<p>ไม่มี OT</p>}<p>รายการปรับตาราง: {resolved.adjustment_codes.join(", ")||"—"}</p></section>
+      <section><h3>ช่วง OT ที่ได้รับอนุญาต</h3>{resolved.overtime_periods.map(p=><p key={p.start_at}>{p.start_at.replace("T"," ")} – {p.end_at.replace("T"," ")}</p>)}{resolved.ot_type==="FLEXIBLE"&&<p>เริ่ม {resolved.flexible_ot_start_at?.replace("T"," ")} · ตามเวลาลงจริง</p>}{resolved.ot_type==="NONE"&&<p>ไม่มี OT</p>}<p>รายการปรับตาราง: {resolved.adjustment_codes.join(", ")||"—"}</p>{!readOnly&&<button type="button" onClick={()=>{setEditing("");setPickerMonth(resolved.work_date.slice(0,7));setDraft({...initial["emp-shift-adjustments"],assignment_code:resolved.assignment_code,from_calendar_item_code:resolved.calendar_item_code,from_start_at:resolved.work_periods[0]?.start_at??"",from_end_at:resolved.work_periods[0]?.end_at??""});setTab("emp-shift-adjustments");}}>ปรับตารางวันที่เลือก</button>}</section>
     </div>:<p className={styles.empty}>{resolvedLoaded?"ไม่มีตารางงานสำหรับวันที่เลือก":"เลือกพนักงานและวันที่"}</p>:<><div className={styles.tableWrap}><table><thead><tr>{columns[tab].map(c=><th key={c}>{labels[c]??c}</th>)}{canWrite&&<th>จัดการ</th>}</tr></thead><tbody>{filtered.slice((safePage-1)*20,safePage*20).map(row=><tr key={String(row[keys[tab]])}>{columns[tab].map(c=><td key={c}>{display(c,row[c])}</td>)}{canWrite&&<td>{(tab==="employee-groups"||tab==="emp-shift-adjustments"&&!Number(row.is_used))&&<button onClick={()=>startEdit(row)}>แก้ไข</button>}{tab==="emp-shift-adjustments"&&!Number(row.is_used)&&<button onClick={()=>{setCancelCode(String(row.adjustment_code));setCancelReason("");}}>ยกเลิก</button>}</td>}</tr>)}</tbody></table>{!filtered.length&&<p className={styles.empty}>ไม่พบรายการ</p>}</div>{filtered.length>20&&<div className={styles.pagination}><button disabled={safePage===1} onClick={()=>setPage(safePage-1)}>ก่อนหน้า</button><span>{safePage} / {pageCount} · {filtered.length} รายการ</span><button disabled={safePage===pageCount} onClick={()=>setPage(safePage+1)}>ถัดไป</button></div>}</>}
-    {draft&&<div className={styles.overlay}><form className={styles.dialog} role="dialog" aria-modal="true" aria-label={titles[tab]} onSubmit={save}><h3>{editing?"แก้ไข":"เพิ่ม"}{titles[tab]}</h3>{error&&<p role="alert" className={styles.error}>{error}</p>}<fieldset disabled={saving}><div className={styles.formGrid}>{formFields().map(f=><label key={f.key}>{f.label}{f.options?<select required={!f.optional} value={draft[f.key]??""} onChange={e=>change(f.key,e.target.value)}><option value="">เลือก</option>{f.options.map(o=><option value={o.value} key={o.value}>{o.label}</option>)}</select>:<input type={f.type} required={!f.optional} min={f.type==="number"?1:undefined} value={f.type==="datetime-local"?(draft[f.key]??"").replace(" ","T").slice(0,16):draft[f.key]??""} onChange={e=>change(f.key,e.target.value)}/>}</label>)}</div></fieldset><footer><button type="button" disabled={saving} onClick={()=>setDraft(null)}>ยกเลิก</button><button className={styles.primary} disabled={saving} type="submit">บันทึก</button></footer></form></div>}
+    {draft&&<div className={styles.overlay}><form className={styles.dialog} role="dialog" aria-modal="true" aria-label={titles[tab]} onSubmit={save}><h3>{editing?"แก้ไข":"เพิ่ม"}{titles[tab]}</h3>{error&&<p role="alert" className={styles.error}>{error}</p>}<fieldset disabled={saving}><div className={styles.formGrid}>{formFields().map(f=><label key={f.key}>{f.label}{f.options?<select required={!f.optional} value={draft[f.key]??""} onChange={e=>change(f.key,e.target.value)}><option value="">เลือก</option>{f.options.map(o=><option value={o.value} key={o.value}>{o.label}</option>)}</select>:<input type={f.type} required={!f.optional} min={f.type==="number"?1:undefined} value={f.type==="datetime-local"?(draft[f.key]??"").replace(" ","T").slice(0,16):draft[f.key]??""} onChange={e=>change(f.key,e.target.value)}/>}</label>)}</div>{tab==="emp-shift-adjustments"&&pickerAssignment&&<div className={styles.picker}><label>เลือกเดือนของวันที่ปรับตาราง<input type="month" value={pickerMonth} onChange={e=>{if(e.target.value)setPickerMonth(e.target.value);}}/></label>{pickerError&&<p role="alert">{pickerError}</p>}{pickerLoading?<p role="status">กำลังโหลดวันที่...</p>:<SchedulingMonthGrid month={pickerMonth} cells={pickerDays.filter(d=>d.schedule?.assignment_code===pickerAssignment||d.error).map(dayCell)} onSelect={day=>{const schedule=pickerDays.find(d=>d.work_date===day)?.schedule;if(!schedule||schedule.assignment_code!==pickerAssignment)return;change("from_calendar_item_code",schedule.calendar_item_code);}}/>}<small>เลือกวันที่ต้นทางจากปฏิทิน หรือเลือกต้นทางและปลายทางจากรายการวันที่ด้านบน (เปลี่ยนเดือนได้)</small></div>}</fieldset><footer><button type="button" disabled={saving} onClick={()=>setDraft(null)}>ยกเลิก</button><button className={styles.primary} disabled={saving} type="submit">บันทึก</button></footer></form></div>}
     {cancelCode&&<div className={styles.overlay}><form className={styles.dialog} role="dialog" aria-modal="true" aria-label="ยกเลิกการปรับตาราง" onSubmit={cancel}><h3>ยกเลิกการปรับตาราง · {cancelCode}</h3>{error&&<p role="alert" className={styles.error}>{error}</p>}<label>เหตุผล<input required minLength={3} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></label><footer><button type="button" disabled={saving} onClick={()=>setCancelCode("")}>ปิด</button><button type="submit" className={styles.primary} disabled={saving}>ยืนยันยกเลิก</button></footer></form></div>}
   </div>;
 }
