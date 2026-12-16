@@ -1,8 +1,6 @@
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
-import PlanPage from "./Schedules/Plan/PlanPage";
-import SchedulePage from "./Schedules/Schedule/SchedulePage";
-import ShiftTemplates from "./Schedules/Shift/ShiftTemplates";
+import GroupSchedulingWorkspace from "@/components/Management/Schedules/GroupSchedulingWorkspace";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, ClipboardList, Clock3, FileText, History, MapPin, Users, ShieldCheck, ScrollText, KeyRound } from "lucide-react";
 import Header from "@/layout/Header";
@@ -82,7 +80,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
   const schedulingGroup = group === "scheduling" || group === "rosters";
 
   const visibleSections = group === "scheduling"
-    ? ["shift_templates", "designs"]
+    ? []
     : group === "rosters" ? ["schedules"]
     : workGroups.find(g => g.id === group)?.sections ?? [];
   const [query, setQuery] = useState("");
@@ -172,9 +170,9 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
     <ReadinessSuccessModal open={locationSaved} title="บันทึกสำเร็จ" message="บันทึกสถานที่แล้ว" onOk={() => setLocationSaved(false)} onClose={() => setLocationSaved(false)} />
     <div className={styles.shell}>
       {group !== "locations" && <div className={styles.heading}>
-        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "แม่แบบกะและตารางงาน" : group === "rosters" ? "กะงานพนักงาน" : "นโยบายและสิทธิ์"}</h1>
+        <h1>{group === "employees" ? "จัดการพนักงาน" : group === "scheduling" ? "กลุ่มพนักงานและปฏิทินงาน" : group === "rosters" ? "กะงานพนักงาน" : "นโยบายและสิทธิ์"}</h1>
       </div>}
-      {group !== "audit" && group !== "locations" && group !== "rosters" && <nav className={`${styles.subTabs} ${schedulingGroup ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
+      {group !== "audit" && group !== "locations" && group !== "rosters" && group !== "scheduling" && <nav className={`${styles.subTabs} ${schedulingGroup ? styles.scheduleTabs : ""}`} aria-label="หน้าจัดการย่อย">
         {visibleSections.map(id => sections.find(item => item.id === id)!).map(item => {
           const Icon = item.icon;
           return <button key={item.id} type="button" className={`${styles.subTab} ${section === item.id ? styles.subTabActive : ""}`} aria-pressed={section === item.id} onClick={() => {
@@ -208,10 +206,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
           department={department} setDepartment={value => { setDepartment(value); setDivision(""); }} division={division} setDivision={setDivision} position={position} setPosition={setPosition}
           openEmployee={openEmployee}
         />}
-        {section === "shift_templates" && <ShiftTemplates userCode={empCode} teamMode={teamMode} />}
-        {section === "designs" && <PlanPage key={`designs-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload}/>}
-        {section === "schedules" && <SchedulePage key={`schedules-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload} readOnly={readOnly}/>}
-        {section === "shifts" && <SchedulePage key={`shifts-${teamMode}`} teamMode={teamMode} data={data} currentUserCode={empCode} reload={reload} readOnly={readOnly}/>}
+        {schedulingGroup && <GroupSchedulingWorkspace key={`${section}-${teamMode}`} mode={teamMode?"team":"hr"} employees={data.employees} readOnly={readOnly} initialTab={group==="rosters"?"resolved":"employee-groups"}/>}
         {section === "locations" && (locationEditor
           ? <SingleWorkPlaceLocation
               key={locationEditor === "new" ? "new" : locationEditor.id}

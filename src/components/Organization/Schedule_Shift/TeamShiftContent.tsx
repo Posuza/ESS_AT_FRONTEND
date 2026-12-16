@@ -1,30 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import TeamShiftEditor from "./TeamShiftEditor";
-import TeamMonthlySchedule, {type SelectedShift} from "./TeamMonthlySchedule";
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
+import GroupSchedulingWorkspace from "@/components/Management/Schedules/GroupSchedulingWorkspace";
 import styles from "./TeamMonthlySchedule.module.css";
-
-export default function TeamShiftContent({empCode,displayName,title}:{empCode:string;displayName:string;title:string}) {
-  const [selection,setSelection]=useState<{date:string;code:string;name:string;shift?:SelectedShift}|null>(null);
-  const dialogRef=useRef<HTMLDialogElement>(null);
-  const isOpen=selection!==null;
+type Employee={employee_code:string;first_name:string;last_name:string;is_active?:boolean};
+export default function TeamShiftContent({empCode,title}:{empCode:string;displayName:string;title:string}){
+  const [employees,setEmployees]=useState<Employee[]>([]);
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(true);
   useEffect(()=>{
-    if(!isOpen)return;
-    const dialog=dialogRef.current;
-    if(!dialog)return;
-    const previousFocus=document.activeElement;
-    const previousOverflow=document.body.style.overflow;
-    dialog.showModal();
-    document.body.style.overflow="hidden";
-    return ()=>{
-      if(dialog.open)dialog.close();
-      document.body.style.overflow=previousOverflow;
-      if(previousFocus instanceof HTMLElement&&previousFocus.isConnected)previousFocus.focus({preventScroll:true});
-    };
-  },[isOpen]);
-  return <div className={styles.workspace}>
-    <TeamMonthlySchedule title={title} employeeCode={empCode} employeeName={displayName} onSelectDate={(date,code,name,shift)=>setSelection({date,code,name,shift})}/>
-    {selection&&<dialog ref={dialogRef} className={styles.editorDialog} aria-label="กำหนดกะงานพนักงาน" onCancel={event=>{event.preventDefault();setSelection(null);}}>
-      <TeamShiftEditor key={selection.date+"-"+selection.code+"-"+(selection.shift?.id??"new")} initialDate={selection.date} existingShift={selection.shift} employeeCode={selection.code} employeeName={selection.name} onCancel={()=>setSelection(null)}/>
-    </dialog>}
-  </div>;
+    let live=true;
+    void api.get<{employees:Employee[]}>("/team-schedules/workspace").then(data=>{if(live)setEmployees(data.employees);}).catch(e=>{if(live)setError(e instanceof Error?e.message:String(e));}).finally(()=>{if(live)setLoading(false);});
+    return()=>{live=false;};
+  },[empCode]);
+  return <div className={styles.workspace}><h2 id="team-schedule-title">{title}</h2>{error?<p role="alert">{error}</p>:loading?<p role="status">กำลังโหลดข้อมูล...</p>:<GroupSchedulingWorkspace mode="team" employees={employees} initialTab="resolved"/>}</div>;
 }

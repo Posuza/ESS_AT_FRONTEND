@@ -1,6 +1,9 @@
 name: Attendance frontend validation
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
 permissions:
   contents: read
 jobs:
