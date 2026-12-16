@@ -28,6 +28,12 @@ export const groupScheduling = {
     }
   },
   create(mode:Mode,resource:Resource,payload:CatalogRow){return api.post<CatalogRow>(path(mode,resource),payload);},
+  createCalendarBulk(items:CatalogRow[]){
+    return api.post<CatalogRow[]>(path("hr","calendar-items")+"/bulk",{items});
+  },
+  updateCalendar(code:string,payload:CatalogRow,expected:CatalogRow){
+    return api.put<CatalogRow>(path("hr","calendar-items")+"/"+encodeURIComponent(code),{...payload,expected});
+  },
   update(mode:Mode,resource:"employee-groups"|"emp-shift-adjustments",code:string,payload:CatalogRow){
     return api.put<CatalogRow>(`${path(mode,resource)}/${encodeURIComponent(code)}`,payload);
   },
