@@ -108,3 +108,5 @@
 .legend .publicHoliday{background:#ffe082}
 .table tbody td.partial,.legend .partial{background:#e0edda;color:#31593a}
 .table tbody td.publicHoliday,.legend .publicHoliday{background:#f6d49a;color:#573b00}
+
+.editLink,.historyLink{border:0;background:transparent;padding:2px 3px;font:inherit;font-weight:400;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.editLink{color:#a5232c}.historyLink{color:#1e5079}.editLink:disabled,.historyLink:disabled{color:#9ca3af;cursor:default}.historyItem{padding:10px 0;border-bottom:1px solid #e2e8f0}.historyItem small{color:#64748b}.historyFooter{padding:12px 18px;text-align:right;border-top:1px solid #e2e8f0}.historyFooter button{font:inherit;border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:6px 16px;cursor:pointer}
