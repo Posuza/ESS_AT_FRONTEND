@@ -1,3 +1,4 @@
+import TeamMonthlySchedule from "@/components/Organization/Schedule_Shift/TeamMonthlySchedule";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, Clock3, Users, Plus, Search, RefreshCw } from "lucide-react";
 import { groupScheduling as service, type CatalogRow, type Resource, type Mode, type ResolvedSchedule, type ResolvedDay } from "@/services/groupScheduling.service";
@@ -24,8 +25,8 @@ const choice=(key:string,values:Field["options"],optional=false):Field=>({...fie
 const clock=(v:string)=>v.length===5?v+":00":v;
 const stamp=(v:string)=>v.length===10?v+"T00:00:00":v.length===16?v+":00":v;
 const initial:Record<Resource,Record<string,string>>={"employee-groups":{employee_group_name:"",is_active:"1"},"group-shifts":{group_shift_code:"",version:"V1",work_period:"FULL",duration_type:"24",shift_name:"",plan_check_in:"08:00",plan_check_out:"17:00",ot_type:"NONE",ot_duration:"",effective_at:today()+"T00:00"},"calendar-items":{employee_group_code:"",work_date:today(),day_type:"WORK_FULL",group_shift_code:"",remark:""},"employee-group-assignments":{employee_code:"",employee_group_code:"",effective_at:today()},"emp-shift-adjustments":{assignment_code:"",adjustment_type:"LEAVE",from_calendar_item_code:"",from_start_at:"",from_end_at:"",to_calendar_item_code:"",to_start_at:"",to_end_at:"",ot_mode:"",ot_duration:"",reason:""}};
-export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=false,initialTab="employee-groups"}:{mode?:Mode;employees:Employee[];readOnly?:boolean;initialTab?:Tab}){
-  const tabs:Tab[]=mode==="team"?["resolved","employee-group-assignments","emp-shift-adjustments"]:["employee-groups","group-shifts","calendar-items","employee-group-assignments","emp-shift-adjustments","resolved"];
+function CatalogWorkspace({mode="hr",employees,readOnly=false,initialTab="employee-groups"}:{mode?:Mode;employees:Employee[];readOnly?:boolean;initialTab?:Tab}){
+  const tabs:Tab[]=["employee-groups","group-shifts","calendar-items","employee-group-assignments","resolved"];
   const [tab,setTab]=useState<Tab>(mode==="team"&&!tabs.includes(initialTab)?"resolved":initialTab);
   const [rows,setRows]=useState<CatalogRow[]>([]);
   const [groups,setGroups]=useState<CatalogRow[]>([]);
@@ -182,6 +183,7 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
     }catch(e){setError(msg(e));}finally{setSaving(false);}
   };
   const cancel=async(e:FormEvent)=>{e.preventDefault();if(!cancelCode||readOnly||saving)return;setSaving(true);setError("");try{await service.cancel(mode,cancelCode,cancelReason.trim());setCancelCode("");setNotice("ยกเลิกรายการแล้ว");setRefresh(n=>n+1);}catch(e){setError(msg(e));}finally{setSaving(false);}};
+  if((tab as Tab)==="resolved")return <div className={styles.workspace}><nav className={styles.tabs}>{tabs.map(t=><button key={t} type="button" onClick={()=>setTab(t)} aria-pressed={t===tab}>{titles[t]}</button>)}</nav><TeamMonthlySchedule mode={mode} employees={employees} readOnly={readOnly}/></div>;
   return <div className={styles.workspace}>
     <nav className={styles.tabs} aria-label="จัดการตารางงาน">{tabs.map(t=><button type="button" key={t} aria-pressed={t===tab} className={t===tab?styles.active:""} disabled={saving} onClick={()=>{setTab(t);setPage(1);setSearch("");setDraft(null);setCancelCode("");setNotice("");}}>{titles[t]}</button>)}</nav>
     <header className={styles.heading}><div><h2>{titles[tab]}</h2><p>กำหนดตารางจากกลุ่มพนักงาน ปฏิทิน และการปรับตารางรายบุคคล</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading||saving}><RefreshCw size={16}/> โหลดใหม่</button>{canWrite&&tab==="calendar-items"&&<button type="button" disabled={loading||saving} onClick={()=>{startNew();setBulk(true);setBulkEnd(month+"-"+String(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate()).padStart(2,"0"));setWeekdays([1,2,3,4,5,6,0]);}}>เพิ่มหลายวัน</button>}{canWrite&&<button type="button" className={styles.primary} onClick={()=>startNew()} disabled={loading||saving}><Plus size={17}/> เพิ่มรายการ</button>}</header>
@@ -203,3 +205,5 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
     {cancelCode&&<div className={styles.overlay}><form className={styles.dialog} role="dialog" aria-modal="true" aria-label="ยกเลิกการปรับตาราง" onSubmit={cancel}><h3>ยกเลิกการปรับตาราง · {cancelCode}</h3>{error&&<p role="alert" className={styles.error}>{error}</p>}<label>เหตุผล<input required minLength={3} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/></label><footer><button type="button" disabled={saving} onClick={()=>setCancelCode("")}>ปิด</button><button type="submit" className={styles.primary} disabled={saving}>ยืนยันยกเลิก</button></footer></form></div>}
   </div>;
 }
+
+export default function GroupSchedulingWorkspace(props:Parameters<typeof CatalogWorkspace>[0]){return props.mode==="team"?<TeamMonthlySchedule mode="team" employees={props.employees} readOnly={props.readOnly}/>:<CatalogWorkspace {...props} initialTab={props.initialTab==="emp-shift-adjustments"?"resolved":props.initialTab}/>;}

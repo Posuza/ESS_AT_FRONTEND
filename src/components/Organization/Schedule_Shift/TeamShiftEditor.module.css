@@ -1,0 +1,40 @@
+.container{display:flex;justify-content:center;padding:8px 0}
+.editor{width:100%;max-width:390px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;color:#24364a;text-align:left;box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.header{flex-shrink:0;background:#1e5079;color:white;padding:11px 14px;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;overflow-wrap:anywhere}
+.body{display:grid;gap:12px;padding:14px;overflow-y:auto;min-height:0}
+.field{display:grid;gap:5px;font-size:12px;font-weight:600;min-width:0}
+.field select,.field input,.field textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:8px;color:#24364a;font:inherit;font-weight:400}
+.field textarea{resize:vertical}
+.periods{border:1px solid #dce4eb;border-radius:5px;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;margin:0;min-width:0;font-size:12px}
+.periods legend{font-weight:600;padding:0 4px}
+.periods label{display:flex;align-items:center;gap:5px}
+.periods label:last-child{grid-column:1/-1}
+.periods input{accent-color:#1e5079}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.summary{background:#e8f4fb;border:1px solid #c3deef;border-radius:5px;padding:9px;font-size:12px;color:#1e5079;font-weight:600;overflow-wrap:anywhere}
+.warning{margin:0;background:#fff6f5;border:1px solid #e8c1bd;border-radius:5px;color:#a13b34;font-size:12px;padding:8px}
+.locations{border:0;padding:0;font-size:12px}
+.locations strong{color:#16834a;font-weight:600}
+.locations .outside{color:#b42318}
+.locations p,.locations ul{margin:5px 0 10px;overflow-wrap:anywhere}
+.locations ul{padding-left:20px}
+.notice{margin:0;font-size:11px;color:#64748b}
+.actions{display:flex;gap:8px}
+.actions button,.primary{border:1px solid #cbd5e1;border-radius:6px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer;background:white;color:#24364a}
+.actions button{flex:1}
+.primary,.actions .primary{background:#1e5079;color:white;border-color:#1e5079}
+.actions button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:360px){.body{padding:10px}.periods{grid-template-columns:1fr}}
+
+.footer{flex-shrink:0;padding:10px 14px;border-top:1px solid #dce4eb;background:#fff;border-radius:0 0 7px 7px}
+
+.fixedDate{padding:8px;border:1px solid #dce4eb;border-radius:5px;background:#f1f3f5;color:#52647b;font-size:12px;font-weight:400;min-height:34px;box-sizing:border-box;display:flex;align-items:center}
+
+.swapDates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+.swapDates>*{min-width:0}
+.swapDates .fixedDate{min-height:42px}
+.singleDate{min-width:0}
+
+/* Keep focus inside the existing control border, without an outer double ring. */
+.editor .field select:focus,.editor .field input:focus,.editor .field textarea:focus{outline:none;box-shadow:none;border-color:#769ab5}
+.editor .field select:focus-visible,.editor .field input:focus-visible,.editor .field textarea:focus-visible{outline:none;box-shadow:inset 0 0 0 1px rgba(30,80,121,.12);border-color:#769ab5}
