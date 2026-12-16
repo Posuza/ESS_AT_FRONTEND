@@ -129,3 +129,5 @@
 .table tbody td.otFixed,.legend .otFixed{background:#86b5ec;color:#173d70}
 .table tbody td.otFlexible,.legend .otFlexible{background:#c1d9f5;color:#234c87}
 .table tbody td.swapCell{padding:0}.swapEntry{box-sizing:border-box}
+
+.table tbody td.reasonCell{text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;padding:6px 8px}
