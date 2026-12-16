@@ -76,6 +76,18 @@ function DetailPeriods({values,base,date,removed=false}:{values:Interval[];base?
 export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mode:Mode;employees:Person[];readOnly?:boolean}){
  const [employee,setEmployee]=useState(""),[month,setMonth]=useState(today().slice(0,7)),[editor,setEditor]=useState<{day:ResolvedSchedule;existing?:AdjustmentDetail}|null>(null);
  const dialog=useRef<HTMLDialogElement>(null);
+ const choiceDialog=useRef<HTMLDialogElement>(null);
+ const [choice,setChoice]=useState<{day:ResolvedSchedule;items:AdjustmentDetail[];allowAdd:boolean}|null>(null);
+ const canEditAdjustment=(a:AdjustmentDetail)=>!Number(a.is_used)&&!!a.from_date&&a.from_date>today()&&(!a.to_date||a.to_date>today());
+ useEffect(()=>{if(choice&&!choiceDialog.current?.open)choiceDialog.current?.showModal();else if(!choice&&choiceDialog.current?.open)choiceDialog.current.close();},[choice]);
+ useEffect(()=>{setChoice(null);},[mode,employee,month]);
+ function openEdit(day:ResolvedSchedule,items:AdjustmentDetail[],allowAdd:boolean){
+  const available=items.filter(canEditAdjustment);
+  if(!available.length){if(allowAdd)setEditor({day});return;}
+  if(available.length===1&&!allowAdd){setEditor({day,existing:available[0]});return;}
+  setChoice({day,items:available,allowAdd});
+ }
+
  const historyDialog=useRef<HTMLDialogElement>(null);
  type HistoryRow={emp_shift_log_code:string|number;emp_shift_code:string;action:string;change_reason:string|null;changed_by:string|null;changed_at:string};
  const [history,setHistory]=useState<Record<string,HistoryRow[]>>({}),[historyDate,setHistoryDate]=useState(""),[historyCode,setHistoryCode]=useState(""),[historyError,setHistoryError]=useState(""),[revision,setRevision]=useState(0);
@@ -107,12 +119,13 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  <td>{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}>{a.reason}</div>)}</td>
  <td className={swap||(!split&&swaps.length)?styles.swapCell:undefined}>{swap?<SwapEntry a={swap.a} date={date}/>:!split&&swaps.length>0?<SwapEntry a={swaps[0]} date={date}/>:null}</td>
  <td>{split&&swap?"—":s?.ot_type==="FLEXIBLE"?"ตามเวลาจริง":range(s?.overtime_periods,date)}</td>
- <td className={styles.iconCell}>{!swap&&<button type="button" className={styles.editLink} disabled={!editable} onClick={()=>setEditor({day:s!})}>แก้ไข</button>}{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}><button type="button" className={styles.editLink} disabled={!editable||!!Number(a.is_used)||!a.from_date||a.from_date<=today()||!!a.to_date&&a.to_date<=today()} onClick={()=>setEditor({day:s!,existing:a})}>แก้ไข {a.adjustment_code}</button></div>)}</td>
+ <td className={styles.iconCell}><button type="button" className={styles.editLink} disabled={!editable||(!!swap&&!canEditAdjustment(swap.a))} onClick={()=>openEdit(s!,split?(swap?[swap.a]:otherAdjustments):adjustments,!swap)}>แก้ไข</button></td>
  <td className={styles.iconCell}><button type="button" className={styles.historyLink} disabled={!history[date]?.some(h=>!swap||h.emp_shift_code===swap.a.adjustment_code)} onClick={()=>{setHistoryCode(swap?.a.adjustment_code??"");setHistoryDate(date);}}>ดูประวัติ</button></td></tr>)}</Fragment>;})}
  </tbody></table></div></section>
  <div className={styles.legend}>{[["work","วันทำงาน"],["off","วันหยุด"],["partial","ครึ่งวันตามปฏิทิน"],["adjusted","ปรับตารางรายบุคคล"],["publicHoliday","วันหยุดนักขัตฤกษ์"],["conflict","ข้อมูลขัดแย้ง"],["swapped","สลับวันทำงาน"]].map(([k,l])=><span key={k}><i className={styles[k]}/>{l}</span>)}<span><i style={{background:"#e8d8f6"}}/>วันที่สลับคู่กัน (สีเดียวกัน = รายการสลับเดียวกัน)</span></div>
  {historyError&&<p role="alert" className={styles.loadError}>ไม่สามารถโหลดประวัติการแก้ไข: {historyError}</p>}
  <dialog ref={historyDialog} className={styles.historyDialog} onCancel={e=>{e.preventDefault();setHistoryDate("");}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2>ประวัติการแก้ไข · {historyDate?fmt(historyDate,{day:"numeric",month:"short",year:"numeric"}):""}</h2></header><div className={styles.historyBody}>{(history[historyDate]??[]).filter(h=>!historyCode||h.emp_shift_code===historyCode).map(h=><article key={h.emp_shift_log_code} className={styles.historyItem}><div>{({ADJUSTMENT_CREATE:"เพิ่มรายการ",ADJUSTMENT_UPDATE:"แก้ไขรายการ",ADJUSTMENT_CANCEL:"ยกเลิกรายการ"} as Record<string,string>)[h.action]??h.action} · {h.emp_shift_code}</div><div>{h.change_reason??"—"}</div><small>{h.changed_by??"—"} · {String(h.changed_at).replace("T"," ")}</small></article>)}</div><footer className={styles.historyFooter}><button type="button" onClick={()=>setHistoryDate("")}>ปิด</button></footer></div></dialog>
+ <dialog ref={choiceDialog} className={styles.historyDialog} onCancel={e=>{e.preventDefault();setChoice(null);}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2>เลือกการปรับตาราง</h2></header><div className={styles.historyBody}>{choice?.items.map(a=><div key={a.adjustment_code} className={styles.historyItem}><div>{a.reason}</div><button type="button" className={styles.editLink} onClick={()=>{const day=choice.day;choiceDialog.current?.close();setChoice(null);setEditor({day,existing:a});}}>แก้ไข</button></div>)}</div><footer className={styles.historyFooter}><button type="button" onClick={()=>setChoice(null)}>ปิด</button>{choice?.allowAdd&&<button type="button" onClick={()=>{const day=choice.day;choiceDialog.current?.close();setChoice(null);setEditor({day});}}>เพิ่มรายการปรับตาราง</button>}</footer></div></dialog>
  <dialog ref={dialog} className={styles.editorDialog} onCancel={e=>{e.preventDefault();setEditor(null);}}>{editor&&<TeamShiftEditor key={editor.existing?.adjustment_code??editor.day.work_date} mode={mode} day={editor.day} name={name} existing={editor.existing} onClose={()=>setEditor(null)} onSave={save}/>}</dialog>
  </div>;
 }
