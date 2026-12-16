@@ -28,10 +28,11 @@ function WorkPeriods({schedule,base,date,removed=false}:{schedule:ResolvedSchedu
  if(!periods?.length)return removed?<>—</>:<>{outbound?"สลับวันทำงานเป็นวันหยุดเต็มวัน":schedule.day_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":schedule.day_type==="OFF"&&!schedule.adjustment_codes.length?"วันหยุดประจำสัปดาห์":"ไม่มีช่วงเวลาทำงาน"}</>;
  return <>{prefix&&<div>{prefix}</div>}{periods.map((p,i)=><div key={p.start_at+"-"+i}>{removed?periodKind(p,base):({"เต็มวัน":"ทำงานเต็มวัน","ครึ่งแรก":"ทำงานครึ่งแรก","ครึ่งหลัง":"ทำงานครึ่งหลัง","กำหนดช่วง":"ทำงานกำหนดช่วง"} as Record<string,string>)[periodKind(p,base)]??periodKind(p,base)}<div>({period(p,date)})</div></div>)}</>;
 }
+function swapDirection(a:AdjustmentDetail,date:string){return (a.adjustment_type==="OFF_DAY_SWAP"?a.to_date===date:a.from_date===date)?styles.swapOutbound:styles.swapInbound;}
 function SwapEntry({a,date}:{a:AdjustmentDetail;date:string}){
  const other=a.from_date===date?a.to_date:a.from_date;
  const outbound=a.adjustment_type==="OFF_DAY_SWAP"?a.to_date===date:a.from_date===date;
- return <div className={`${styles.swapEntry} ${outbound?styles.swapOutbound:styles.swapInbound}`} title={outbound?"สลับวัน (ต้นทาง)":"วันที่ถูกสลับ (ปลายทาง)"}>
+ return <div className={styles.swapEntry} title={outbound?"สลับวัน (ต้นทาง)":"วันที่ถูกสลับ (ปลายทาง)"}>
  {other?fmt(other,{day:"numeric",month:"short",year:"numeric"}):"—"}
  </div>;
 }
@@ -115,7 +116,7 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  <td>{row?.error?<span role="alert">{row.error}</span>:!s?"ยังไม่กำหนด":split?swap?<><div>{swap.inbound?"สลับวันหยุดเป็นวันทำงาน":"สลับช่วงเวลาทำงาน"}</div>{swap.inbound?<DetailPeriods values={swap.working} base={base??undefined} date={date}/>:<div>ย้ายช่วงเวลาตามรายการ</div>}</>:<DetailPeriods values={split.work} base={base??undefined} date={date}/>:<WorkPeriods schedule={s} base={base??undefined} date={date}/>}</td>
  <td className={styles.nonworking}>{split?<DetailPeriods values={swap?swap.nonworking:split.removed} base={base??undefined} date={date} removed/>:s?<WorkPeriods schedule={s} base={base??undefined} date={date} removed/>:"—"}</td>
  <td>{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}>{a.reason}</div>)}</td>
- <td className={swap||(!split&&swaps.length)?styles.swapCell:undefined}>{swap?<SwapEntry a={swap.a} date={date}/>:!split&&swaps.length>0?<SwapEntry a={swaps[0]} date={date}/>:null}</td>
+ <td className={swap?`${styles.swapCell} ${swapDirection(swap.a,date)}`:!split&&swaps.length?`${styles.swapCell} ${swapDirection(swaps[0],date)}`:undefined}>{swap?<SwapEntry a={swap.a} date={date}/>:!split&&swaps.length>0?<SwapEntry a={swaps[0]} date={date}/>:null}</td>
  <td className={split&&swap?undefined:s?.ot_type==="FLEXIBLE"?styles.otFlexible:s?.ot_type==="FIXED"&&s.overtime_periods.length?styles.otFixed:undefined}>{split&&swap?"—":s?.ot_type==="FLEXIBLE"?"ตามเวลาจริง":range(s?.overtime_periods,date)}</td>
  <td className={styles.iconCell}><button type="button" className={styles.editLink} disabled={!editable||(!!swap&&!canEditAdjustment(swap.a))} onClick={()=>openEdit(s!,split?(swap?[swap.a]:otherAdjustments):adjustments,!swap)}>แก้ไข</button></td>
  <td className={styles.iconCell}><button type="button" className={styles.historyLink} disabled={!history[date]?.some(h=>!swap||h.emp_shift_code===swap.a.adjustment_code)} onClick={()=>{setHistoryCode(swap?.a.adjustment_code??"");setHistoryDate(date);}}>ดูประวัติ</button></td></tr>)}</Fragment>;})}
