@@ -122,3 +122,10 @@
 .table tbody td.iconCell button{white-space:normal;overflow-wrap:anywhere}
 
 .table tbody td.swapCell{padding:0;vertical-align:middle}.swapEntry{padding:6px 3px;line-height:1.4;text-align:center;overflow-wrap:anywhere}.swapEntry small{display:block;font-size:10px;opacity:.85}.table tbody tr.swapContinuation{height:auto}
+
+/* Direction colors are fixed; they do not identify individual swap pairs. */
+.swapEntry.swapOutbound,.legend .swapOutbound{background:#e891b7;color:#61213f}
+.swapEntry.swapInbound,.legend .swapInbound{background:#ae8cdb;color:#39205e}
+.table tbody td.otFixed,.legend .otFixed{background:#86b5ec;color:#173d70}
+.table tbody td.otFlexible,.legend .otFlexible{background:#c1d9f5;color:#234c87}
+.table tbody td.swapCell{padding:0}.swapEntry{min-height:100%;box-sizing:border-box}
