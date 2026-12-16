@@ -1,12 +1,25 @@
 import {useEffect,useState,type FormEvent} from "react";
 import {groupScheduling,type Mode,type ResolvedSchedule,type AdjustmentDetail,type CatalogRow,type Interval} from "@/services/groupScheduling.service";
 import styles from "./TeamShiftEditor.module.css";
+import DatePicker from "@/components/DatePicker/DatePicker";
+import ShiftClockSelect from "@/components/Management/Modal/ShiftClockSelect";
 const inputStamp=(s:unknown)=>String(s??"").replace(" ","T").slice(0,16);
 const stamp=(s:string)=>s.length===16?s+":00":s;
 const clock=(p:Interval)=>p.start_at.slice(11,16)+" – "+p.end_at.slice(11,16);
 const localDate=(v:string)=>new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
 const contains=(list:Interval[],p:Interval|undefined)=>!!p&&list.some(x=>inputStamp(x.start_at)<=inputStamp(p.start_at)&&inputStamp(p.end_at)<=inputStamp(x.end_at));
 const moveInterval=(p:Interval,date:string,origin:string)=>{const delta=Date.parse(date+"T00:00:00Z")-Date.parse(origin+"T00:00:00Z");return {start_at:new Date(Date.parse(inputStamp(p.start_at)+"Z")+delta).toISOString().slice(0,16),end_at:new Date(Date.parse(inputStamp(p.end_at)+"Z")+delta).toISOString().slice(0,16)};};
+// Convert the shared clock's 24:00–47:59 values to actual next-day timestamps.
+function clockValue(value:string,date:string){
+ if(!value||!date)return "";
+ const offset=Math.round((Date.parse(value.slice(0,10)+"T00:00:00Z")-Date.parse(date+"T00:00:00Z"))/86400000);
+ return String(Number(value.slice(11,13))+offset*24).padStart(2,"0")+value.slice(13,16);
+}
+function clockStamp(value:string,date:string){
+ if(!value||!date)return "";
+ const [h,m]=value.split(":").map(Number);
+ return new Date(Date.parse(date+"T00:00:00Z")+(h*60+m)*60000).toISOString().slice(0,16);
+}
 const kinds=[["LEAVE","ลา / ลดช่วงเวลาทำงาน"],["DAY_SWAP","สลับวันเต็มวัน"],["TIME_SWAP","สลับช่วงเวลา"],["TIME_CHANGE","เปลี่ยนเวลาทำงาน"],["OT_ADD","เพิ่ม OT"],["OT_CHANGE","เปลี่ยน OT"],["OT_CANCEL","ยกเลิก OT"],["OFF_DAY_SWAP","เปลี่ยนวันหยุดที่สลับไว้"]];
 const createKinds=[["LEAVE","ลา / ลดช่วงเวลาทำงาน"],["SWAP_OUT","สลับวันทำงานเป็นวันหยุด"],["SWAP_IN","สลับวันหยุดเป็นวันทำงาน"],...kinds.filter(([v])=>!["LEAVE","DAY_SWAP","TIME_SWAP"].includes(v))];
 export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:{mode:Mode;day:ResolvedSchedule;name:string;existing?:AdjustmentDetail;onClose:()=>void;onSave:(p:CatalogRow,code?:string,cancelReason?:string)=>Promise<void>}){
@@ -55,16 +68,16 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  <div className={styles.field}>แผนตารางงาน<div className={styles.fixedDate}>{day.employee_group_name??day.employee_group_code} · {day.shift_name??"วันหยุด"}</div></div>
  <div className={styles.summary}>ช่วงเวลาทำงานปัจจุบัน: {day.work_periods.map(clock).join(" / ")||"ไม่มี"}{day.non_working_periods.length>0&&<div className={styles.removed}>ช่วงที่ไม่ได้ทำงาน: {day.non_working_periods.map(clock).join(" / ")}</div>}</div>
  <label className={styles.field}>ประเภทการปรับ<select aria-label="ประเภทการปรับ" value={operationValue} onChange={e=>{const v=e.target.value;setKind(v==="SWAP_IN"||v==="SWAP_OUT"?"TIME_SWAP":v);setDirection(v==="SWAP_IN"?"IN":"OUT");setPeriod("CUSTOM");setA("");setB("");setC("");setD("");setCustomDestination(!!existing);setError("");}}>{(existing?kinds:createKinds).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
- {swap&&<label className={styles.field}>เลือกวันที่สลับ<input type="date" required value={target} onChange={e=>selectTarget(e.target.value)}/></label>}
+ {swap&&<DatePicker label="เลือกวันที่สลับ" value={target} onChange={selectTarget}/>}
  {incoming&&<p className={styles.notice}>{otherLoading?"กำลังโหลดตารางต้นทาง...":otherDay?"ช่วงเวลาทำงานต้นทาง: "+(otherDay.work_periods.map(clock).join(" / ")||"ไม่มี"):"เลือกวันทำงานต้นทางในแผนเดียวกัน"}</p>}
  {hasPresets&&<fieldset className={styles.periods}><legend>{kind==="LEAVE"?"เลือกช่วงเวลาทำงาน":"เลือกช่วงเวลาที่ต้องการปรับ"}</legend>{sourceOptions.map(([v,l])=><label key={v}><input type="radio" name="period" checked={period===v} disabled={!presetAvailable(v)} onChange={()=>choose(v)}/>{l}{preset(v)&&<small>({clock(preset(v)!)})</small>}</label>)}<label><input type="radio" name="period" checked={period==="CUSTOM"} onChange={()=>choose("CUSTOM")}/>ระบุช่วงเวลาเอง</label></fieldset>}
  {noSource&&<p className={styles.warning}>ไม่มีช่วงเวลาทำงานที่สามารถปรับได้ กรุณาเลือกประเภทการปรับหรือวันที่ต้นทางที่เหมาะสม</p>}
- {kind!=="OT_ADD"&&(!hasPresets||period==="CUSTOM")&&<div className={styles.times}><label className={styles.field}>{kind==="LEAVE"?"เริ่มช่วงที่ไม่ได้ทำงาน":"เริ่มต้นทาง"}<input aria-label="เริ่มต้นทาง" type="datetime-local" required={sourceRequired} value={a} onChange={e=>{setA(e.target.value);setPeriod("CUSTOM");}}/></label><label className={styles.field}>{kind==="LEAVE"?"สิ้นสุดช่วงที่ไม่ได้ทำงาน":"สิ้นสุดต้นทาง"}<input aria-label="สิ้นสุดต้นทาง" type="datetime-local" required={sourceRequired} value={b} onChange={e=>{setB(e.target.value);setPeriod("CUSTOM");}}/></label></div>}
+ {kind!=="OT_ADD"&&(!hasPresets||period==="CUSTOM")&&<div className={styles.times}><label className={styles.field}>{kind==="LEAVE"?"เริ่มช่วงที่ไม่ได้ทำงาน":"เริ่มต้นทาง"}<ShiftClockSelect aria-label="เริ่มต้นทาง" value={clockValue(a,sourceDate)} extended showIcon clearable disabled={busy||!(sourceDate)} onChange={e=>{setA(clockStamp(e.target.value,sourceDate));setPeriod("CUSTOM");}}/></label><label className={styles.field}>{kind==="LEAVE"?"สิ้นสุดช่วงที่ไม่ได้ทำงาน":"สิ้นสุดต้นทาง"}<ShiftClockSelect aria-label="สิ้นสุดต้นทาง" value={clockValue(b,sourceDate)} extended showIcon clearable disabled={busy||!(sourceDate)} onChange={e=>{setB(clockStamp(e.target.value,sourceDate));setPeriod("CUSTOM");}}/></label></div>}
  {hasPresets&&period!=="CUSTOM"&&validRange(a,b)&&<div className={styles.summary}>{kind==="LEAVE"?"ช่วงที่ไม่ได้ทำงาน":"ช่วงเวลาที่เลือก"}: {clock({start_at:a,end_at:b})}</div>}
  {isOT&&destination&&<label className={styles.field}>ประเภท OT<select aria-label="ประเภท OT" value={ot} onChange={e=>setOt(e.target.value)}><option value="FIXED">กำหนดเวลา</option><option value="FLEXIBLE">ตามเวลาจริง</option></select></label>}
  {normalSwap&&validRange(a,b)&&<label className={styles.field}>ช่วงเวลาปลายทาง<select value={customDestination?"CUSTOM":"SAME"} onChange={e=>{const custom=e.target.value==="CUSTOM";if(custom&&suggestion){setC(suggestion.start_at);setD(suggestion.end_at);}setCustomDestination(custom);}}><option value="SAME">ใช้เวลาเดิมในวันที่สลับ</option><option value="CUSTOM">ระบุช่วงเวลาเอง</option></select></label>}
  {normalSwap&&suggestion&&<div className={styles.summary}>ช่วงเวลาปลายทาง: {clock(suggestion)}</div>}
- {destination&&(!isOT||ot==="FIXED")&&(!normalSwap||customDestination)&&<div className={styles.times}><label className={styles.field}>เริ่มปลายทาง<input aria-label="เริ่มปลายทาง" type="datetime-local" required value={c} onChange={e=>setC(e.target.value)}/></label><label className={styles.field}>สิ้นสุดปลายทาง<input aria-label="สิ้นสุดปลายทาง" type="datetime-local" required value={d} onChange={e=>setD(e.target.value)}/></label></div>}
+ {destination&&(!isOT||ot==="FIXED")&&(!normalSwap||customDestination)&&<div className={styles.times}><label className={styles.field}>เริ่มปลายทาง<ShiftClockSelect aria-label="เริ่มปลายทาง" value={clockValue(c,swap?(incoming?day.work_date:target):sourceDate)} extended showIcon clearable disabled={busy||!(swap?(incoming?day.work_date:target):sourceDate)} onChange={e=>{setC(clockStamp(e.target.value,swap?(incoming?day.work_date:target):sourceDate));}}/></label><label className={styles.field}>สิ้นสุดปลายทาง<ShiftClockSelect aria-label="สิ้นสุดปลายทาง" value={clockValue(d,swap?(incoming?day.work_date:target):sourceDate)} extended showIcon clearable disabled={busy||!(swap?(incoming?day.work_date:target):sourceDate)} onChange={e=>{setD(clockStamp(e.target.value,swap?(incoming?day.work_date:target):sourceDate));}}/></label></div>}
  {kind==="LEAVE"&&!existing&&<label className={styles.field}>ระบุเหตุผล<select value={reasonType} onChange={e=>setReasonType(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(v=><option key={v}>{v}</option>)}</select></label>}
  <label className={styles.field}>{kind==="LEAVE"&&!existing?"ข้อมูลเพิ่มเติม":"เหตุผล"}<textarea aria-label="เหตุผล" required={!!existing||kind!=="LEAVE"||reasonType==="อื่น ๆ"} maxLength={2000} rows={2} value={reason} onChange={e=>setReason(e.target.value)}/></label>
  {error&&<p role="alert" className={styles.warning}>{error}</p>}
