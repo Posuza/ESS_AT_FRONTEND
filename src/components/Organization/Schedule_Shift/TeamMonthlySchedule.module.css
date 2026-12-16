@@ -131,3 +131,17 @@
 .table tbody td.swapCell{padding:0}.swapEntry{box-sizing:border-box}
 
 .table tbody td.reasonCell{text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;padding:6px 8px}
+
+/* Adjustment audit timeline, independent of the edit-choice dialog. */
+.timelineDialog{width:min(460px,calc(100vw - 24px))}
+.timelineHeader{padding:14px 20px;border-bottom:1px solid #e2e8f0;background:#fff;color:#24364a}
+.timelineHeader h2{margin:0 0 4px;font-size:16px;font-weight:600}
+.timelineHeader div{font-size:12px;color:#64748b}
+.timeline{list-style:none;margin:0;padding:4px 2px}
+.timelineItem{position:relative;margin-left:7px;padding:0 0 22px 22px;border-left:1px solid #d4dce5;overflow-wrap:anywhere}
+.timelineItem:last-child{padding-bottom:0;border-left-color:transparent}
+.timelineDot{position:absolute;left:-6px;top:3px;width:11px;height:11px;border-radius:50%;border:2px solid white;box-sizing:border-box;background:currentColor;box-shadow:0 0 0 1px currentColor}
+.timelineItem .create{color:#16834a}.timelineItem .update{color:#426b9b}.timelineItem .cancel{color:#b34c54}
+.timelineTitle{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:5px 0;font-size:13px;font-weight:500}
+.timelineCode,.timelineMeta{font-size:11px;color:#64748b;font-weight:400}
+.timelineReason{font-size:13px;line-height:1.55;margin:4px 0 5px;white-space:pre-wrap}
