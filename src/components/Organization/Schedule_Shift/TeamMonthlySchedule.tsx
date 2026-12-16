@@ -96,6 +96,12 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  const people=employees.filter(e=>e.is_active!==false),person=people.find(p=>p.employee_code===employee),name=person?[person.first_name,person.last_name].join(" "):employee;
  useEffect(()=>{if(!employee&&people.length)setEmployee(people[0].employee_code);},[employee,people]);
  useEffect(()=>{if(employee)void load(mode,employee,month);setEditor(null);},[mode,employee,month,load]);
+ useEffect(()=>{
+  if(!employee)return;
+  const refresh=()=>{if(document.visibilityState==="visible"){void load(mode,employee,month);setRevision(n=>n+1);}};
+  document.addEventListener("visibilitychange",refresh);
+  return ()=>document.removeEventListener("visibilitychange",refresh);
+ },[mode,employee,month,load]);
  useEffect(()=>{if(editor)dialog.current?.showModal();else if(dialog.current?.open)dialog.current.close();},[editor]);
  const entry={loading:!!calendar?.loading||!!adjustmentsEntry?.loading,error:calendar?.error||adjustmentsEntry?.error||""};
  const days=Array.from({length:Number(monthRange(month).end.slice(-2))},(_,i)=>month+"-"+String(i+1).padStart(2,"0"));
