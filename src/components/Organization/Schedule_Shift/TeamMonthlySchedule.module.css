@@ -102,3 +102,9 @@
 .historyClose{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;background:transparent;color:#24364a;border-radius:4px;cursor:pointer}.historyClose:hover{background:#f1f5f9}.historyClose:focus-visible{outline:1px solid #769ab5;outline-offset:0}
 
 .table tbody td.pairedAction{vertical-align:middle}
+
+.table tbody td.adjusted,.legend .adjusted{background:#ffe082;color:#573b00}
+.table tbody td.conflict,.legend .conflict{background:#f8d7da;color:#842029}
+.legend .publicHoliday{background:#ffe082}
+.table tbody td.partial,.legend .partial{background:#e0edda;color:#31593a}
+.table tbody td.publicHoliday,.legend .publicHoliday{background:#f6d49a;color:#573b00}
