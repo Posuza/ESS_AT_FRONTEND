@@ -121,6 +121,12 @@ function buildUrl(path: string, params?: QueryParams) {
   }
 
   // Explicit location API namespaces are authorized by the backend.
+  if (/\/management\/(overview|readiness)(?:\/|$)/.test(url.pathname)) {
+    const page = window.location.pathname;
+    const area = /^\/workspace\/team(?:\/|-|$)/.test(page) ? "team" : /^\/(?:super-admin|admin)(?:\/|$)/.test(page) ? "admin" : "hr";
+    url.pathname = url.pathname.replace(/\/management\/(overview|readiness)(?=\/|$)/, `/management/${area}/$1`);
+    url.searchParams.delete("team_only");
+  }
   if (/\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
     const page = window.location.pathname;
     if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/team/locations/$1");
