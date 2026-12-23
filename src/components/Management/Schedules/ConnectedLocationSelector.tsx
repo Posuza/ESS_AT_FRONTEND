@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import { locationStatusStyle } from "@/lib/locationStatus";
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -33,7 +34,7 @@ export const shiftLocationPayload = (value: string) => value === MULTI_GROUP_PRE
 export function GroupLocationPreview({employeeCodes,dates,sites,selectedGroup,onGroupChange,disabled=false}:{employeeCodes:string[];dates:string[];sites:Site[];selectedGroup?:string|null;onGroupChange?:(code:string|null)=>void;disabled?:boolean}) {
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
- useEffect(()=>{let live=true;const base='/hr/user-location-assignments';loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true);});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;const base=`/${currentManagementArea()}/locations/hr/user-location-assignments`;loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true);});return()=>{live=false};},[]);
  if(error)return <small role="alert">ไม่สามารถโหลดข้อมูลกลุ่มที่มีสิทธิ์</small>;
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
  const activeDates=dates.filter(Boolean);
@@ -61,7 +62,7 @@ export function MultiGroupLocationPreview({employeeCodes,dates,sites,commonFirst
  const [data,setData]=useState<{groups:Group[];assignments:Assignment[]}|null>(null);
  const [error,setError]=useState(false);
  const [expanded,setExpanded]=useState<Record<string,boolean>>({});
- useEffect(()=>{let live=true;const base='/hr/user-location-assignments';loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;const base=`/${currentManagementArea()}/locations/hr/user-location-assignments`;loadLocationPreview(base).then(({groups,assignments})=>{if(live)setData({groups,assignments});}).catch(()=>{if(live)setError(true)});return()=>{live=false};},[]);
  if(error)return <small role="alert">ไม่สามารถโหลดข้อมูลกลุ่มผู้ใช้</small>;
  if(!data)return <small>กำลังโหลดกลุ่มผู้ใช้...</small>;
  const codes=[...new Set(employeeCodes.filter(Boolean))], days=[...new Set(dates.filter(Boolean))].sort();
