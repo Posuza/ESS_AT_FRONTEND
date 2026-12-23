@@ -1,4 +1,5 @@
 import api from "../lib/api";
+import { currentManagementArea, type ManagementArea } from "./managementAccess.service";
 import type {
   GetSiteLocationsParams,
   SiteLocation,
@@ -6,16 +7,18 @@ import type {
 } from "../types/admin/siteLocation";
 
 const BASE_PATH = "/site-locations";
-let managementListRequest: Promise<SiteLocation[]> | undefined;
+const managementPath = (area: ManagementArea = currentManagementArea()) => `/${area}/locations/site-locations`;
+const managementListRequests = new Map<ManagementArea, Promise<SiteLocation[]>>();
 
 export const siteLocationService = {
-  getManagementSiteLocations(): Promise<SiteLocation[]> {
-    if (!managementListRequest) {
-      managementListRequest = api.get<SiteLocation[]>(`${BASE_PATH}/`, {
-        limit: 1000, include_permissions: true,
-      }).finally(() => { managementListRequest = undefined; });
-    }
-    return managementListRequest;
+  getManagementSiteLocations(area: ManagementArea = currentManagementArea()): Promise<SiteLocation[]> {
+    const existing = managementListRequests.get(area);
+    if (existing) return existing;
+    const request = api.get<SiteLocation[]>(`${managementPath(area)}/`, {
+      limit: 1000, include_permissions: true,
+    }).finally(() => { managementListRequests.delete(area); });
+    managementListRequests.set(area, request);
+    return request;
   },
 
   async getSiteLocations(
@@ -37,22 +40,25 @@ export const siteLocationService = {
 
   async createSiteLocation(
     payload: SiteLocationFormValues,
+    area: ManagementArea = currentManagementArea(),
   ): Promise<SiteLocation> {
-    return api.post<SiteLocation>(`${BASE_PATH}/`, payload);
+    return api.post<SiteLocation>(`${managementPath(area)}/`, payload);
   },
 
   async updateSiteLocation(
     siteLocationId: number,
     payload: Partial<SiteLocationFormValues>,
+    area: ManagementArea = currentManagementArea(),
   ): Promise<SiteLocation> {
-    return api.patch<SiteLocation>(`${BASE_PATH}/${siteLocationId}`, payload);
+    return api.patch<SiteLocation>(`${managementPath(area)}/${siteLocationId}`, payload);
   },
 
   async deleteSiteLocation(
     siteLocationId: number,
     updated_by: string,
+    area: ManagementArea = currentManagementArea(),
   ): Promise<SiteLocation> {
-    return api.delete<SiteLocation>(`${BASE_PATH}/${siteLocationId}`, {
+    return api.delete<SiteLocation>(`${managementPath(area)}/${siteLocationId}`, {
       updated_by,
     });
   },
