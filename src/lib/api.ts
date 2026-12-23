@@ -130,6 +130,7 @@ function buildUrl(path: string, params?: QueryParams) {
   if (/\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
     const page = window.location.pathname;
     if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/team/locations/$1");
+    else if (/^\/(?:super-admin|admin)(?:\/|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/admin/locations/$1");
     else if (/^\/workspace\/hr(?:\/|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/hr/locations/$1");
   }
 
