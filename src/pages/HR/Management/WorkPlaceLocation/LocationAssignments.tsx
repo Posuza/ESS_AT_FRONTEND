@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import { displayAttendanceCode } from "@/utils/attendanceCode";
 import { locationStatusStyle } from "@/lib/locationStatus";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
@@ -18,7 +19,7 @@ import ui from "./LocationAssignments.module.css";
 import type { HRLocation } from "./WorkPlaceLocation";
 const permissionColor=(v?:string)=>locationStatusStyle(v).color;
 const permissionLabel=(v?:string)=>locationStatusStyle(v).label;
-const base = "/hr/user-location-assignments";
+const base = `/${currentManagementArea()}/locations/hr/user-location-assignments`;
 type Group = { group_code:string; name:string; is_active:number; employee_codes:string[]; created_by:string };
 type Assignment = { permission_status?:"NORMAL"|"ABNORMAL"|"TEMPORARY"|"SPECIAL"; assignment_code:string; group_code:string; start_date:string; end_date:string; location_codes:string[]; employee_codes:string[]; status:string; created_by:string };
 type Employee = { employee_code:string; first_name:string; last_name:string };
