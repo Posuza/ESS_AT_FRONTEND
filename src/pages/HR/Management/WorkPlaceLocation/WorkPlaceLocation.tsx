@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import { displayAttendanceCode } from "@/utils/attendanceCode";
 import { showGlobalApiNotice } from "@/lib/authSession";
 import { useEffect, useState } from "react";
@@ -56,7 +57,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
     if (readOnly || actionBusy) return;
     setActionBusy(true);
     try {
-      const permission = await api.get<{can_manage:boolean;is_assigned:boolean}>(`/site-locations/${location.id}/management-permissions`);
+      const permission = await api.get<{can_manage:boolean;is_assigned:boolean}>(`/${currentManagementArea()}/locations/site-locations/${location.id}/management-permissions`);
       if (!permission.can_manage) { setNotice("คุณไม่มีสิทธิ์จัดการสถานที่นี้"); return; }
       if (action === "delete" && permission.is_assigned) { setNotice(lockedMessage); return; }
       if (action === "edit") onEdit({...location,...permission});
@@ -67,7 +68,7 @@ export default function WorkPlaceLocation({locations, loading = false, readOnly 
   const confirmDelete = async () => {
     if (!deleteTarget || actionBusy) return;
     setActionBusy(true);
-    try { await api.delete(`/site-locations/${deleteTarget.id}`); setDeleteTarget(null); void showGlobalApiNotice("ลบสำเร็จ","ปิดใช้งานสถานที่เรียบร้อยแล้ว","success"); await onReload?.(); }
+    try { await api.delete(`/${currentManagementArea()}/locations/site-locations/${deleteTarget.id}`); setDeleteTarget(null); void showGlobalApiNotice("ลบสำเร็จ","ปิดใช้งานสถานที่เรียบร้อยแล้ว","success"); await onReload?.(); }
     catch (error) { setDeleteTarget(null); setNotice(error instanceof Error ? error.message : "ลบสถานที่ไม่สำเร็จ"); }
     finally { setActionBusy(false); }
   };
