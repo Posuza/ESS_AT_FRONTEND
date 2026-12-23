@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 
+// Cases register their own mocks later; any unmatched API or external call fails locally.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "http://127.0.0.1:4175" || url.pathname.startsWith("/api/")) return route.abort();
+    return route.continue();
+  });
+});
+
 test("HR creates a weekday batch and edits a future day without changing identity",async({page})=>{
   const requests:unknown[]=[];
   let items:Record<string,unknown>[]=[];

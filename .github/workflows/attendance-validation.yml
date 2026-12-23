@@ -2,22 +2,28 @@ name: Attendance frontend validation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, development]
     paths: ['src/**', 'tests/browser/**', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      VITE_API_BASE_URL: same-origin
+      VITE_API_PROXY_TARGET: http://127.0.0.1:1
+      CI: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - run: npm ci
       - run: npm run build
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Scheduling browser contract tests
         run: npx playwright test --config tests/browser/playwright.config.ts
       - name: Upload browser failure diagnostics
