@@ -127,7 +127,7 @@ function buildUrl(path: string, params?: QueryParams) {
     url.pathname = url.pathname.replace(/\/management\/(overview|readiness)(?=\/|$)/, `/management/${area}/$1`);
     url.searchParams.delete("team_only");
   }
-  if (/\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
+  if (!/\/(?:team|hr|admin)\/locations\//.test(url.pathname) && /\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
     const page = window.location.pathname;
     if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/team/locations/$1");
     else if (/^\/(?:super-admin|admin)(?:\/|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/admin/locations/$1");
