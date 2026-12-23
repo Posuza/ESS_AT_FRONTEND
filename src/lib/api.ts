@@ -120,11 +120,11 @@ function buildUrl(path: string, params?: QueryParams) {
     });
   }
 
-  // Shared location APIs distinguish workspace scope; the server validates it.
+  // Explicit location API namespaces are authorized by the backend.
   if (/\/(?:site-locations|hr\/user-location-assignments)(?:\/|$)/.test(url.pathname)) {
     const page = window.location.pathname;
-    if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.searchParams.set("management_mode", "team");
-    else if (/^\/workspace\/hr(?:\/|$)/.test(page)) url.searchParams.set("management_mode", "hr");
+    if (/^\/workspace\/team(?:\/|-|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/team/locations/$1");
+    else if (/^\/workspace\/hr(?:\/|$)/.test(page)) url.pathname = url.pathname.replace(/\/(site-locations|hr\/user-location-assignments)(?=\/|$)/, "/hr/locations/$1");
   }
 
   return url.toString();
