@@ -1,4 +1,4 @@
-import { currentManagementArea } from "@/services/managementAccess.service";
+import { currentManagementArea, type ManagementArea } from "@/services/managementAccess.service";
 import { FaCalendarAlt } from "react-icons/fa";
 import { IoPersonCircleSharp } from "react-icons/io5";
 import { Fragment, useEffect, useState } from "react";
@@ -16,7 +16,7 @@ import AttendanceSelfRecord from "@/pages/User/Attendance/AttendanceSelfRecord";
 import SingleAttendanceRecord from "./SingleAttendanceRecord";
 import styles from "./AttendanceRecordManagement.module.css";
 
-type Props = { empCode: string; displayName: string; scope?: "self" | "authorized" | "team"; onBack: () => void; embedded?: boolean };
+type Props = { empCode: string; displayName: string; attendanceArea?: "personal" | ManagementArea; onBack: () => void; embedded?: boolean };
 const statusLabels: Record<string, string> = {
   RECORDED: "บันทึกแล้ว", OPEN: "ยังไม่บันทึกเวลาออก", MISSING_CHECKIN: "ไม่มีเวลาเข้า",
   MISSING_PUNCH: "ไม่มีบันทึกเวลา", UPCOMING: "รอลงเวลา", OFF: "วันหยุดตามตาราง", HOLIDAY: "วันหยุดบริษัท",
@@ -30,10 +30,10 @@ function displayReportDate(value: string) {
   const months = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
   return `${day}-${months[month-1]}-${String((year+543)%100).padStart(2,"0")}`;
 }
-export default function AttendanceRecordManagement({ scope = "authorized", ...props }: Props) {
-  return scope === "self" ? <AttendanceSelfRecord {...props} attendanceArea="personal" /> : <AttendanceOverview {...props} scope={scope} />;
+export default function AttendanceRecordManagement({ attendanceArea = currentManagementArea(), ...props }: Props) {
+  return attendanceArea === "personal" ? <AttendanceSelfRecord {...props} attendanceArea="personal" /> : <AttendanceOverview {...props} attendanceArea={attendanceArea} />;
 }
-function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = false }: Omit<Props,"scope"> & {scope:"authorized"|"team"}) {
+function AttendanceOverview({ empCode, displayName, attendanceArea, onBack, embedded = false }: Omit<Props,"attendanceArea"> & {attendanceArea: ManagementArea}) {
   const [data,setData] = useState<AttendanceSummaryResponse|null>(null);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
@@ -67,12 +67,12 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
     void withMinimumLoadingTime(attendanceService.getSummary(dateRange.from,dateRange.to,{
       page,page_size:rowsPerPage,search,field_name:fieldFilter,department_name:departmentFilter,prefer_own_department: true,
       division_name:divisionFilter,route_name:routeFilter,shift:shiftFilter,location:locationFilter,status:statusFilter,grouping,
-    },scope === "team" ? "team" : currentManagementArea()))
+    },attendanceArea))
       .then(result => {if(active)setData(result);})
       .catch((reason:unknown) => {if(active)setError(reason instanceof Error?reason.message:"โหลดรายงานไม่สำเร็จ");})
       .finally(() => {if(active)setLoading(false);});
     return () => {active=false;};
-  },[scope,dateRange.from,dateRange.to,page,rowsPerPage,search,fieldFilter,departmentFilter,divisionFilter,routeFilter,shiftFilter,locationFilter,statusFilter,grouping]);
+  },[attendanceArea,dateRange.from,dateRange.to,page,rowsPerPage,search,fieldFilter,departmentFilter,divisionFilter,routeFilter,shiftFilter,locationFilter,statusFilter,grouping]);
   const selectDate = (field:"from"|"to",value:string) => {
     setDateRange(current => field === "from" ? {from:value,to:current.to<value?value:current.to} : {from:current.from>value?value:current.from,to:value});
     setPage(1);
@@ -95,7 +95,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
   const effectiveRouteFilter=routeFilter || data?.effective_filters.route_name || "";
   const filters = (
     <AttendanceManagementFilters
-      scope={scope === "team" ? "authorized" : scope}
+      scope="authorized"
       employees={employees}
       selectedEmployee={selectedEmployee}
       searchDraft={searchDraft}
@@ -128,7 +128,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
       onStatusChange={(value) => { setStatusFilter(value); setPage(1); }}
     />
   );
-  if (historyEmployee) return <SingleAttendanceRecord empCode={empCode} displayName={displayName} employeeCode={historyEmployee.code} employeeName={historyEmployee.name} initialDateRange={dateRange} attendanceArea={scope === "team" ? "team" : currentManagementArea()} embedded={embedded} onBack={()=>setHistoryEmployee(null)} />;
+  if (historyEmployee) return <SingleAttendanceRecord empCode={empCode} displayName={displayName} employeeCode={historyEmployee.code} employeeName={historyEmployee.name} initialDateRange={dateRange} attendanceArea={attendanceArea} embedded={embedded} onBack={()=>setHistoryEmployee(null)} />;
   return <main className={embedded ? undefined : styles.page} style={embedded ? {minHeight:"auto",padding:0,background:"transparent"}:undefined}>
     {!embedded && <Header empCode={empCode} displayName={displayName} centerUserCard />}
     <section className={styles.content} style={embedded ? {width:"100%",maxWidth:"none"}:undefined}>
