@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import { useEffect, useState } from "react";
@@ -37,6 +38,7 @@ function toLocation(site: SiteLocation): HRLocation {
 }
 
 export default function WorkPlaceLocation({ empCode, displayName, onBack, role }: Props) {
+  const area = currentManagementArea();
   const [locations, setLocations] = useState<HRLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -48,7 +50,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
     const startedAt = performance.now();
     if (minimumLoadingMs > 0) setLoading(true);
     try {
-      const sites = await siteLocationService.getManagementSiteLocations();
+      const sites = await siteLocationService.getManagementSiteLocations(area);
       const mapped = sites.map(toLocation);
       setLocations(mapped);
       setError("");
@@ -62,7 +64,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
     }
   };
 
-  useEffect(() => { void reload(800).catch(() => {}); }, []);
+  useEffect(() => { void reload(800).catch(() => {}); }, [area]);
   const canEditAll = role === "hr" || role === "admin" || role === "super_admin";
 
   return <main className={styles.page}>
@@ -70,6 +72,7 @@ export default function WorkPlaceLocation({ empCode, displayName, onBack, role }
       <Header empCode={empCode} displayName={displayName} centerUserCard />
       <ReadinessSuccessModal open={locationSaved} title="บันทึกสำเร็จ" message="บันทึกสถานที่แล้ว" onOk={() => setLocationSaved(false)} onClose={() => setLocationSaved(false)} />
       {editor ? <SingleWorkPlaceLocation
+        area={area}
         key={editor === "new" ? "new" : editor.id}
         location={editor === "new" ? undefined : editor}
         onBack={() => setEditor(null)}

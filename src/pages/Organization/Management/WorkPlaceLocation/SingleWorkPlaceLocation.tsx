@@ -1,3 +1,4 @@
+import type { ManagementArea } from "@/services/managementAccess.service";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import MapEditor from "@/components/Maps/MapEditor";
 
@@ -12,12 +13,13 @@ import type { HRLocation } from "@/pages/HR/Management/WorkPlaceLocation/WorkPla
 import styles from "./SingleWorkPlaceLocation.module.css";
 
 type Props = {
+  area: ManagementArea;
   location?: HRLocation;
   onBack: () => void;
   onSaved: () => Promise<void>;
 };
 
-export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: Props) {
+export default function SingleWorkPlaceLocation({ location, onBack, onSaved, area }: Props) {
   const [name, setName] = useState(location?.name ?? "");
   const [latitude, setLatitude] = useState(location ? String(location.latitude) : "");
   const [longitude, setLongitude] = useState(location ? String(location.longitude) : "");
@@ -58,8 +60,8 @@ export default function SingleWorkPlaceLocation({ location, onBack, onSaved }: P
     setBusy(true);
     setError("");
     try {
-      if (location) await siteLocationService.updateSiteLocation(location.id, payload);
-      else await siteLocationService.createSiteLocation(payload);
+      if (location) await siteLocationService.updateSiteLocation(location.id, payload, area);
+      else await siteLocationService.createSiteLocation(payload, area);
       await onSaved();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "บันทึกสถานที่ไม่สำเร็จ");
