@@ -707,7 +707,7 @@ export default function App() {
           onBack={() => reset("teamDashboard")} />
       )}
       {route === "teamAttendanceRecords" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
-        <AttendanceRecordManagement empCode={empCode} displayName={displayName} scope="team" onBack={() => reset("teamDashboard")} />
+        <AttendanceRecordManagement empCode={empCode} displayName={displayName} attendanceArea="team" onBack={() => reset("teamDashboard")} />
       )}
       {route === "teamReadiness" && IS_WORKSPACE_AREA && authEmployee?.can_manage_team && (
         <ReadinessList empCode={empCode} displayName={displayName} source="team" onBack={() => reset("teamDashboard")} />
@@ -732,7 +732,7 @@ export default function App() {
       {(route === "attendanceRecords" || (route === "hrAttendanceRecord" && hrAttendanceSelection?.returnRoute === "attendanceRecords")) && IS_WORKSPACE_AREA && (
         <div hidden={route === "hrAttendanceRecord"}>{authEmployee?.can_manage_hr
           ? <HRAttendancePanel empCode={empCode} displayName={displayName} onBack={back} onOpenRecord={openHRAttendanceRecord} embedded={false} />
-          : <AttendanceRecordManagement empCode={empCode} displayName={displayName} scope="authorized" onBack={back} />
+          : <AttendanceRecordManagement empCode={empCode} displayName={displayName} attendanceArea={currentManagementArea()} onBack={back} />
         }</div>
       )}
       {route === "hrAttendanceRecord" && IS_WORKSPACE_AREA && (
