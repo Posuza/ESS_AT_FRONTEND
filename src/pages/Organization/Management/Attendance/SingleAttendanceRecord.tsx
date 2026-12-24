@@ -27,7 +27,7 @@ type Props = {
   employeeName: string;
   initialDateRange?: { from: string; to: string };
   embedded?: boolean;
-  scope?: "self" | "authorized" | "team";
+  attendanceArea?: AttendanceArea;
   onBack: () => void;
 };
 
@@ -308,8 +308,7 @@ function PunchRemarkPopover({ popup, onClose }: { popup: RemarkPopup; onClose: (
   </div>, document.body);
 }
 
-export default function SingleAttendanceRecord({ empCode, displayName, employeeCode, employeeName, initialDateRange, scope = "authorized", onBack, embedded = false }: Props) {
-  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : scope === "team" ? "team" : currentManagementArea();
+export default function SingleAttendanceRecord({ empCode, displayName, employeeCode, employeeName, initialDateRange, attendanceArea = currentManagementArea(), onBack, embedded = false }: Props) {
   const today = bangkokToday();
   const [data, setData] = useState<AttendanceRecordsResponse | null>(null);
   const authEmployee = useStore((state) => state.authEmployee);
@@ -441,9 +440,9 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     let cancelled = false;
     setLoading(true);
     setError("");
-    const request = scope === "self"
+    const request = attendanceArea === "personal"
       ? attendanceService.getRecords("personal", dateRange.from, dateRange.to)
-      : attendanceService.getEmployeeRecords(employeeCode, dateRange.from, dateRange.to, attendanceArea === "personal" ? currentManagementArea() : attendanceArea);
+      : attendanceService.getEmployeeRecords(employeeCode, dateRange.from, dateRange.to, attendanceArea);
     void withMinimumLoadingTime(request)
       .then((response) => {
         if (!cancelled) {
@@ -459,7 +458,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [scope, attendanceArea, dateRange.from, dateRange.to, employeeCode]);
+  }, [attendanceArea, dateRange.from, dateRange.to, employeeCode]);
 
   useEffect(() => {
     if (!activeDatePicker) return;
@@ -554,7 +553,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       if (!cancelled) setDetails((prev) => ({ ...prev, [recordId]: result }));
     }));
     return () => { cancelled = true; };
-  }, [scope, attendanceArea, visibleRecords]);
+  }, [attendanceArea, visibleRecords]);
 
   const punchPhotoFor = (record: AttendanceRecord, kind: "checkin" | "checkout") => (
     <PunchPhoto detail={record.time_record_id === null ? undefined : details[record.time_record_id]} kind={kind} showEmpty={record.day_type !== "OFF"} hasIssue={record.attendance_flags?.includes(kind === "checkin" ? "LATE" : "EARLY") ?? false} onOpen={(src, alt) => setPhotoPreview({ src, alt })} />
@@ -634,7 +633,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       <h1>รายงานการลงเวลา ({employeeCode}{employeeName ? ` - ${employeeName}` : ""})</h1>
       {reportLoading
         ? <div className={styles.noticeSkeleton} aria-hidden="true"><span /><span /></div>
-        : <p className={styles.notice}>{scope === "self" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "ประวัติการลงเวลาของพนักงานที่เลือก"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน</p>}
+        : <p className={styles.notice}>{attendanceArea === "personal" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "ประวัติการลงเวลาของพนักงานที่เลือก"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {!reportLoading && !error && recordsCapped && <p className={styles.notice}>API จำกัด 500 บันทึก ข้อมูลพนักงานอาจไม่ครบ โปรดลดช่วงวันที่</p>}
         <div className={styles.searchForm}>
@@ -775,7 +774,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         )}
       <button type="button" className={styles.back} onClick={onBack}>กลับรายชื่อพนักงาน</button>
     </section>
-    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} scope={scope} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
+    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} attendanceArea={attendanceArea} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
     {remarkPopup && <PunchRemarkPopover popup={remarkPopup} onClose={closeRemarkPopup} />}
     {photoPreview && <PunchPhotoPreview src={photoPreview.src} alt={photoPreview.alt} onClose={() => setPhotoPreview(null)} />}
     {locationPopup && <LocationMapModal location={locationPopup.location} loading={locationPopup.loading} error={locationPopup.error} onClose={() => setLocationPopup(null)} />}
