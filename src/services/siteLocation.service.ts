@@ -9,7 +9,6 @@ import type {
 export type LocationArea = "personal" | ManagementArea;
 const readPath = (area: LocationArea) => area === "personal" ? "/site-locations" : managementPath(area);
 const managementPath = (area: ManagementArea) => `/${area}/locations/site-locations`;
-const managementListRequests = new Map<ManagementArea, Promise<SiteLocation[]>>();
 
 export const siteLocationService = {
   getManagementPermissions(siteLocationId: number, area: ManagementArea) {
@@ -19,13 +18,10 @@ export const siteLocationService = {
     return api.delete(`${managementPath(area)}/${siteLocationId}`);
   },
   getManagementSiteLocations(area: ManagementArea): Promise<SiteLocation[]> {
-    const existing = managementListRequests.get(area);
-    if (existing) return existing;
-    const request = api.get<SiteLocation[]>(`${managementPath(area)}/`, {
+    // Do not share authenticated requests across login sessions.
+    return api.get<SiteLocation[]>(`${managementPath(area)}/`, {
       limit: 1000, include_permissions: true,
-    }).finally(() => { managementListRequests.delete(area); });
-    managementListRequests.set(area, request);
-    return request;
+    });
   },
 
   async getSiteLocations(
