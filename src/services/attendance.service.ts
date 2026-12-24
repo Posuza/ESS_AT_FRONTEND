@@ -37,6 +37,6 @@ export const attendanceService = {
       from_date: fromDate,
       to_date: toDate,
     }),
-  getRecordDetail: (timeRecordId: string, area: AttendanceArea = "self") =>
+  getRecordDetail: (timeRecordId: string, area: AttendanceArea = "personal") =>
     api.get<AttendanceRecordDetail>(`/attendance/${area}/records/${timeRecordId}`),
 };
