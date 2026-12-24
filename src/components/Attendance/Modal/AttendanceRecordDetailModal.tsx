@@ -6,14 +6,13 @@ import MapDisplay from "@/components/Maps/MapDisplay";
 import { resolveMapColor } from "@/components/Maps/mapGeometry";
 import { API_ORIGIN } from "@/lib/api";
 import { attendanceService, type AttendanceArea } from "@/services/attendance.service";
-import { currentManagementArea } from "@/services/managementAccess.service";
 import type { AttendanceAllowedLocation, AttendanceRecordDetail } from "@/types/users/attendance";
 
 import styles from "./AttendanceRecordDetailModal.module.css";
 
 type Props = {
   timeRecordId: string;
-  scope: "self" | "authorized" | "team";
+  attendanceArea: AttendanceArea;
   onClose: () => void;
   viewerEmployeeCode?: string;
   viewerDisplayName?: string;
@@ -164,8 +163,7 @@ function LocationCard({ kind, recorded, allowed }: {
   </article>;
 }
 
-export default function AttendanceRecordDetailModal({ timeRecordId, scope, onClose, viewerEmployeeCode, viewerDisplayName }: Props) {
-  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : scope === "team" ? "team" : currentManagementArea();
+export default function AttendanceRecordDetailModal({ timeRecordId, attendanceArea, onClose, viewerEmployeeCode, viewerDisplayName }: Props) {
   const [detail, setDetail] = useState<AttendanceRecordDetail | null>(null);
   const [error, setError] = useState("");
   const [photoPreview, setPhotoPreview] = useState<{ src: string; label: string } | null>(null);
