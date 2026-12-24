@@ -5,7 +5,8 @@ import { BsCalendar2Fill, BsPersonCircle } from "react-icons/bs";
 import MapDisplay from "@/components/Maps/MapDisplay";
 import { resolveMapColor } from "@/components/Maps/mapGeometry";
 import { API_ORIGIN } from "@/lib/api";
-import { attendanceService } from "@/services/attendance.service";
+import { attendanceService, type AttendanceArea } from "@/services/attendance.service";
+import { currentManagementArea } from "@/services/managementAccess.service";
 import type { AttendanceAllowedLocation, AttendanceRecordDetail } from "@/types/users/attendance";
 
 import styles from "./AttendanceRecordDetailModal.module.css";
@@ -164,6 +165,7 @@ function LocationCard({ kind, recorded, allowed }: {
 }
 
 export default function AttendanceRecordDetailModal({ timeRecordId, scope, onClose, viewerEmployeeCode, viewerDisplayName }: Props) {
+  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : scope === "team" ? "team" : currentManagementArea();
   const [detail, setDetail] = useState<AttendanceRecordDetail | null>(null);
   const [error, setError] = useState("");
   const [photoPreview, setPhotoPreview] = useState<{ src: string; label: string } | null>(null);
@@ -173,13 +175,13 @@ export default function AttendanceRecordDetailModal({ timeRecordId, scope, onClo
 
   useEffect(() => {
     let cancelled = false;
-    attendanceService.getRecordDetail(timeRecordId, scope)
+    attendanceService.getRecordDetail(timeRecordId, attendanceArea)
       .then((result) => { if (!cancelled) setDetail(result); })
       .catch((reason: unknown) => {
         if (!cancelled) setError(reason instanceof Error ? reason.message : "โหลดรายละเอียดไม่สำเร็จ");
       });
     return () => { cancelled = true; };
-  }, [scope, timeRecordId]);
+  }, [attendanceArea, timeRecordId]);
 
   return <>
     <div className={styles.backdrop} role="presentation" onMouseDown={onClose}>
