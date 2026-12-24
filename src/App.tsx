@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 // src/App.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./index.css";
@@ -742,7 +743,7 @@ export default function App() {
               employeeCode={hrAttendanceSelection.employeeCode}
               employeeName={hrAttendanceSelection.employeeName}
               initialDateRange={{from:hrAttendanceSelection.fromDate,to:hrAttendanceSelection.toDate}}
-              scope="authorized"
+              attendanceArea="hr"
               onBack={() => {
                 if (stack.length > 1) back();
                 else {
@@ -757,7 +758,7 @@ export default function App() {
         <AttendanceSelfRecord
           empCode={empCode}
           displayName={displayName}
-          scope={ROUTE_AREA === "user" ? "self" : "authorized"}
+          attendanceArea={ROUTE_AREA === "user" ? "personal" : currentManagementArea()}
           onBack={back}
         />
       )}
