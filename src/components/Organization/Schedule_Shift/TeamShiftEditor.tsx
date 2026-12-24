@@ -25,14 +25,17 @@ const swapOptions=[["FULL","เต็มวัน"],["FIRST","ครึ่งแ
 function remaining(values:Interval[],a:string,b:string){
  return values.flatMap(p=>{const x=inputStamp(p.start_at),y=inputStamp(p.end_at);if(!a||!b||a>=b||b<=x||a>=y)return [p];return [...(x<a?[{start_at:x,end_at:a}]:[]),...(b<y?[{start_at:b,end_at:y}]:[])];});
 }
+const reasonTypes=["วันหยุด","ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"];
+function parseReason(value:string){const [head,...tail]=value.split(" · ");return reasonTypes.includes(head)?{type:head,remark:tail.join(" · ")}:{type:"อื่น ๆ",remark:value};}
+function savedPart(day:ResolvedSchedule,existing?:AdjustmentDetail){if(!existing)return "FULL";const same=(p?:Interval)=>!!p&&inputStamp(p.start_at)===inputStamp(existing.from_start_at)&&inputStamp(p.end_at)===inputStamp(existing.from_end_at);return same(day.base_work_periods.length===1?day.base_work_periods[0]:undefined)?"FULL":same(day.half_options?.HALF_SECOND)?"FIRST":same(day.half_options?.HALF_FIRST)?"SECOND":"CUSTOM";}
 export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:{mode:Mode;day:ResolvedSchedule;name:string;existing?:AdjustmentDetail;onClose:()=>void;onSave:(p:CatalogRow,code?:string,cancelReason?:string)=>Promise<void>}){
  const oldSwap=!!existing&&["DAY_SWAP","TIME_SWAP"].includes(existing.adjustment_type)&&existing.from_date!==existing.to_date;
  const oldIncoming=oldSwap&&existing?.to_date===day.work_date;
  const supported=!existing||oldSwap||existing.adjustment_type==="LEAVE";
- const [op,setOp]=useState(oldSwap?(oldIncoming?"IN":"OUT"):existing?"CUSTOM":day.work_periods.length?"FULL":"IN");
+ const [op,setOp]=useState(oldSwap?(oldIncoming?"IN":"OUT"):existing?savedPart(day,existing):day.work_periods.length?"FULL":"IN");
  const [part,setPart]=useState("CUSTOM"),[target,setTarget]=useState(String(oldSwap?(oldIncoming?existing?.from_date:existing?.to_date)??"": ""));
  const [a,setA]=useState(inputStamp(existing?.from_start_at)),[b,setB]=useState(inputStamp(existing?.from_end_at));
- const [reasonType,setReasonType]=useState(existing?"ลากิจ":"ทำงานปกติ"),[reason,setReason]=useState(existing?.reason??""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [reasonType,setReasonType]=useState(existing&&!oldSwap?parseReason(existing.reason??"").type:existing?"ลากิจ":"ทำงานปกติ"),[reason,setReason]=useState(existing&&!oldSwap?parseReason(existing.reason??"").remark:existing?.reason??""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [other,setOther]=useState<ResolvedSchedule|null>(null),[loading,setLoading]=useState(false);
  const swapping=op==="OUT"||op==="IN",incoming=op==="IN";
  useEffect(()=>{let live=true;setOther(null);if(!swapping||!target||target===day.work_date){setLoading(false);return;}setLoading(true);groupScheduling.resolve(mode,day.employee_code,target).then(x=>{if(live)setOther(x?.assignment_code===day.assignment_code?x:null);}).catch(()=>{if(live)setOther(null);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[swapping,target,mode,day.employee_code,day.assignment_code,day.work_date]);
@@ -48,15 +51,16 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  const editingSame=!!existing&&supported&&((oldSwap&&swapping)||(existing.adjustment_type==="LEAVE"&&!swapping));
  const ready=supported&&(normal?!existing:valid&&(available||editingSame)&&(!swapping||!!other&&target!==day.work_date));
  const moved=swapping&&valid&&sourceDate&&destDate?moveInterval({start_at:start,end_at:end},destDate,sourceDate):null;
- const result=normal?day.work_periods:incoming?(moved?[...day.work_periods,moved]:day.work_periods):remaining(day.work_periods,start,end);
+ const previewWork=existing?.adjustment_type==="LEAVE"?[...day.work_periods,...day.base_work_periods.flatMap(p=>{const x=inputStamp(p.start_at)>inputStamp(existing.from_start_at)?inputStamp(p.start_at):inputStamp(existing.from_start_at),y=inputStamp(p.end_at)<inputStamp(existing.from_end_at)?inputStamp(p.end_at):inputStamp(existing.from_end_at);return x<y?remaining([{start_at:x,end_at:y}], "", ""):[];})].sort((x,y)=>inputStamp(x.start_at).localeCompare(inputStamp(y.start_at))).reduce<Interval[]>((acc,p)=>{const last=acc[acc.length-1];if(last&&inputStamp(p.start_at)<=inputStamp(last.end_at)){if(inputStamp(p.end_at)>inputStamp(last.end_at))acc[acc.length-1]={...last,end_at:p.end_at};}else acc.push(p);return acc;},[]):day.work_periods;
+ const result=normal?day.work_periods:incoming?(moved?[...day.work_periods,moved]:day.work_periods):remaining(previewWork,start,end);
  const nonWorking=result.reduce<Interval[]>((periods,p)=>remaining(periods,inputStamp(p.start_at),inputStamp(p.end_at)),day.base_work_periods);
- function changeOp(v:string){setOp(v);if(v==="FULL")setReasonType(existing?"ลากิจ":"ทำงานปกติ");else if(reasonType==="ทำงานปกติ")setReasonType("ลากิจ");setPart("FULL");setA("");setB("");setTarget("");setError("");}
+ function changeOp(v:string){setOp(v);if(v==="FULL"&&!existing)setReasonType("ทำงานปกติ");else if(reasonType==="ทำงานปกติ")setReasonType("ลากิจ");setPart("FULL");setA("");setB("");setTarget("");setError("");}
  async function save(e:FormEvent){e.preventDefault();setError("");if(!ready)return;if(normal){onClose();return;}setBusy(true);try{
   if(!source||!valid)throw Error("กรุณาระบุช่วงเวลาให้ถูกต้อง");
   const dest=swapping?(incoming?day:other):null;
   if(swapping&&(!dest||!moved))throw Error("กรุณาเลือกวันที่สลับในแผนเดียวกัน");
   const effectiveKind=swapping?(chosen==="FULL"?"DAY_SWAP":"TIME_SWAP"):"LEAVE";
-  const note=swapping?reason.trim():(reason.trim()?(existing?reason.trim():reasonType+" · "+reason.trim()):reasonType);
+  const note=swapping?reason.trim():(reason.trim()?reasonType+" · "+reason.trim():reasonType);
   await onSave({assignment_code:day.assignment_code,adjustment_type:effectiveKind,from_calendar_item_code:source.calendar_item_code,from_start_at:stamp(start),from_end_at:stamp(end),to_calendar_item_code:dest?.calendar_item_code??null,to_start_at:moved?stamp(moved.start_at):null,to_end_at:moved?stamp(moved.end_at):null,ot_mode:null,ot_duration:null,reason:note||"สลับเปลี่ยนช่วงเวลาทำงาน"},existing?.adjustment_code);
  }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
  async function cancel(){if(!existing)return;if(reason.trim().length<3){setError("กรุณาระบุเหตุผลยกเลิกอย่างน้อย 3 ตัวอักษร");return;}setBusy(true);try{await onSave({},existing.adjustment_code,reason.trim());}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
@@ -65,7 +69,7 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  <div className={styles.field}>แผนตารางงาน<div className={styles.fixedDate}>{day.employee_group_name??day.employee_group_code} · {day.shift_name??"วันหยุด"}</div></div>
  {supported?<><label className={styles.field}>เลือกช่วงเวลาทำงาน<select value={op} onChange={e=>changeOp(e.target.value)}>{options.map(([v,l])=><option key={v} value={v} disabled={!!existing&&(oldSwap?!["OUT","IN"].includes(v):["OUT","IN"].includes(v))}>{l}</option>)}</select></label>
  {swapping&&<><label className={styles.field}>เลือกช่วงเวลาทำงานที่สลับเปลี่ยน<select value={part} onChange={e=>{setPart(e.target.value);setA("");setB("");}}>{swapOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><DatePicker label="เลือกวันที่สลับ" value={target} onChange={v=>{setTarget(v);setA("");setB("");}}/>{loading&&<p className={styles.notice}>กำลังโหลดตารางงาน...</p>}</>}
- {!swapping&&<label className={styles.field}>ระบุเหตุผล<select value={reasonType} onChange={e=>setReasonType(e.target.value)}>{[...(op==="FULL"&&!existing?["ทำงานปกติ"]:[]),...(op==="FULL"?["วันหยุด"]:[]),"ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(v=><option key={v}>{v}</option>)}</select></label>}
+ {!swapping&&<label className={styles.field}>ระบุเหตุผล<select value={reasonType} onChange={e=>setReasonType(e.target.value)}>{[...(op==="FULL"&&!existing?["ทำงานปกติ"]:[]),...(op==="FULL"||reasonType==="วันหยุด"?["วันหยุด"]:[]),"ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(v=><option key={v}>{v}</option>)}</select></label>}
  {chosen==="CUSTOM"&&<div className={styles.field}>{swapping?"ระบุช่วงเวลาที่สลับเปลี่ยน":"ระบุช่วงเวลาที่ไม่ทำงาน"}<div className={styles.times}><div><span>เริ่ม</span><ShiftClockSelect aria-label="เริ่ม" value={clockValue(a,sourceDate)} extended showIcon clearable disabled={busy||!sourceDate} onChange={e=>setA(clockStamp(e.target.value,sourceDate))}/></div><div><span>สิ้นสุด</span><ShiftClockSelect aria-label="สิ้นสุด" value={clockValue(b,sourceDate)} extended showIcon clearable disabled={busy||!sourceDate} onChange={e=>setB(clockStamp(e.target.value,sourceDate))}/></div></div></div>}
  {!normal&&<label className={styles.field}>หมายเหตุ<textarea rows={2} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></label>}
  {swapping&&valid&&<div className={styles.summary}>{incoming?"สลับเปลี่ยนวันหยุดเป็นวันทำงาน":"สลับเปลี่ยนวันทำงานเป็นวันหยุด"}: {clock({start_at:start,end_at:end})}</div>}
