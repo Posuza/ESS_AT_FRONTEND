@@ -1,0 +1,142 @@
+import {Fragment,useEffect,useRef,useState} from "react";
+import {ChevronLeft,ChevronRight} from "lucide-react";
+import api from "@/lib/api";
+import {monthRange,type Mode,type ResolvedSchedule,type AdjustmentDetail,type Interval,type CatalogRow} from "@/services/groupScheduling.service";
+import {monthKey,useSchedulingStore} from "@/store/scheduling/useSchedulingStore";
+import TeamShiftEditor from "./TeamShiftEditor";
+import styles from "./TeamMonthlySchedule.module.css";
+type Person={employee_code:string;first_name:string;last_name:string;is_active?:boolean};
+const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const fmt=(date:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{...options,timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
+const period=(p:Interval,date:string)=>[p.start_at,p.end_at].map(s=>s.slice(11,16)+(s.slice(0,10)>date?" (+1 วัน)":"")).join(" – ");
+const range=(p:Interval[]|undefined,date:string)=>p?.map(x=>period(x,date)).join(" / ")||"—";
+const labels:Record<string,string>={WORK_FULL:"เต็มวัน",WORK_HALF_FIRST:"ครึ่งแรก",WORK_HALF_SECOND:"ครึ่งหลัง",OFF:"วันหยุด",HOLIDAY:"วันหยุดนักขัตฤกษ์"};
+const sameInterval=(a:Interval,b:Interval)=>a.start_at.replace(" ","T")===b.start_at.replace(" ","T")&&a.end_at.replace(" ","T")===b.end_at.replace(" ","T");
+function periodKind(p:Interval,base:ResolvedSchedule|undefined){
+ if(base?.half_options?.HALF_FIRST&&sameInterval(p,base.half_options.HALF_FIRST))return "ครึ่งแรก";
+ if(base?.half_options?.HALF_SECOND&&sameInterval(p,base.half_options.HALF_SECOND))return "ครึ่งหลัง";
+ if(base?.work_periods.some(x=>sameInterval(p,x)))return labels[base.base_day_type]??"กำหนดช่วง";
+ return "กำหนดช่วง";
+}
+function WorkPeriods({schedule,base,date,removed=false}:{schedule:ResolvedSchedule;base?:ResolvedSchedule;date:string;removed?:boolean}){
+ const periods=removed?schedule.non_working_periods:schedule.work_periods;
+ const swaps=(schedule.adjustments??[]).filter(a=>["DAY_SWAP","TIME_SWAP","OFF_DAY_SWAP"].includes(a.adjustment_type)&&a.from_date!==a.to_date);
+ const inbound=swaps.some(a=>a.adjustment_type==="OFF_DAY_SWAP"?a.from_date===date:a.to_date===date);
+ const outbound=swaps.some(a=>a.adjustment_type==="OFF_DAY_SWAP"?a.to_date===date:a.from_date===date);
+ const baseOff=base?.base_day_type==="OFF"||base?.base_day_type==="HOLIDAY";
+ const prefix=!removed?(inbound&&baseOff?"สลับวันหยุดเป็นวันทำงาน":outbound&&!baseOff?"สลับช่วงเวลาทำงาน":""):"";
+ if(!periods?.length)return removed?<>—</>:<>{outbound?"สลับวันทำงานเป็นวันหยุดเต็มวัน":schedule.day_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":schedule.day_type==="OFF"&&!schedule.adjustment_codes.length?"วันหยุดประจำสัปดาห์":"ไม่มีช่วงเวลาทำงาน"}</>;
+ return <>{prefix&&<div>{prefix}</div>}{periods.map((p,i)=><div key={p.start_at+"-"+i}>{removed?periodKind(p,base):({"เต็มวัน":"ทำงานเต็มวัน","ครึ่งแรก":"ทำงานครึ่งแรก","ครึ่งหลัง":"ทำงานครึ่งหลัง","กำหนดช่วง":"ทำงานกำหนดช่วง"} as Record<string,string>)[periodKind(p,base)]??periodKind(p,base)}<div>({period(p,date)})</div></div>)}</>;
+}
+function swapDirection(a:AdjustmentDetail,date:string){return (a.adjustment_type==="OFF_DAY_SWAP"?a.to_date===date:a.from_date===date)?styles.swapOutbound:styles.swapInbound;}
+function SwapEntry({a,date}:{a:AdjustmentDetail;date:string}){
+ const other=a.from_date===date?a.to_date:a.from_date;
+ const outbound=a.adjustment_type==="OFF_DAY_SWAP"?a.to_date===date:a.from_date===date;
+ return <div className={styles.swapEntry} title={outbound?"สลับวัน (ต้นทาง)":"วันที่ถูกสลับ (ปลายทาง)"}>
+ {other?fmt(other,{day:"numeric",month:"short",year:"numeric"}):"—"}
+ </div>;
+}
+function swapInterval(a:AdjustmentDetail,date:string):Interval|null{
+ const from=a.from_date===date;
+ const start=from?a.from_start_at:a.to_start_at,end=from?a.from_end_at:a.to_end_at;
+ return typeof start==="string"&&typeof end==="string"?{start_at:start.replace(" ","T"),end_at:end.replace(" ","T")}:null;
+}
+function intersectPeriods(values:Interval[],bounds:Interval|null):Interval[]{
+ if(!bounds)return [];
+ return values.flatMap(p=>{const a=p.start_at.replace(" ","T"),b=p.end_at.replace(" ","T");
+ const start_at=a>bounds.start_at?a:bounds.start_at,end_at=b<bounds.end_at?b:bounds.end_at;
+ return start_at<end_at?[{start_at,end_at}]:[];});
+}
+function subtractPeriods(values:Interval[],bounds:Interval[]):Interval[]{
+ return bounds.reduce((remaining,q)=>remaining.flatMap(p=>{
+ const a=p.start_at.replace(" ","T"),b=p.end_at.replace(" ","T"),c=q.start_at.replace(" ","T"),d=q.end_at.replace(" ","T");
+ if(d<=a||c>=b)return [p];
+ const result:Interval[]=[];
+ if(a<c)result.push({start_at:a,end_at:c});
+ if(d<b)result.push({start_at:d,end_at:b});
+ return result;
+ }),values);
+}
+function splitSwapRows(schedule:ResolvedSchedule,swaps:AdjustmentDetail[],date:string){
+ let work=[...schedule.work_periods],removed=[...(schedule.non_working_periods??[])];
+ const details=swaps.map(a=>{
+ const inbound=a.adjustment_type==="OFF_DAY_SWAP"?a.from_date===date:a.to_date===date;
+ const bounds=swapInterval(a,date);
+ const working=inbound?intersectPeriods(work,bounds):[];
+ const nonworking=inbound?[]:intersectPeriods(removed,bounds);
+ work=subtractPeriods(work,working);removed=subtractPeriods(removed,nonworking);
+ return {a,working,nonworking,inbound};
+ });
+ return {details,work,removed};
+}
+function DetailPeriods({values,base,date,removed=false}:{values:Interval[];base?:ResolvedSchedule;date:string;removed?:boolean}){
+ return values.length?<>{values.map((p,i)=><div key={p.start_at+"-"+i}>{removed?"":"ทำงาน"}{periodKind(p,base)}<div>({period(p,date)})</div></div>)}</>:<>—</>;
+}
+export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mode:Mode;employees:Person[];readOnly?:boolean}){
+ const [employee,setEmployee]=useState(""),[month,setMonth]=useState(today().slice(0,7)),[editor,setEditor]=useState<{day:ResolvedSchedule;existing?:AdjustmentDetail}|null>(null);
+ const dialog=useRef<HTMLDialogElement>(null);
+ const choiceDialog=useRef<HTMLDialogElement>(null);
+ const [choice,setChoice]=useState<{day:ResolvedSchedule;items:AdjustmentDetail[];allowAdd:boolean}|null>(null);
+ const canEditAdjustment=(a:AdjustmentDetail)=>!Number(a.is_used)&&!!a.from_date&&a.from_date>today()&&(!a.to_date||a.to_date>today());
+ useEffect(()=>{if(choice&&!choiceDialog.current?.open)choiceDialog.current?.showModal();else if(!choice&&choiceDialog.current?.open)choiceDialog.current.close();},[choice]);
+ useEffect(()=>{setChoice(null);},[mode,employee,month]);
+ function openEdit(day:ResolvedSchedule,items:AdjustmentDetail[],allowAdd:boolean){
+  const available=items.filter(canEditAdjustment);
+  if(!available.length){if(allowAdd)setEditor({day});return;}
+  if(available.length===1&&!allowAdd){setEditor({day,existing:available[0]});return;}
+  setChoice({day,items:available,allowAdd});
+ }
+
+ const historyDialog=useRef<HTMLDialogElement>(null);
+ type HistoryRow={emp_shift_log_code:string|number;emp_shift_code:string;action:string;change_reason:string|null;changed_by:string|null;changed_at:string};
+ const [history,setHistory]=useState<Record<string,HistoryRow[]>>({}),[historyDate,setHistoryDate]=useState(""),[historyCode,setHistoryCode]=useState(""),[historyError,setHistoryError]=useState(""),[revision,setRevision]=useState(0);
+ useEffect(()=>{const controller=new AbortController();setHistory({});setHistoryDate("");setHistoryError("");if(employee)void api.get<Record<string,HistoryRow[]>>(`/schedule-planning/${mode}/monthly-adjustment-history`,{employee_code:employee,...monthRange(month)},{signal:controller.signal}).then(data=>{if(!controller.signal.aborted)setHistory(data);}).catch(e=>{if(!controller.signal.aborted)setHistoryError(e instanceof Error?e.message:String(e));});return ()=>controller.abort();},[mode,employee,month,revision]);
+ useEffect(()=>{if(historyDate&&!historyDialog.current?.open)historyDialog.current?.showModal();else if(!historyDate&&historyDialog.current?.open)historyDialog.current.close();},[historyDate]);
+ const calendar=useSchedulingStore(s=>s.calendarSlice[monthKey(mode,employee,month)]),adjustmentsEntry=useSchedulingStore(s=>s.adjustmentSlice[monthKey(mode,employee,month)]),load=useSchedulingStore(s=>s.load),mutate=useSchedulingStore(s=>s.mutate);
+ const people=employees.filter(e=>e.is_active!==false),person=people.find(p=>p.employee_code===employee),name=person?[person.first_name,person.last_name].join(" "):employee;
+ useEffect(()=>{if(!employee&&people.length)setEmployee(people[0].employee_code);},[employee,people]);
+ useEffect(()=>{if(employee)void load(mode,employee,month);setEditor(null);},[mode,employee,month,load]);
+ useEffect(()=>{
+  if(!employee)return;
+  const refresh=()=>{if(document.visibilityState==="visible"){void load(mode,employee,month);setRevision(n=>n+1);}};
+  document.addEventListener("visibilitychange",refresh);
+  return ()=>document.removeEventListener("visibilitychange",refresh);
+ },[mode,employee,month,load]);
+ useEffect(()=>{if(editor)dialog.current?.showModal();else if(dialog.current?.open)dialog.current.close();},[editor]);
+ const entry={loading:!!calendar?.loading||!!adjustmentsEntry?.loading,error:calendar?.error||adjustmentsEntry?.error||""};
+ const days=Array.from({length:Number(monthRange(month).end.slice(-2))},(_,i)=>month+"-"+String(i+1).padStart(2,"0"));
+ function move(n:number){const [y,m]=month.split("-").map(Number);setMonth(new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7));}
+ async function save(p:CatalogRow,code?:string,cancelReason?:string){await mutate(mode,employee,month,p,code,cancelReason);setRevision(n=>n+1);setEditor(null);}
+ return <div className={styles.workspace}>
+ 
+ <div className={styles.filterToolbar}><div className={styles.employeeFilter}><label>พนักงาน<select aria-label="พนักงาน" value={employee} onChange={e=>setEmployee(e.target.value)}><option value="">เลือกพนักงาน</option>{people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}</select></label></div><div className={styles.navigation}><button aria-label="เดือนก่อนหน้า" onClick={()=>move(-1)}><ChevronLeft/></button><div className={styles.monthTitle}><strong>{fmt(month+"-01",{month:"long",year:"numeric"})}</strong></div><button aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight/></button></div></div>
+ {calendar?.loading&&<p role="status" className={styles.notice}>กำลังโหลดตารางงาน...</p>}{adjustmentsEntry?.loading&&<p role="status" className={styles.notice}>กำลังโหลดการปรับตาราง · แสดงตารางเดิมชั่วคราว</p>}{entry?.error&&<p role="alert" className={styles.loadError}>{entry.error}</p>}
+ <section className={styles.sheet} aria-busy={entry?.loading}><div className={styles.scroll}><table className={styles.table}><colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","ot","edit","detail"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup><thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","OT","แก้ไข","ประวัติการแก้ไข"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
+ {days.map((date,i)=>{const baseRow=calendar?.days.find(d=>d.work_date===date),overlay=adjustmentsEntry?.days.find(d=>d.work_date===date),row=overlay??baseRow,base=baseRow?.schedule,s=row?.schedule,adjustments=s?.adjustments??[],swaps=adjustments.filter(a=>a.from_date&&a.to_date&&a.from_date!==a.to_date),changed=!!s?.adjustment_codes.length,editable=!readOnly&&!!calendar&&!!adjustmentsEntry&&!entry.loading&&!entry.error&&date>=today()&&!!s;const baseColor=!base?styles.unknown:base.base_day_type==="HOLIDAY"?styles.publicHoliday:base.base_day_type==="OFF"?styles.off:base.base_day_type.startsWith("WORK_HALF")?styles.partial:styles.work;const split=s&&swaps.length>1?splitSwapRows(s,swaps,date):null;
+ const otherAdjustments=adjustments.filter(a=>!swaps.some(x=>x.adjustment_code===a.adjustment_code));
+ const residual=!!split&&(split.work.length>0||split.removed.length>0||otherAdjustments.length>0||s?.ot_type!=="NONE");
+ const detailRows=split?[...split.details.map(x=>({swap:x})),...(residual?[{swap:null}]:[])]:[{swap:null}];
+ const span=detailRows.length;
+ return <Fragment key={date}>{detailRows.map(({swap},index)=><tr key={swap?.a.adjustment_code??"daily"} className={date===today()?styles.today:date<today()?styles.past:undefined}>
+{index===0&&<> <td rowSpan={span} className={styles.identity}>{i===0?employee:""}</td><td rowSpan={span} className={styles.identity}>{base?.employee_group_name??base?.employee_group_code??""}{base?.shift_name&&<div className={styles.planSubtitle}>({base.shift_name})</div>}</td><td rowSpan={span} className={baseColor}>{base?(base.base_day_type.startsWith("WORK_")?<><div>{base.base_day_type==="WORK_FULL"?"ทำงาน (เต็มวัน)":base.base_day_type==="WORK_HALF_FIRST"?"ทำงาน (ครึ่งวันแรก)":"ทำงาน (ครึ่งวันหลัง)"}</div>{base.work_periods.map((p,i)=><div key={p.start_at+"-"+i}>({period(p,date)})</div>)}</>:base.base_day_type==="OFF"?"วันหยุดประจำสัปดาห์":labels[base.base_day_type]??base.base_day_type):""}</td><td rowSpan={span} className={row?.error?styles.conflict:swaps.length?styles.swapped:changed?styles.adjusted:baseColor}>{fmt(date,{weekday:"long"})}</td><th rowSpan={span} scope="row" className={styles.dateCell}>{fmt(date,{day:"numeric",month:"short",year:"numeric"})}</th></>}
+ <td>{row?.error?<span role="alert">{row.error}</span>:!s?"ยังไม่กำหนด":split?swap?<><div>{swap.inbound?"สลับวันหยุดเป็นวันทำงาน":"สลับช่วงเวลาทำงาน"}</div>{swap.inbound?<DetailPeriods values={swap.working} base={base??undefined} date={date}/>:<div>ย้ายช่วงเวลาตามรายการ</div>}</>:<DetailPeriods values={split.work} base={base??undefined} date={date}/>:<WorkPeriods schedule={s} base={base??undefined} date={date}/>}</td>
+ <td className={styles.nonworking}>{split?<DetailPeriods values={swap?swap.nonworking:split.removed} base={base??undefined} date={date} removed/>:s?<WorkPeriods schedule={s} base={base??undefined} date={date} removed/>:"—"}</td>
+ <td className={styles.reasonCell}>{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}>{a.reason}</div>)}</td>
+ <td className={swap?`${styles.swapCell} ${swapDirection(swap.a,date)}`:!split&&swaps.length?`${styles.swapCell} ${swapDirection(swaps[0],date)}`:undefined}>{swap?<SwapEntry a={swap.a} date={date}/>:!split&&swaps.length>0?<SwapEntry a={swaps[0]} date={date}/>:null}</td>
+ <td className={split&&swap?undefined:s?.ot_type==="FLEXIBLE"?styles.otFlexible:s?.ot_type==="FIXED"&&s.overtime_periods.length?styles.otFixed:undefined}>{split&&swap?"—":s?.ot_type==="FLEXIBLE"?"ตามเวลาจริง":range(s?.overtime_periods,date)}</td>
+ <td className={styles.iconCell}><button type="button" className={styles.editLink} disabled={!editable||(!!swap&&!canEditAdjustment(swap.a))} onClick={()=>openEdit(s!,split?(swap?[swap.a]:otherAdjustments):adjustments,!swap)}>แก้ไข</button></td>
+ <td className={styles.iconCell}><button type="button" className={styles.historyLink} disabled={!history[date]?.some(h=>!swap||h.emp_shift_code===swap.a.adjustment_code)} onClick={()=>{setHistoryCode(swap?.a.adjustment_code??"");setHistoryDate(date);}}>ดูประวัติ</button></td></tr>)}</Fragment>;})}
+ </tbody></table></div></section>
+ <div className={styles.legend}>{[["work","วันทำงาน"],["off","วันหยุด"],["partial","ครึ่งวันตามปฏิทิน"],["adjusted","ปรับตารางรายบุคคล"],["publicHoliday","วันหยุดนักขัตฤกษ์"],["conflict","ข้อมูลขัดแย้ง"],["swapped","สลับวันทำงาน"]].map(([k,l])=><span key={k}><i className={styles[k]}/>{l}</span>)}<span><i className={styles.swapOutbound}/>สลับวัน (ต้นทาง)</span><span><i className={styles.swapInbound}/>วันที่ถูกสลับ (ปลายทาง)</span><span><i className={styles.otFixed}/>OT กำหนดเวลา</span><span><i className={styles.otFlexible}/>OT ตามเวลาจริง</span></div>
+ {historyError&&<p role="alert" className={styles.loadError}>ไม่สามารถโหลดประวัติการแก้ไข: {historyError}</p>}
+ <dialog ref={historyDialog} className={`${styles.historyDialog} ${styles.timelineDialog}`} onCancel={e=>{e.preventDefault();setHistoryDate("");}}><div className={styles.historyShell}><header className={styles.timelineHeader}><h2>ประวัติการแก้ไข</h2><div>{historyDate?fmt(historyDate,{day:"numeric",month:"short",year:"numeric"}):""} · {employee}</div></header><div className={styles.historyBody}><ol className={styles.timeline}>{(history[historyDate]??[]).filter(h=>!historyCode||h.emp_shift_code===historyCode).map(h=>{
+ const kind=h.action==="ADJUSTMENT_CREATE"?"create":h.action==="ADJUSTMENT_CANCEL"?"cancel":"update";
+ const stamp=String(h.changed_at??"").replace(" ","T");
+ const day=stamp.slice(0,10),clock=stamp.slice(11,16);
+ const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day))?fmt(day,{day:"numeric",month:"short",year:"numeric"}):day;
+ return <li key={h.emp_shift_log_code} className={styles.timelineItem}><span aria-hidden="true" className={`${styles.timelineDot} ${styles[kind]}`}/><div className={styles.timelineMeta}>{dateLabel}{clock? ` · ${clock} น.`:""}</div><div className={styles.timelineTitle}><span className={styles[kind]}>{({ADJUSTMENT_CREATE:"เพิ่มรายการ",ADJUSTMENT_UPDATE:"แก้ไขรายการ",ADJUSTMENT_CANCEL:"ยกเลิกรายการ"} as Record<string,string>)[h.action]??h.action}</span><span className={styles.timelineCode}>#{h.emp_shift_code}</span></div><div className={styles.timelineReason}>{h.change_reason??"—"}</div><div className={styles.timelineMeta}>ดำเนินการโดย {h.changed_by??"—"}</div></li>;
+ })}</ol></div><footer className={styles.historyFooter}><button type="button" onClick={()=>setHistoryDate("")}>ปิด</button></footer></div></dialog>
+ <dialog ref={choiceDialog} className={styles.historyDialog} onCancel={e=>{e.preventDefault();setChoice(null);}}><div className={styles.historyShell}><header className={styles.historyHeader}><h2>เลือกการปรับตาราง</h2></header><div className={styles.historyBody}>{choice?.items.map(a=><div key={a.adjustment_code} className={styles.historyItem}><div>{a.reason}</div><button type="button" className={styles.editLink} onClick={()=>{const day=choice.day;choiceDialog.current?.close();setChoice(null);setEditor({day,existing:a});}}>แก้ไข</button></div>)}</div><footer className={styles.historyFooter}><button type="button" onClick={()=>setChoice(null)}>ปิด</button>{choice?.allowAdd&&<button type="button" onClick={()=>{const day=choice.day;choiceDialog.current?.close();setChoice(null);setEditor({day});}}>เพิ่มรายการปรับตาราง</button>}</footer></div></dialog>
+ <dialog ref={dialog} className={styles.editorDialog} onCancel={e=>{e.preventDefault();setEditor(null);}}>{editor&&<TeamShiftEditor key={editor.existing?.adjustment_code??editor.day.work_date} mode={mode} day={editor.day} name={name} existing={editor.existing} onClose={()=>setEditor(null)} onSave={save}/>}</dialog>
+ </div>;
+}
