@@ -16,6 +16,12 @@ const managementPath = (area: ManagementArea = currentManagementArea()) => `/${a
 const managementListRequests = new Map<ManagementArea, Promise<SiteLocation[]>>();
 
 export const siteLocationService = {
+  getManagementPermissions(siteLocationId: number, area: ManagementArea) {
+    return api.get<{can_manage: boolean; is_assigned: boolean}>(`${managementPath(area)}/${siteLocationId}/management-permissions`);
+  },
+  deactivateSiteLocation(siteLocationId: number, area: ManagementArea) {
+    return api.delete(`${managementPath(area)}/${siteLocationId}`);
+  },
   getManagementSiteLocations(area: ManagementArea = currentManagementArea()): Promise<SiteLocation[]> {
     const existing = managementListRequests.get(area);
     if (existing) return existing;
