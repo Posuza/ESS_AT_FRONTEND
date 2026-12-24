@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, Clock3, Users, Plus, Search, RefreshCw } from "lucide-react";
 import { groupScheduling as service, type CatalogRow, type Resource, type Mode, type ResolvedSchedule, type ResolvedDay } from "@/services/groupScheduling.service";
 import styles from "./GroupSchedulingWorkspace.module.css";
+import monthlyStyles from "@/components/Organization/Schedule_Shift/TeamMonthlySchedule.module.css";
 import SchedulingMonthGrid, { type CalendarCell } from "./SchedulingMonthGrid";
 
 type Employee={employee_code:string;first_name:string;last_name:string;is_active?:boolean};
@@ -192,7 +193,32 @@ export default function GroupSchedulingWorkspace({mode="hr",employees,readOnly=f
       {tab==="resolved"&&<><label>เดือน<input type="month" value={month} onChange={e=>{if(e.target.value){setMonth(e.target.value);setDate(e.target.value+"-01");}}}/></label><label>วันที่<input type="date" value={date} onChange={e=>{if(e.target.value){setDate(e.target.value);setMonth(e.target.value.slice(0,7));}}}/></label></>}
       {tab==="calendar-items"&&<><label>เดือน<input type="month" value={month} onChange={e=>{setMonth(e.target.value);setPage(1);}}/></label><label>กลุ่ม<select aria-label="กลุ่ม" value={groupFilter} onChange={e=>{setGroupFilter(e.target.value);setPage(1);}}><option value="">ทั้งหมด</option>{groupOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label></>}
     </div>
-    {tab==="resolved"&&employee&&(monthLoading?<p role="status">กำลังโหลดปฏิทิน...</p>:monthError?<p role="alert" className={styles.error}>{monthError}</p>:<SchedulingMonthGrid month={month} cells={monthly.map(dayCell)} selected={date} allowMissing onSelect={setDate}/>)}
+    {tab==="resolved"&&employee&&(monthLoading?<p role="status">กำลังโหลดปฏิทิน...</p>:monthError?<p role="alert" className={styles.error}>{monthError}</p>:(mode==="team"?<div className={monthlyStyles.workspace}>
+      <section className={monthlyStyles.sheet} aria-label="ตารางกะงานรายเดือน">
+        <div className={monthlyStyles.scroll}><table className={monthlyStyles.table}>
+          <thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","รายการปรับตาราง","ช่วง OT","รายละเอียด"].map(label=><th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{Array.from({length:new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate()},(_,i)=>{
+            const workDate=month+"-"+String(i+1).padStart(2,"0");
+            const row=monthly.find(d=>d.work_date===workDate),s=row?.schedule;
+            const d=new Date(workDate+"T00:00:00Z");
+            const status=row?.error?monthlyStyles.conflict:!s?monthlyStyles.unknown:s.day_type==="HOLIDAY"?monthlyStyles.publicHoliday:s.day_type==="OFF"?monthlyStyles.off:s.adjustment_codes.length?monthlyStyles.partial:monthlyStyles.work;
+            const announcement=s?.base_day_type==="HOLIDAY"?"วันหยุดนักขัตฤกษ์":s?.base_day_type==="OFF"?"วันหยุด":s&&(d.getUTCDay()===0||d.getUTCDay()===6)?"วันทำงาน":"";
+            return <tr key={workDate} className={workDate===today()?monthlyStyles.today:workDate<today()?monthlyStyles.past:undefined}>
+              <td className={monthlyStyles.identity}>{i===0?employee:""}</td>
+              <td className={monthlyStyles.identity}>{s?.shift_name??"—"}</td>
+              <td>{announcement}</td>
+              <td className={status}>{new Intl.DateTimeFormat("th-TH",{weekday:"long",timeZone:"UTC"}).format(d)}</td>
+              <th scope="row" className={monthlyStyles.dateCell}>{new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(d)}</th>
+              <td>{row?.error??(s?.work_periods.length?s.work_periods.map(p=>dayClock(p.start_at,workDate)+" – "+dayClock(p.end_at,workDate)).join(", "):s?dayLabels[s.day_type]??s.day_type:"ยังไม่กำหนด")}</td>
+              <td>{s?.adjustment_codes.join(", ")||"—"}</td>
+              <td>{s?.overtime_periods.map(p=>dayClock(p.start_at,workDate)+" – "+dayClock(p.end_at,workDate)).join(", ")||(s?.ot_type==="FLEXIBLE"?dayLabels.FLEXIBLE:"—")}</td>
+              <td><button type="button" className={monthlyStyles.iconAction} aria-pressed={date===workDate} onClick={()=>setDate(workDate)}>ดูรายละเอียด</button></td>
+            </tr>;
+          })}</tbody>
+        </table></div>
+      </section>
+      <div className={monthlyStyles.legend}><span><i className={monthlyStyles.work}/>วันทำงาน</span><span><i className={monthlyStyles.off}/>วันหยุด</span><span><i className={monthlyStyles.publicHoliday}/>วันหยุดนักขัตฤกษ์</span><span><i className={monthlyStyles.partial}/>ปรับตาราง</span></div>
+    </div>:<SchedulingMonthGrid month={month} cells={monthly.map(dayCell)} selected={date} allowMissing onSelect={setDate}/>))}
     {tab==="calendar-items"&&groupFilter&&!loading&&<SchedulingMonthGrid month={month} cells={rows.filter(r=>r.employee_group_code===groupFilter).map(r=>({date:String(r.work_date),kind:cellKind(String(r.day_type)),label:dayLabels[String(r.day_type)]??String(r.day_type),detail:String(r.group_shift_code??r.remark??"")}))} allowMissing={canWrite} onSelect={day=>{const row=rows.find(r=>r.work_date===day&&r.employee_group_code===groupFilter);if(row){if(canWrite&&day>today())startEdit(row);else{setSearch(String(row.calendar_item_code));setPage(1);}}else if(canWrite&&day>=today())startNew(day);}}/>}
     {loading?<p role="status">กำลังโหลดข้อมูล...</p>:tab==="resolved"?resolved?<div className={styles.summary}>
       <div><Users size={18}/><strong>{resolved.employee_group_code}</strong><span>{resolved.assignment_code}</span></div><div><CalendarDays size={18}/><strong>{dayLabels[resolved.day_type]??resolved.day_type}</strong><span>{resolved.calendar_item_code} · {resolved.shift_name??"—"}</span></div><div><Clock3 size={18}/><strong>{resolved.duration_type} ชม.</strong><span>{dayLabels[resolved.ot_type]}</span></div>
