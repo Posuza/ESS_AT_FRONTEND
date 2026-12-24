@@ -6,7 +6,8 @@ import LocationMapModal from "@/components/Modal/LocationMapModal";
 import Header from "@/layout/Header";
 import { API_ORIGIN } from "@/lib/api";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
-import { attendanceService } from "@/services/attendance.service";
+import { attendanceService, type AttendanceArea } from "@/services/attendance.service";
+import { currentManagementArea } from "@/services/managementAccess.service";
 import { siteLocationService } from "@/services/siteLocation.service";
 import { useStore } from "@/store/store";
 import type { AttendanceAllowedLocation, AttendanceRecord, AttendanceRecordDetail } from "@/types/users/attendance";
@@ -306,6 +307,7 @@ function PunchRemarkPopover({ popup, onClose }: { popup: RemarkPopup; onClose: (
 }
 
 export default function AttendanceSelfRecord({ empCode, displayName, scope = "self", onBack }: Props) {
+  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : currentManagementArea();
   const today = bangkokToday();
   const data = useStore((state) => state.attendanceRecords);
   const authEmployee = useStore((state) => state.authEmployee);
@@ -361,7 +363,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
       const recordId = record.time_record_id;
       const detail = await withMinimumLoadingTime(
         recordId !== null && record.image_count > 0 && !details[recordId]
-          ? attendanceService.getRecordDetail(recordId, scope)
+          ? attendanceService.getRecordDetail(recordId, attendanceArea)
           : Promise.resolve(null),
         650,
       );
@@ -408,7 +410,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
             // Fall back to the record detail response for older or unlisted sites.
           }
         }
-        const detail = details[recordId] ?? await attendanceService.getRecordDetail(recordId, scope);
+        const detail = details[recordId] ?? await attendanceService.getRecordDetail(recordId, attendanceArea);
         if (!details[recordId]) setDetails((current) => ({ ...current, [recordId]: detail }));
         return kind === "checkin" ? detail.checkin_location : detail.checkout_location;
       })());
@@ -436,8 +438,8 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
   };
 
   useEffect(() => {
-    void loadAttendanceRecords(scope, dateRange.from, dateRange.to);
-  }, [loadAttendanceRecords, scope, dateRange.from, dateRange.to]);
+    void loadAttendanceRecords(attendanceArea, dateRange.from, dateRange.to);
+  }, [loadAttendanceRecords, attendanceArea, dateRange.from, dateRange.to]);
 
   useEffect(() => clearAttendanceRecords, [clearAttendanceRecords]);
 
@@ -539,11 +541,11 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
     void Promise.allSettled(candidates.map(async (record) => {
       const recordId = record.time_record_id;
       if (recordId === null) return;
-      const result = await attendanceService.getRecordDetail(recordId, scope);
+      const result = await attendanceService.getRecordDetail(recordId, attendanceArea);
       if (!cancelled) setDetails((prev) => ({ ...prev, [recordId]: result }));
     }));
     return () => { cancelled = true; };
-  }, [scope, visibleRecords]);
+  }, [attendanceArea, visibleRecords]);
 
   const punchPhotoFor = (record: AttendanceRecord, kind: "checkin" | "checkout") => (
     <PunchPhoto detail={record.time_record_id === null ? undefined : details[record.time_record_id]} kind={kind} showEmpty={record.day_type !== "OFF"} hasIssue={record.attendance_flags?.includes(kind === "checkin" ? "LATE" : "EARLY") ?? false} onOpen={(src, alt) => setPhotoPreview({ src, alt })} />
