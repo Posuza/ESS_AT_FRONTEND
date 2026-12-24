@@ -1,16 +1,21 @@
 .page {
   min-height: 100dvh;
+  background: #f3f7fb;
+  color: #1b2b4a;
   width: 100%;
 }
 .shell {
   width: 100%;
-  max-width: 1200px;
+  max-width: none;
+  min-width: 0;
   margin: 0 auto;
-  padding: 0 16px 24px;
+  padding: 0 clamp(12px, 2vw, 32px) 24px;
   box-sizing: border-box;
 }
 .content {
-  min-height: 240px;
+  min-height: 160px;
+  min-width: 0;
+  width: 100%;
 }
 .title {
   margin: 16px 0;
@@ -22,4 +27,15 @@
   display: flex;
   justify-content: center;
   margin-top: 16px;
+}
+
+.content h2[id="team-schedule-title"] {
+  margin: 18px 0 12px;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.back > * {
+  max-width: 350px;
+  width: 100%;
 }
