@@ -8,7 +8,7 @@ export type AttendanceSlice = {
   attendanceRecords: AttendanceRecordsResponse | null;
   attendanceRecordsLoading: boolean;
   attendanceRecordsError: string;
-  loadAttendanceRecords: (area?: AttendanceArea | "self" | "authorized", fromDate?: string, toDate?: string) => Promise<void>;
+  loadAttendanceRecords: (area?: AttendanceArea, fromDate?: string, toDate?: string) => Promise<void>;
   clearAttendanceRecords: () => void;
 };
 
