@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import DismissibleNotice from "@/components/Management/DismissibleNotice";
 import ReadinessSuccessModal from "@/components/Modal/ReadinessSuccessModal";
 import GroupSchedulingWorkspace from "@/components/Management/Schedules/GroupSchedulingWorkspace";
@@ -209,6 +210,7 @@ export default function HRWorkspace({ empCode, displayName, onBack, onGoActionLo
         {schedulingGroup && <GroupSchedulingWorkspace key={`${section}-${teamMode}`} mode={teamMode?"team":"hr"} employees={data.employees} readOnly={readOnly} initialTab={group==="rosters"?"resolved":"employee-groups"}/>}
         {section === "locations" && (locationEditor
           ? <SingleWorkPlaceLocation
+              area={currentManagementArea()}
               key={locationEditor === "new" ? "new" : locationEditor.id}
               location={locationEditor === "new" ? undefined : locationEditor}
               onBack={() => setLocationEditor(null)}
