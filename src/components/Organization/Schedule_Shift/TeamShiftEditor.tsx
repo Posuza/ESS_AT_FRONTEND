@@ -32,7 +32,7 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  const [op,setOp]=useState(oldSwap?(oldIncoming?"IN":"OUT"):existing?"CUSTOM":day.work_periods.length?"FULL":"IN");
  const [part,setPart]=useState("CUSTOM"),[target,setTarget]=useState(String(oldSwap?(oldIncoming?existing?.from_date:existing?.to_date)??"": ""));
  const [a,setA]=useState(inputStamp(existing?.from_start_at)),[b,setB]=useState(inputStamp(existing?.from_end_at));
- const [reasonType,setReasonType]=useState("ลากิจ"),[reason,setReason]=useState(existing?.reason??""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [reasonType,setReasonType]=useState(existing?"ลากิจ":"ทำงานปกติ"),[reason,setReason]=useState(existing?.reason??""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [other,setOther]=useState<ResolvedSchedule|null>(null),[loading,setLoading]=useState(false);
  const swapping=op==="OUT"||op==="IN",incoming=op==="IN";
  useEffect(()=>{let live=true;setOther(null);if(!swapping||!target||target===day.work_date){setLoading(false);return;}setLoading(true);groupScheduling.resolve(mode,day.employee_code,target).then(x=>{if(live)setOther(x?.assignment_code===day.assignment_code?x:null);}).catch(()=>{if(live)setOther(null);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[swapping,target,mode,day.employee_code,day.assignment_code,day.work_date]);
@@ -40,17 +40,18 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  const full=source?.base_work_periods.length===1?source.base_work_periods[0]:undefined;
  const first=source?.half_options?.HALF_FIRST,second=source?.half_options?.HALF_SECOND;
  const chosen=swapping?part:op;
- const interval=chosen==="CUSTOM"?{start_at:a,end_at:b}:chosen==="FULL"?(swapping?full:undefined):chosen==="FIRST"?(swapping?first:second):(swapping?second:first);
+ const normal=!swapping&&op==="FULL"&&reasonType==="ทำงานปกติ";
+ const interval=chosen==="CUSTOM"?{start_at:a,end_at:b}:chosen==="FULL"?full:chosen==="FIRST"?(swapping?first:second):(swapping?second:first);
  const start=inputStamp(interval?.start_at),end=inputStamp(interval?.end_at);
  const valid=!!start&&!!end&&start<end;
  const available=valid&&contains(source?.work_periods??[],{start_at:start,end_at:end});
  const editingSame=!!existing&&supported&&((oldSwap&&swapping)||(existing.adjustment_type==="LEAVE"&&!swapping));
- const ready=supported&&(op==="FULL"&&!swapping?!existing:valid&&(available||editingSame)&&(!swapping||!!other&&target!==day.work_date));
+ const ready=supported&&(normal?!existing:valid&&(available||editingSame)&&(!swapping||!!other&&target!==day.work_date));
  const moved=swapping&&valid&&sourceDate&&destDate?moveInterval({start_at:start,end_at:end},destDate,sourceDate):null;
- const result=op==="FULL"?day.work_periods:incoming?(moved?[...day.work_periods,moved]:day.work_periods):remaining(day.work_periods,start,end);
+ const result=normal?day.work_periods:incoming?(moved?[...day.work_periods,moved]:day.work_periods):remaining(day.work_periods,start,end);
  const nonWorking=result.reduce<Interval[]>((periods,p)=>remaining(periods,inputStamp(p.start_at),inputStamp(p.end_at)),day.base_work_periods);
- function changeOp(v:string){setOp(v);setPart("FULL");setA("");setB("");setTarget("");setError("");}
- async function save(e:FormEvent){e.preventDefault();setError("");if(!ready)return;if(op==="FULL"){onClose();return;}setBusy(true);try{
+ function changeOp(v:string){setOp(v);if(v==="FULL")setReasonType(existing?"ลากิจ":"ทำงานปกติ");else if(reasonType==="ทำงานปกติ")setReasonType("ลากิจ");setPart("FULL");setA("");setB("");setTarget("");setError("");}
+ async function save(e:FormEvent){e.preventDefault();setError("");if(!ready)return;if(normal){onClose();return;}setBusy(true);try{
   if(!source||!valid)throw Error("กรุณาระบุช่วงเวลาให้ถูกต้อง");
   const dest=swapping?(incoming?day:other):null;
   if(swapping&&(!dest||!moved))throw Error("กรุณาเลือกวันที่สลับในแผนเดียวกัน");
@@ -62,15 +63,15 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  return <form className={styles.editor} onSubmit={save}><header className={styles.header}>{day.employee_code} – {name}</header><div className={styles.body}>
  <div className={styles.field}>วันที่<div className={styles.fixedDate}>{localDate(day.work_date)}</div></div>
  <div className={styles.field}>แผนตารางงาน<div className={styles.fixedDate}>{day.employee_group_name??day.employee_group_code} · {day.shift_name??"วันหยุด"}</div></div>
- {supported?<><label className={styles.field}>เลือกช่วงเวลาทำงาน<select value={op} onChange={e=>changeOp(e.target.value)}>{options.map(([v,l])=><option key={v} value={v} disabled={!!existing&&(v==="FULL"||(oldSwap?!["OUT","IN"].includes(v):["OUT","IN"].includes(v)))}>{l}</option>)}</select></label>
+ {supported?<><label className={styles.field}>เลือกช่วงเวลาทำงาน<select value={op} onChange={e=>changeOp(e.target.value)}>{options.map(([v,l])=><option key={v} value={v} disabled={!!existing&&(oldSwap?!["OUT","IN"].includes(v):["OUT","IN"].includes(v))}>{l}</option>)}</select></label>
  {swapping&&<><label className={styles.field}>เลือกช่วงเวลาทำงานที่สลับเปลี่ยน<select value={part} onChange={e=>{setPart(e.target.value);setA("");setB("");}}>{swapOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><DatePicker label="เลือกวันที่สลับ" value={target} onChange={v=>{setTarget(v);setA("");setB("");}}/>{loading&&<p className={styles.notice}>กำลังโหลดตารางงาน...</p>}</>}
- {!swapping&&op!=="FULL"&&<label className={styles.field}>ระบุเหตุผล<select value={reasonType} onChange={e=>setReasonType(e.target.value)}>{["ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(v=><option key={v}>{v}</option>)}</select></label>}
+ {!swapping&&<label className={styles.field}>ระบุเหตุผล<select value={reasonType} onChange={e=>setReasonType(e.target.value)}>{[...(op==="FULL"&&!existing?["ทำงานปกติ"]:[]),...(op==="FULL"?["วันหยุด"]:[]),"ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"].map(v=><option key={v}>{v}</option>)}</select></label>}
  {chosen==="CUSTOM"&&<div className={styles.field}>{swapping?"ระบุช่วงเวลาที่สลับเปลี่ยน":"ระบุช่วงเวลาที่ไม่ทำงาน"}<div className={styles.times}><div><span>เริ่ม</span><ShiftClockSelect aria-label="เริ่ม" value={clockValue(a,sourceDate)} extended showIcon clearable disabled={busy||!sourceDate} onChange={e=>setA(clockStamp(e.target.value,sourceDate))}/></div><div><span>สิ้นสุด</span><ShiftClockSelect aria-label="สิ้นสุด" value={clockValue(b,sourceDate)} extended showIcon clearable disabled={busy||!sourceDate} onChange={e=>setB(clockStamp(e.target.value,sourceDate))}/></div></div></div>}
- {op!=="FULL"&&<label className={styles.field}>หมายเหตุ<textarea rows={2} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></label>}
+ {!normal&&<label className={styles.field}>หมายเหตุ<textarea rows={2} maxLength={2000} value={reason} onChange={e=>setReason(e.target.value)}/></label>}
  {swapping&&valid&&<div className={styles.summary}>{incoming?"สลับเปลี่ยนวันหยุดเป็นวันทำงาน":"สลับเปลี่ยนวันทำงานเป็นวันหยุด"}: {clock({start_at:start,end_at:end})}</div>}
  
  <div className={styles.summary}><div>ช่วงเวลาทำงาน ({result.map(clock).join(" / ")||"ไม่มี"})</div><div>ช่วงที่ไม่ได้ทำงาน ({nonWorking.map(clock).join(" / ")||"ไม่มี"})</div></div>
- {op!=="FULL"&&valid&&!available&&!editingSame&&<p className={styles.warning}>ช่วงเวลาต้นทางไม่พร้อมสำหรับการปรับ</p>}
+ {!normal&&valid&&!available&&!editingSame&&<p className={styles.warning}>ช่วงเวลาต้นทางไม่พร้อมสำหรับการปรับ</p>}
  </>:<><p className={styles.notice}>รายการนี้ไม่อยู่ในแบบฟอร์มปรับช่วงเวลาทำงาน</p><label className={styles.field}>เหตุผลยกเลิก<textarea value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
  {error&&<p role="alert" className={styles.warning}>{error}</p>}
  </div><footer className={styles.footer}><div className={styles.actions}><button type="button" disabled={busy} onClick={onClose}>ปิด</button>{existing&&<button type="button" disabled={busy} onClick={()=>void cancel()}>ยกเลิกรายการ</button>}{supported&&<button type="submit" disabled={busy||loading||!ready} className={styles.primary}>บันทึก</button>}</div></footer></form>;
