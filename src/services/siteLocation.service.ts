@@ -1,18 +1,14 @@
 import api from "../lib/api";
-import { currentManagementArea, type ManagementArea } from "./managementAccess.service";
+import type { ManagementArea } from "./managementAccess.service";
 import type {
   GetSiteLocationsParams,
   SiteLocation,
   SiteLocationFormValues,
 } from "../types/admin/siteLocation";
 
-const readPath = (area?: "personal" | ManagementArea) => {
-  if (area) return area === "personal" ? "/site-locations" : managementPath(area);
-  const page = typeof window === "undefined" ? "" : window.location.pathname;
-  return /^\/(?:workspace\/(?:team|hr)(?:\/|-|$)|(?:super-admin|admin)(?:\/|$))/.test(page)
-    ? managementPath() : "/site-locations";
-};
-const managementPath = (area: ManagementArea = currentManagementArea()) => `/${area}/locations/site-locations`;
+export type LocationArea = "personal" | ManagementArea;
+const readPath = (area: LocationArea) => area === "personal" ? "/site-locations" : managementPath(area);
+const managementPath = (area: ManagementArea) => `/${area}/locations/site-locations`;
 const managementListRequests = new Map<ManagementArea, Promise<SiteLocation[]>>();
 
 export const siteLocationService = {
@@ -22,7 +18,7 @@ export const siteLocationService = {
   deactivateSiteLocation(siteLocationId: number, area: ManagementArea) {
     return api.delete(`${managementPath(area)}/${siteLocationId}`);
   },
-  getManagementSiteLocations(area: ManagementArea = currentManagementArea()): Promise<SiteLocation[]> {
+  getManagementSiteLocations(area: ManagementArea): Promise<SiteLocation[]> {
     const existing = managementListRequests.get(area);
     if (existing) return existing;
     const request = api.get<SiteLocation[]>(`${managementPath(area)}/`, {
@@ -33,26 +29,26 @@ export const siteLocationService = {
   },
 
   async getSiteLocations(
-    params?: GetSiteLocationsParams,
-    area?: "personal" | ManagementArea,
+    params: GetSiteLocationsParams | undefined,
+    area: LocationArea,
   ): Promise<SiteLocation[]> {
     return api.get<SiteLocation[]>(`${readPath(area)}/`, params);
   },
 
-  async getActiveSiteLocations(area?: "personal" | ManagementArea): Promise<SiteLocation[]> {
+  async getActiveSiteLocations(area: LocationArea): Promise<SiteLocation[]> {
     return api.get<SiteLocation[]>(`${readPath(area)}/`, {
       is_active: true,
       limit: 1000,
     });
   },
 
-  async getSiteLocationById(siteLocationId: number, area?: "personal" | ManagementArea): Promise<SiteLocation> {
+  async getSiteLocationById(siteLocationId: number, area: LocationArea): Promise<SiteLocation> {
     return api.get<SiteLocation>(`${readPath(area)}/${siteLocationId}`);
   },
 
   async createSiteLocation(
     payload: SiteLocationFormValues,
-    area: ManagementArea = currentManagementArea(),
+    area: ManagementArea,
   ): Promise<SiteLocation> {
     return api.post<SiteLocation>(`${managementPath(area)}/`, payload);
   },
@@ -60,7 +56,7 @@ export const siteLocationService = {
   async updateSiteLocation(
     siteLocationId: number,
     payload: Partial<SiteLocationFormValues>,
-    area: ManagementArea = currentManagementArea(),
+    area: ManagementArea,
   ): Promise<SiteLocation> {
     return api.patch<SiteLocation>(`${managementPath(area)}/${siteLocationId}`, payload);
   },
@@ -68,7 +64,7 @@ export const siteLocationService = {
   async deleteSiteLocation(
     siteLocationId: number,
     updated_by: string,
-    area: ManagementArea = currentManagementArea(),
+    area: ManagementArea,
   ): Promise<SiteLocation> {
     return api.delete<SiteLocation>(`${managementPath(area)}/${siteLocationId}`, {
       updated_by,
