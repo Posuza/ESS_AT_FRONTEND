@@ -28,7 +28,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
-    withMinimumLoadingTime(Promise.all([siteLocationService.getActiveSiteLocations(), attendanceService.getContext(undefined, true)]))
+    withMinimumLoadingTime(Promise.all([siteLocationService.getActiveSiteLocations("personal"), attendanceService.getContext(undefined, true)]))
       .then(([sites, result]) => {
         if (!cancelled) {
           if (!result.group_location_statuses) throw new Error("ไม่สามารถโหลดสถานะกลุ่มผู้ใช้ได้");
