@@ -20,7 +20,6 @@ import ui from "./LocationAssignments.module.css";
 import type { HRLocation } from "./WorkPlaceLocation";
 const permissionColor=(v?:string)=>locationStatusStyle(v).color;
 const permissionLabel=(v?:string)=>locationStatusStyle(v).label;
-const base = locationAssignmentsPath(currentManagementArea());
 type Group = { group_code:string; name:string; is_active:number; employee_codes:string[]; created_by:string };
 type Assignment = { permission_status?:"NORMAL"|"ABNORMAL"|"TEMPORARY"|"SPECIAL"; assignment_code:string; group_code:string; start_date:string; end_date:string; location_codes:string[]; employee_codes:string[]; status:string; created_by:string };
 type Employee = { employee_code:string; first_name:string; last_name:string };
@@ -30,13 +29,14 @@ type Editor = { kind:"edit"|"detail"|"history"|"cancel"|"rules"|"delete"; code:s
 const today=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k)?.value??'').join('-');};
 const labels:Record<string,string>={ACTIVE:'ใช้งาน',INACTIVE:'ปิดใช้งาน',UPCOMING:'รอเริ่ม',EXPIRED:'สิ้นสุด',CANCELLED:'ยกเลิก'};
 export default function LocationAssignments({mode,locations,tabs,onEditorPageChange}:{mode:Mode;locations:HRLocation[];tabs?:ReactNode;onEditorPageChange?:(open:boolean)=>void}) {
+ const base = locationAssignmentsPath(currentManagementArea());
  const [groups,setGroups]=useState<Group[]>([]),[assignments,setAssignments]=useState<Assignment[]>([]),[employees,setEmployees]=useState<Employee[]>([]);
  const [permissionStatus,setPermissionStatus]=useState<'NORMAL'|'ABNORMAL'|'TEMPORARY'|'SPECIAL'>('NORMAL');
  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[groupFilter,setGroupFilter]=useState('all'),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(20);
  const [editor,setEditor]=useState<Editor|null>(null),[logs,setLogs]=useState<Log[]>([]),[name,setName]=useState(''),[groupCode,setGroupCode]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState(''),[memberCodes,setMemberCodes]=useState<string[]>([]),[locationCodes,setLocationCodes]=useState<string[]>([]),[reason,setReason]=useState(''),[pickerSearch,setPickerSearch]=useState('');
  const reload=async()=>{setLoading(true);setError('');try{const [g,a,e]=await Promise.all([api.get<Group[]>(base+'/groups'),api.get<Assignment[]>(base+'/assignments'),api.get<Employee[]>(base+'/employees')]);setGroups(g);setAssignments(a);setEmployees(e);}catch(e){setError(String(e instanceof Error?e.message:e));}finally{setLoading(false);}};
- useEffect(()=>{void reload();},[]);
+ useEffect(()=>{void reload();},[base]);
  const groupName=(code:string)=>groups.find(g=>g.group_code===code)?.name??code;
  const employeeName=(code:string)=>{const e=employees.find(x=>x.employee_code===code);return e?`${code} · ${e.first_name??''} ${e.last_name??''}`:code;};
  const locationName=(code:string)=>locations.find(l=>l.location_code===code)?.name??code;

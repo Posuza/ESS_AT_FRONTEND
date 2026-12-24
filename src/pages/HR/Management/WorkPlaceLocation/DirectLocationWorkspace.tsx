@@ -19,13 +19,13 @@ function PermissionDialog({title,children,onClose,busy=false,fixedPicker=false,c
 import api from "@/lib/api";
 import Panel, { type RegularAssignment, type OutsidePermission } from "./LocationAuthorizationPanel";
 import type { HRLocation } from "./WorkPlaceLocation";
-const base = locationAssignmentsPath(currentManagementArea());
 type Employee={employee_code:string;first_name:string;last_name:string};
 import LocationPermissionHistory, { type HistoryEvent } from "./LocationPermissionHistory";
 type HistoryPage={items:HistoryEvent[];next_before_id:number|null};
 type HistoryState=HistoryPage&{employee:string;kind:"REGULAR"|"UNASSIGNED";code?:string};
 type Editor={kind:"regular"|"outside";employee:string;code?:string};
 export default function DirectLocationWorkspace({locations,tabs,legacy}:{locations:HRLocation[];tabs:ReactNode;legacy:ReactNode}){
+ const base = locationAssignmentsPath(currentManagementArea());
  const [permissionStatus,setPermissionStatus]=useState<"ACTIVE"|"CANCELLED">("ACTIVE");
  const [notice,setNotice]=useState(""),[pickerSearch,setPickerSearch]=useState("");
  const [ready,setReady]=useState<boolean|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
@@ -34,7 +34,7 @@ export default function DirectLocationWorkspace({locations,tabs,legacy}:{locatio
  const bangkokMinute=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,16);
  const outsidePayload=()=>{const original=permissions.find(p=>p.unassigned_location_code===editor?.code);const now=bangkokMinute();const start=original?.effective_status==="ACTIVE"?original.effective_from:effectiveFrom===now.slice(0,10)?now:effectiveFrom+"T00:00:00";return {effective_from:start,effective_to:expiry+"T23:59:59",reason};};
  const load=async()=>{const [e,a,p]=await Promise.all([api.get<Employee[]>(base+"/employees"),api.get<RegularAssignment[]>(base+"/direct/assignments"),api.get<OutsidePermission[]>(base+"/direct/unassigned")]);setEmployees(e);setAssignments(a);setPermissions(p);};
- useEffect(()=>{let live=true;api.get<{ready:boolean}>(base+"/direct/status").then(async x=>{if(!live)return;setReady(x.ready);if(x.ready)await load();}).catch(e=>{if(live)setError(e instanceof Error?e.message:"โหลดข้อมูลไม่สำเร็จ");});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;api.get<{ready:boolean}>(base+"/direct/status").then(async x=>{if(!live)return;setReady(x.ready);if(x.ready)await load();}).catch(e=>{if(live)setError(e instanceof Error?e.message:"โหลดข้อมูลไม่สำเร็จ");});return()=>{live=false};},[base]);
  const run=async(fn:()=>Promise<unknown>)=>{if(busy)return;setBusy(true);setError("");try{await fn();await load();setEditor(null);setNotice("บันทึกข้อมูลเรียบร้อยแล้ว");}catch(e){setError(e instanceof Error?e.message:"บันทึกไม่สำเร็จ");}finally{setBusy(false);}};
  const fetchHistory=async(employee:string,kind:"REGULAR"|"UNASSIGNED",code?:string,before?:number)=>{
   const params=new URLSearchParams({entity_type:kind});
