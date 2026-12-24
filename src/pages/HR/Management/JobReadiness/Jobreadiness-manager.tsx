@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import ReadinessList from "@/pages/Organization/Management/JobReadiness/readiness-list";
 import styles from "./Jobreadiness-manager.module.css";
 
@@ -11,7 +12,7 @@ export default function ReadinessManager(props: Props) {
   return <div className={styles.workspace}>
     <ReadinessList
       {...props}
-      source="management"
+      source={currentManagementArea()}
       title="รายงานความพร้อมปฏิบัติงานของพนักงาน"
       defaultToOwnDepartment={false}
     />
