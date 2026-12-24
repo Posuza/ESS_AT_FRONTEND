@@ -11,6 +11,6 @@ export function currentManagementArea(): ManagementArea {
 }
 
 export const managementAccessService = {
-  getOverview: (workDate?: string, area: ManagementArea | boolean = currentManagementArea()) =>
-    api.get<ManagementAccessData>(`/management/${typeof area === "boolean" ? (area ? "team" : currentManagementArea()) : area}/overview`, { work_date: workDate }),
+  getOverview: (workDate?: string, area: ManagementArea = currentManagementArea()) =>
+    api.get<ManagementAccessData>(`/management/${area}/overview`, { work_date: workDate }),
 };
