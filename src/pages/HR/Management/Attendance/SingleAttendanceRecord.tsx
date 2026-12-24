@@ -32,7 +32,7 @@ type Props = {
   employeeName: string;
   initialDateRange?: { from: string; to: string };
   embedded?: boolean;
-  scope?: "self" | "authorized" | "team";
+  attendanceArea?: AttendanceArea;
   onBack: () => void;
 };
 
@@ -314,8 +314,7 @@ function PunchRemarkPopover({ popup, onClose }: { popup: RemarkPopup; onClose: (
   </div>, document.body);
 }
 
-export default function SingleAttendanceRecord({ empCode, displayName, employeeCode, employeeName, initialDateRange, scope = "authorized", onBack, embedded = false }: Props) {
-  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : scope === "team" ? "team" : currentManagementArea();
+export default function SingleAttendanceRecord({ empCode, displayName, employeeCode, employeeName, initialDateRange, attendanceArea = currentManagementArea(), onBack, embedded = false }: Props) {
   const today = bangkokToday();
   const [data, setData] = useState<AttendanceRecordsResponse | null>(null);
   const authEmployee = useStore((state) => state.authEmployee);
@@ -347,7 +346,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
   const [cancelledRows,setCancelledRows]=useState<CancelledAttendance[]>([]);
   const [cancelledBusy,setCancelledBusy]=useState(false);
   const [cancelledError,setCancelledError]=useState("");
-  const showCancelled=scope === "authorized" && statusFilter === "VOID";
+  const showCancelled=(attendanceArea === "hr" || attendanceArea === "admin") && statusFilter === "VOID";
   useEffect(()=>{
     if(!showCancelled || correctionOpen) return;
     let active=true;
@@ -464,9 +463,9 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     let cancelled = false;
     setLoading(true);
     setError("");
-    const request = scope === "self"
+    const request = attendanceArea === "personal"
       ? attendanceService.getRecords("personal", dateRange.from, dateRange.to)
-      : attendanceService.getEmployeeRecords(employeeCode, dateRange.from, dateRange.to, attendanceArea === "personal" ? currentManagementArea() : attendanceArea);
+      : attendanceService.getEmployeeRecords(employeeCode, dateRange.from, dateRange.to, attendanceArea);
     void withMinimumLoadingTime(request)
       .then((response) => {
         if (!cancelled) {
@@ -482,7 +481,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [scope, attendanceArea, dateRange.from, dateRange.to, employeeCode, correctionOpen]);
+  }, [attendanceArea, dateRange.from, dateRange.to, employeeCode, correctionOpen]);
 
   useEffect(() => {
     if (!activeDatePicker) return;
@@ -580,7 +579,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       if (!cancelled) setDetails((prev) => ({ ...prev, [recordId]: result }));
     }));
     return () => { cancelled = true; };
-  }, [scope, attendanceArea, visibleRecords]);
+  }, [attendanceArea, visibleRecords]);
 
   const punchPhotoFor = (record: AttendanceRecord, kind: "checkin" | "checkout") => (
     <PunchPhoto detail={record.time_record_id === null ? undefined : details[record.time_record_id]} kind={kind} showEmpty={record.day_type !== "OFF"} hasIssue={record.attendance_flags?.includes(kind === "checkin" ? "LATE" : "EARLY") ?? false} onOpen={(src, alt) => setPhotoPreview({ src, alt })} />
@@ -662,7 +661,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
     </RowActionsMenu>;
   }
   function attendanceActions(record: AttendanceRecord) {
-    if (scope !== "authorized" || record.day_type !== "WORK" || !record.emp_shift_code) return null;
+    if ((attendanceArea !== "hr" && attendanceArea !== "admin") || record.day_type !== "WORK" || !record.emp_shift_code) return null;
     const shift = record.emp_shift_code;
     if (record.time_record_id == null) return record.can_create_attendance === true ? <RowActionsMenu label="จัดการข้อมูลลงเวลา" compact><button type="button" onClick={()=>setCorrectionOpen({shift,mode:"create"})}><Pencil size={15}/>เพิ่มข้อมูลลงเวลา</button></RowActionsMenu> : null;
     return <RowActionsMenu label="จัดการข้อมูลลงเวลา" compact>
@@ -678,7 +677,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       <h1>รายงานการลงเวลา ({employeeCode}{employeeName ? ` - ${employeeName}` : ""})</h1>
       {reportLoading
         ? <div className={styles.noticeSkeleton} aria-hidden="true"><span /><span /></div>
-        : <p className={styles.notice}>{scope === "self" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "ประวัติการลงเวลาของพนักงานที่เลือก"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน</p>}
+        : <p className={styles.notice}>{attendanceArea === "personal" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "ประวัติการลงเวลาของพนักงานที่เลือก"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       {!reportLoading && !error && recordsCapped && <p className={styles.notice}>API จำกัด 500 บันทึก ข้อมูลพนักงานอาจไม่ครบ โปรดลดช่วงวันที่</p>}
         <div className={styles.searchForm}>
@@ -706,7 +705,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         <div className={styles.listMeta} aria-live="polite">{reportLoading ? "กำลังโหลดรายการ..." : error ? "โหลดรายการไม่สำเร็จ" : `${filteredRecords.length} รายการ`}</div>
         <div className={`${styles.tableWrap} ${!reportLoading && !error ? styles.resultReveal : ""}`}>
           <table className={styles.table}>
-            <thead><tr><th>ลำดับ</th><th>วันที่</th><th>วัน</th><th>พนักงาน</th><th>ตารางงานหลัก</th><th>ตาราง OT</th><th>ตารางเฉพาะกิจ</th><th>ลา / สับเปลี่ยนวันทำงาน</th><th>รูปเข้า</th><th>เวลาเข้า / สถานที่</th><th>รูปออก</th><th>เวลาออก / สถานที่</th><th>เริ่ม<br />OT</th><th>สิ้นสุด<br />OT</th><th>OT รวม<br />(ชม.)</th><th className={styles.resultHeading}>ผลลงเวลา</th><th className={styles.noteHeading}>หมายเหตุ</th>{scope === "authorized" && <th className={styles.attendanceActionHead}>จัดการ</th>}</tr></thead>
+            <thead><tr><th>ลำดับ</th><th>วันที่</th><th>วัน</th><th>พนักงาน</th><th>ตารางงานหลัก</th><th>ตาราง OT</th><th>ตารางเฉพาะกิจ</th><th>ลา / สับเปลี่ยนวันทำงาน</th><th>รูปเข้า</th><th>เวลาเข้า / สถานที่</th><th>รูปออก</th><th>เวลาออก / สถานที่</th><th>เริ่ม<br />OT</th><th>สิ้นสุด<br />OT</th><th>OT รวม<br />(ชม.)</th><th className={styles.resultHeading}>ผลลงเวลา</th><th className={styles.noteHeading}>หมายเหตุ</th>{(attendanceArea === "hr" || attendanceArea === "admin") && <th className={styles.attendanceActionHead}>จัดการ</th>}</tr></thead>
             <tbody>
             {!reportLoading && visibleRecords.map((record, index) => <Fragment key={recordKey(record)}>
               <tr className={[
@@ -725,7 +724,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
               
               {/* ESS_MERGED_OFF_DAY_ROW_V2 */}
               {record.day_type === "OFF" ? (
-                <td colSpan={scope === "authorized" ? 15 : 14} className={styles.offDayMerged}>
+                <td colSpan={(attendanceArea === "hr" || attendanceArea === "admin") ? 15 : 14} className={styles.offDayMerged}>
                   {scheduleLabel(record)}
                 </td>
               ) : (
@@ -742,13 +741,13 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
               <td>{"—"}</td><td>{"—"}</td><td>{"—"}</td>
               <td className={resultCellClass(record)}><span className={styles.resultValue}>{resultLabel(record)}</span></td>
               <td className={styles.noteCell} style={{ verticalAlign: "top", textAlign: "left", paddingTop: "8px" }}>{noteLabel(record) || "—"}</td>
-              {scope === "authorized" && <td className={styles.attendanceActionCell}>{attendanceActions(record)}</td>}
+              {(attendanceArea === "hr" || attendanceArea === "admin") && <td className={styles.attendanceActionCell}>{attendanceActions(record)}</td>}
                 </>
               )}
               </tr>
             </Fragment>)}
             {reportLoading && Array.from({ length: 5 }, (_, index) => <BoxItemLoadingLayoutLg key={index} />)}
-            {!reportLoading && visibleRecords.length === 0 && <tr><td colSpan={scope === "authorized" ? 18 : 17} className={styles.empty}>{error ? "โหลดรายการไม่สำเร็จ" : "ไม่พบบันทึกลงเวลา"}</td></tr>}</tbody>
+            {!reportLoading && visibleRecords.length === 0 && <tr><td colSpan={(attendanceArea === "hr" || attendanceArea === "admin") ? 18 : 17} className={styles.empty}>{error ? "โหลดรายการไม่สำเร็จ" : "ไม่พบบันทึกลงเวลา"}</td></tr>}</tbody>
           </table>
         </div>
         <section className={`${styles.mobileReportSection} ${!reportLoading && !error ? styles.resultReveal : ""}`} aria-label="รายการรายงานมือถือ">
@@ -804,7 +803,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
 }>{resultLabel(record)}</strong></div>}
                 {noteLabel(record, !smallScreen) && <div className={`${styles.cardDetailRow} ${styles.cardNoteRow}`}><span>หมายเหตุ</span><strong>{noteLabel(record, !smallScreen)}</strong></div>}
                 {/* ESS_ATTENDANCE_COMPACT_DIALOG_V1 */}
-                {(record.time_record_id != null || (scope === "authorized" && record.can_create_attendance === true)) && <div className={styles.attendanceCardFooter}><div className={styles.attendanceDetailSlot}>{record.time_record_id !== null && <button type="button" className={styles.viewDetail} onClick={() => setSelectedRecordId(record.time_record_id)}><CircleAlert size={15} aria-hidden="true" /> ดูรายละเอียด</button>}</div><div className={styles.attendanceCardActions}>{attendanceActions(record)}</div></div>}
+                {(record.time_record_id != null || ((attendanceArea === "hr" || attendanceArea === "admin") && record.can_create_attendance === true)) && <div className={styles.attendanceCardFooter}><div className={styles.attendanceDetailSlot}>{record.time_record_id !== null && <button type="button" className={styles.viewDetail} onClick={() => setSelectedRecordId(record.time_record_id)}><CircleAlert size={15} aria-hidden="true" /> ดูรายละเอียด</button>}</div><div className={styles.attendanceCardActions}>{attendanceActions(record)}</div></div>}
                 </>}
               </div>}
               </article>
@@ -833,7 +832,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
       <button type="button" className={styles.back} onClick={onBack}>กลับรายชื่อพนักงาน</button>
     </section>
     {correctionOpen && <AttendanceCorrectionPage employeeCode={employeeCode} employeeName={employeeName} from={dateRange.from} to={dateRange.to} initialShift={correctionOpen.shift} initialMode={correctionOpen.mode} onBack={() => { setDetails({}); setCorrectionOpen(null); }} />}
-    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} scope={scope} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
+    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} attendanceArea={attendanceArea} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
     {remarkPopup && <PunchRemarkPopover popup={remarkPopup} onClose={closeRemarkPopup} />}
     {photoPreview && <PunchPhotoPreview src={photoPreview.src} alt={photoPreview.alt} onClose={() => setPhotoPreview(null)} />}
     {locationPopup && <LocationMapModal location={locationPopup.location} loading={locationPopup.loading} error={locationPopup.error} onClose={() => setLocationPopup(null)} />}
