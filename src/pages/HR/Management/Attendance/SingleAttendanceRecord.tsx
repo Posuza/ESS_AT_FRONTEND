@@ -418,14 +418,14 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         const locationId = kind === "checkin" ? record.checkin_location_id : record.checkout_location_id;
         if (locationId !== null && locationId !== undefined) {
           try {
-            return siteForPopup(await siteLocationService.getSiteLocationById(locationId), fallback);
+            return siteForPopup(await siteLocationService.getSiteLocationById(locationId, attendanceArea), fallback);
           } catch {
             // Try the location name when the saved site ID is unavailable.
           }
         }
         if (fallback.location_type === "SPECIFIED") {
           try {
-            const matches = await siteLocationService.getSiteLocations({ location_name: name, limit: 1000 });
+            const matches = await siteLocationService.getSiteLocations({ location_name: name, limit: 1000 }, attendanceArea);
             const site = matches.find((candidate) => candidate.location_name === name);
             if (site) return siteForPopup(site, fallback);
           } catch {
