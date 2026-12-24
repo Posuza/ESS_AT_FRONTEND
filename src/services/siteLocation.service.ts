@@ -6,7 +6,8 @@ import type {
   SiteLocationFormValues,
 } from "../types/admin/siteLocation";
 
-const readPath = () => {
+const readPath = (area?: "personal" | ManagementArea) => {
+  if (area) return area === "personal" ? "/site-locations" : managementPath(area);
   const page = typeof window === "undefined" ? "" : window.location.pathname;
   return /^\/(?:workspace\/(?:team|hr)(?:\/|-|$)|(?:super-admin|admin)(?:\/|$))/.test(page)
     ? managementPath() : "/site-locations";
@@ -27,19 +28,20 @@ export const siteLocationService = {
 
   async getSiteLocations(
     params?: GetSiteLocationsParams,
+    area?: "personal" | ManagementArea,
   ): Promise<SiteLocation[]> {
-    return api.get<SiteLocation[]>(`${readPath()}/`, params);
+    return api.get<SiteLocation[]>(`${readPath(area)}/`, params);
   },
 
-  async getActiveSiteLocations(): Promise<SiteLocation[]> {
-    return api.get<SiteLocation[]>(`${readPath()}/`, {
+  async getActiveSiteLocations(area?: "personal" | ManagementArea): Promise<SiteLocation[]> {
+    return api.get<SiteLocation[]>(`${readPath(area)}/`, {
       is_active: true,
       limit: 1000,
     });
   },
 
-  async getSiteLocationById(siteLocationId: number): Promise<SiteLocation> {
-    return api.get<SiteLocation>(`${readPath()}/${siteLocationId}`);
+  async getSiteLocationById(siteLocationId: number, area?: "personal" | ManagementArea): Promise<SiteLocation> {
+    return api.get<SiteLocation>(`${readPath(area)}/${siteLocationId}`);
   },
 
   async createSiteLocation(
