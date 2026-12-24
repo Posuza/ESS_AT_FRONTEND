@@ -11,7 +11,7 @@ import ReadinessListLoading from "@/components/LoadingLayout/ReadinessListLoadin
 import Header from "@/layout/Header";
 import type { AttendanceAllowedLocation } from "@/types/users/attendance";
 import LocationMapModal from "@/components/Modal/LocationMapModal";
-import { workReadinessListService } from "@/services/workReadinessList.service";
+import { workReadinessListService, type ReadinessSource } from "@/services/workReadinessList.service";
 import { API_ORIGIN } from "@/lib/api";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
 import type { ReadyEmployee, ReadyEmployeeDayDetail, ReadyEmployeeList } from "@/types/users/workReadinessList";
@@ -59,7 +59,7 @@ function PunchPhoto({ path, label, onOpen }: { path: string | null; label: strin
 }
 
 export default function ReadinessList({ empCode, displayName, onBack, source = "user", title = "รายงานความพร้อมปฏิบัติงานของทีม", defaultToOwnDepartment = true }: {
-  empCode: string; displayName: string; onBack: () => void; source?: "user" | "management" | "team";
+  empCode: string; displayName: string; onBack: () => void; source?: ReadinessSource;
   title?: string; defaultToOwnDepartment?: boolean;
 }) {
   const [data, setData] = useState<ReadyEmployeeList | null>(null);
