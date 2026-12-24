@@ -31,7 +31,7 @@ function displayReportDate(value: string) {
   return `${day}-${months[month-1]}-${String((year+543)%100).padStart(2,"0")}`;
 }
 export default function AttendanceRecordManagement({ scope = "authorized", ...props }: Props) {
-  return scope === "self" ? <AttendanceSelfRecord {...props} scope="self" /> : <AttendanceOverview {...props} scope={scope} />;
+  return scope === "self" ? <AttendanceSelfRecord {...props} attendanceArea="personal" /> : <AttendanceOverview {...props} scope={scope} />;
 }
 function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = false }: Omit<Props,"scope"> & {scope:"authorized"|"team"}) {
   const [data,setData] = useState<AttendanceSummaryResponse|null>(null);
@@ -128,7 +128,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
       onStatusChange={(value) => { setStatusFilter(value); setPage(1); }}
     />
   );
-  if (historyEmployee) return <SingleAttendanceRecord empCode={empCode} displayName={displayName} employeeCode={historyEmployee.code} employeeName={historyEmployee.name} initialDateRange={dateRange} scope={scope} embedded={embedded} onBack={()=>setHistoryEmployee(null)} />;
+  if (historyEmployee) return <SingleAttendanceRecord empCode={empCode} displayName={displayName} employeeCode={historyEmployee.code} employeeName={historyEmployee.name} initialDateRange={dateRange} attendanceArea={scope === "team" ? "team" : currentManagementArea()} embedded={embedded} onBack={()=>setHistoryEmployee(null)} />;
   return <main className={embedded ? undefined : styles.page} style={embedded ? {minHeight:"auto",padding:0,background:"transparent"}:undefined}>
     {!embedded && <Header empCode={empCode} displayName={displayName} centerUserCard />}
     <section className={styles.content} style={embedded ? {width:"100%",maxWidth:"none"}:undefined}>
