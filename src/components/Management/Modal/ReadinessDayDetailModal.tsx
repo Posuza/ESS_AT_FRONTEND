@@ -6,7 +6,7 @@ import RecordLocationMapModal from "@/components/Attendance/Modal/RecordLocation
 import ReadinessListLoadingSm from "@/components/LoadingLayout/ReadinessListLoadingSm";
 import { API_ORIGIN } from "@/lib/api";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
-import { workReadinessListService } from "@/services/workReadinessList.service";
+import { workReadinessListService, type ReadinessSource } from "@/services/workReadinessList.service";
 import type { AttendanceAllowedLocation } from "@/types/users/attendance";
 import type { ReadyEmployee, ReadyEmployeeDayDetail } from "@/types/users/workReadinessList";
 import styles from "./ReadinessDayDetailModal.module.css";
@@ -14,7 +14,7 @@ import styles from "./ReadinessDayDetailModal.module.css";
 type Props = {
   employee: ReadyEmployee;
   workDate: string;
-  source: "user" | "management" | "team";
+  source: ReadinessSource;
   onClose: () => void;
 };
 
