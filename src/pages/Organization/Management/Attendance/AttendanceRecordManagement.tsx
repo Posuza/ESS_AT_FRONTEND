@@ -1,3 +1,4 @@
+import { currentManagementArea } from "@/services/managementAccess.service";
 import { FaCalendarAlt } from "react-icons/fa";
 import { IoPersonCircleSharp } from "react-icons/io5";
 import { Fragment, useEffect, useState } from "react";
@@ -66,7 +67,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, embedded = fa
     void withMinimumLoadingTime(attendanceService.getSummary(dateRange.from,dateRange.to,{
       page,page_size:rowsPerPage,search,field_name:fieldFilter,department_name:departmentFilter,prefer_own_department: true,
       division_name:divisionFilter,route_name:routeFilter,shift:shiftFilter,location:locationFilter,status:statusFilter,grouping,
-    },scope === "team"))
+    },scope === "team" ? "team" : currentManagementArea()))
       .then(result => {if(active)setData(result);})
       .catch((reason:unknown) => {if(active)setError(reason instanceof Error?reason.message:"โหลดรายงานไม่สำเร็จ");})
       .finally(() => {if(active)setLoading(false);});
