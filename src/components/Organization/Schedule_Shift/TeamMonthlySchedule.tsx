@@ -15,6 +15,8 @@ const fmt=(date:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFor
 const period=(p:Interval,date:string)=>[p.start_at,p.end_at].map(s=>s.slice(11,16)+(s.slice(0,10)>date?" (+1 วัน)":"")).join(" – ");
 const range=(p:Interval[]|undefined,date:string)=>p?.map(x=>period(x,date)).join(" / ")||"—";
 const displayReason=(value:string|null|undefined)=>{const reason=value??"";const parts=reason.split(" · ");if(parts.length===2&&(parts[1].trim()===parts[0].trim()||parts[1].trim()==="เหตุผล"+parts[0].trim()))return parts[0].trim();return reason;};
+const leaveReason=(a:AdjustmentDetail)=>a.adjustment_type==="LEAVE"?(a.reason??"").split(" · ")[0].trim():"";
+const adjustmentRemark=(a:AdjustmentDetail)=>a.adjustment_type==="LEAVE"?displayReason(a.reason).split(" · ").slice(1).join(" · ").trim():displayReason(a.reason);
 const labels:Record<string,string>={WORK_FULL:"เต็มวัน",WORK_HALF_FIRST:"ครึ่งแรก",WORK_HALF_SECOND:"ครึ่งหลัง",OFF:"วันหยุด",HOLIDAY:"วันหยุดนักขัตฤกษ์"};
 const sameInterval=(a:Interval,b:Interval)=>a.start_at.replace(" ","T")===b.start_at.replace(" ","T")&&a.end_at.replace(" ","T")===b.end_at.replace(" ","T");
 function periodKind(p:Interval,base:ResolvedSchedule|undefined){
@@ -68,15 +70,18 @@ function splitSwapRows(schedule:ResolvedSchedule,swaps:AdjustmentDetail[],date:s
  const isSwap=!!a.from_date&&!!a.to_date&&a.from_date!==a.to_date;
  const inbound=isSwap&&(a.adjustment_type==="OFF_DAY_SWAP"?a.from_date===date:a.to_date===date);
  const bounds=swapInterval(a,date);
- const working=inbound||!isSwap?intersectPeriods(work,bounds):[];
+ const working=a.adjustment_type==="LEAVE"?[]:inbound||!isSwap?intersectPeriods(work,bounds):[];
  const nonworking=inbound?[]:intersectPeriods(removed,bounds);
  work=subtractPeriods(work,working);removed=subtractPeriods(removed,nonworking);
  return {a,working,nonworking,inbound,isSwap};
  });
+ // Remaining resolved working time belongs to the leave result, not the original parent.
+ const lastLeave=[...details].reverse().find(x=>x.a.adjustment_type==="LEAVE");
+ if(lastLeave){lastLeave.working=[...work];work=[];}
  return {details,work,removed};
 }
-function DetailPeriods({values,base,date,removed=false}:{values:Interval[];base?:ResolvedSchedule;date:string;removed?:boolean}){
- return values.length?<>{values.map((p,i)=><div key={p.start_at+"-"+i}>{removed?"":"ทำงาน"}{periodKind(p,base)}<div>({period(p,date)})</div></div>)}</>:<>—</>;
+function DetailPeriods({values,base,date,removed=false,reason=""}:{values:Interval[];base?:ResolvedSchedule;date:string;removed?:boolean;reason?:string}){
+ return values.length?<>{values.map((p,i)=><div key={p.start_at+"-"+i}>{removed?"":"ทำงาน"}{periodKind(p,base)}{removed&&reason?` (${reason})`:""}<div>({period(p,date)})</div></div>)}</>:<>—</>;
 }
 export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mode:Mode;employees:Person[];readOnly?:boolean}){
  const [employee,setEmployee]=useState(""),[month,setMonth]=useState(today().slice(0,7)),[editor,setEditor]=useState<{day:ResolvedSchedule;existing?:AdjustmentDetail}|null>(null);
@@ -125,9 +130,9 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  const span=detailRows.length;
  return <Fragment key={date}>{detailRows.map(({swap},index)=><tr key={swap?.a.adjustment_code??"daily"} className={date===today()?styles.today:date<today()?styles.past:undefined}>
 {index===0&&<><td rowSpan={span} className={styles.identity}>{i===0?employee:""}</td><td rowSpan={span} className={styles.identity}>{base?.employee_group_name??base?.employee_group_code??""}{base?.shift_name&&<div className={styles.planSubtitle}>({base.shift_name})</div>}</td><td rowSpan={span} className={baseColor}>{base?(base.base_day_type.startsWith("WORK_")?<><div>{base.base_day_type==="WORK_FULL"?"ทำงาน (เต็มวัน)":base.base_day_type==="WORK_HALF_FIRST"?"ทำงาน (ครึ่งวันแรก)":"ทำงาน (ครึ่งวันหลัง)"}</div>{base.work_periods.map((p,i)=><div key={p.start_at+"-"+i}>({period(p,date)})</div>)}</>:base.base_day_type==="OFF"?"วันหยุดประจำสัปดาห์":labels[base.base_day_type]??base.base_day_type):""}</td><td rowSpan={span} className={row?.error?styles.conflict:swaps.length?styles.swapped:changed?styles.adjusted:baseColor}>{fmt(date,{weekday:"long"})}</td><th rowSpan={span} scope="row" className={styles.dateCell}>{fmt(date,{day:"numeric",month:"short",year:"numeric"})}</th></>}
- <td>{row?.error?<span role="alert">{row.error}</span>:!s?"":split?swap?<>{swap.isSwap&&<div>{swap.inbound?"สลับวันหยุดเป็นวันทำงาน":"สลับช่วงเวลาทำงาน"}</div>}{swap.working.length?<DetailPeriods values={swap.working} base={base??undefined} date={date}/>:swap.isSwap&&!swap.inbound?<div>ย้ายช่วงเวลาตามรายการ</div>:<>—</>}</>:<DetailPeriods values={split.work} base={base??undefined} date={date}/>:<WorkPeriods schedule={s} base={base??undefined} date={date}/>}</td>
- <td className={styles.nonworking}>{split?<DetailPeriods values={swap?swap.nonworking:split.removed} base={base??undefined} date={date} removed/>:s?<WorkPeriods schedule={s} base={base??undefined} date={date} removed/>:"—"}</td>
- <td className={styles.reasonCell}>{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}>{displayReason(a.reason)}</div>)}</td>
+ <td>{row?.error?<span role="alert">{row.error}</span>:!s?"":split?swap?<>{swap.isSwap&&<div>{swap.inbound?"สลับวันหยุดเป็นวันทำงาน":"สลับช่วงเวลาทำงาน"}</div>}{swap.working.length?<DetailPeriods values={swap.working} base={base??undefined} date={date}/>:swap.isSwap&&!swap.inbound?<div>ย้ายช่วงเวลาตามรายการ</div>:<>—</>}</>:<DetailPeriods values={base?.work_periods??[]} base={base??undefined} date={date}/>:<WorkPeriods schedule={s} base={base??undefined} date={date}/>}</td>
+ <td className={styles.nonworking}>{split?<DetailPeriods values={swap?swap.nonworking:[]} base={base??undefined} date={date} removed reason={swap?leaveReason(swap.a):""}/>:s?<WorkPeriods schedule={s} base={base??undefined} date={date} removed/>:"—"}</td>
+ <td className={styles.reasonCell}>{(split?(swap?[swap.a]:otherAdjustments):adjustments).map(a=><div key={a.adjustment_code}>{adjustmentRemark(a)||"—"}</div>)}</td>
  <td className={swap?.isSwap?`${styles.swapCell} ${swapDirection(swap.a,date)}`:!split&&swaps.length?`${styles.swapCell} ${swapDirection(swaps[0],date)}`:undefined}>{swap?.isSwap?<SwapEntry a={swap.a} date={date}/>:!split&&swaps.length>0?<SwapEntry a={swaps[0]} date={date}/>:null}</td>
  <td className={split&&swap?undefined:s?.ot_type==="FLEXIBLE"?styles.otFlexible:s?.ot_type==="FIXED"&&s.overtime_periods.length?styles.otFixed:undefined}>{split&&swap?"—":s?.ot_type==="FLEXIBLE"?"ตามเวลาจริง":range(s?.overtime_periods,date)}</td>
  <td className={styles.iconCell}><button type="button" className={styles.editLink} disabled={!editable||(!!swap&&!canEditAdjustment(swap.a))} onClick={()=>openEdit(s!,split?(swap?[swap.a]:otherAdjustments):adjustments,!swap)}>แก้ไข</button></td>
