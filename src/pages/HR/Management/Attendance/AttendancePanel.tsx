@@ -1,4 +1,4 @@
-import { currentManagementArea } from "@/services/managementAccess.service";
+import { currentManagementArea, type ManagementArea } from "@/services/managementAccess.service";
 import { FaCalendarAlt } from "react-icons/fa";
 import { IoPersonCircleSharp } from "react-icons/io5";
 import { Fragment, useEffect, useState } from "react";
@@ -15,7 +15,7 @@ import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
 import type { AttendanceSummaryResponse } from "@/types/users/attendance";
 import styles from "./AttendancePanel.module.css";
 
-type Props = { empCode: string; displayName: string; scope?: "self" | "authorized" | "team"; onBack: () => void; embedded?: boolean; onOpenRecord?: (target: HRAttendanceTarget) => void };
+type Props = { empCode: string; displayName: string; attendanceArea?: "personal" | ManagementArea; onBack: () => void; embedded?: boolean; onOpenRecord?: (target: HRAttendanceTarget) => void };
 const statusLabels: Record<string, string> = {
   RECORDED: "บันทึกแล้ว", OPEN: "ยังไม่บันทึกเวลาออก", MISSING_CHECKIN: "ไม่มีเวลาเข้า",
   MISSING_PUNCH: "ไม่มีบันทึกเวลา", UPCOMING: "รอลงเวลา", OFF: "วันหยุดตามตาราง", HOLIDAY: "วันหยุดบริษัท",
@@ -29,10 +29,10 @@ function displayReportDate(value: string) {
   const months = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
   return `${day}-${months[month-1]}-${String((year+543)%100).padStart(2,"0")}`;
 }
-export default function AttendancePanel({ embedded = true, ...props }: Omit<Props, "scope">) {
-  return <AttendanceOverview {...props} embedded={embedded} scope="authorized" />;
+export default function AttendancePanel({ embedded = true, ...props }: Omit<Props, "attendanceArea">) {
+  return <AttendanceOverview {...props} embedded={embedded} attendanceArea={currentManagementArea()} />;
 }
-function AttendanceOverview({ empCode, displayName, scope, onBack, onOpenRecord, embedded = false }: Omit<Props,"scope"> & {scope:"authorized"|"team"}) {
+function AttendanceOverview({ empCode, displayName, attendanceArea, onBack, onOpenRecord, embedded = false }: Omit<Props,"attendanceArea"> & {attendanceArea: ManagementArea}) {
   const [data,setData] = useState<AttendanceSummaryResponse|null>(null);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
@@ -65,12 +65,12 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, onOpenRecord,
     void withMinimumLoadingTime(attendanceService.getSummary(dateRange.from,dateRange.to,{
       page,page_size:rowsPerPage,search,field_name:fieldFilter,department_name:departmentFilter,
       division_name:divisionFilter,route_name:routeFilter,shift:shiftFilter,location:locationFilter,status:statusFilter,grouping,
-    },scope === "team" ? "team" : currentManagementArea()))
+    },attendanceArea))
       .then(result => {if(active)setData(result);})
       .catch((reason:unknown) => {if(active)setError(reason instanceof Error?reason.message:"โหลดรายงานไม่สำเร็จ");})
       .finally(() => {if(active)setLoading(false);});
     return () => {active=false;};
-  },[scope,dateRange.from,dateRange.to,page,rowsPerPage,search,fieldFilter,departmentFilter,divisionFilter,routeFilter,shiftFilter,locationFilter,statusFilter,grouping]);
+  },[attendanceArea,dateRange.from,dateRange.to,page,rowsPerPage,search,fieldFilter,departmentFilter,divisionFilter,routeFilter,shiftFilter,locationFilter,statusFilter,grouping]);
   const selectDate = (field:"from"|"to",value:string) => {
     setDateRange(current => field === "from" ? {from:value,to:current.to<value?value:current.to} : {from:current.from>value?value:current.from,to:value});
     setPage(1);
@@ -93,7 +93,7 @@ function AttendanceOverview({ empCode, displayName, scope, onBack, onOpenRecord,
   const effectiveRouteFilter=routeFilter || data?.effective_filters.route_name || "";
   const filters = (
     <AttendanceManagementFilters
-      scope={scope === "team" ? "authorized" : scope}
+      scope="authorized"
       employees={employees}
       selectedEmployee={selectedEmployee}
       searchDraft={searchDraft}
