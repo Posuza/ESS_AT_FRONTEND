@@ -1,3 +1,4 @@
+import { locationAssignmentsPath } from "@/services/locationAssignments.service";
 import { currentManagementArea } from "@/services/managementAccess.service";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { X, Search, Save, History, CalendarDays, AlertTriangle } from "lucide-react";
@@ -18,7 +19,7 @@ function PermissionDialog({title,children,onClose,busy=false,fixedPicker=false,c
 import api from "@/lib/api";
 import Panel, { type RegularAssignment, type OutsidePermission } from "./LocationAuthorizationPanel";
 import type { HRLocation } from "./WorkPlaceLocation";
-const base = `/${currentManagementArea()}/locations/hr/user-location-assignments`;
+const base = locationAssignmentsPath(currentManagementArea());
 type Employee={employee_code:string;first_name:string;last_name:string};
 import LocationPermissionHistory, { type HistoryEvent } from "./LocationPermissionHistory";
 type HistoryPage={items:HistoryEvent[];next_before_id:number|null};
