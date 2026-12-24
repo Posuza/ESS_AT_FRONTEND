@@ -102,3 +102,46 @@
 .historyClose{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:0;background:transparent;color:#24364a;border-radius:4px;cursor:pointer}.historyClose:hover{background:#f1f5f9}.historyClose:focus-visible{outline:1px solid #769ab5;outline-offset:0}
 
 .table tbody td.pairedAction{vertical-align:middle}
+
+.table tbody td.adjusted,.legend .adjusted{background:#ffe082;color:#573b00}
+.table tbody td.conflict,.legend .conflict{background:#f8d7da;color:#842029}
+.legend .publicHoliday{background:#ffe082}
+.table tbody td.partial,.legend .partial{background:#e0edda;color:#31593a}
+.table tbody td.publicHoliday,.legend .publicHoliday{background:#f6d49a;color:#573b00}
+
+.editLink,.historyLink{border:0;background:transparent;padding:2px 3px;font:inherit;font-weight:400;cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.editLink{color:#24364a}.historyLink{color:#1e5079}.editLink:disabled,.historyLink:disabled{color:#9ca3af;cursor:default}.historyItem{padding:10px 0;border-bottom:1px solid #e2e8f0}.historyItem small{color:#64748b}.historyFooter{padding:12px 18px;text-align:right;border-top:1px solid #e2e8f0}.historyFooter button{font:inherit;border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:6px 16px;cursor:pointer}
+
+.planSubtitle{font-size:.9em;font-weight:400;color:#64748b;line-height:1.4;margin-top:2px}
+
+/* Full-width schedule; scroll inside the sheet on narrow screens. */
+.workspace,.sheet,.scroll{max-width:100%;min-width:0;box-sizing:border-box}
+.scroll{width:100%;overflow-x:auto}
+.table{min-width:1180px;width:100%;table-layout:fixed}
+.employeeCol{width:6%}.planCol{width:13%}.announcementCol{width:10%}.weekdayCol{width:6%}.dateCol{width:8%}.workingCol{width:14%}.nonworkingCol{width:12%}.reasonCol{width:11%}.swapCol{width:6%}.otCol{width:6%}.editCol{width:3.5%}.detailCol{width:4.5%}
+.table tbody td:first-child{text-align:center;white-space:nowrap}
+.table tbody td.iconCell button{white-space:normal;overflow-wrap:anywhere}
+
+.table tbody td.swapCell{padding:0;vertical-align:middle}.swapEntry{padding:6px 3px;line-height:1.4;text-align:center;overflow-wrap:anywhere}.swapEntry small{display:block;font-size:10px;opacity:.85}.table tbody tr.swapContinuation{height:auto}
+
+/* Direction colors are fixed; they do not identify individual swap pairs. */
+.table tbody td.swapOutbound,.legend .swapOutbound{background:#e891b7;color:#61213f}
+.table tbody td.swapInbound,.legend .swapInbound{background:#ae8cdb;color:#39205e}
+.table tbody td.otFixed,.legend .otFixed{background:#86b5ec;color:#173d70}
+.table tbody td.otFlexible,.legend .otFlexible{background:#c1d9f5;color:#234c87}
+.table tbody td.swapCell{padding:0}.swapEntry{box-sizing:border-box}
+
+.table tbody td.reasonCell{text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;padding:6px 8px}
+
+/* Adjustment audit timeline, independent of the edit-choice dialog. */
+.timelineDialog{width:min(460px,calc(100vw - 24px))}
+.timelineHeader{padding:14px 20px;border-bottom:1px solid #e2e8f0;background:#fff;color:#24364a}
+.timelineHeader h2{margin:0 0 4px;font-size:16px;font-weight:600}
+.timelineHeader div{font-size:12px;color:#64748b}
+.timeline{list-style:none;margin:0;padding:4px 2px}
+.timelineItem{position:relative;margin-left:7px;padding:0 0 22px 22px;border-left:1px solid #d4dce5;overflow-wrap:anywhere}
+.timelineItem:last-child{padding-bottom:0;border-left-color:transparent}
+.timelineDot{position:absolute;left:-6px;top:3px;width:11px;height:11px;border-radius:50%;border:2px solid white;box-sizing:border-box;background:currentColor;box-shadow:0 0 0 1px currentColor}
+.timelineItem .create{color:#16834a}.timelineItem .update{color:#426b9b}.timelineItem .cancel{color:#b34c54}
+.timelineTitle{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:5px 0;font-size:13px;font-weight:500}
+.timelineCode,.timelineMeta{font-size:11px;color:#64748b;font-weight:400}
+.timelineReason{font-size:13px;line-height:1.55;margin:4px 0 5px;white-space:pre-wrap}
