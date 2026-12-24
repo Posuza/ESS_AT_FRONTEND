@@ -7,7 +7,6 @@ import Header from "@/layout/Header";
 import { API_ORIGIN } from "@/lib/api";
 import { withMinimumLoadingTime } from "@/lib/minimumLoadingTime";
 import { attendanceService, type AttendanceArea } from "@/services/attendance.service";
-import { currentManagementArea } from "@/services/managementAccess.service";
 import { siteLocationService } from "@/services/siteLocation.service";
 import { useStore } from "@/store/store";
 import type { AttendanceAllowedLocation, AttendanceRecord, AttendanceRecordDetail } from "@/types/users/attendance";
@@ -23,7 +22,7 @@ import styles from "./AttendanceSelfRecord.module.css";
 type Props = {
   empCode: string;
   displayName: string;
-  scope?: "self" | "authorized";
+  attendanceArea?: AttendanceArea;
   onBack: () => void;
 };
 
@@ -306,8 +305,7 @@ function PunchRemarkPopover({ popup, onClose }: { popup: RemarkPopup; onClose: (
   </div>, document.body);
 }
 
-export default function AttendanceSelfRecord({ empCode, displayName, scope = "self", onBack }: Props) {
-  const attendanceArea: AttendanceArea = scope === "self" ? "personal" : currentManagementArea();
+export default function AttendanceSelfRecord({ empCode, displayName, attendanceArea = "personal", onBack }: Props) {
   const today = bangkokToday();
   const data = useStore((state) => state.attendanceRecords);
   const authEmployee = useStore((state) => state.authEmployee);
@@ -511,7 +509,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
 
   const shiftNames = useMemo(() => [...new Set(data?.records.map((record) => record.shift_name).filter((name): name is string => Boolean(name)) ?? [])].sort(), [data]);
   const filteredRecords = useMemo(() => {
-    const keyword = scope === "self" ? "" : search.trim().toLocaleLowerCase();
+    const keyword = attendanceArea === "personal" ? "" : search.trim().toLocaleLowerCase();
     const records = data?.records.filter((record) => {
       const matchesDate = (!dateRange.from || record.work_date >= dateRange.from) && (!dateRange.to || record.work_date <= dateRange.to);
       const matchesShift = !shiftFilter || record.shift_name === shiftFilter;
@@ -524,12 +522,12 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
       ].some((value) => value.toLocaleLowerCase().includes(keyword));
       return matchesDate && matchesShift && matchesStatus && matchesKeyword;
     }) ?? [];
-    if (scope === "self") {
+    if (attendanceArea === "personal") {
       records.sort((first, second) => first.work_date.localeCompare(second.work_date)
         || (first.time_record_id ?? "").localeCompare(second.time_record_id ?? "", "en", { numeric: true }));
     }
     return records;
-  }, [data, dateRange, shiftFilter, statusFilter, search, scope]);
+  }, [data, dateRange, shiftFilter, statusFilter, search, attendanceArea]);
   const totalPages = Math.max(1, Math.ceil(filteredRecords.length / rowsPerPage));
   const currentPage = Math.min(page, totalPages);
   const visibleRecords = useMemo(() => filteredRecords.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage), [filteredRecords, currentPage, rowsPerPage]);
@@ -625,7 +623,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
       <h1>รายงานการลงเวลา</h1>
       {reportLoading
         ? <div className={styles.noticeSkeleton} aria-hidden="true"><span /><span /></div>
-        : <p className={styles.notice}>{scope === "self" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "แสดง 500 บันทึกล่าสุดที่มีสิทธิ์ดู"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน · ฐานข้อมูลทดสอบอาจมีข้อมูลสาธิต</p>}
+        : <p className={styles.notice}>{attendanceArea === "personal" ? "ตารางงานและประวัติการลงเวลาของคุณ" : "แสดง 500 บันทึกล่าสุดที่มีสิทธิ์ดู"} · ผลสาย/ออกก่อนคำนวณจากกะและเวลาผ่อนผัน · ฐานข้อมูลทดสอบอาจมีข้อมูลสาธิต</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
         <form className={styles.searchForm} onSubmit={(event) => { event.preventDefault(); setSearch(searchDraft.trim()); setPage(1); }}>
           {renderDateField("from", "จากวันที่")}
@@ -638,7 +636,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
             <span>สถานะ</span>
             <select className={styles.filterSelect} value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} aria-label="กรองตามสถานะ"><option value="">ทั้งหมด</option>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}{(["LATE", "EARLY", "WFH", "MISSING_CHECKOUT", "ON_TIME"] as const).map((flag) => <option key={flag} value={flag}>{attendanceFlagLabels[flag]}</option>)}</select>
           </label>
-          {scope !== "self" && <div className={styles.searchGroup}>
+          {attendanceArea !== "personal" && <div className={styles.searchGroup}>
             <label className={styles.filterField}>
               <span className={styles.searchFilterLabel}>ค้นหารายงานการลงเวลา</span>
               <span className={styles.keywordControl}>
@@ -775,7 +773,7 @@ export default function AttendanceSelfRecord({ empCode, displayName, scope = "se
         )}
       <button type="button" className={styles.back} onClick={onBack}>กลับหน้าหลัก</button>
     </section>
-    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} scope={scope} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
+    {selectedRecordId !== null && <AttendanceRecordDetailModal timeRecordId={selectedRecordId} attendanceArea={attendanceArea} viewerEmployeeCode={empCode} viewerDisplayName={displayName} onClose={() => setSelectedRecordId(null)} />}
     {remarkPopup && <PunchRemarkPopover popup={remarkPopup} onClose={closeRemarkPopup} />}
     {photoPreview && <PunchPhotoPreview src={photoPreview.src} alt={photoPreview.alt} onClose={() => setPhotoPreview(null)} />}
     {locationPopup && <LocationMapModal location={locationPopup.location} loading={locationPopup.loading} error={locationPopup.error} onClose={() => setLocationPopup(null)} />}
