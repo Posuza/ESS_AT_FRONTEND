@@ -723,7 +723,7 @@ export default function App() {
       )}
       {route === "managementReadiness" && IS_WORKSPACE_AREA && managementRole && (
         !authEmployee?.can_manage_hr
-          ? <ReadinessList empCode={empCode} displayName={displayName} onBack={back} source="management" />
+          ? <ReadinessList empCode={empCode} displayName={displayName} onBack={back} source={currentManagementArea()} />
           : <ReadinessManager empCode={empCode} displayName={displayName} onBack={back} />
       )}
       {route === "managementOverview" && IS_WORKSPACE_AREA && (
