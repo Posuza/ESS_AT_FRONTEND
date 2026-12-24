@@ -11,13 +11,11 @@ import type {
 export type AttendanceSessionChoice = { emp_shift_code?: string; emp_shift_log_code?: string; session_id: string; work_date: string; shift_name: string; schedule_name: string; planned_start_at: string; planned_end_at: string };
 
 export type AttendanceArea = "personal" | ManagementArea;
-const managementArea = (area: ManagementArea | boolean = currentManagementArea()): ManagementArea =>
-  typeof area === "boolean" ? (area ? "team" : currentManagementArea()) : area;
 
 export const attendanceService = {
   getSessions: () => api.get<AttendanceSessionChoice[]>("/attendance/sessions", undefined, { cache: "no-store" }),
-  getSummary: (fromDate: string, toDate: string, params: AttendanceSummaryParams, area: ManagementArea | boolean = currentManagementArea()) =>
-    api.get<AttendanceSummaryResponse>(`/attendance/${managementArea(area)}/summary`, {
+  getSummary: (fromDate: string, toDate: string, params: AttendanceSummaryParams, area: ManagementArea = currentManagementArea()) =>
+    api.get<AttendanceSummaryResponse>(`/attendance/${area}/summary`, {
       ...params, from_date: fromDate, to_date: toDate,
     }, { cache: "no-store" }),
   getReadiness: (workDate?: string, sessionId?: string | null) => api.get<WorkReadinessStatus>("/attendance/readiness", { work_date: workDate, emp_shift_code: sessionId ?? undefined }, { cache: "no-store" }),
@@ -32,8 +30,8 @@ export const attendanceService = {
       from_date: fromDate,
       to_date: toDate,
     }),
-  getEmployeeRecords: (employeeCode: string, fromDate: string, toDate: string, area: ManagementArea | boolean = currentManagementArea()) =>
-    api.get<AttendanceRecordsResponse>(`/attendance/${managementArea(area)}/employees/${encodeURIComponent(employeeCode)}/records`, {
+  getEmployeeRecords: (employeeCode: string, fromDate: string, toDate: string, area: ManagementArea = currentManagementArea()) =>
+    api.get<AttendanceRecordsResponse>(`/attendance/${area}/employees/${encodeURIComponent(employeeCode)}/records`, {
       from_date: fromDate,
       to_date: toDate,
     }),
