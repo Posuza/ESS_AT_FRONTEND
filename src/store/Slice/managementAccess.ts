@@ -1,5 +1,5 @@
 import type { StateCreator } from "zustand";
-import { managementAccessService } from "@/services/managementAccess.service";
+import { managementAccessService, currentManagementArea, type ManagementArea } from "@/services/managementAccess.service";
 import type { ManagementAccessData } from "@/types/users/managementAccess";
 import type { StoreState } from "../store";
 
@@ -7,7 +7,7 @@ export type ManagementAccessSlice = {
   managementCapabilities: ManagementAccessData["capabilities"] | null;
   managementAccessLoading: boolean;
   managementAccessError: string;
-  loadManagementAccess: () => Promise<void>;
+  loadManagementAccess: (area?: ManagementArea) => Promise<void>;
   clearManagementAccess: () => void;
 };
 
@@ -17,11 +17,11 @@ export const createManagementAccessSlice: StateCreator<StoreState, [], [], Manag
   managementCapabilities: null,
   managementAccessLoading: false,
   managementAccessError: "",
-  loadManagementAccess: async () => {
+  loadManagementAccess: async (area = currentManagementArea()) => {
     const currentRequest = ++requestId;
     set({ teamEmployees: [], visiblePolicies: [], managementCapabilities: null, managementAccessLoading: true, managementAccessError: "" });
     try {
-      const overview = await managementAccessService.getOverview();
+      const overview = await managementAccessService.getOverview(undefined, area);
       if (currentRequest === requestId) set({
         teamEmployees: overview.employees,
         visiblePolicies: overview.policies,
