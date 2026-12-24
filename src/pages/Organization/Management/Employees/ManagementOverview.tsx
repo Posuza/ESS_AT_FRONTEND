@@ -1,3 +1,4 @@
+import { currentManagementArea, type ManagementArea } from "@/services/managementAccess.service";
 import StatusBadge from "@/components/Management/StatusBadge";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/layout/Header";
@@ -6,9 +7,9 @@ import type { ManagementEmployee, ManagementPolicy } from "@/types/users/managem
 import styles from "./ManagementOverview.module.css";
 import TablePagination from "@/components/TablePagination";
 
-type Props = { empCode: string; displayName: string; onBack: () => void };
+type Props = { empCode: string; displayName: string; area?: ManagementArea; onBack: () => void };
 
-export default function ManagementOverview({ empCode, displayName, onBack }: Props) {
+export default function ManagementOverview({ empCode, displayName, area = currentManagementArea(), onBack }: Props) {
   const capabilities = useStore((state) => state.managementCapabilities);
   const employees = useStore((state) => state.teamEmployees);
   const policies = useStore((state) => state.visiblePolicies);
@@ -22,9 +23,9 @@ export default function ManagementOverview({ empCode, displayName, onBack }: Pro
   const [pageSize, setPageSize] = useState(20);
 
   useEffect(() => {
-    void loadManagementAccess();
+    void loadManagementAccess(area);
     return clearManagementAccess;
-  }, [loadManagementAccess, clearManagementAccess]);
+  }, [area, loadManagementAccess, clearManagementAccess]);
 
   const activeTab = capabilities && !capabilities.employee_read && capabilities.policy_read ? "policies" : tab;
   const rows = useMemo(() => {
