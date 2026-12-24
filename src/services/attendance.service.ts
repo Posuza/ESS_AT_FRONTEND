@@ -11,11 +11,8 @@ import type {
 export type AttendanceSessionChoice = { emp_shift_code?: string; emp_shift_log_code?: string; session_id: string; work_date: string; shift_name: string; schedule_name: string; planned_start_at: string; planned_end_at: string };
 
 export type AttendanceArea = "personal" | ManagementArea;
-// Transitional aliases for existing callers; never sent to the backend.
-type AttendanceScope = AttendanceArea | "self" | "authorized";
 const managementArea = (area: ManagementArea | boolean = currentManagementArea()): ManagementArea =>
   typeof area === "boolean" ? (area ? "team" : currentManagementArea()) : area;
-const recordArea = (scope: AttendanceScope): AttendanceArea => scope === "self" ? "personal" : scope === "authorized" ? currentManagementArea() : scope;
 
 export const attendanceService = {
   getSessions: () => api.get<AttendanceSessionChoice[]>("/attendance/sessions", undefined, { cache: "no-store" }),
@@ -30,8 +27,8 @@ export const attendanceService = {
     api.post<WorkReadinessStatus>("/attendance/readiness", { status, remark }),
   getContext: (workDate?: string, fresh = false, sessionId?: string | null) =>
     api.get<AttendanceContext>("/attendance/context", { work_date: workDate, emp_shift_code: sessionId ?? undefined }, fresh ? { cache: "no-store" } : undefined),
-  getRecords: (scope: AttendanceScope = "personal", fromDate?: string, toDate?: string) =>
-    api.get<AttendanceRecordsResponse>(`/attendance/${recordArea(scope)}/records`, {
+  getRecords: (area: AttendanceArea = "personal", fromDate?: string, toDate?: string) =>
+    api.get<AttendanceRecordsResponse>(`/attendance/${area}/records`, {
       from_date: fromDate,
       to_date: toDate,
     }),
@@ -40,6 +37,6 @@ export const attendanceService = {
       from_date: fromDate,
       to_date: toDate,
     }),
-  getRecordDetail: (timeRecordId: string, scope: AttendanceScope = "self") =>
-    api.get<AttendanceRecordDetail>(`/attendance/${recordArea(scope)}/records/${timeRecordId}`),
+  getRecordDetail: (timeRecordId: string, area: AttendanceArea = "self") =>
+    api.get<AttendanceRecordDetail>(`/attendance/${area}/records/${timeRecordId}`),
 };
