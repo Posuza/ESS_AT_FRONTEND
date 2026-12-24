@@ -1,11 +1,11 @@
 import api from "@/lib/api";
-import { currentManagementArea, type ManagementArea } from "./managementAccess.service";
+import { type ManagementArea } from "./managementAccess.service";
 import type { ReadinessListParams, ReadyEmployeeDayDetail, ReadyEmployeeList, WorkScope } from "@/types/users/workReadinessList";
 
-type ReadinessSource = "user" | "management" | ManagementArea;
+export type ReadinessSource = "user" | ManagementArea;
 const readinessPath = (source: ReadinessSource) => source === "user"
   ? "/attendance/readiness-list"
-  : `/management/${source === "management" ? currentManagementArea() : source}/readiness`;
+  : `/management/${source}/readiness`;
 
 export const workReadinessListService = {
   getList: (source: ReadinessSource, workDate?: string, params: ReadinessListParams = {}) => api.get<ReadyEmployeeList>(
