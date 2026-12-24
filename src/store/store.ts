@@ -18,16 +18,12 @@ import { createAttendanceSlice } from "./Slice/attendance";
 import type { AttendanceSlice } from "./Slice/attendance";
 import { createManagementAccessSlice } from "./Slice/managementAccess";
 import type { ManagementAccessSlice } from "./Slice/managementAccess";
-import { createTeamEmployeesSlice } from "./Slice/teamEmployees";
-import type { TeamEmployeesSlice } from "./Slice/teamEmployees";
-import { createVisiblePoliciesSlice } from "./Slice/visiblePolicies";
-import type { VisiblePoliciesSlice } from "./Slice/visiblePolicies";
 
 // Centralize all exports for components to import from a single entry point
 
 export type { AuthEmployee } from "./Slice/auth";
 
-export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice & TeamEmployeesSlice & VisiblePoliciesSlice;
+export type StoreState = AuthSlice & EmployeesSlice & PoliciesSlice & AssignmentsSlice & AuthoritiesSlice & ActionRegistrySlice & ActionLogsSlice & AttendanceSlice & ManagementAccessSlice;
 
 // set up connect all slice to store
 export const useStore = create<StoreState>()(
@@ -41,7 +37,5 @@ export const useStore = create<StoreState>()(
     ...createActionLogsSlice(...a),
     ...createAttendanceSlice(...a),
     ...createManagementAccessSlice(...a),
-    ...createTeamEmployeesSlice(...a),
-    ...createVisiblePoliciesSlice(...a),
   })),
 );

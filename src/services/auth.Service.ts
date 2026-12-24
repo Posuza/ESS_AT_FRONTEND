@@ -1,6 +1,6 @@
 // src/services/auth.Service.ts
 
-import api, { API_BASE_URL, getStoredAuthToken } from "@/lib/api";
+import api, { API_ORIGIN, getStoredAuthToken } from "@/lib/api";
 
 type AuthContact = {
   team?: string;
@@ -68,7 +68,6 @@ export interface AuthEmployee {
   role_name: string;
   name_prefix: string;
   position_name: string;
-  can_manage?: boolean;
   can_manage_team?: boolean;
   can_manage_hr?: boolean;
 
@@ -379,7 +378,7 @@ function getMessageFromUnknownData(
 }
 
 export const authService = {
-  getManagementCapability: () => api.get<{ can_manage: boolean; can_manage_team: boolean; can_manage_hr: boolean }>(`${AUTH_BASE}/management-capability`, undefined, { cache: "no-store" }),
+  getManagementCapability: () => api.get<{ can_manage_team: boolean; can_manage_hr: boolean }>(`${AUTH_BASE}/management-capability`, undefined, { cache: "no-store" }),
 
   async login(
     employee_code: string,
@@ -427,7 +426,7 @@ export const authService = {
         return;
       }
 
-      const logoutUrl = `${API_BASE_URL}${AUTH_BASE}/logout`;
+      const logoutUrl = `${API_ORIGIN}${AUTH_BASE}/logout`;
 
       const response = await fetch(logoutUrl, {
         method: "POST",
@@ -501,7 +500,7 @@ export const authService = {
         new_password_length: newPin.length,
       });
 
-      const response = await fetch(`${API_BASE_URL}${AUTH_BASE}/change-password`, {
+      const response = await fetch(`${API_ORIGIN}${AUTH_BASE}/change-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

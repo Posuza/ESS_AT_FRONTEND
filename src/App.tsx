@@ -727,7 +727,7 @@ export default function App() {
           : <ReadinessManager empCode={empCode} displayName={displayName} onBack={back} />
       )}
       {route === "managementOverview" && IS_WORKSPACE_AREA && (
-        <ManagementOverview empCode={empCode} displayName={displayName} onBack={back} />
+        <ManagementOverview empCode={empCode} displayName={displayName} area={currentManagementArea()} onBack={back} />
       )}
       {(route === "attendanceRecords" || (route === "hrAttendanceRecord" && hrAttendanceSelection?.returnRoute === "attendanceRecords")) && IS_WORKSPACE_AREA && (
         <div hidden={route === "hrAttendanceRecord"}>{authEmployee?.can_manage_hr

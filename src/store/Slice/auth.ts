@@ -25,7 +25,6 @@ export interface AuthEmployee {
   position_name: string;
   department_id?: number | null;
   position_id?: number | null;
-  can_manage?: boolean;
   can_manage_team?: boolean;
   can_manage_hr?: boolean;
   department_name?: string | null;
@@ -146,12 +145,13 @@ export const createAuthSlice: StateCreator<StoreState, [], [], AuthSlice> = (set
 
   refreshManagementCapability: async () => {
     const current = get().authEmployee;
-    if (!current || !get().authToken) return;
+    const token = get().authToken;
+    if (!current || !token) return;
     try {
-      const { can_manage, can_manage_team, can_manage_hr } = await authService.getManagementCapability();
+      const { can_manage_team, can_manage_hr } = await authService.getManagementCapability();
       const latest = get().authEmployee;
-      if (!latest || latest.employee_code !== current.employee_code || (latest.can_manage === can_manage && latest.can_manage_team === can_manage_team && latest.can_manage_hr === can_manage_hr)) return;
-      const updated = { ...latest, can_manage, can_manage_team, can_manage_hr };
+      if (!latest || get().authToken !== token || latest.employee_code !== current.employee_code || (latest.can_manage_team === can_manage_team && latest.can_manage_hr === can_manage_hr)) return;
+      const updated = { ...latest, can_manage_team, can_manage_hr };
       sessionStorage.setItem(AUTH_EMPLOYEE_KEY, JSON.stringify(updated));
       set({ authEmployee: updated });
     } catch {

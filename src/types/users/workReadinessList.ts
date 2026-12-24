@@ -80,12 +80,6 @@ export type ReadyEmployeeDayDetail = {
   attendance_records: ReadinessAttendanceRecord[];
 };
 
-export type WorkScope = {
-  field_id: number | null;
-  department_id: number | null;
-  division_id: number | null;
-};
-
 export type ReadinessListParams = {
   page?: number;
   page_size?: number;

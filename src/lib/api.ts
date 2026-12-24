@@ -26,8 +26,6 @@ export const API_ORIGIN =
     ? `${window.location.origin}/api`
     : rawApiBaseUrl.replace(/\/+$/, "");
 
-// คงชื่อ API_BASE_URL ไว้ เพื่อไม่ให้ service เดิมที่ import ชื่อนี้พัง
-export const API_BASE_URL = API_ORIGIN;
 
 export type QueryParams = Record<
   string,
@@ -99,11 +97,11 @@ function isPublicAuthPath(path: string) {
 
   return (
     normalizedPath === "/auth/login" ||
-    normalizedPath.startsWith("/auth/login") ||
+    normalizedPath.startsWith("/auth/login/") ||
     normalizedPath === "/auth/admin/login" ||
     normalizedPath === "/auth/super-admin/login" ||
     normalizedPath === "/auth/forgot-password" ||
-    normalizedPath.startsWith("/auth/forgot-password")
+    normalizedPath.startsWith("/auth/forgot-password/")
   );
 }
 
@@ -199,6 +197,7 @@ async function request<T>(
    * ช่วยให้ refresh หน้าแล้วเรียก API ที่ต้อง login ได้ต่อ
    */
   const token = getStoredAuthToken();
+  const initialRawToken = sessionStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
 
   if (token && !isPublicAuthPath(path) && !requestHeaders.has("Authorization")) {
     requestHeaders.set("Authorization", `Bearer ${token}`);
@@ -251,9 +250,9 @@ async function request<T>(
   const message = typeof structured?.message === "string" ? structured.message : typeof detail === "string" ? detail : "";
   const liveToken = getStoredAuthToken();
   const rawToken = sessionStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(ACCESS_TOKEN_KEY);
-  const staleRequest = rawToken !== null && rawToken !== token;
+  const staleRequest = rawToken !== initialRawToken;
+  if (!publicAuth && staleRequest) throw new Error("เซสชันมีการเปลี่ยนแปลง กรุณาลองใหม่");
   if (response.status === 401 && !publicAuth) {
-    if (staleRequest) throw new Error("เซสชันมีการเปลี่ยนแปลง กรุณาลองใหม่");
     const explicitlyInvalid = message === "Invalid or expired actor session";
     if (!response.redirected && (!liveToken || (explicitlyInvalid && requestHeaders.get("Authorization") === `Bearer ${token}`))) {
       if (rawToken || token || sessionStorage.getItem(AUTH_EMPLOYEE_KEY)) endAuthSession();

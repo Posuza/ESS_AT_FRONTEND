@@ -11,6 +11,6 @@ export function currentManagementArea(): ManagementArea {
 }
 
 export const managementAccessService = {
-  getOverview: (workDate?: string, area: ManagementArea = currentManagementArea()) =>
+  getOverview: (area: ManagementArea, workDate?: string) =>
     api.get<ManagementAccessData>(`/management/${area}/overview`, { work_date: workDate }),
 };

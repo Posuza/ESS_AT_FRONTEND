@@ -1,6 +1,6 @@
 import api from "@/lib/api";
 import { type ManagementArea } from "./managementAccess.service";
-import type { ReadinessListParams, ReadyEmployeeDayDetail, ReadyEmployeeList, WorkScope } from "@/types/users/workReadinessList";
+import type { ReadinessListParams, ReadyEmployeeDayDetail, ReadyEmployeeList } from "@/types/users/workReadinessList";
 
 export type ReadinessSource = "user" | ManagementArea;
 const readinessPath = (source: ReadinessSource) => source === "user"
@@ -19,5 +19,4 @@ export const workReadinessListService = {
       { work_date: workDate },
       { cache: "no-store" },
     ),
-  getWorkScope: () => api.get<WorkScope>("/management/work-scope", undefined, { cache: "no-store" }),
 };

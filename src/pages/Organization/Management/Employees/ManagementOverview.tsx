@@ -1,4 +1,4 @@
-import { currentManagementArea, type ManagementArea } from "@/services/managementAccess.service";
+import { type ManagementArea } from "@/services/managementAccess.service";
 import StatusBadge from "@/components/Management/StatusBadge";
 import { useEffect, useMemo, useState } from "react";
 import Header from "@/layout/Header";
@@ -7,9 +7,9 @@ import type { ManagementEmployee, ManagementPolicy } from "@/types/users/managem
 import styles from "./ManagementOverview.module.css";
 import TablePagination from "@/components/TablePagination";
 
-type Props = { empCode: string; displayName: string; area?: ManagementArea; onBack: () => void };
+type Props = { empCode: string; displayName: string; area: ManagementArea; onBack: () => void };
 
-export default function ManagementOverview({ empCode, displayName, area = currentManagementArea(), onBack }: Props) {
+export default function ManagementOverview({ empCode, displayName, area, onBack }: Props) {
   const capabilities = useStore((state) => state.managementCapabilities);
   const employees = useStore((state) => state.teamEmployees);
   const policies = useStore((state) => state.visiblePolicies);
