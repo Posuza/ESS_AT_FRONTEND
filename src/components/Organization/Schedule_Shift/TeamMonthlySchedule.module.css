@@ -145,3 +145,7 @@
 .timelineTitle{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:5px 0;font-size:13px;font-weight:500}
 .timelineCode,.timelineMeta{font-size:11px;color:#64748b;font-weight:400}
 .timelineReason{font-size:13px;line-height:1.55;margin:4px 0 5px;white-space:pre-wrap}
+
+.historyComparison{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;font-size:11px;line-height:1.5;margin-top:6px}
+.historyComparisonArrow{color:#64748b;padding-top:8px;text-align:center}
+@media(max-width:600px){.historyComparison{grid-template-columns:minmax(0,1fr)}.historyComparisonArrow{padding-top:0;transform:rotate(90deg);justify-self:center}}
