@@ -80,5 +80,5 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  {!normal&&valid&&!available&&!editingSame&&<p className={styles.warning}>ช่วงเวลาต้นทางไม่พร้อมสำหรับการปรับ</p>}
  </>:<><p className={styles.notice}>รายการนี้ไม่อยู่ในแบบฟอร์มปรับช่วงเวลาทำงาน</p><label className={styles.field}>เหตุผลยกเลิก<textarea value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
  {error&&<p role="alert" className={styles.warning}>{error}</p>}
- </div><footer className={styles.footer}><div className={styles.actions}><button type="button" disabled={busy} onClick={onClose}>ปิด</button>{existing&&<button type="button" disabled={busy} onClick={()=>void cancel()}>ยกเลิกรายการ</button>}{supported&&<button type="submit" disabled={busy||loading||!ready} className={styles.primary}>บันทึก</button>}</div></footer></form>;
+ </div><footer className={styles.footer}><div className={styles.actions}><button type="button" disabled={busy} onClick={onClose}>ปิด</button>{existing&&<button type="button" className={styles.danger} disabled={busy} onClick={()=>void cancel()}>ยกเลิกรายการ</button>}{supported&&<button type="submit" disabled={busy||loading||!ready} className={styles.primary}>บันทึก</button>}</div></footer></form>;
 }
