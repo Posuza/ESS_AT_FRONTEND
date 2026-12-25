@@ -154,3 +154,5 @@
 .masterInactiveStart > .dateCell { border-top: 1px solid #dc2626 !important; border-bottom: 1px solid #dc2626 !important; }
 .masterInactiveStart > td:not([rowspan]) { border-top: 1px solid #dc2626 !important; }
 .masterInactiveEnd > td:not([rowspan]) { border-bottom: 1px solid #dc2626 !important; }
+
+.masterInactiveStart > .dateCell { color: #dc2626 !important; }
