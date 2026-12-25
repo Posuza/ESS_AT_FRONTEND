@@ -10,6 +10,7 @@ type Props = {
   align?: "start" | "end";
   minDate?: string;
   maxDate?: string;
+  disabledDates?: readonly string[];
   allowClear?: boolean;
   placeholder?: string;
 };
@@ -31,7 +32,7 @@ function formatDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export default function DatePicker({ label, hideLabel = false, value, onChange, align = "start", minDate, maxDate, allowClear = false, placeholder = "เลือกวันที่" }: Props) {
+export default function DatePicker({ label, hideLabel = false, value, onChange, align = "start", minDate, maxDate, disabledDates = [], allowClear = false, placeholder = "เลือกวันที่" }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [popupPosition, setPopupPosition] = useState<{
@@ -146,9 +147,10 @@ export default function DatePicker({ label, hideLabel = false, value, onChange, 
     ));
   }, [month]);
 
+  const isDisabled = (next: string) => Boolean((minDate && next < minDate) || (maxDate && next > maxDate) || disabledDates.includes(next));
   const choose = (date: Date) => {
     const next = formatDate(date);
-    if ((minDate && next < minDate) || (maxDate && next > maxDate)) return;
+    if (isDisabled(next)) return;
     onChange(next);
     setOpen(false);
   };
@@ -180,11 +182,11 @@ export default function DatePicker({ label, hideLabel = false, value, onChange, 
         <div className={styles.weekdays}>{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
         <div className={styles.grid}>{days.map((date) => {
           const dateValue = formatDate(date);
-          return <button key={dateValue} type="button" className={`${styles.day} ${date.getMonth() !== month.getMonth() ? styles.outside : ""} ${dateValue === value ? styles.selected : ""}`} aria-label={dayFormatter.format(date)} aria-pressed={dateValue === value} disabled={Boolean((minDate && dateValue < minDate) || (maxDate && dateValue > maxDate))} onClick={() => choose(date)}>{date.getDate()}</button>;
+          return <button key={dateValue} type="button" className={`${styles.day} ${date.getMonth() !== month.getMonth() ? styles.outside : ""} ${dateValue === value ? styles.selected : ""}`} aria-label={dayFormatter.format(date)} aria-pressed={dateValue === value} disabled={isDisabled(dateValue)} onClick={() => choose(date)}>{date.getDate()}</button>;
         })}</div>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center" }}>
           {allowClear && value && <button type="button" className={styles.today} style={{ margin: 0 }} onClick={() => { onChange(""); setOpen(false); }}>ล้างวันที่</button>}
-          <button type="button" className={styles.today} style={{ margin: 0 }} disabled={Boolean((minDate && formatDate(new Date()) < minDate) || (maxDate && formatDate(new Date()) > maxDate))} onClick={() => choose(new Date())}>วันนี้</button>
+          <button type="button" className={styles.today} style={{ margin: 0 }} disabled={isDisabled(formatDate(new Date()))} onClick={() => choose(new Date())}>วันนี้</button>
         </div>
       </div>}
     </div>
