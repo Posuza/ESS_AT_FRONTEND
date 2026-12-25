@@ -10,7 +10,7 @@
 .periods label{display:flex;align-items:center;gap:5px}
 .periods label:last-child{grid-column:1/-1}
 .periods input{accent-color:#1e5079}
-.times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.times>div{display:grid;gap:6px;min-width:0;font-weight:400}.times>div>span{font-weight:400;font-size:11px;line-height:1.4}.editor .times input{height:36px;min-height:36px;font-size:12px;font-weight:400;padding-block:6px}.times button{font-weight:400}
+.times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.times>div{display:grid;gap:6px;min-width:0;font-weight:400}.times>div>span{font-weight:400;font-size:11px;line-height:1.4}.times button{font-weight:400}
 .summary{background:transparent;border:0;padding:3px 0;font-size:11px;font-weight:500;line-height:1.4;overflow-wrap:anywhere;display:grid;gap:2px}.summary>div{display:list-item;list-style-type:disc;list-style-position:inside}.summary>div::marker{font-size:.75em}.summary>div:first-child{color:#15803d}.summary>div:nth-child(2){color:#b91c1c}
 .warning{margin:0;background:#fff6f5;border:1px solid #e8c1bd;border-radius:5px;color:#a13b34;font-size:12px;padding:8px}
 .locations{border:0;padding:0;font-size:12px}
@@ -45,3 +45,9 @@
 
 .actions .danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .actions .danger:hover:not(:disabled){background:#991b1b;border-color:#991b1b}
+
+/* Keep single-line controls consistent within this editor only. */
+.editor .field select,.editor .field input:not([type=radio]):not([type=checkbox]),.editor .fixedDate{height:34px;min-height:34px;box-sizing:border-box;font-size:12px;font-weight:400;border-radius:5px}
+.editor .times > div > div{height:34px !important;min-height:34px !important;box-sizing:border-box;border-radius:5px !important;font-size:12px !important;font-weight:400}
+.editor .times > div > div > button:first-child{padding-inline:8px !important;outline:none}
+.editor .times > div > div:focus-within{border-color:#769ab5 !important;box-shadow:inset 0 0 0 1px rgba(30,80,121,.12)}
