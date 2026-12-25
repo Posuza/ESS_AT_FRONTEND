@@ -1,3 +1,5 @@
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+import { businessToday } from "../../../lib/clock";
 import {useEffect,useState,type FormEvent} from "react";
 import {groupScheduling,type Mode,type ResolvedSchedule,type AdjustmentDetail,type CatalogRow,type Interval} from "@/services/groupScheduling.service";
 import styles from "./TeamShiftEditor.module.css";
@@ -49,7 +51,9 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  const valid=!!start&&!!end&&start<end;
  const available=valid&&contains(source?.work_periods??[],{start_at:start,end_at:end});
  const editingSame=!!existing&&supported&&((oldSwap&&swapping)||(existing.adjustment_type==="LEAVE"&&!swapping));
- const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ // ORIGINAL: const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ // DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+ const today=businessToday();
  const targetAllowed=target>=today&&target!==day.work_date;
  const ready=supported&&(normal?!existing:valid&&(available||editingSame)&&(!swapping||!!other&&targetAllowed));
  const moved=swapping&&valid&&sourceDate&&destDate?moveInterval({start_at:start,end_at:end},destDate,sourceDate):null;
