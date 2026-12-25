@@ -43,42 +43,14 @@ function SwapEntry({a,date}:{a:AdjustmentDetail;date:string}){
  {other?fmt(other,{day:"numeric",month:"short",year:"numeric"}):"—"}
  </div>;
 }
-function swapInterval(a:AdjustmentDetail,date:string):Interval|null{
- const from=a.from_date===date;
- const start=from?a.from_start_at:a.to_start_at,end=from?a.from_end_at:a.to_end_at;
- return typeof start==="string"&&typeof end==="string"?{start_at:start.replace(" ","T"),end_at:end.replace(" ","T")}:null;
-}
-function intersectPeriods(values:Interval[],bounds:Interval|null):Interval[]{
- if(!bounds)return [];
- return values.flatMap(p=>{const a=p.start_at.replace(" ","T"),b=p.end_at.replace(" ","T");
- const start_at=a>bounds.start_at?a:bounds.start_at,end_at=b<bounds.end_at?b:bounds.end_at;
- return start_at<end_at?[{start_at,end_at}]:[];});
-}
-function subtractPeriods(values:Interval[],bounds:Interval[]):Interval[]{
- return bounds.reduce((remaining,q)=>remaining.flatMap(p=>{
- const a=p.start_at.replace(" ","T"),b=p.end_at.replace(" ","T"),c=q.start_at.replace(" ","T"),d=q.end_at.replace(" ","T");
- if(d<=a||c>=b)return [p];
- const result:Interval[]=[];
- if(a<c)result.push({start_at:a,end_at:c});
- if(d<b)result.push({start_at:d,end_at:b});
- return result;
- }),values);
-}
-function splitSwapRows(schedule:ResolvedSchedule,swaps:AdjustmentDetail[],date:string){
- let work=[...schedule.work_periods],removed=[...(schedule.non_working_periods??[])];
- const details=swaps.map(a=>{
+type EffectiveAdjustment=AdjustmentDetail & {effective_work_periods?:Interval[];effective_non_working_periods?:Interval[];is_effective?:boolean;is_editable?:boolean};
+function splitSwapRows(swaps:AdjustmentDetail[],date:string){
+ const details=(swaps as EffectiveAdjustment[]).filter(a=>a.is_effective!==false).map(a=>{
  const isSwap=!!a.from_date&&!!a.to_date&&a.from_date!==a.to_date;
  const inbound=isSwap&&(a.adjustment_type==="OFF_DAY_SWAP"?a.from_date===date:a.to_date===date);
- const bounds=swapInterval(a,date);
- const working=a.adjustment_type==="LEAVE"?[]:inbound||!isSwap?intersectPeriods(work,bounds):[];
- const nonworking=inbound?[]:intersectPeriods(removed,bounds);
- work=subtractPeriods(work,working);removed=subtractPeriods(removed,nonworking);
- return {a,working,nonworking,inbound,isSwap};
+ return {a,working:a.effective_work_periods??[],nonworking:a.effective_non_working_periods??[],inbound,isSwap};
  });
- // Remaining resolved working time belongs to the leave result, not the original parent.
- const lastLeave=[...details].reverse().find(x=>x.a.adjustment_type==="LEAVE"||(x.isSwap&&!x.inbound));
- if(lastLeave){lastLeave.working=[...work];work=[];}
- return {details,work,removed};
+ return {details};
 }
 function DetailPeriods({values,base,date,removed=false,reason=""}:{values:Interval[];base?:ResolvedSchedule;date:string;removed?:boolean;reason?:string}){
  return values.length?<>{values.map((p,i)=><div key={p.start_at+"-"+i}>{removed?"":"ทำงาน"}{periodKind(p,base)}{removed&&reason?` (${reason})`:""}<div>({period(p,date)})</div></div>)}</>:<>—</>;
@@ -88,7 +60,7 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  const dialog=useRef<HTMLDialogElement>(null);
  const choiceDialog=useRef<HTMLDialogElement>(null);
  const [choice,setChoice]=useState<{day:ResolvedSchedule;items:AdjustmentDetail[];allowAdd:boolean}|null>(null);
- const canEditAdjustment=(a:AdjustmentDetail)=>!Number(a.is_used)&&!!a.from_date&&a.from_date>today()&&(!a.to_date||a.to_date>today());
+ const canEditAdjustment=(a:AdjustmentDetail)=>(a as EffectiveAdjustment).is_editable!==false&&!Number(a.is_used)&&!!a.from_date&&a.from_date>today()&&(!a.to_date||a.to_date>today());
  useEffect(()=>{if(choice&&!choiceDialog.current?.open)choiceDialog.current?.showModal();else if(!choice&&choiceDialog.current?.open)choiceDialog.current.close();},[choice]);
  useEffect(()=>{setChoice(null);},[mode,employee,month]);
  function openEdit(day:ResolvedSchedule,items:AdjustmentDetail[],allowAdd:boolean){
@@ -123,7 +95,7 @@ export default function TeamMonthlySchedule({mode,employees,readOnly=false}:{mod
  <div className={styles.filterToolbar}><div className={styles.employeeFilter}><label>พนักงาน<select aria-label="พนักงาน" value={employee} onChange={e=>setEmployee(e.target.value)}><option value="">เลือกพนักงาน</option>{people.map(p=><option key={p.employee_code} value={p.employee_code}>{p.employee_code} – {p.first_name} {p.last_name}</option>)}</select></label></div><div className={styles.navigation}><button aria-label="เดือนก่อนหน้า" onClick={()=>move(-1)}><ChevronLeft/></button><div className={styles.monthTitle}><strong>{fmt(month+"-01",{month:"long",year:"numeric"})}</strong></div><button aria-label="เดือนถัดไป" onClick={()=>move(1)}><ChevronRight/></button></div></div>
  {calendar?.loading&&<p role="status" className={styles.notice}>กำลังโหลดตารางงาน...</p>}{adjustmentsEntry?.loading&&<p role="status" className={styles.notice}>กำลังโหลดการปรับตาราง · แสดงตารางเดิมชั่วคราว</p>}{entry?.error&&<p role="alert" className={styles.loadError}>{entry.error}</p>}
  <section className={styles.sheet} aria-busy={entry?.loading}><div className={styles.scroll}><table className={styles.table}><colgroup>{["employee","plan","announcement","weekday","date","working","nonworking","reason","swap","ot","edit","detail"].map(col=><col key={col} className={styles[col+"Col"]}/>)}</colgroup><thead><tr>{["รหัสพนักงาน","แผนตารางงาน","ประกาศวันทำงาน / วันหยุด","วัน","วันที่","ช่วงเวลาทำงาน","ช่วงที่ไม่ได้ทำงาน","สาเหตุที่ไม่ได้ทำงาน","วันที่สลับ","OT","แก้ไข","ประวัติการแก้ไข"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
- {days.map((date,i)=>{const baseRow=calendar?.days.find(d=>d.work_date===date),overlay=adjustmentsEntry?.days.find(d=>d.work_date===date),row=overlay??baseRow,base=baseRow?.schedule,s=row?.schedule,adjustments=s?.adjustments??[],swaps=adjustments.filter(a=>a.from_date&&a.to_date&&a.from_date!==a.to_date),changed=!!s?.adjustment_codes.length,editable=!readOnly&&!!calendar&&!!adjustmentsEntry&&!entry.loading&&!entry.error&&date>=today()&&!!s;const baseColor=!base?styles.unknown:base.base_day_type==="HOLIDAY"?styles.publicHoliday:base.base_day_type==="OFF"?styles.off:base.base_day_type.startsWith("WORK_HALF")?styles.partial:styles.work;const split=s&&adjustments.length>0?splitSwapRows(s,adjustments,date):null;
+ {days.map((date,i)=>{const baseRow=calendar?.days.find(d=>d.work_date===date),overlay=adjustmentsEntry?.days.find(d=>d.work_date===date),row=overlay??baseRow,base=baseRow?.schedule,s=row?.schedule,adjustments=s?.adjustments??[],swaps=adjustments.filter(a=>a.from_date&&a.to_date&&a.from_date!==a.to_date),changed=!!s?.adjustment_codes.length,editable=!readOnly&&!!calendar&&!!adjustmentsEntry&&!entry.loading&&!entry.error&&date>=today()&&!!s;const baseColor=!base?styles.unknown:base.base_day_type==="HOLIDAY"?styles.publicHoliday:base.base_day_type==="OFF"?styles.off:base.base_day_type.startsWith("WORK_HALF")?styles.partial:styles.work;const split=s&&adjustments.length>0?splitSwapRows(adjustments,date):null;
  const otherAdjustments=split?[]:adjustments;
  // Always retain a daily parent row, even when one adjustment consumes every period.
  const detailRows=split?[{swap:null},...split.details.map(x=>({swap:x}))]:[{swap:null}];
