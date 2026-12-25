@@ -4,6 +4,9 @@ import { faUser } from "@fortawesome/free-solid-svg-icons";
 
 import logoImage from "@/assets/logoguts.svg";
 import styles from "./Header.module.css";
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+import SimulationClock from "@/components/SimulationClock";
+import { simulationEnabled } from "@/lib/clock";
 
 type Props = {
   empCode?: string;
@@ -59,6 +62,8 @@ export default function Header({
           </div>
 
           <div className={styles.usercardDivider} aria-hidden="true" />
+          {/* DEV_SIMULATION: REMOVE BEFORE PRODUCTION */}
+          {empCode && simulationEnabled() && <SimulationClock />}
         </>
       )}
     </header>
