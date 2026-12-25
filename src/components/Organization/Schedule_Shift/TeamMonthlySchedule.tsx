@@ -1,3 +1,5 @@
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+import { businessToday } from "../../../lib/clock";
 import {Fragment,useEffect,useRef,useState} from "react";
 import {ChevronLeft,ChevronRight,X} from "lucide-react";
 import api from "@/lib/api";
@@ -10,7 +12,9 @@ import auditStyles from "@/components/Management/Schedules/ScheduleAuditHistory.
 import readinessStyles from "@/components/Management/Modal/ReadinessDayDetailModal.module.css";
 import { BsPersonCircle } from "react-icons/bs";
 type Person={employee_code:string;first_name:string;last_name:string;is_active?:boolean};
-const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+// ORIGINAL: const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+const today=businessToday;
 const fmt=(date:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat("th-TH-u-ca-buddhist",{...options,timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
 const period=(p:Interval,date:string)=>[p.start_at,p.end_at].map(s=>s.slice(11,16)+(s.slice(0,10)>date?" (+1 วัน)":"")).join(" – ");
 const range=(p:Interval[]|undefined,date:string)=>p?.map(x=>period(x,date)).join(" / ")||"—";
