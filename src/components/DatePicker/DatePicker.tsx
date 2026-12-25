@@ -182,6 +182,7 @@ export default function DatePicker({ label, hideLabel = false, value, onChange, 
         <div className={styles.weekdays}>{weekdays.map((day, index) => <span key={index}>{day}</span>)}</div>
         <div className={styles.grid}>{days.map((date) => {
           const dateValue = formatDate(date);
+          if (date.getMonth() !== month.getMonth()) return <span key={dateValue} aria-hidden="true" />;
           return <button key={dateValue} type="button" className={`${styles.day} ${date.getMonth() !== month.getMonth() ? styles.outside : ""} ${dateValue === value ? styles.selected : ""}`} aria-label={dayFormatter.format(date)} aria-pressed={dateValue === value} disabled={isDisabled(dateValue)} onClick={() => choose(date)}>{date.getDate()}</button>;
         })}</div>
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", alignItems: "center" }}>
