@@ -1,6 +1,3 @@
-// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
-import SimulationClock from "./components/SimulationClock";
-import { simulationEnabled } from "./lib/clock";
 import { currentManagementArea } from "@/services/managementAccess.service";
 // src/App.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -569,8 +566,6 @@ export default function App() {
 
   return (
     <RouteView route={route} area={ROUTE_AREA} onLoginSuccess={handleLoginSuccess}>
-      {/* DEV_SIMULATION: REMOVE BEFORE PRODUCTION */}
-      {simulationEnabled() && authEmployee && isAdminRole(authEmployee.role_name) && <SimulationClock />}
       {route === "home" && (
         <UserMenu
           empCode={empCode}
