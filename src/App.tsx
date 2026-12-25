@@ -1,3 +1,5 @@
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+import { businessNow } from "@/lib/clock";
 import { currentManagementArea } from "@/services/managementAccess.service";
 // src/App.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -76,7 +78,9 @@ function getEmployeeDisplayName(emp: AuthEmployee): string {
   return `${emp.first_name} ${emp.last_name}`.trim() || emp.employee_code;
 }
 
-function formatWorkDate(date = new Date()) {
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+// ORIGINAL: function formatWorkDate(date = new Date()) {
+function formatWorkDate(date = businessNow()) {
   const pad = (n: number) => String(n).padStart(2, "0");
 
   const yyyy = date.getFullYear();
@@ -217,7 +221,9 @@ export default function App() {
     date?: Date;
     workDate?: string | null;
   }): AttendanceTimeContext {
-    const date = params?.date ?? new Date();
+    // DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+    // ORIGINAL: const date = params?.date ?? new Date();
+    const date = params?.date ?? businessNow();
 
     return {
       workDate: params?.workDate ?? formatWorkDate(date),
@@ -434,7 +440,9 @@ export default function App() {
     setIsSubmitting(true);
 
     try {
-      const now = new Date();
+      // DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+      // ORIGINAL: const now = new Date();
+      const now = businessNow();
       const nowText = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(now);
 
       const context =
