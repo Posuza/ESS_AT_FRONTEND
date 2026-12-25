@@ -1,3 +1,5 @@
+// DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+import { businessNow } from "@/lib/clock";
 // src/pages/User/Attendance/CheckInOut/UserCheckInOut.tsx
 
 import { useEffect, useMemo, useState } from "react";
@@ -116,7 +118,9 @@ export default function UserCheckInOut({
   onCheckIn,
   onCheckOut,
 }: Props) {
-  const [now, setNow] = useState(() => new Date());
+  // DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+  // ORIGINAL: const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => businessNow());
   const [busy, setBusy] = useState(false);
   const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
   const [eligibilityError, setEligibilityError] = useState("");
@@ -167,7 +171,9 @@ export default function UserCheckInOut({
   const isNavigationLocked = busy;
 
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000);
+    // DEV_SIMULATION: REMOVE BEFORE PRODUCTION
+    // ORIGINAL: const t = setInterval(() => setNow(new Date()), 1000);
+    const t = setInterval(() => setNow(businessNow()), 1000);
 
     return () => clearInterval(t);
   }, []);
