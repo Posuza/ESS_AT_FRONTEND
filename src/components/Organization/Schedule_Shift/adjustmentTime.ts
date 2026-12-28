@@ -1,0 +1,53 @@
+// Master and effective intervals use local business timestamps, not browser time.
+export type TimeInterval = { start_at: string; end_at: string };
+const stamp = (value: string) => value.replace(" ", "T").slice(0, 16);
+// The picker is minute-based. Round inward, never expose a minute outside
+// a master interval that happens to have nonzero seconds.
+const startStamp = (value: string) => {
+  const time = Date.parse(value.replace(" ", "T")+"Z");
+  return Number.isFinite(time) ? new Date(Math.ceil(time/60000)*60000).toISOString().slice(0,16) : stamp(value);
+};
+const max = (a: string, b: string) => a > b ? a : b;
+const min = (a: string, b: string) => a < b ? a : b;
+
+export function intersectPeriods(left: TimeInterval[], right: TimeInterval[]): TimeInterval[] {
+  return left.flatMap(a => right.flatMap(b => {
+    const start_at = max(startStamp(a.start_at), startStamp(b.start_at));
+    const end_at = min(stamp(a.end_at), stamp(b.end_at));
+    return start_at < end_at ? [{ start_at, end_at }] : [];
+  }));
+}
+
+export function mergePeriods(periods: TimeInterval[]): TimeInterval[] {
+  const sorted = periods.map(p => ({ start_at: startStamp(p.start_at), end_at: stamp(p.end_at) }))
+    .filter(p => p.start_at < p.end_at).sort((a, b) => a.start_at.localeCompare(b.start_at));
+  const result: TimeInterval[] = [];
+  for (const p of sorted) {
+    const last = result[result.length - 1];
+    if (last && p.start_at <= last.end_at) last.end_at = max(last.end_at, p.end_at);
+    else result.push(p);
+  }
+  return result;
+}
+
+export function containsPeriod(periods: TimeInterval[], start: string, end: string): boolean {
+  return !!start && !!end && start < end && periods.some(p => startStamp(p.start_at) <= start && end <= stamp(p.end_at));
+}
+
+// A start needs at least one minute remaining; an end needs a selected start
+// in the same interval. Intervals never bridge a gap or another master day.
+export function allowedClocks(periods: TimeInterval[], date: string, start?: string): string[] {
+  if (!date || start === "") return [];
+  const midnight = Date.parse(date + "T00:00:00Z");
+  const selected = start === undefined ? undefined : Date.parse(stamp(start) + "Z");
+  if (!Number.isFinite(midnight) || (selected !== undefined && !Number.isFinite(selected))) return [];
+  const minutes = new Set<number>();
+  for (const p of periods) {
+    const a = Date.parse(startStamp(p.start_at) + "Z"), b = Date.parse(stamp(p.end_at) + "Z");
+    if (selected !== undefined && !(a <= selected && selected < b)) continue;
+    const first = Math.max(0, Math.ceil(((selected === undefined ? a : selected + 60000) - midnight) / 60000));
+    const last = Math.min(2880, Math.floor(((selected === undefined ? b - 60000 : b) - midnight) / 60000));
+    for (let m = first; m <= last; m++) minutes.add(m);
+  }
+  return [...minutes].sort((a,b) => a-b).map(m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
+}

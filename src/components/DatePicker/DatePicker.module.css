@@ -26,3 +26,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+
+.control[aria-invalid="true"] { border-color:#b91c1c; color:#b91c1c; box-shadow:none; }
+.control[aria-invalid="true"] svg { color:inherit; }
+.control[aria-invalid="true"]:focus-visible { outline:2px solid #b91c1c; outline-offset:-2px; }

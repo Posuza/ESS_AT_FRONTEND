@@ -13,6 +13,8 @@ type Props = {
   disabledDates?: readonly string[];
   allowClear?: boolean;
   placeholder?: string;
+  invalid?: boolean;
+  "aria-describedby"?: string;
 };
 
 const dayFormatter = new Intl.DateTimeFormat("th-TH-u-ca-buddhist", {
@@ -32,7 +34,7 @@ function formatDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-export default function DatePicker({ label, hideLabel = false, value, onChange, align = "start", minDate, maxDate, disabledDates = [], allowClear = false, placeholder = "เลือกวันที่" }: Props) {
+export default function DatePicker({ label, hideLabel = false, value, onChange, align = "start", minDate, maxDate, disabledDates = [], allowClear = false, placeholder = "เลือกวันที่", invalid = false, "aria-describedby": describedBy }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [popupPosition, setPopupPosition] = useState<{
@@ -159,7 +161,7 @@ export default function DatePicker({ label, hideLabel = false, value, onChange, 
   return <div className={styles.field} ref={containerRef}>
     {!hideLabel && <span>{label}</span>}
     <div className={styles.wrap}>
-      <button type="button" className={styles.control} aria-label={label} aria-expanded={open} aria-haspopup="dialog" onClick={() => {
+      <button type="button" className={styles.control} aria-label={label} aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-expanded={open} aria-haspopup="dialog" onClick={() => {
         setMonth(new Date(selected.getFullYear(), selected.getMonth(), 1));
         setPopupPosition(null);
         setOpen((current) => !current);
@@ -193,3 +195,4 @@ export default function DatePicker({ label, hideLabel = false, value, onChange, 
     </div>
   </div>;
 }
+

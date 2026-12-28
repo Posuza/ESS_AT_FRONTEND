@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { allowedClocks, containsPeriod, intersectPeriods, mergePeriods } from '../src/components/Organization/Schedule_Shift/adjustmentTime.ts';
+
+const date = '2026-12-28';
+const period = (a,b) => ({start_at: date+'T'+a, end_at: date+'T'+b});
+test('full-day start includes shift opening but not closing; end is strictly after start', () => {
+  const work = [period('08:00','17:00')];
+  const starts = allowedClocks(work,date);
+  assert.equal(starts[0],'08:00');
+  assert.equal(starts.at(-1),'16:59');
+  assert.equal(starts.length,540);
+  assert.deepEqual(allowedClocks(work,date,''),[]);
+  assert.deepEqual(allowedClocks(work,date,date+'T16:59'),['17:00']);
+  assert.equal(containsPeriod(work,date+'T12:00',date+'T12:00'),false);
+  assert.equal(containsPeriod(work,date+'T12:00',date+'T11:59'),false);
+  assert.equal(containsPeriod(work,date+'T07:59',date+'T12:00'),false);
+});
+test('half day and holidays cannot expose hours outside master', () => {
+  const effective = [period('08:00','17:00')];
+  const half = intersectPeriods(effective,[period('08:00','11:30')]);
+  assert.equal(allowedClocks(half,date).at(-1),'11:29');
+  assert.deepEqual(allowedClocks(intersectPeriods(effective,[]),date),[]);
+  assert.equal(containsPeriod(half,date+'T11:00',date+'T12:00'),false);
+});
+test('an adjustment must fit one interval, not bridge an unavailable gap', () => {
+  const work = [period('08:00','11:00'),period('13:00','17:00')];
+  assert.equal(allowedClocks(work,date).includes('12:00'),false);
+  assert.equal(allowedClocks(work,date,date+'T10:50').at(-1),'11:00');
+  assert.equal(containsPeriod(work,date+'T10:50',date+'T13:30'),false);
+});
+test('overnight includes only actual next-day hours', () => {
+  const work = [{start_at:date+'T22:00',end_at:'2026-12-29T06:00'}];
+  const starts = allowedClocks(work,date);
+  assert.equal(starts[0],'22:00');
+  assert.equal(starts.at(-1),'29:59');
+  assert.deepEqual(allowedClocks(work,date,'2026-12-29T05:59'),['30:00']);
+  assert.equal(starts.includes('31:00'),false);
+});
+test('existing removal may be restored but never expands master', () => {
+  const restored=mergePeriods([period('08:00','11:00'),period('11:00','17:00')]);
+  const allowed=intersectPeriods(restored,[period('08:00','12:00')]);
+  assert.deepEqual(allowed,[period('08:00','12:00')]);
+  assert.equal(containsPeriod(allowed,date+'T12:00',date+'T17:00'),false);
+});
+test('swap uses intersection of both master windows aligned to the source date', () => {
+  const source = [period('08:00','17:00')];
+  const both=intersectPeriods(source,[period('13:00','16:00')]);
+  assert.equal(allowedClocks(both,date)[0],'13:00');
+  assert.equal(allowedClocks(both,date).at(-1),'15:59');
+  assert.equal(containsPeriod(both,date+'T13:00',date+'T16:00'),true);
+});
+test('round second-level boundaries inward, never allow an early minute', () => {
+  const work=[period('08:00:30','08:03:30')];
+  assert.deepEqual(allowedClocks(work,date),['08:01','08:02']);
+  assert.equal(containsPeriod(work,date+'T08:00',date+'T08:03'),false);
+  assert.deepEqual(allowedClocks(work,date,date+'T08:02'),['08:03']);
+});

@@ -50,4 +50,8 @@
 .editor .field select,.editor .field input:not([type=radio]):not([type=checkbox]),.editor .fixedDate{height:34px;min-height:34px;box-sizing:border-box;font-size:12px;font-weight:400;border-radius:5px}
 .editor .times > div > div{height:34px !important;min-height:34px !important;box-sizing:border-box;border-radius:5px !important;font-size:12px !important;font-weight:400}
 .editor .times > div > div > button:first-child{padding-inline:8px !important;outline:none}
-.editor .times > div > div:focus-within{border-color:#769ab5 !important;box-shadow:inset 0 0 0 1px rgba(30,80,121,.12)}
+.editor .times > div > div:not(:has(button[aria-invalid="true"])):focus-within{border-color:#769ab5 !important;box-shadow:inset 0 0 0 1px rgba(30,80,121,.12)}
+
+.times{align-items:start}
+.fieldError{margin:0;color:#b91c1c;font-size:11px;font-weight:400;line-height:1.4;background:transparent;border:0;padding:0;overflow-wrap:anywhere}
+.editor .invalidDate{border-color:#b91c1c;color:#b91c1c}
