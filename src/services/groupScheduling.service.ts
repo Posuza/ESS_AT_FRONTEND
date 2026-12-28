@@ -40,7 +40,7 @@ export const groupScheduling = {
   update(mode:Mode,resource:"employee-groups"|"emp-shift-adjustments",code:string,payload:CatalogRow){
     return api.put<CatalogRow>(`${path(mode,resource)}/${encodeURIComponent(code)}`,payload);
   },
-  cancel(mode:Mode,code:string,reason:string){return api.post(`${path(mode,"emp-shift-adjustments")}/${encodeURIComponent(code)}/cancel`,{reason});},
+  cancel(mode:Mode,code:string){return api.post(`${path(mode,"emp-shift-adjustments")}/${encodeURIComponent(code)}/cancel`,{});},
   monthlyBase(mode:Mode,employee_code:string,month:string){
     return api.get<ResolvedDay[]>(`/schedule-planning/${mode}/monthly-base`,{employee_code,...monthRange(month)});
   },

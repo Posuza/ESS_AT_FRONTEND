@@ -31,7 +31,7 @@ function remaining(values:Interval[],a:string,b:string){
 const reasonTypes=["วันหยุด","ลากิจ","ลาพักร้อน","ลาป่วย","อื่น ๆ"];
 function parseReason(value:string){const [head,...tail]=value.split(" · ");return reasonTypes.includes(head)?{type:head,remark:tail.join(" · ")}:{type:"อื่น ๆ",remark:value};}
 function savedPart(day:ResolvedSchedule,existing?:AdjustmentDetail){if(!existing)return "FULL";const same=(p?:Interval)=>!!p&&inputStamp(p.start_at)===inputStamp(existing.from_start_at)&&inputStamp(p.end_at)===inputStamp(existing.from_end_at);return same(day.base_work_periods.length===1?day.base_work_periods[0]:undefined)?"FULL":same(day.half_options?.HALF_SECOND)?"FIRST":same(day.half_options?.HALF_FIRST)?"SECOND":"CUSTOM";}
-export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:{mode:Mode;day:ResolvedSchedule;name:string;existing?:AdjustmentDetail;onClose:()=>void;onSave:(p:CatalogRow,code?:string,cancelReason?:string)=>Promise<void>}){
+export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:{mode:Mode;day:ResolvedSchedule;name:string;existing?:AdjustmentDetail;onClose:()=>void;onSave:(p:CatalogRow,code?:string,cancel?:boolean)=>Promise<void>}){
  const oldSwap=!!existing&&["DAY_SWAP","TIME_SWAP"].includes(existing.adjustment_type)&&existing.from_date!==existing.to_date;
  const oldIncoming=oldSwap&&existing?.to_date===day.work_date;
  const supported=!existing||oldSwap||existing.adjustment_type==="LEAVE";
@@ -107,7 +107,7 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
   const note=swapping?reason.trim():(reason.trim()?reasonType+" · "+reason.trim():reasonType);
   await onSave({assignment_code:day.assignment_code,adjustment_type:effectiveKind,from_calendar_item_code:source.calendar_item_code,from_start_at:stamp(start),from_end_at:stamp(end),to_calendar_item_code:dest?.calendar_item_code??null,to_start_at:moved?stamp(moved.start_at):null,to_end_at:moved?stamp(moved.end_at):null,ot_mode:null,ot_duration:null,reason:note||"สลับเปลี่ยนช่วงเวลาทำงาน"},existing?.adjustment_code);
  }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
- async function cancel(){if(!existing)return;if(reason.trim().length<3){setError("กรุณาระบุเหตุผลยกเลิกอย่างน้อย 3 ตัวอักษร");return;}setBusy(true);try{await onSave({},existing.adjustment_code,reason.trim());}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
+ async function cancel(){if(!existing||busy)return;setError("");setBusy(true);try{await onSave({},existing.adjustment_code,true);}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}}
  return <form className={styles.editor} onSubmit={save}><header className={styles.header}>{day.employee_code} – {name}</header><div className={styles.body}>
  <div className={styles.field}>วันที่<div className={`${styles.fixedDate} ${dayError?styles.invalidDate:""}`} aria-invalid={!!dayError||undefined}>{localDate(day.work_date)}</div>{dayError&&<p role="alert" className={styles.fieldError}>{dayError}</p>}</div>
  <div className={styles.field}>แผนตารางงาน<div className={styles.fixedDate}>{day.employee_group_name??day.employee_group_code} · {day.shift_name??"วันหยุด"}</div></div>
@@ -124,7 +124,7 @@ export default function TeamShiftEditor({mode,day,name,existing,onClose,onSave}:
  
  <div className={styles.summary}><div>ช่วงเวลาทำงาน ({result.map(clock).join(" / ")||"ไม่มี"})</div><div>ช่วงที่ไม่ได้ทำงาน ({nonWorking.map(clock).join(" / ")||"ไม่มี"})</div></div>
 
- </>:<><p className={styles.notice}>รายการนี้ไม่อยู่ในแบบฟอร์มปรับช่วงเวลาทำงาน</p><label className={styles.field}>เหตุผลยกเลิก<textarea value={reason} onChange={e=>setReason(e.target.value)}/></label></>}
+ </>:<><p className={styles.notice}>รายการนี้ไม่อยู่ในแบบฟอร์มปรับช่วงเวลาทำงาน</p></>}
  {error&&<p role="alert" className={styles.warning}>{error}</p>}
  </div><footer className={styles.footer}><div className={styles.actions}><button type="button" disabled={busy} onClick={onClose}>ปิด</button>{existing&&<button type="button" className={styles.danger} disabled={busy} onClick={()=>void cancel()}>ยกเลิกรายการ</button>}{supported&&<button type="submit" disabled={busy||loading||!ready} className={styles.primary}>บันทึก</button>}</div></footer></form>;
 }
