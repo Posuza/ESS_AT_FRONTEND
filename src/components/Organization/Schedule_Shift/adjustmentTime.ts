@@ -51,3 +51,31 @@ export function allowedClocks(periods: TimeInterval[], date: string, start?: str
   }
   return [...minutes].sort((a,b) => a-b).map(m => String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"));
 }
+
+// Bangkok business time (including a simulated Date), with the same minute
+// precision as the API's adjustment fields. Ignore the browser's time zone.
+const bangkokFormatter = new Intl.DateTimeFormat("sv-SE", {
+  timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit",hourCycle:"h23",
+});
+export function bangkokMinute(now: Date): string {
+  const parts = Object.fromEntries(bangkokFormatter.formatToParts(now).map(p => [p.type,p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+// A swap moves the same clock interval between dates. Translate the cutoff
+// on the destination back to the source date so neither side can be in the past.
+export function minimumAdjustmentStart(currentMinute: string, sourceDate: string, destDate?: string): string {
+  if (!sourceDate || !destDate) return currentMinute;
+  const delta = Date.parse(sourceDate+"T00:00:00Z")-Date.parse(destDate+"T00:00:00Z");
+  const cutoff = Date.parse(currentMinute+"Z")+delta;
+  return Number.isFinite(cutoff) ? max(currentMinute,new Date(cutoff).toISOString().slice(0,16)) : currentMinute;
+}
+
+export function unelapsedPeriods(periods: TimeInterval[], cutoff: string): TimeInterval[] {
+  return periods.flatMap(p => {
+    const start_at = max(startStamp(p.start_at),cutoff);
+    const end_at = stamp(p.end_at);
+    return start_at < end_at ? [{start_at,end_at}] : [];
+  });
+}

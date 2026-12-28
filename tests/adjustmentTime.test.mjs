@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedClocks, containsPeriod, intersectPeriods, mergePeriods } from '../src/components/Organization/Schedule_Shift/adjustmentTime.ts';
+import { allowedClocks, bangkokMinute, containsPeriod, intersectPeriods, mergePeriods, minimumAdjustmentStart, unelapsedPeriods } from '../src/components/Organization/Schedule_Shift/adjustmentTime.ts';
 
 const date = '2026-12-28';
 const period = (a,b) => ({start_at: date+'T'+a, end_at: date+'T'+b});
@@ -55,4 +55,41 @@ test('round second-level boundaries inward, never allow an early minute', () => 
   assert.deepEqual(allowedClocks(work,date),['08:01','08:02']);
   assert.equal(containsPeriod(work,date+'T08:00',date+'T08:03'),false);
   assert.deepEqual(allowedClocks(work,date,date+'T08:02'),['08:03']);
+});
+
+test('today picker starts at the shared Bangkok clock minute', () => {
+  const now = bangkokMinute(new Date('2026-12-28T08:53:47Z'));
+  assert.equal(now,date+'T15:53');
+  const work=unelapsedPeriods([period('08:00','17:00')],now);
+  const starts=allowedClocks(work,date);
+  assert.equal(starts[0],'15:53');
+  assert.equal(starts.at(-1),'16:59');
+  assert.equal(starts.includes('10:08'),false);
+  assert.equal(starts.includes('15:52'),false);
+  assert.equal(containsPeriod(work,date+'T08:00',date+'T17:00'),false);
+  assert.equal(allowedClocks(work,date,date+'T15:53')[0],'15:54');
+});
+test('today cutoff refreshes with the clock and locks after shift end', () => {
+  const work=[period('08:00','17:00')];
+  const remaining=unelapsedPeriods(work,date+'T15:54');
+  assert.equal(allowedClocks(remaining,date)[0],'15:54');
+  assert.equal(containsPeriod(remaining,date+'T15:53',date+'T16:00'),false);
+  assert.deepEqual(allowedClocks(unelapsedPeriods(work,date+'T17:00'),date),[]);
+});
+test('future dates retain the complete working window', () => {
+  const next='2026-12-29';
+  const work=[{start_at:next+'T08:00',end_at:next+'T17:00'}];
+  assert.equal(allowedClocks(unelapsedPeriods(work,date+'T15:53'),next)[0],'08:00');
+});
+test('swap source and destination must both be in the future', () => {
+  const next='2026-12-29', now=date+'T15:53';
+  assert.equal(minimumAdjustmentStart(now,next,date),next+'T15:53');
+  assert.equal(minimumAdjustmentStart(now,date,next),now);
+  assert.equal(minimumAdjustmentStart(now,next,'2026-12-30'),now);
+});
+test('remaining overnight intervals stay available after midnight', () => {
+  const work=[{start_at:date+'T22:00',end_at:'2026-12-29T06:00'}];
+  const remaining=unelapsedPeriods(work,'2026-12-29T02:15');
+  assert.equal(allowedClocks(remaining,date)[0],'26:15');
+  assert.equal(allowedClocks(remaining,date).at(-1),'29:59');
 });
