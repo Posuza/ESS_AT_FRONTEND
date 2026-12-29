@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedClocks, bangkokMinute, containsPeriod, intersectPeriods, mergePeriods, minimumAdjustmentStart, unelapsedPeriods } from '../src/components/Organization/Schedule_Shift/adjustmentTime.ts';
+import { allowedClocks, adjustmentIsUnstarted, bangkokMinute, canEditAdjustment, containsPeriod, intersectPeriods, mergePeriods, minimumAdjustmentStart, nextBusinessMinute, unelapsedPeriods } from '../src/components/Organization/Schedule_Shift/adjustmentTime.ts';
 
 const date = '2026-12-28';
 const period = (a,b) => ({start_at: date+'T'+a, end_at: date+'T'+b});
@@ -92,4 +92,40 @@ test('remaining overnight intervals stay available after midnight', () => {
   const remaining=unelapsedPeriods(work,'2026-12-29T02:15');
   assert.equal(allowedClocks(remaining,date)[0],'26:15');
   assert.equal(allowedClocks(remaining,date).at(-1),'29:59');
+});
+
+const today='2026-12-29';
+const leave={from_date:today,from_calendar_item_code:'CI1',from_start_at:today+'T08:10:00',to_date:null,is_used:0,is_editable:true,is_effective:true,adjustment_type:'LEAVE'};
+test('same-day leave is editable before actual start but locks at the start minute',()=>{
+  assert.equal(canEditAdjustment(leave,today+'T08:06'),true);
+  assert.equal(canEditAdjustment(leave,today+'T08:09'),true);
+  assert.equal(canEditAdjustment(leave,today+'T08:10'),false);
+  assert.equal(canEditAdjustment(leave,today+'T08:11'),false);
+});
+test('server protection, used flag and inactive master still override time eligibility',()=>{
+  for(const flags of [{is_used:1},{is_editable:false},{is_effective:false}]){
+    assert.equal(canEditAdjustment({...leave,...flags},today+'T08:06'),false);
+  }
+});
+test('swaps lock when either side starts and require both dates',()=>{
+  const next='2026-12-30';
+  const swap={...leave,adjustment_type:'TIME_SWAP',to_date:next,to_calendar_item_code:'CI2',to_start_at:next+'T08:10:00'};
+  assert.equal(adjustmentIsUnstarted(swap,today+'T08:06'),true);
+  assert.equal(adjustmentIsUnstarted(swap,today+'T08:10'),false);
+  const incoming={...swap,from_date:next,from_start_at:next+'T08:10',to_date:today,to_start_at:today+'T08:05'};
+  assert.equal(adjustmentIsUnstarted(incoming,today+'T08:06'),false);
+  assert.equal(adjustmentIsUnstarted({...swap,to_date:null},today+'T08:06'),false);
+});
+test('unbounded flexible OT and prior calendar dates remain protected',()=>{
+  assert.equal(adjustmentIsUnstarted({...leave,from_start_at:null,adjustment_type:'OT_CHANGE',ot_mode:'FLEXIBLE'},today+'T08:06'),false);
+  assert.equal(adjustmentIsUnstarted({...leave,from_date:'2026-12-28'},today+'T08:06'),false);
+  const fixed={...leave,adjustment_type:'OT_ADD',from_start_at:null,to_calendar_item_code:'CI1',to_date:today,to_start_at:today+'T17:00'};
+  assert.equal(adjustmentIsUnstarted(fixed,today+'T08:06'),true);
+  assert.equal(adjustmentIsUnstarted({...fixed,ot_mode:'FLEXIBLE'},today+'T08:06'),false);
+});
+test('an updated record needs a new start after the current minute',()=>{
+ assert.equal(nextBusinessMinute(today+'T08:06'),today+'T08:07');
+ assert.equal(nextBusinessMinute(today+'T23:59'),'2026-12-30T00:00');
+ const work=unelapsedPeriods([{start_at:today+'T08:00',end_at:today+'T17:00'}],nextBusinessMinute(today+'T08:06'));
+ assert.equal(allowedClocks(work,today)[0],'08:07');
 });

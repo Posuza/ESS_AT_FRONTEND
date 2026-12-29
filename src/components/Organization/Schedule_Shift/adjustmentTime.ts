@@ -79,3 +79,42 @@ export function unelapsedPeriods(periods: TimeInterval[], cutoff: string): TimeI
     return start_at < end_at ? [{start_at,end_at}] : [];
   });
 }
+
+// Keep the calendar and an already-open editor on the same live cutoff.
+export function nextBusinessMinute(currentMinute: string): string {
+  return new Date(Date.parse(currentMinute+"Z")+60000).toISOString().slice(0,16);
+}
+
+type AdjustmentEligibility = {
+  from_date?: unknown; to_date?: unknown;
+  from_calendar_item_code?: unknown; to_calendar_item_code?: unknown;
+  from_start_at?: unknown; to_start_at?: unknown;
+  adjustment_type?: unknown; ot_mode?: unknown;
+  is_used?: unknown; is_editable?: unknown; is_effective?: unknown;
+};
+
+export function adjustmentIsUnstarted(row: AdjustmentEligibility, currentMinute: string): boolean {
+  const today=currentMinute.slice(0,10);
+  const timed=new Map<string,boolean>();
+  const sides=[
+    {date:row.from_date,start:row.from_start_at,required:true},
+    {date:row.to_date,start:row.to_start_at,required:!!row.to_calendar_item_code||!!row.to_date},
+  ];
+  for(const side of sides){
+    if(!side.required)continue;
+    if(typeof side.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(side.date)||side.date<today)return false;
+    if(side.start!=null&&side.start!==""){
+      if(typeof side.start!=="string")return false;
+      const start=stamp(side.start);
+      if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start)||start<=currentMinute)return false;
+      timed.set(side.date,true);
+    }else if(!timed.has(side.date))timed.set(side.date,false);
+  }
+  const futureOnly=row.adjustment_type==="OFF_DAY_SWAP"||row.ot_mode==="FLEXIBLE"||
+    (["OT_CHANGE","OT_CANCEL"].includes(String(row.adjustment_type))&&!row.from_start_at);
+  return timed.size>0&&[...timed].every(([date,hasStart])=>date>today||(hasStart&&!futureOnly));
+}
+
+export function canEditAdjustment(row: AdjustmentEligibility,currentMinute: string): boolean {
+  return row.is_effective!==false&&row.is_editable!==false&&!Number(row.is_used)&&adjustmentIsUnstarted(row,currentMinute);
+}
