@@ -1,0 +1,40 @@
+import type { AttendanceAllowedLocation, AttendanceContext } from "../../../types/users/attendance";
+
+export type PunchAction = "CHECKIN" | "CHECKOUT";
+
+// Registered sites have one physical identity regardless of policy type.
+export function locationIdentity(location: AttendanceAllowedLocation): string {
+  return location.location_id == null
+    ? `virtual:${location.location_type}`
+    : `site:${location.location_id}`;
+}
+
+export function visibleLocations(
+  context: AttendanceContext | null,
+  action: PunchAction,
+): AttendanceAllowedLocation[] {
+  if (!context) return [];
+  const result = new Map<string, AttendanceAllowedLocation>();
+  for (const location of context.group_locations ?? []) {
+    result.set(locationIdentity(location), { ...location, allowed_actions: [] });
+  }
+  const authorized = new Map<string, AttendanceAllowedLocation>();
+  for (const location of context.allowed_locations) {
+    const key = locationIdentity(location);
+    const previous = authorized.get(key);
+    // Choose the actual authorization record for the requested action.
+    // Never union permissions from different policy records.
+    if (!previous || (!previous.allowed_actions.includes(action) && location.allowed_actions.includes(action))) {
+      authorized.set(key, location);
+    }
+  }
+  for (const [key, location] of authorized) {
+    const metadata = result.get(key);
+    result.set(key, {
+      ...location,
+      assignment_status: metadata?.assignment_status ?? location.assignment_status,
+      group_names: [...new Set([...(metadata?.group_names ?? []), ...(location.group_names ?? [])])],
+    });
+  }
+  return [...result.values()];
+}

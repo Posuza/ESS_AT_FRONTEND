@@ -99,7 +99,7 @@ export type AttendanceRecordDetail = {
 
 export type AttendanceAllowedLocation = {
   location_id: number | null;
-  location_type: "SPECIFIED" | "UNSPECIFIED";
+  location_type: "SPECIFIED" | "UNSPECIFIED" | "GROUP_ASSIGNMENT";
   location_name: string;
   latitude: number | null;
   longitude: number | null;

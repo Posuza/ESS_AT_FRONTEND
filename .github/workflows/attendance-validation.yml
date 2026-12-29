@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, development]
-    paths: ['src/**', 'tests/browser/**', 'tests/attendanceEligibilityRefresh.test.mjs', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
+    paths: ['src/**', 'tests/browser/**', 'tests/attendanceEligibilityRefresh.test.mjs', 'tests/attendanceLocationRows.test.mjs', 'package.json', 'package-lock.json', '.github/workflows/attendance-validation.yml']
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Attendance eligibility unit tests
-        run: node --experimental-strip-types --test tests/attendanceEligibilityRefresh.test.mjs
+        run: node --experimental-strip-types --test tests/attendanceEligibilityRefresh.test.mjs tests/attendanceLocationRows.test.mjs
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Scheduling browser contract tests

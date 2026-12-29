@@ -1,4 +1,7 @@
 import { locationStatusStyle } from "@/lib/locationStatus";
+import { businessNow } from "@/lib/clock";
+import { createEligibilityLoader, eligibilityWindowState } from "../CheckInOut/attendanceEligibilityRefresh";
+import { locationIdentity, visibleLocations } from "./attendanceLocationRows";
 import { useEffect, useRef, useState } from "react";
 import BackButton from "@/components/BackButton";
 import LocationListLoading from "@/components/LoadingLayout/LocationListLoading";
@@ -51,23 +54,6 @@ function validFix(position: GeolocationPosition): GpsFix | null {
     ? {latitude,longitude,timestamp:position.timestamp} : null;
 }
 
-function visibleLocations(context: AttendanceContext | null): AttendanceAllowedLocation[] {
-  if (!context) return [];
-  const result = new Map<string, AttendanceAllowedLocation>();
-  const key = (location: AttendanceAllowedLocation) => `${location.location_type}-${location.location_id ?? "any"}`;
-  for (const location of context.group_locations ?? []) {
-    result.set(key(location), {...location, allowed_actions: []});
-  }
-  for (const location of context.allowed_locations) {
-    const previous = result.get(key(location));
-    result.set(key(location), {...location,
-      assignment_status: previous?.assignment_status ?? location.assignment_status,
-      group_names: [...new Set([...(previous?.group_names ?? []), ...(location.group_names ?? [])])],
-      allowed_actions: location.allowed_actions});
-  }
-  return [...result.values()];
-}
-
 export default function AttendanceLocationSelection({
   empCode,
   displayName,
@@ -77,6 +63,10 @@ export default function AttendanceLocationSelection({
   onBack,
 }: Props) {
   const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
+  const [now, setNow] = useState(() => businessNow());
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [loadEligibility] = useState(() => createEligibilityLoader(timeRecordService.getAttendanceEligibility));
+  const previousWindow = useRef<{ data: AttendanceEligibility; phase: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [context, setContext] = useState<AttendanceContext | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<AttendanceAllowedLocation | null>(null);
@@ -123,36 +113,43 @@ export default function AttendanceLocationSelection({
     };
   }, [workDate, sessionId]);
 
-  // Server eligibility is authoritative; location status is separate from action color.
+  // The clock is local; fetch only on entry, a context change, or a window transition.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(businessNow()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const eligibilityWorkDate = context?.work_date;
+  const eligibilitySessionId = context?.schedule_session_id ?? null;
   useEffect(() => {
     setEligibility(null);
-    if (!context) return;
+    if (!eligibilityWorkDate) return;
     let alive = true;
-    let running = false;
-    const refresh = async () => {
-      if (running) return;
-      running = true;
-      try {
-        const result = await timeRecordService.getAttendanceEligibility(empCode, context.work_date, context.schedule_session_id);
-        if (alive) setEligibility(result);
-      } catch { if (alive) setEligibility(null); }
-      finally { running = false; }
-    };
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), 5000);
-    return () => { alive = false; window.clearInterval(timer); };
-  }, [empCode, context]);
+    void loadEligibility(empCode, eligibilityWorkDate, eligibilitySessionId).then(
+      (result) => { if (alive) setEligibility(result); },
+      () => { if (alive) setEligibility(null); },
+    );
+    return () => { alive = false; };
+  }, [empCode, eligibilityWorkDate, eligibilitySessionId, loadEligibility, refreshVersion]);
+
+  const windowPhase = eligibilityWindowState(eligibility, now);
+  useEffect(() => {
+    const previous = previousWindow.current;
+    previousWindow.current = eligibility ? { data: eligibility, phase: windowPhase } : null;
+    if (eligibility && previous?.data === eligibility && previous.phase !== windowPhase) {
+      setRefreshVersion((version) => version + 1);
+    }
+  }, [eligibility, windowPhase]);
 
   const action = context?.checkin ? "CHECKOUT" : "CHECKIN";
   const canPunch = context?.status === "WORK" && (action === "CHECKIN" ? eligibility?.can_checkin === true : eligibility?.can_checkout === true);
-  const eligibleLocations = visibleLocations(context);
+  const eligibleLocations = visibleLocations(context, action);
   const chooseLocation = async (location: AttendanceAllowedLocation) => {
     if (!context || !canPunch || submitting || !location.allowed_actions.includes(action) || gpsState(location,gps,gpsFailed) !== "inside") return;
     setSubmitting(true);
     setError("");
     try {
       const fresh = await attendanceService.getContext(context.work_date, true, context.schedule_session_id);
-      const permission = await timeRecordService.getAttendanceEligibility(empCode, fresh.work_date, fresh.schedule_session_id);
+      const permission = await loadEligibility(empCode, fresh.work_date, fresh.schedule_session_id);
       setContext(fresh);
       setEligibility(permission);
       const next = fresh.checkin ? "CHECKOUT" : "CHECKIN";
@@ -177,14 +174,15 @@ export default function AttendanceLocationSelection({
   const openLocation = async (location: AttendanceAllowedLocation) => {
     const requestId = ++locationRequestId.current;
     setError("");
-    setLoadingLocationKey(`${location.location_type}-${location.location_id ?? "any"}`);
+    setLoadingLocationKey(locationIdentity(location));
     setSelectedLocation(location);
     try {
       const latestContext = await withMinimumLoadingTime(attendanceService.getContext(context?.work_date ?? workDate, true, context?.schedule_session_id ?? sessionId));
       if (requestId !== locationRequestId.current) return;
       setContext(latestContext);
-      const latestLocation = visibleLocations(latestContext).find((item) =>
-        item.location_id === location.location_id && item.location_type === location.location_type,
+      const latestAction = latestContext.checkin ? "CHECKOUT" : "CHECKIN";
+      const latestLocation = visibleLocations(latestContext, latestAction).find((item) =>
+        locationIdentity(item) === locationIdentity(location),
       );
       if (!latestLocation) {
         setSelectedLocation(null);
@@ -225,16 +223,17 @@ export default function AttendanceLocationSelection({
             </div>
             {!context && !error && <LocationListLoading variant="selection" />}
             {eligibleLocations.map((location) => {
+              const displayStatus = location.assignment_status === "NORMAL" ? null : location.assignment_status;
               const state = gpsState(location,gps,gpsFailed);
               const distance = gps && state !== "pending" && state !== "unavailable" ? locationDistance(location,gps) : null;
               return (
-              <div className={styles.row} role="row" key={`${location.location_type}-${location.location_id ?? "any"}`}>
+              <div className={styles.row} role="row" key={locationIdentity(location)}>
                 <span className={styles.locationName} role="cell">
                   <span className={styles.locationDetails}>
-                    <button style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
+                    <button style={displayStatus?{color:locationStatusStyle(displayStatus).color}:undefined} className={styles.locationLink} type="button" onClick={() => void openLocation(location)} disabled={loadingLocationKey !== null}>
                       {location.location_name}
                     </button>
-                    {(!!location.group_names?.length || location.assignment_status) && <small style={{display:"flex",alignItems:"baseline",flexWrap:"wrap",gap:"4px 8px"}}>{!!location.group_names?.length && <span>{location.group_names.join(" · ")}</span>}{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color,background:locationStatusStyle(location.assignment_status).background,whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",borderRadius:999,padding:"2px 8px",fontSize:"11px",fontWeight:600,lineHeight:1.4}}>{locationStatusStyle(location.assignment_status).label}</span>}</small>}
+                    {(!!location.group_names?.length || displayStatus) && <small style={{display:"flex",alignItems:"baseline",flexWrap:"wrap",gap:"4px 8px"}}>{!!location.group_names?.length && <span>{location.group_names.join(" · ")}</span>}{displayStatus && <span style={{color:locationStatusStyle(displayStatus).color,background:locationStatusStyle(displayStatus).background,whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",borderRadius:999,padding:"2px 8px",fontSize:"11px",fontWeight:600,lineHeight:1.4}}>{locationStatusStyle(displayStatus).label}</span>}</small>}
                     {distance !== null && <small style={{color: state === "outside" ? "#b91c1c" : "#15803d"}}>ระยะห่าง {Math.round(distance).toLocaleString("th-TH")} ม.</small>}
                   </span>
                 </span>
