@@ -102,3 +102,5 @@
 .selectPunchButton.actionIn:disabled, .selectPunchButton.actionOut:disabled { background: #aab4c0; cursor: not-allowed; }
 
 /* ESS_LOCATION_ACTIONS_V1 */
+
+.temporaryTable { margin-top: 12px; }

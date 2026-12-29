@@ -38,12 +38,17 @@ test("choose real authorization for requested action without mixing different po
   assert.equal(visibleLocations(context, "CHECKOUT")[0].location_type, "SPECIFIED");
 });
 
-test("active unrestricted authorization is the only choice for either punch action", () => {
+test("active unrestricted authorization and assigned sites are both available for either punch action", () => {
   const unrestricted = site(null, "UNSPECIFIED", ["CHECKIN", "CHECKOUT"]);
   const specified = site(1, "SPECIFIED");
-  const context = { group_locations: [specified], allowed_locations: [unrestricted] };
+  const regular = site(1, "GROUP_ASSIGNMENT", ["CHECKIN", "CHECKOUT"]);
+  const context = { group_locations: [specified], allowed_locations: [regular, unrestricted] };
   for (const action of ["CHECKIN", "CHECKOUT"]) {
-    assert.deepEqual(visibleLocations(context, action), [unrestricted]);
+    const rows = visibleLocations(context, action);
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].location_type, "GROUP_ASSIGNMENT");
+    assert.deepEqual(rows[0].allowed_actions, ["CHECKIN", "CHECKOUT"]);
+    assert.deepEqual(rows[1], unrestricted);
   }
   assert.notEqual(locationIdentity(unrestricted), locationIdentity(specified));
 });

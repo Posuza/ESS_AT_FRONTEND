@@ -109,6 +109,7 @@ export type AttendanceAllowedLocation = {
  
  
   temporary_permission?: {
+    code?: string;
     reason: string;
     effective_from: string;
     effective_to: string;

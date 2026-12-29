@@ -18,7 +18,6 @@ export function visibleLocations(
   const unrestricted = context.allowed_locations.find(location =>
     location.location_type === "UNSPECIFIED" && location.location_id == null && location.allowed_actions.includes(action),
   );
-  if (unrestricted) return [unrestricted];
   const result = new Map<string, AttendanceAllowedLocation>();
   for (const location of context.group_locations ?? []) {
     if (location.location_type === "UNSPECIFIED") continue;
@@ -43,7 +42,7 @@ export function visibleLocations(
       group_names: [...new Set([...(metadata?.group_names ?? []), ...(location.group_names ?? [])])],
     });
   }
-  return [...result.values()];
+  return [...result.values(), ...(unrestricted ? [unrestricted] : [])];
 }
 
 /** Grant timestamps are Bangkok-local; use calendar parts without timezone conversion. */
