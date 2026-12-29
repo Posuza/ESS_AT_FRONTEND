@@ -25,6 +25,11 @@ export type AttendanceRecord = {
   schedule_note: string | null;
   leave_minutes?: number;
   expected_work_periods?: {start_at:string;end_at:string}[];
+  expected_overtime_periods?: {start_at:string;end_at:string}[];
+  expected_ot_type?: string;
+  report_adjustment_codes?: string[];
+  adjustment_report_conflict?: string | null;
+  expected_work_without_master_punch_permission?: boolean;
   leave_periods?: {start_at:string;end_at:string}[];
   attendance_flags: Array<"WFH" | "LATE" | "EARLY" | "MISSING_CHECKIN" | "MISSING_CHECKOUT" | "MISSING_PUNCH" | "UPCOMING" | "ON_TIME">;
   late_minutes: number;

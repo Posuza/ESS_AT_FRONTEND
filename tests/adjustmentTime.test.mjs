@@ -102,10 +102,10 @@ test('same-day leave is editable before actual start but locks at the start minu
   assert.equal(canEditAdjustment(leave,today+'T08:10'),false);
   assert.equal(canEditAdjustment(leave,today+'T08:11'),false);
 });
-test('server protection, used flag and inactive master still override time eligibility',()=>{
-  for(const flags of [{is_used:1},{is_editable:false},{is_effective:false}]){
-    assert.equal(canEditAdjustment({...leave,...flags},today+'T08:06'),false);
-  }
+test('only server dependency/permission and time restrict a prospective record',()=>{
+  assert.equal(canEditAdjustment({...leave,is_used:1,is_effective:false},today+'T08:06'),true);
+  assert.equal(canEditAdjustment({...leave,is_editable:false},today+'T08:06'),false);
+  assert.equal(canEditAdjustment({...leave,is_editable:undefined},today+'T08:06'),false);
 });
 test('swaps lock when either side starts and require both dates',()=>{
   const next='2026-12-30';
@@ -142,7 +142,10 @@ test('team can change unused future interval even if historical usage is set',()
   assert.equal(canEditAdjustment(row,today+'T08:10','team'),false);
   assert.equal(canEditAdjustment({...row,is_editable:false},today+'T08:06','team'),false);
 });
-test('HR correction cannot bypass structural swap or OT protection',()=>{
-  const row={...leave,adjustment_type:'TIME_SWAP',independent_leave:true,hr_editable:true,is_used:1,is_editable:true};
-  assert.equal(canEditAdjustment(row,today+'T08:06','hr'),false);
+test('HR can correct swaps and OT, but cannot bypass dependency protection',()=>{
+  for(const kind of ['DAY_SWAP','TIME_SWAP','TIME_CHANGE','OT_ADD','OT_CHANGE','OT_CANCEL','OFF_DAY_SWAP']){
+    const row={...leave,adjustment_type:kind,hr_editable:true,is_used:1,is_editable:true};
+    assert.equal(canEditAdjustment(row,today+'T18:00','hr'),true);
+    assert.equal(canEditAdjustment({...row,hr_editable:false},today+'T18:00','hr'),false);
+  }
 });

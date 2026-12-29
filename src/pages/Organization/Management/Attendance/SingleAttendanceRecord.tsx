@@ -144,7 +144,12 @@ function scheduleLabel(record: AttendanceRecord) {
       {record.shift_name && <span style={{ whiteSpace: "normal", overflowWrap: "anywhere", fontWeight: 600 }}>{record.shift_name}</span>}
       {times && <span style={{ whiteSpace: "nowrap", fontSize: "0.9em", fontWeight: 400 }}>{times}</span>}
       {(record.leave_minutes??0)>0&&<span>{record.schedule_note||"ลา"} ({record.leave_periods?.map(p=>p.start_at.slice(11,16)+"–"+p.end_at.slice(11,16)).join(" / ")})</span>}
-      {!record.shift_name && !times && !(record.leave_minutes??0) && "—"}
+      {Boolean(record.report_adjustment_codes?.length)&&!(record.leave_minutes??0)&&<span>{record.schedule_note||"ปรับตารางรายบุคคล"}</span>}
+      {Boolean(record.report_adjustment_codes?.length)&&<span>เวลาตามรายการปรับ: {record.expected_work_periods?.map(p=>p.start_at.slice(11,16)+"–"+p.end_at.slice(11,16)).join(" / ")||"ไม่มี"}</span>}
+      {Boolean(record.expected_overtime_periods?.length)&&Boolean(record.report_adjustment_codes?.length)&&<span>OT ตามรายการปรับ: {record.expected_overtime_periods?.map(p=>p.start_at.slice(11,16)+"–"+p.end_at.slice(11,16)).join(" / ")}</span>}
+      {record.expected_work_without_master_punch_permission&&<span>วันหยุดตามแผนหลัก (ไม่อนุญาตลงเวลา)</span>}
+      {record.adjustment_report_conflict&&<span title={record.adjustment_report_conflict}>ข้อมูลปรับตารางขัดแย้ง</span>}
+      {!record.shift_name && !times && !(record.leave_minutes??0) && !record.report_adjustment_codes?.length && "—"}
     </span>
   );
 }
