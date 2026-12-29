@@ -102,7 +102,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
                       <span className={styles.locationIcon} data-assignment={location.assignment_status ?? "DEFAULT"} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
                       <span className={styles.locationText}>
                         <span className={styles.locationName} style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined}>{location.location_name}</span>
-                        <small>รัศมี {location.radius_meter} เมตร{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color}}> · {locationStatusStyle(location.assignment_status).label}</span>}</small>
+                        <small>รัศมี {location.radius_meter} เมตร{location.assignment_status && location.assignment_status !== "NORMAL" && <span style={{color:locationStatusStyle(location.assignment_status).color}}> · {locationStatusStyle(location.assignment_status).label}</span>}</small>
                       </span>
                     </button>
                   ))}
