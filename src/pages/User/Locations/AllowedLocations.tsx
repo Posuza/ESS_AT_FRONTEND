@@ -1,6 +1,7 @@
 import { locationStatusStyle } from "@/lib/locationStatus";
 import { useEffect, useState } from "react";
-import { MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
+import { groupLocationInformation } from "./locationInformationGroups";
 
 import BackButton from "@/components/BackButton";
 import LocationListLoading from "@/components/LoadingLayout/LocationListLoading";
@@ -26,6 +27,7 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
   const [locations, setLocations] = useState<AttendanceAllowedLocation[] | null>(null);
   const [selected, setSelected] = useState<AttendanceAllowedLocation | null>(null);
   const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState({ authorized: true, unauthorized: false });
   useEffect(() => {
     let cancelled = false;
     withMinimumLoadingTime(Promise.all([siteLocationService.getActiveSiteLocations("personal"), attendanceService.getContext(undefined, true)]))
@@ -60,6 +62,11 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
   }, []);
 
   function showLocation(location: AttendanceAllowedLocation) { setSelected(location); }
+  const grouped = groupLocationInformation(locations ?? []);
+  const groups = [
+    { key: "authorized" as const, title: "สถานที่ที่ได้รับอนุญาต", items: grouped.authorized },
+    { key: "unauthorized" as const, title: "สถานที่ที่ไม่ได้รับอนุญาต", items: grouped.unauthorized },
+  ];
 
   return (
     <main className="guts-bg">
@@ -68,29 +75,40 @@ export default function AllowedLocations({ empCode, displayName, onBack }: Props
           <Header empCode={empCode} displayName={displayName} />
           <h1 className={styles.title}>ข้อมูลสถานที่</h1>
           {error && <p className={styles.error} role="alert">{error}</p>}
-          {locations && locations.length === 0 && (
-            <p className={styles.empty}>ยังไม่มีข้อมูลสถานที่</p>
-          )}
-          <section className={styles.locationList} aria-label="รายการสถานที่">
-            <h2 className={styles.listHeader}>สถานที่ทั้งหมด</h2>
-            <div className={styles.locationItems}>
-              {!locations && !error && <LocationListLoading variant="sites" />}
-              {locations?.map((location) => (
+          {!locations && !error && <LocationListLoading variant="sites" />}
+          {locations && groups.map(group => (
+            <section className={styles.locationList} aria-label={group.title} key={group.key}>
+              <h2 className={styles.listHeader}>
                 <button
-                  className={styles.locationRow}
-                  key={location.location_id ?? location.location_name}
-                  onClick={() => showLocation(location)}
                   type="button"
+                  className={styles.groupToggle}
+                  aria-expanded={expanded[group.key]}
+                  aria-controls={`location-group-${group.key}`}
+                  onClick={() => setExpanded(previous => ({ ...previous, [group.key]: !previous[group.key] }))}
                 >
-                  <span className={styles.locationIcon} data-assignment={location.assignment_status ?? "DEFAULT"} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
-                  <span className={styles.locationText}>
-                    <span className={styles.locationName} style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined}>{location.location_name}</span>
-                    <small>รัศมี {location.radius_meter} เมตร{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color}}> · {locationStatusStyle(location.assignment_status).label}</span>}</small>
-                  </span>
+                  <span>{group.title} ({group.items.length})</span>
+                  <ChevronDown className={styles.groupChevron} size={20} aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-          </section>
+              </h2>
+              <div id={`location-group-${group.key}`} className={styles.locationItems} hidden={!expanded[group.key]}>
+                {group.items.length === 0 && <p className={styles.empty}>ไม่พบสถานที่</p>}
+                  {group.items.map((location) => (
+                    <button
+                      className={styles.locationRow}
+                      key={location.location_id ?? location.location_name}
+                      onClick={() => showLocation(location)}
+                      type="button"
+                    >
+                      <span className={styles.locationIcon} data-assignment={location.assignment_status ?? "DEFAULT"} aria-hidden="true"><MapPin size={20} strokeWidth={2} /></span>
+                      <span className={styles.locationText}>
+                        <span className={styles.locationName} style={location.assignment_status?{color:locationStatusStyle(location.assignment_status).color}:undefined}>{location.location_name}</span>
+                        <small>รัศมี {location.radius_meter} เมตร{location.assignment_status && <span style={{color:locationStatusStyle(location.assignment_status).color}}> · {locationStatusStyle(location.assignment_status).label}</span>}</small>
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            </section>
+          ))}
           <div className={styles.bottom}><BackButton onClick={onBack} /></div>
         </section>
       </div>

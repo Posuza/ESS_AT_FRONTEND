@@ -24,9 +24,11 @@
   background: transparent;
 }
 
+.locationList + .locationList { margin-top: 12px; }
+
 .listHeader {
   margin: 0;
-  padding: 9px 10px;
+  padding: 0;
   color: #fff;
   background: #214f7d;
   font-size: 14px;
@@ -99,3 +101,23 @@
 
 .locationRow .locationIcon[data-assignment="TEMPORARY"] { color: #b45309; background: #fff4df; border-color: #f4d39b; }
 .locationRow .locationIcon[data-assignment="SPECIAL"] { color: #2563eb; background: #eaf1ff; border-color: #bfdbfe; }
+
+.groupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.groupToggle:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.groupChevron { flex: none; transition: transform 150ms ease; }
+.groupToggle[aria-expanded="true"] .groupChevron { transform: rotate(180deg); }
+.locationItems[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .groupChevron { transition: none; } }
