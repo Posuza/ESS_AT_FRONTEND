@@ -60,7 +60,7 @@ function splitSwapRows(swaps:AdjustmentDetail[],date:string){
 }
 // Display-only reconstruction of a superseded leave against the master periods.
 function historicalLeave(a:EffectiveAdjustment,base:ResolvedSchedule|undefined,date:string){
- if(a.adjustment_type!=="LEAVE"||a.is_effective!==false||a.from_date!==date||!a.from_start_at||!a.from_end_at)return null;
+ if(a.adjustment_type!=="LEAVE"||a.is_effective!==false||a.from_date!==date||typeof a.from_start_at!=="string"||typeof a.from_end_at!=="string"||!a.from_start_at||!a.from_end_at)return null;
  const start=a.from_start_at.replace(" ","T"),end=a.from_end_at.replace(" ","T");
  const working:Interval[]=[];
  if(a.master_compatible===false)return {working:base?.work_periods??[],nonworking:[{start_at:start,end_at:end}] as Interval[]};
