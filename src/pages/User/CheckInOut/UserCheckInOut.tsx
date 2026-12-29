@@ -2,7 +2,7 @@
 import { businessNow } from "@/lib/clock";
 // src/pages/User/Attendance/CheckInOut/UserCheckInOut.tsx
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPersonWalking,
@@ -15,6 +15,7 @@ import BackButton from "@/components/BackButton";
 import TimingMessagePopUp from "@/components/Popup/TimingMessagePopUp";
 import { timeRecordService } from "@/services/timeRecord.service";
 import type { AttendanceEligibility } from "@/services/timeRecord.service";
+import { createEligibilityLoader, eligibilityWindowState } from "./attendanceEligibilityRefresh";
 
 import styles from "./UserCheckInOut.module.css";
 
@@ -125,6 +126,11 @@ export default function UserCheckInOut({
   const [eligibility, setEligibility] = useState<AttendanceEligibility | null>(null);
   const [eligibilityError, setEligibilityError] = useState("");
   const [eligibilityLoading, setEligibilityLoading] = useState(true);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [loadEligibility] = useState(() =>
+    createEligibilityLoader(timeRecordService.getAttendanceEligibility),
+  );
+  const previousWindow = useRef<{ data: AttendanceEligibility; phase: string } | null>(null);
   const [messageDialog, setMessageDialog] = useState<string | null>(null);
 
   const showMessage = (message: string) => {
@@ -194,21 +200,41 @@ export default function UserCheckInOut({
   const lastOut = useMemo(() => safeDate(visibleLastOutAt), [visibleLastOutAt]);
 
 
+  const requestEligibility = useCallback(
+    () => loadEligibility(empCode, workDateForOpenRecord, sessionId),
+    [loadEligibility, empCode, workDateForOpenRecord, sessionId],
+  );
+
   useEffect(() => {
     let alive = true;
-    const load = async () => {
-      try {
-        const data = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
-        if (alive) { setEligibility(data); setEligibilityError(""); }
-      } catch {
-        if (alive) { setEligibility(null); setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง"); }
-      } finally { if (alive) setEligibilityLoading(false); }
-    };
+    setEligibility(null);
+    setEligibilityError("");
     setEligibilityLoading(true);
-    void load();
-    const timer = window.setInterval(() => void load(), 30000);
-    return () => { alive = false; window.clearInterval(timer); };
-  }, [empCode, workDateForOpenRecord, sessionId]);
+    void requestEligibility().then(
+      (data) => {
+        if (alive) { setEligibility(data); setEligibilityError(""); setEligibilityLoading(false); }
+      },
+      () => {
+        if (alive) {
+          setEligibility(null);
+          setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง");
+          setEligibilityLoading(false);
+        }
+      },
+    );
+    return () => { alive = false; };
+  }, [requestEligibility, refreshVersion]);
+
+  // The clock is local. Only a real transition across a known attendance
+  // window triggers a new request; a newly loaded response is just a baseline.
+  const windowPhase = eligibilityWindowState(eligibility, now);
+  useEffect(() => {
+    const previous = previousWindow.current;
+    previousWindow.current = eligibility ? { data: eligibility, phase: windowPhase } : null;
+    if (eligibility && previous?.data === eligibility && previous.phase !== windowPhase) {
+      setRefreshVersion((version) => version + 1);
+    }
+  }, [eligibility, windowPhase]);
 
   const showUnavailableReason = (action: "checkin" | "checkout", current = eligibility) => {
     const isIn = action === "checkin";
@@ -217,9 +243,9 @@ export default function UserCheckInOut({
       showMessage("กำลังตรวจสอบสิทธิ์และกะงาน กรุณาลองอีกครั้ง");
       return;
     }
-    const reason = eligibilityError || (!current ? "ไม่สามารถตรวจสอบสิทธิ์ได้ กรุณาลองอีกครั้ง" : (
-      isIn ? current.checkin_reason : current.checkout_reason
-    ));
+    const reason = current
+      ? (isIn ? current.checkin_reason : current.checkout_reason)
+      : eligibilityError || "ไม่สามารถตรวจสอบสิทธิ์ได้ กรุณาลองอีกครั้ง";
     const windowInfo = isIn ? current?.checkin_window : current?.checkout_window;
     const windowText = windowInfo && !reason.includes("ช่วงเวลาที่อนุญาต")
       ? `\nช่วงเวลาที่อนุญาต: ${windowInfo.start.slice(11, 16)}–${windowInfo.end.slice(11, 16)} น.`
@@ -247,14 +273,13 @@ export default function UserCheckInOut({
 
   async function handlePunch(action: "checkin" | "checkout") {
     if (busy) return;
-    if (!(action === "checkin" ? canCheckIn : canCheckOut)) {
-      showUnavailableReason(action);
-      return;
-    }
+    // Even a cached denial can become stale (e.g. readiness or a schedule
+    // changes elsewhere). Every explicit punch attempt gets fresh authorization.
     setBusy(true);
     try {
-      const fresh = await timeRecordService.getAttendanceEligibility(empCode, workDateForOpenRecord, sessionId);
+      const fresh = await requestEligibility();
       setEligibility(fresh);
+      setEligibilityError("");
       if (!(action === "checkin" ? fresh.can_checkin : fresh.can_checkout)) {
         showUnavailableReason(action, fresh);
         return;
@@ -263,6 +288,8 @@ export default function UserCheckInOut({
       if (action === "checkin") onCheckIn(payload);
       else onCheckOut(payload);
     } catch (error) {
+      setEligibility(null);
+      setEligibilityError("ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง");
       showMessage(error instanceof Error ? error.message : "ไม่สามารถตรวจสอบสิทธิ์ลงเวลาได้ กรุณาลองอีกครั้ง");
     } finally {
       setBusy(false);
