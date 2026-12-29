@@ -14,12 +14,19 @@ export function visibleLocations(
   action: PunchAction,
 ): AttendanceAllowedLocation[] {
   if (!context) return [];
+  // Only the current backend authorization can expose an unrestricted option.
+  const unrestricted = context.allowed_locations.find(location =>
+    location.location_type === "UNSPECIFIED" && location.location_id == null && location.allowed_actions.includes(action),
+  );
+  if (unrestricted) return [unrestricted];
   const result = new Map<string, AttendanceAllowedLocation>();
   for (const location of context.group_locations ?? []) {
+    if (location.location_type === "UNSPECIFIED") continue;
     result.set(locationIdentity(location), { ...location, allowed_actions: [] });
   }
   const authorized = new Map<string, AttendanceAllowedLocation>();
   for (const location of context.allowed_locations) {
+    if (location.location_type === "UNSPECIFIED") continue;
     const key = locationIdentity(location);
     const previous = authorized.get(key);
     // Choose the actual authorization record for the requested action.

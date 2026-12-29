@@ -38,12 +38,30 @@ test("choose real authorization for requested action without mixing different po
   assert.equal(visibleLocations(context, "CHECKOUT")[0].location_type, "SPECIFIED");
 });
 
-test("unrestricted choice remains separate from a physical site", () => {
-  const unrestricted = site(null, "UNSPECIFIED", ["CHECKIN"]);
+test("active unrestricted authorization is the only choice for either punch action", () => {
+  const unrestricted = site(null, "UNSPECIFIED", ["CHECKIN", "CHECKOUT"]);
   const specified = site(1, "SPECIFIED");
-  const rows = visibleLocations({ group_locations: [specified], allowed_locations: [unrestricted] }, "CHECKIN");
-  assert.equal(rows.length, 2);
+  const context = { group_locations: [specified], allowed_locations: [unrestricted] };
+  for (const action of ["CHECKIN", "CHECKOUT"]) {
+    assert.deepEqual(visibleLocations(context, action), [unrestricted]);
+  }
   assert.notEqual(locationIdentity(unrestricted), locationIdentity(specified));
-  assert.equal(rows[1].location_type, "UNSPECIFIED");
+});
+
+test("no current unrestricted grant means only assigned sites appear", () => {
+  const stale = site(null, "UNSPECIFIED", ["CHECKIN", "CHECKOUT"]);
+  const regular = site(1, "GROUP_ASSIGNMENT", ["CHECKIN", "CHECKOUT"]);
+  const context = { group_locations: [stale, site(1)], allowed_locations: [regular] };
+  for (const action of ["CHECKIN", "CHECKOUT"]) {
+    const rows = visibleLocations(context, action);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].location_id, 1);
+  }
+  assert.deepEqual(visibleLocations({ group_locations: [stale], allowed_locations: [] }, "CHECKIN"), []);
   assert.deepEqual(visibleLocations(null, "CHECKIN"), []);
+});
+
+test("unrestricted record without permission for current action is hidden", () => {
+  const context = { allowed_locations: [site(null, "UNSPECIFIED", ["CHECKIN"])] };
+  assert.deepEqual(visibleLocations(context, "CHECKOUT"), []);
 });
