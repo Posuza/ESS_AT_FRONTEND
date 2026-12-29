@@ -91,6 +91,7 @@ type AdjustmentEligibility = {
   from_start_at?: unknown; to_start_at?: unknown;
   adjustment_type?: unknown; ot_mode?: unknown;
   is_used?: unknown; is_editable?: unknown; is_effective?: unknown;
+  independent_leave?: unknown; hr_editable?: unknown;
 };
 
 export function adjustmentIsUnstarted(row: AdjustmentEligibility, currentMinute: string): boolean {
@@ -115,6 +116,10 @@ export function adjustmentIsUnstarted(row: AdjustmentEligibility, currentMinute:
   return timed.size>0&&[...timed].every(([date,hasStart])=>date>today||(hasStart&&!futureOnly));
 }
 
-export function canEditAdjustment(row: AdjustmentEligibility,currentMinute: string): boolean {
+export function canEditAdjustment(row: AdjustmentEligibility,currentMinute: string,mode: "hr"|"team"="team"): boolean {
+  if(row.adjustment_type==="LEAVE"&&row.independent_leave===true){
+    return mode==="hr"?row.hr_editable===true:row.is_editable===true&&adjustmentIsUnstarted(row,currentMinute);
+  }
   return row.is_effective!==false&&row.is_editable!==false&&!Number(row.is_used)&&adjustmentIsUnstarted(row,currentMinute);
 }
+

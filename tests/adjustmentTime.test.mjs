@@ -129,3 +129,20 @@ test('an updated record needs a new start after the current minute',()=>{
  const work=unelapsedPeriods([{start_at:today+'T08:00',end_at:today+'T17:00'}],nextBusinessMinute(today+'T08:06'));
  assert.equal(allowedClocks(work,today)[0],'08:07');
 });
+
+test('independent leave usage does not permanently block HR correction',()=>{
+  const row={...leave,independent_leave:true,hr_editable:true,is_used:1,is_effective:false,is_editable:false};
+  assert.equal(canEditAdjustment(row,today+'T18:00','hr'),true);
+  assert.equal(canEditAdjustment(row,today+'T18:00','team'),false);
+  assert.equal(canEditAdjustment({...row,hr_editable:false},today+'T18:00','hr'),false);
+});
+test('team can change unused future interval even if historical usage is set',()=>{
+  const row={...leave,independent_leave:true,hr_editable:true,is_used:1,is_editable:true,is_effective:false};
+  assert.equal(canEditAdjustment(row,today+'T08:06','team'),true);
+  assert.equal(canEditAdjustment(row,today+'T08:10','team'),false);
+  assert.equal(canEditAdjustment({...row,is_editable:false},today+'T08:06','team'),false);
+});
+test('HR correction cannot bypass structural swap or OT protection',()=>{
+  const row={...leave,adjustment_type:'TIME_SWAP',independent_leave:true,hr_editable:true,is_used:1,is_editable:true};
+  assert.equal(canEditAdjustment(row,today+'T08:06','hr'),false);
+});

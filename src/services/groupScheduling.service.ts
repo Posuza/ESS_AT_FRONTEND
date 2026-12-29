@@ -11,6 +11,8 @@ export type ResolvedSchedule = {
   base_day_type:string; duration_type:24|48; work_periods:Interval[]; overtime_periods:Interval[];
   ot_type:"NONE"|"FIXED"|"FLEXIBLE"; ot_duration:number|null; flexible_ot_start_at:string|null;
   adjustment_codes:string[]; source:string;
+  independent_leave?:boolean; leave_create_allowed?:boolean; leave_hr_create_allowed?:boolean;
+  attendance_work_periods?:Interval[]; applied_adjustment_codes?:string[]; attendance_adjustment_codes?:string[];
   base_work_periods:Interval[]; base_overtime_periods:Interval[]; non_working_periods:Interval[];
   employee_group_name:string; adjustments:AdjustmentDetail[]; half_options:Partial<Record<'HALF_FIRST'|'HALF_SECOND',Interval>>;
 };
@@ -54,3 +56,4 @@ export const groupScheduling = {
     return api.get<ResolvedSchedule|null>(`/schedule-planning/${mode}/resolved-schedule`,{employee_code,work_date});
   },
 };
+

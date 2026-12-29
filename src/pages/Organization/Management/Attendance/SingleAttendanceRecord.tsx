@@ -57,6 +57,7 @@ function resultLabel(record: AttendanceRecord): string {
   if (record.status === "UPCOMING" && record.work_date > bangkokToday()) {
     return "วันข้างหน้า";
   }
+  if (record.day_type === "OFF" && (record.leave_minutes??0)>0) return "ลาเต็มวัน";
   if (record.day_type === "OFF" || record.day_type === "HOLIDAY") return statusLabels[record.status];
   const flags = record.attendance_flags ?? [];
   if (flags.includes("MISSING_PUNCH")) return "ไม่มีบันทึกเวลา";
@@ -142,7 +143,8 @@ function scheduleLabel(record: AttendanceRecord) {
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 2, maxWidth: "100%", minWidth: 0, verticalAlign: "middle", lineHeight: 1.35 }}>
       {record.shift_name && <span style={{ whiteSpace: "normal", overflowWrap: "anywhere", fontWeight: 600 }}>{record.shift_name}</span>}
       {times && <span style={{ whiteSpace: "nowrap", fontSize: "0.9em", fontWeight: 400 }}>{times}</span>}
-      {!record.shift_name && !times && "—"}
+      {(record.leave_minutes??0)>0&&<span>{record.schedule_note||"ลา"} ({record.leave_periods?.map(p=>p.start_at.slice(11,16)+"–"+p.end_at.slice(11,16)).join(" / ")})</span>}
+      {!record.shift_name && !times && !(record.leave_minutes??0) && "—"}
     </span>
   );
 }
@@ -782,3 +784,4 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
 }
 
 // ESS_ATTENDANCE_RECORDING_V5
+

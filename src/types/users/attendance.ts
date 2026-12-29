@@ -23,6 +23,9 @@ export type AttendanceRecord = {
   day_type: "WORK" | "OFF" | "HOLIDAY" | null;
   work_mode: "ONSITE" | "WFH" | null;
   schedule_note: string | null;
+  leave_minutes?: number;
+  expected_work_periods?: {start_at:string;end_at:string}[];
+  leave_periods?: {start_at:string;end_at:string}[];
   attendance_flags: Array<"WFH" | "LATE" | "EARLY" | "MISSING_CHECKIN" | "MISSING_CHECKOUT" | "MISSING_PUNCH" | "UPCOMING" | "ON_TIME">;
   late_minutes: number;
   early_minutes: number;
@@ -186,3 +189,4 @@ export type AttendanceSummaryResponse = {
 // ESS_ATTENDANCE_WINDOW_CONTROLS_V1
 
 // ESS_ATTENDANCE_RECORDING_V5
+
