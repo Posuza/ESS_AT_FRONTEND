@@ -45,3 +45,17 @@ export function visibleLocations(
   }
   return [...result.values()];
 }
+
+/** Grant timestamps are Bangkok-local; use calendar parts without timezone conversion. */
+export function temporaryPermissionDateRange(permission: AttendanceAllowedLocation["temporary_permission"]): string | null {
+  if (!permission) return null;
+  const format = (value: string) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(value);
+    if (!match) return null;
+    const [, year, month, day] = match;
+    return `${day}/${month}/${Number(year) + 543}`;
+  };
+  const start = format(permission.effective_from);
+  const end = format(permission.effective_to);
+  return start && end ? `${start} – ${end}` : null;
+}

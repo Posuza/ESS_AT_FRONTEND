@@ -108,6 +108,11 @@ export type AttendanceAllowedLocation = {
   location_detail: string | null;
  
  
+  temporary_permission?: {
+    reason: string;
+    effective_from: string;
+    effective_to: string;
+  };
   assignment_status?: "NORMAL" | "ABNORMAL" | "TEMPORARY" | "SPECIAL" | null;
   group_names?: string[];
   allowed_actions: Array<"CHECKIN" | "CHECKOUT">;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { visibleLocations, locationIdentity } from "../src/pages/User/Locations/attendanceLocationRows.ts";
+import { visibleLocations, locationIdentity, temporaryPermissionDateRange } from "../src/pages/User/Locations/attendanceLocationRows.ts";
 const site = (id, type = "SPECIFIED", actions = [], extra = {}) => ({
   location_id: id, location_type: type, location_name: "Same name",
   latitude: 13.75, longitude: 100.5, radius_meter: 100, grace_meter: 0,
@@ -64,4 +64,9 @@ test("no current unrestricted grant means only assigned sites appear", () => {
 test("unrestricted record without permission for current action is hidden", () => {
   const context = { allowed_locations: [site(null, "UNSPECIFIED", ["CHECKIN"])] };
   assert.deepEqual(visibleLocations(context, "CHECKOUT"), []);
+});
+
+test("temporary permission dates use the Thai Buddhist calendar without timezone shifts", () => {
+  assert.equal(temporaryPermissionDateRange({reason: "test", effective_from: "2026-12-29T00:00:00", effective_to: "2027-01-02T23:59:59"}), "29/12/2569 – 02/01/2570");
+  assert.equal(temporaryPermissionDateRange(undefined), null);
 });

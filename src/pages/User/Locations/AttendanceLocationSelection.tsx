@@ -1,7 +1,7 @@
 import { locationStatusStyle } from "@/lib/locationStatus";
 import { businessNow } from "@/lib/clock";
 import { createEligibilityLoader, eligibilityWindowState } from "../CheckInOut/attendanceEligibilityRefresh";
-import { locationIdentity, visibleLocations } from "./attendanceLocationRows";
+import { locationIdentity, temporaryPermissionDateRange, visibleLocations } from "./attendanceLocationRows";
 import { useEffect, useRef, useState } from "react";
 import BackButton from "@/components/BackButton";
 import LocationListLoading from "@/components/LoadingLayout/LocationListLoading";
@@ -224,6 +224,8 @@ export default function AttendanceLocationSelection({
             {!context && !error && <LocationListLoading variant="selection" />}
             {eligibleLocations.map((location) => {
               const displayStatus = location.assignment_status === "NORMAL" ? null : location.assignment_status;
+              const temporaryPermission = location.location_type === "UNSPECIFIED" ? location.temporary_permission : undefined;
+              const permissionDates = temporaryPermissionDateRange(temporaryPermission);
               const state = gpsState(location,gps,gpsFailed);
               const distance = gps && state !== "pending" && state !== "unavailable" ? locationDistance(location,gps) : null;
               return (
@@ -238,6 +240,8 @@ export default function AttendanceLocationSelection({
                       </button>
                     )}
                     {(!!location.group_names?.length || displayStatus) && <small style={{display:"flex",alignItems:"baseline",flexWrap:"wrap",gap:"4px 8px"}}>{!!location.group_names?.length && <span>{location.group_names.join(" · ")}</span>}{displayStatus && <span style={{color:locationStatusStyle(displayStatus).color,background:locationStatusStyle(displayStatus).background,whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",borderRadius:999,padding:"2px 8px",fontSize:"11px",fontWeight:600,lineHeight:1.4}}>{locationStatusStyle(displayStatus).label}</span>}</small>}
+                    {temporaryPermission?.reason && <small style={{overflowWrap:"anywhere"}}>หมายเหตุ: {temporaryPermission.reason}</small>}
+                    {permissionDates && <small>{permissionDates}</small>}
                     {distance !== null && <small style={{color: state === "outside" ? "#b91c1c" : "#15803d"}}>ระยะห่าง {Math.round(distance).toLocaleString("th-TH")} ม.</small>}
                   </span>
                 </span>
