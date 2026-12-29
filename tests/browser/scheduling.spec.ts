@@ -68,7 +68,7 @@ test("team overnight calendar and fixed OT request use correct work date and min
   await page.goto("/tests/browser/fixture.html?mode=team");
   await page.getByLabel("พนักงาน",{exact:true}).selectOption("TEST01");
   await page.getByLabel("เดือน",{exact:true}).fill("2099-01");
-  await expect(page.getByText("01:30 (+1 วัน)–06:00 (+1 วัน)",{exact:true})).toBeVisible();
+  await expect(page.getByRole("cell",{name:"01:30 (+1 วัน) – 06:00 (+1 วัน)",exact:true})).toBeVisible();
   await page.getByLabel("วันที่",{exact:true}).fill(day);
   await page.getByRole("button",{name:"ปรับตารางวันที่เลือก",exact:true}).click();
   const dialog=page.getByRole("dialog");
