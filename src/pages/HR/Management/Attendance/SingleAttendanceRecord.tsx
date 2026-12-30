@@ -228,7 +228,7 @@ function photoUrl(path: string): string {
   return `${new URL(API_ORIGIN).origin}/${path.replace(/^\/+/, "")}`;
 }
 
-const DEFAULT_ROWS_PER_PAGE = 20;
+const DEFAULT_ROWS_PER_PAGE = 30;
 
 /** Display the photo belonging to this punch, never a photo from the other punch. */
 function PunchPhoto({
@@ -700,7 +700,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
           {!cancelledBusy && !visibleCancelled.length && <tr><td colSpan={8} className={styles.empty}>{cancelledError?"โหลดรายการไม่สำเร็จ":"ไม่พบบันทึกที่ยกเลิก"}</td></tr>}
           </tbody></table></div>
           <section className={styles.mobileReportSection}><div className={styles.mobileCards}>{!cancelledBusy && visibleCancelled.map(r=><article className={styles.recordCard} key={r.time_record_code}><div className={styles.cardDetailRow}><span>{displayReportDate(r.work_date)}</span>{cancelledActions(r)}</div><div className={styles.cardDetailRow}><span>ตารางงานหลัก</span><strong>{r.shift_name||"—"}</strong></div><div className={styles.cardDetailRow}><span>เวลาเข้าเดิม</span><strong>{r.checkin||"—"}</strong></div><div className={styles.cardDetailRow}><span>เวลาออกเดิม</span><strong>{r.checkout||"—"}</strong></div><div className={styles.cardDetailRow}><span>สถานะ</span><strong>ยกเลิกแล้ว</strong></div></article>)}{!cancelledBusy&&!visibleCancelled.length&&<div className={styles.empty}>{cancelledError?"โหลดรายการไม่สำเร็จ":"ไม่พบบันทึกที่ยกเลิก"}</div>}</div></section>
-          {!cancelledBusy && filteredCancelled.length>0 && <TablePagination total={filteredCancelled.length} page={cancelledPage} pageSize={rowsPerPage} onPageChange={setPage} onPageSizeChange={size=>{setRowsPerPage(size);setPage(1);}} label="รายการ"/>}
+          {!cancelledBusy && filteredCancelled.length>0 && <TablePagination pageSizeOptions={[20, 30, 50, 100]} total={filteredCancelled.length} page={cancelledPage} pageSize={rowsPerPage} onPageChange={setPage} onPageSizeChange={size=>{setRowsPerPage(size);setPage(1);}} label="รายการ"/>}
         </> : <>
         <div className={styles.listMeta} aria-live="polite">{reportLoading ? "กำลังโหลดรายการ..." : error ? "โหลดรายการไม่สำเร็จ" : `${filteredRecords.length} รายการ`}</div>
         <div className={`${styles.tableWrap} ${!reportLoading && !error ? styles.resultReveal : ""}`}>
@@ -816,7 +816,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         {reportLoading && <PaginationLoadingLayout />}
         {/* ESS_SHARED_ATTENDANCE_PAGINATION_V3 */}
         {!reportLoading && filteredRecords.length > 0 && (
-          <TablePagination
+          <TablePagination pageSizeOptions={[20, 30, 50, 100]}
             total={filteredRecords.length}
             page={currentPage}
             pageSize={rowsPerPage}

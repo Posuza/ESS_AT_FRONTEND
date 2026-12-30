@@ -229,7 +229,7 @@ function photoUrl(path: string): string {
   return `${new URL(API_ORIGIN).origin}/${path.replace(/^\/+/, "")}`;
 }
 
-const DEFAULT_ROWS_PER_PAGE = 20;
+const DEFAULT_ROWS_PER_PAGE = 30;
 
 /** Display the photo belonging to this punch, never a photo from the other punch. */
 function PunchPhoto({
@@ -767,7 +767,7 @@ export default function SingleAttendanceRecord({ empCode, displayName, employeeC
         {reportLoading && <PaginationLoadingLayout />}
         {/* ESS_SHARED_ATTENDANCE_PAGINATION_V3 */}
         {!reportLoading && filteredRecords.length > 0 && (
-          <TablePagination
+          <TablePagination pageSizeOptions={[20, 30, 50, 100]}
             total={filteredRecords.length}
             page={currentPage}
             pageSize={rowsPerPage}
